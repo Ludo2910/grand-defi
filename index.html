@@ -215,6 +215,11 @@ body:has(.ov.on) .scrfab,body.ecran .scrfab{display:none!important}
 .pad{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.pad button{min-height:52px}.pad button.flash{background:var(--soft);color:var(--acc)}
 .scrq{display:flex;flex-direction:column;gap:6px;border:1px dashed var(--acc);border-radius:12px;padding:12px;margin-bottom:12px}.scrq .big{min-height:54px;font-size:17px}
 .scrq.on{flex-direction:row;align-items:center;justify-content:space-between;border-style:solid;border-color:var(--line);padding:8px 12px}
+.scrfab:not(.on){color:var(--mut)}.scrfab.on{color:var(--ink)}
+.steps{margin:0 0 14px;padding-left:1.3em;display:grid;gap:12px;line-height:1.45}.steps li::marker{font-weight:800;color:var(--acc)}
+.addr{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.addr code{font-size:17px;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;user-select:all;word-break:break-all}
+.waitbox{display:flex;align-items:center;gap:10px;justify-content:center;border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--mut);font-weight:600}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{transform:scale(.6);opacity:.4}}
 /* écran de projection */
 body.ecran .side,body.ecran .mtop{display:none}body.ecran .app{grid-template-columns:minmax(0,1fr)}body.ecran .mainw{max-width:none;padding:20px 28px}
 .projtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:22px}.projtop b span{color:var(--acc)}.projtop .ghost{min-height:36px;font-size:13px;opacity:.6}
@@ -262,6 +267,9 @@ body.ecran .turnbar{font-size:clamp(18px,1.8vw,28px)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}.confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{top:110vh;transform:rotate(720deg) translateX(40px)}}
 #pStart{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}#pStart p{color:var(--mut);font-size:20px}
+.linkcard{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:2.4vh 2.4vw;text-align:left;width:min(760px,86vw)}.linkcard h3{margin:0 0 1.4vh;font-size:clamp(20px,2vw,32px)}.linkcard .steps{font-size:clamp(17px,1.6vw,26px)}.linkcard .waitbox{font-size:clamp(16px,1.4vw,22px)}
+.linkok{font-size:clamp(18px,1.8vw,28px);font-weight:600;color:var(--ok)}
+.lost{font-size:14px;font-weight:600;color:var(--bad);margin-left:16px;vertical-align:4px}
 @media print{.side,.mtop,.noprint,.toast{display:none!important}.app{display:block}.mainw{padding:0}body{background:#fff;color:#000}.card{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -295,7 +303,7 @@ body.ecran .turnbar{font-size:clamp(18px,1.8vw,28px)}
 <label class="f" for="cdNew2">Retape le nouveau code</label><input id="cdNew2" type="password" autocomplete="new-password" minlength="6" required>
 <p class="small" id="cdMsg" role="status" style="min-height:1.5em"></p>
 <div class="row"><button class="pri" type="submit">Enregistrer</button><button type="button" class="ghost" id="cdCancel">Annuler</button></div></form></div>
-<button class="scrfab" id="scrFab" hidden><span class="ldot on"></span>Écran</button>
+<button class="scrfab" id="scrFab" hidden><span class="ldot"></span>Connecter l'écran</button>
 <div class="sheet" id="sheet" hidden><div class="sheetin" id="sheetIn"></div></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="qText">
   <div class="ovin">
@@ -824,7 +832,7 @@ function startLive(){
     LIVE=sb.channel('gd-live-'+uid,{config:{broadcast:{self:false},presence:{key:(PROJ?'ecran-':'tele-')+rid()}}});
     LIVE.on('presence',{event:'sync'},()=>{
       const k=Object.keys(LIVE.presenceState()),n=k.filter(x=>x.startsWith('ecran')).length,t=k.filter(x=>x.startsWith('tele')).length;
-      if(PROJ){if(t!==TELES){TELES=t;if(!CUR)render()}}
+      if(PROJ){if(t!==TELES){TELES=t;render()}}
       else if(n!==SCREENS){const was=SCREENS;SCREENS=n;liveChanged();if(n>was)pushLive()}
     });
     LIVE.on('broadcast',{event:'state'},m=>{if(PROJ)applyLive(m.payload)});
@@ -834,19 +842,33 @@ function startLive(){
 }
 function liveChanged(){
   document.querySelectorAll('.livest').forEach(el=>{el.innerHTML=liveStHTML()});
-  $('scrFab').hidden=!screenOn();
+  const f=$('scrFab');f.hidden=PROJ||!uid;f.classList.toggle('on',screenOn());f.innerHTML=screenOn()?'<span class="ldot on"></span>Écran':'<span class="ldot"></span>Connecter l\'écran';
   if(O())renderQ();
-  if(!screenOn())closeSheet();
+  if(!$('sheet').hidden){if(screenOn()&&GUIDE){GUIDE=false;renderSheet();toast('Écran connecté !','good')}else if(!screenOn()&&!GUIDE){GUIDE=true;renderSheet()}}
 }
 function liveStHTML(){return screenOn()?'<span class="ldot on"></span>Écran connecté':'<span class="ldot"></span>Pas d\'écran connecté'}
 
 /* --- télécommande : panneau de l'écran --- */
+const ADDR='ludo2910.github.io/grand-defi/ecran';
+function guideHTML(){
+  return`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Relier l'écran de la salle</h2><button class="ghost" id="shClose">Fermer</button></div>
+  <p class="mut" style="margin:6px 0 16px">Ton téléphone devient la télécommande, l'ordinateur relié au vidéoprojecteur affiche le jeu aux élèves. Trois étapes, une seule fois par séance.</p>
+  <ol class="steps">
+    <li><b>Sur l'ordinateur</b>, ouvre Chrome ou Edge et tape cette adresse :<div class="addr"><code>${ADDR}</code><button id="shCopy">Copier</button></div></li>
+    <li><b>Sur l'ordinateur</b>, clique « Démarrer l'écran », puis tape ton code d'accès : le même que sur ce téléphone.</li>
+    <li><b>C'est tout !</b> Le bouton en bas passe au vert « Écran », et l'ordinateur affiche « Téléphone connecté ».</li>
+  </ol>
+  <div class="waitbox"><span class="pulse"></span>En attente de l'écran…</div>
+  <p class="small mut" style="margin-top:12px">Pas besoin d'être sur le même Wi-Fi : les deux appareils doivent juste avoir Internet. Si tu tapes l'adresse sur ce téléphone par erreur, rien de grave : appuie sur « Quitter le mode écran ».</p>`;
+}
 const PRESETS=['Silence, s\'il vous plaît','On reprend dans 2 minutes','Rangez vos affaires','Bravo à tous !'];
 const MODES=[['auto','Jeu'],['scores','Scores'],['classement','Classement'],['accueil','Accueil'],['pause','Pause']];
-function openSheet(){$('sheet').hidden=false;renderSheet();document.body.classList.add('sheeton')}
+let GUIDE=false;
+function openSheet(){GUIDE=!screenOn();$('sheet').hidden=false;renderSheet();document.body.classList.add('sheeton')}
 function closeSheet(){$('sheet').hidden=true;document.body.classList.remove('sheeton')}
 function renderSheet(){
   if($('sheet').hidden&&!arguments[0])return;
+  if(GUIDE){$('sheetIn').innerHTML=guideHTML();return}
   const m=SCR.mode||'auto';
   $('sheetIn').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Commandes de l'écran</h2><button class="ghost" id="shClose">Fermer</button></div>
   <p class="small mut" style="margin:4px 0 12px"><span class="livest">${liveStHTML()}</span></p>
@@ -863,6 +885,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='sheet'){closeSheet();return}
   const b=e.target.closest('#sheet button');if(!b)return;
   if(b.id==='shClose')closeSheet();
+  else if(b.id==='shCopy'){try{navigator.clipboard.writeText('https://'+ADDR);b.textContent='Copiée'}catch(e){}}
   else if(b.closest('#shMode')){const p={mode:b.dataset.m};if(b.dataset.m==='accueil')p.fin=null;setScr(p)}
   else if(b.id==='shMsgGo'){const v=$('shMsg').value.trim();if(v)setScr({mode:'msg',msg:v})}
   else if(b.id==='shMsgOff')setScr({mode:'auto'});
@@ -936,12 +959,12 @@ function projEffects(a,b){
 }
 
 /* --- écran : affichage --- */
-function pTop(g){return`<div class="ptop"><div class="plogo">Le Grand <span>Défi</span></div><div class="pinfo">${g?`${esc(g.classeNom)} <span class="tag2">${esc(lvls(g))}</span>${g.theme?` <span class="tag2">Thème : ${esc(g.theme)}</span>`:''}`:''}</div><div class="pclock" id="pClock">${hhmm()}</div></div>`}
+function pTop(g){return`<div class="ptop"><div class="plogo">Le Grand <span>Défi</span>${!TELES&&g?'<span class="lost"><span class="ldot"></span>Téléphone déconnecté</span>':''}</div><div class="pinfo">${g?`${esc(g.classeNom)} <span class="tag2">${esc(lvls(g))}</span>${g.theme?` <span class="tag2">Thème : ${esc(g.theme)}</span>`:''}`:''}</div><div class="pclock" id="pClock">${hhmm()}</div></div>`}
 function accueilHTML(){
   const SR=seasonRank(),top=SR.list.filter(r=>r.p>0).slice(0,5);
   return`<div class="pacc"><div class="ptitle">Le Grand <span>Défi</span></div><p class="psub">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p>
   ${top.length?`<div class="prank"><h3>Classement du ${esc(SR.S.label)}</h3><ol>${top.map((r,i)=>`<li><span class="rk">${i+1}</span><span class="nm">${esc(stu(r.id).nom)}</span><span class="pt">${r.p} pts</span></li>`).join('')}</ol></div>`:''}
-  <p class="pwait">${TELES?'La partie va bientôt commencer…':'En attente de la télécommande : ouvre Le Grand Défi sur ton téléphone.'}</p></div>`;
+  ${TELES?`<div class="linkok"><span class="ldot on"></span>Téléphone connecté : la partie va bientôt commencer…</div>`:`<div class="linkcard"><h3>Relier ton téléphone</h3><ol class="steps"><li>Sur ton téléphone, ouvre <b>ludo2910.github.io/grand-defi</b></li><li>Tape ton code d'accès (le même qu'ici)</li><li>Le bouton « Écran » devient vert : c'est relié !</li></ol><div class="waitbox"><span class="pulse"></span>En attente du téléphone…</div></div>`}</div>`;
 }
 function rankBig(){
   const SR=seasonRank(),L=SR.list.slice(0,10);
@@ -989,7 +1012,8 @@ function projHTML(){
 }
 function projBoot(){
   document.body.classList.add('ecran');
-  const s=document.createElement('div');s.id='pStart';s.innerHTML=`<div><div class="ptitle">Le Grand <span>Défi</span></div><p>Mode écran pour les élèves</p><button class="pri" style="font-size:22px;min-height:60px;padding:0 34px">Démarrer l'écran</button><p class="small">Plein écran, son et écran toujours allumé. Ensuite, tout se pilote depuis ton téléphone.</p></div>`;
+  const lf=$('lgForm');if(lf){lf.querySelector('p.mut').innerHTML='<b style="color:var(--ink)">Écran élèves.</b> Tape ton code d\'accès, le même que sur ton téléphone. Il n\'est demandé qu\'une fois sur cet ordinateur.';lf.querySelector('button.pri').textContent='Relier cet écran'}
+  const s=document.createElement('div');s.id='pStart';s.innerHTML=`<div><div class="ptitle">Le Grand <span>Défi</span></div><p>Écran élèves · piloté depuis ton téléphone</p><button class="pri" style="font-size:22px;min-height:60px;padding:0 34px">Démarrer l'écran</button><p class="small">Passe en plein écran, active le son et garde l'ordinateur allumé.</p></div>`;
   document.body.appendChild(s);
   s.addEventListener('click',()=>{try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}beep(660,0,.12);wake();s.remove()});
   setInterval(()=>{const c=$('pClock');if(c)c.textContent=hhmm();const p=$('pBig');if(p)p.textContent=hhmm()},5000);
@@ -1263,8 +1287,8 @@ function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';
   if(!window.supabase||!C.url||C.url==='A_REMPLIR'){setSync('local');showLogin(false);return}
   sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth'}});
   const {data:{session}}=await sb.auth.getSession();
-  if(session){uid=session.user.id;showLogin(false);loadRemote().then(()=>{flushPend();if(PROJ)startProj();else startLive()})}else showLogin(true);
-  sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT'){uid=null;showLogin(true)}else if(se&&se.user&&se.user.id!==uid){uid=se.user.id;showLogin(false);setTimeout(()=>loadRemote().then(()=>{flushPend();if(PROJ)startProj();else startLive()}),0)}});
+  if(session){uid=session.user.id;showLogin(false);loadRemote().then(()=>{flushPend();if(PROJ)startProj();else{startLive();liveChanged()}})}else showLogin(true);
+  sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT'){uid=null;showLogin(true)}else if(se&&se.user&&se.user.id!==uid){uid=se.user.id;showLogin(false);setTimeout(()=>loadRemote().then(()=>{flushPend();if(PROJ)startProj();else{startLive();liveChanged()}}),0)}});
   $('lgForm').addEventListener('submit',async e=>{
     e.preventDefault();const code=$('lgCode').value;if(code.length<6){showLogin(true,'Le code fait au moins 6 caractères.');return}
     $('lgMsg').textContent='Vérification…';
