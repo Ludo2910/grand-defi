@@ -270,6 +270,116 @@ body.ecran .turnbar{font-size:clamp(18px,1.8vw,28px)}
 .linkcard{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:2.4vh 2.4vw;text-align:left;width:min(760px,86vw)}.linkcard h3{margin:0 0 1.4vh;font-size:clamp(20px,2vw,32px)}.linkcard .steps{font-size:clamp(17px,1.6vw,26px)}.linkcard .waitbox{font-size:clamp(16px,1.4vw,22px)}
 .linkok{font-size:clamp(18px,1.8vw,28px);font-weight:600;color:var(--ok)}
 .lost{font-size:14px;font-weight:600;color:var(--bad);margin-left:16px;vertical-align:4px}
+/* ---------- page d'accueil : 3 modes ---------- */
+.home{position:fixed;inset:0;z-index:80;background:radial-gradient(900px 600px at 10% 0%,light-dark(#e6edff,#1a2450),transparent 60%),radial-gradient(900px 600px at 100% 100%,light-dark(#f3e8ff,#2a1748),transparent 60%),var(--bg);overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.home[hidden]{display:none}
+.homein{max-width:1060px;width:100%;text-align:center}
+.htitle{font-size:clamp(40px,7vw,84px);font-weight:800;letter-spacing:-.04em;line-height:1}.htitle span{color:var(--acc)}
+.hsub{font-size:clamp(17px,2vw,22px);color:var(--mut);margin:10px 0 28px}
+.hcards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:760px){.hcards{grid-template-columns:1fr}}
+.hcard{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:var(--surf);border:2px solid var(--line);border-radius:20px;padding:22px 20px 20px;min-height:0;height:auto;white-space:normal;transition:transform .15s,border-color .15s,box-shadow .15s}
+.hcard:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 14px 34px rgba(30,50,120,.15)}
+.hcard.cur{border-color:var(--acc)}
+.hcard svg{width:52px;height:52px;fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
+.hcard b{font-size:21px;color:var(--ink)}.hcard span{color:var(--mut);font-weight:500;font-size:15px;line-height:1.45}
+.hrec{position:absolute;top:14px;right:14px;font-style:normal;font-size:12px;font-weight:700;background:var(--soft);color:var(--acc);padding:3px 10px;border-radius:20px}
+.hrec[hidden]{display:none}
+.hnote{color:var(--mut);font-size:14px;margin-top:22px}
+
+/* ---------- régie : fenêtre de question claire ---------- */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ov.regie .q{font-size:clamp(21px,2.8vw,30px)}
+.fiche{display:grid;gap:10px}
+.fiche>div{border-radius:14px;padding:12px 16px;line-height:1.45}
+.flab{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;opacity:.85}
+.frep{background:light-dark(#e3f6ec,#123326);border:2px solid var(--ok)}.frep .flab{color:var(--ok)}.frep b{font-size:clamp(20px,2.6vw,26px);line-height:1.3}
+.find{background:light-dark(#fff6d8,#3a2f12);border:1px solid light-dark(#f2c94c,#8a6d1f)}.find .flab{color:light-dark(#9a6b00,#f2c94c)}.find.given{opacity:.7}
+.fexp{background:var(--card);border:1px solid var(--line)}.fexp .flab{color:var(--mut)}
+.scrbox{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.scrbox .lab{margin:0 0 8px}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.step{display:flex;align-items:center;gap:10px;text-align:left;min-height:60px;height:auto;padding:8px 12px;border-radius:12px;background:var(--surf);border:2px solid var(--acc);white-space:normal}
+.step i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on);font-style:normal;font-weight:800}
+.step span{display:flex;flex-direction:column;line-height:1.2}.step small{color:var(--mut);font-weight:500;font-size:12px}
+.step.done{border-color:transparent;background:light-dark(#e3f6ec,#123326);opacity:1}.step.done i{background:var(--ok)}
+.scrbox #visOff{margin-top:8px;min-height:34px;font-size:13px}
+.whobox{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.whobox summary{cursor:pointer;font-size:14px}
+.whobox[open] summary{margin-bottom:10px}#whoZone{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qbtns:empty{display:none}
+
+/* ---------- scène (écran élèves et ordinateur seul) : style jeu télé ---------- */
+body.ecran{color-scheme:dark;--bg:#0a0e2a;--surf:rgba(255,255,255,.07);--ink:#f5f7ff;--mut:#a8b2e2;--line:rgba(255,255,255,.14);--card:rgba(255,255,255,.06);--acc:#ffd23f;--on:#1a1300;--soft:rgba(255,210,63,.16);--ok:#3ddc84;--bad:#ff5d6c;
+  background:radial-gradient(1100px 700px at 12% 8%,#26348a 0%,transparent 62%),radial-gradient(1000px 700px at 92% 95%,#5a2390 0%,transparent 60%),#0a0e2a;background-attachment:fixed;color:var(--ink)}
+body.ecran::before{content:'';position:fixed;inset:-20%;z-index:-1;background:radial-gradient(600px 400px at 70% 20%,rgba(80,200,255,.18),transparent 60%),radial-gradient(500px 400px at 20% 80%,rgba(255,90,160,.14),transparent 60%);animation:drift 18s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translate(4%,-3%) rotate(6deg)}}
+body.ecran .app,body.ecran .mainw{background:transparent}
+body.ecran .plogo{font-weight:800}
+body.ecran .board{gap:1vw}body.ecran .col{gap:1vw}
+body.ecran .cat{height:9vh;min-height:0;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(180deg,var(--mc),color-mix(in srgb,var(--mc) 70%,#000));color:#0a0e2a;border-radius:14px;padding:6px 4px;font-weight:800;font-size:clamp(12px,1.05vw,17px);box-shadow:0 4px 0 color-mix(in srgb,var(--mc) 50%,#000)}
+body.ecran .cat i{font-style:normal;font-size:clamp(20px,2.2vw,34px);line-height:1}
+.cat i{display:none}body.ecran .cat i{display:block}
+body.ecran .cell,body.ecran .cell.t1,body.ecran .cell.t2,body.ecran .cell.t3,body.ecran .cell.t4,body.ecran .cell.t5{color:#ffd23f;font-weight:900;border:1px solid rgba(255,255,255,.2);border-radius:14px;text-shadow:0 3px 0 rgba(0,0,0,.35);box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.25);transition:transform .15s,filter .15s}
+body.ecran .cell.t1{background:linear-gradient(180deg,#3f7dff,#2350d0)}
+body.ecran .cell.t2{background:linear-gradient(180deg,#4a66f2,#2b3fc4)}
+body.ecran .cell.t3{background:linear-gradient(180deg,#5b52e8,#3a2fb8)}
+body.ecran .cell.t4{background:linear-gradient(180deg,#7844dc,#5126a8)}
+body.ecran .cell.t5{background:linear-gradient(180deg,#a334c9,#6e1a94)}
+body.ecran .cell:hover:not(:disabled){transform:translateY(-3px) scale(1.02);filter:brightness(1.12)}
+body.ecran .cell.done{background:rgba(255,255,255,.04)!important;color:var(--mut);text-shadow:none;box-shadow:none;border-color:rgba(255,255,255,.07);font-weight:600}
+body.ecran .cell.cur{outline:4px solid #ffd23f;box-shadow:0 0 40px rgba(255,210,63,.6);animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 70px rgba(255,210,63,.9)}}
+body.ecran .turnbar{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px}
+body.ecran .rep{color:#ffd23f}
+body.ecran .team{background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 70%,#0a0e2a),color-mix(in srgb,var(--tc) 25%,#0a0e2a));border:2px solid rgba(255,255,255,.12);border-radius:16px;padding:1.4vh 1.2vw;position:relative}
+body.ecran .team b{color:#fff;font-size:clamp(16px,1.4vw,24px)}body.ecran .team .dot{display:none}
+body.ecran .team .big{font-size:clamp(34px,3.6vw,62px);font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+body.ecran .team.turn{border-color:#ffd23f;box-shadow:0 0 34px rgba(255,210,63,.5)}
+body.ecran .team.turn::after{content:'À vous !';position:absolute;top:-11px;left:12px;background:#ffd23f;color:#1a1300;font-size:12px;font-weight:800;padding:2px 10px;border-radius:20px}
+body.ecran .solo span{background:rgba(255,255,255,.07);border-color:var(--line);font-size:clamp(16px,1.4vw,24px);padding:.8vh 1vw}body.ecran .solo span b{color:#ffd23f}
+.bump{display:inline-block;animation:bump .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.45);color:#ffd23f}100%{transform:scale(1)}}
+/* question sur la scène */
+body.ecran .pq,body.ecran .ov{background:rgba(5,7,22,.82);backdrop-filter:blur(6px)}
+body.ecran .pq .ovin,body.ecran .ov .ovin{max-width:1320px;background:linear-gradient(180deg,#1b2470,#11164a);color:#fff;border:2px solid rgba(255,255,255,.14);border-top:12px solid var(--mc,#ffd23f);border-radius:24px;box-shadow:0 30px 90px rgba(0,0,0,.55);animation:qin .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes qin{from{transform:translateY(30px) scale(.96)}}
+body.ecran .tag{background:var(--mc,#ffd23f);color:#0a0e2a;font-weight:800;font-size:clamp(14px,1.3vw,20px)}
+body.ecran .pts{background:#ffd23f;color:#1a1300;font-weight:900;font-size:clamp(16px,1.6vw,26px);padding:6px 18px}
+body.ecran .q{font-size:clamp(30px,3.8vw,62px);font-weight:800;line-height:1.18;letter-spacing:-.01em}
+.qrow{display:flex;gap:2.4vw;align-items:center}.qrow .q{flex:1;margin:0}
+.ringw{position:relative;flex:none;width:clamp(110px,11vw,180px);aspect-ratio:1}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:10}.rbg{stroke:rgba(255,255,255,.12)}
+.rfg{stroke:#ffd23f;stroke-linecap:round;stroke-dasharray:326.7;transition:stroke-dashoffset .25s linear,stroke .3s}.rfg.low{stroke:#ff5d6c}
+.ringw .clock{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(30px,3.6vw,60px)!important;font-weight:900;color:#fff}
+.ringw .clock.over{font-size:clamp(20px,2vw,32px)!important;color:#ff5d6c}
+body.ecran .hint.on{background:rgba(255,210,63,.13);border:2px solid #ffd23f;color:#ffe8a3;font-size:clamp(20px,2.2vw,34px);font-weight:600;animation:qin .4s ease}
+body.ecran .ans.on{background:rgba(61,220,132,.14);border:3px solid #3ddc84;color:#fff;font-size:clamp(26px,3vw,48px);font-weight:800;animation:flip .6s ease}
+body.ecran .ans small{display:block;font-size:clamp(17px,1.6vw,26px);font-weight:500;color:#d9f7e6;margin-top:8px}
+@keyframes flip{from{transform:perspective(800px) rotateX(70deg);opacity:0}}
+body.ecran .pwho{color:#fff}body.ecran .pwho b{color:#ffd23f}
+.aico{font-size:clamp(70px,9vw,150px);line-height:1;margin-top:2vh;animation:pop .6s ease}
+body.ecran .acat{color:var(--mc,#fff);margin-top:1vh}body.ecran .apts{color:#ffd23f;text-shadow:0 6px 0 rgba(0,0,0,.3)}
+.picons{display:flex;gap:1.2vw;justify-content:center;font-size:clamp(28px,3.2vw,52px)}.picons span{animation:float 3s ease-in-out infinite alternate}.picons span:nth-child(2n){animation-delay:-1.5s}
+@keyframes float{to{transform:translateY(-10px)}}
+body.ecran .ptitle{background:linear-gradient(90deg,#fff 0%,#fff 45%,#ffd23f 50%,#fff 55%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+body.ecran .ptitle span{color:transparent}
+@keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
+/* ordinateur seul : barre d'animateur et fenêtre de question */
+.sbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:1.4vh;padding-top:1vh}
+.sbar button{min-height:38px;font-size:14px;background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.16)}
+.sbar .blu,.sbar .pri{background:#ffd23f;color:#1a1300;border-color:#ffd23f}
+body.ecran.solomode .ov .ovin{gap:2vh}
+body.ecran.solomode .ov .timer .clock{font-size:clamp(36px,4vw,64px);font-weight:900}
+body.ecran.solomode .ov .bar{height:14px}body.ecran.solomode .ov .bar i{background:#ffd23f}
+body.ecran.solomode .ov button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
+body.ecran.solomode .ov .qbtns button,body.ecran.solomode .ov #tStart{min-height:52px;font-size:clamp(15px,1.3vw,19px);padding:0 22px}
+body.ecran.solomode .ov button.pri,body.ecran.solomode .ov .yel{background:#ffd23f;color:#1a1300;border-color:#ffd23f}
+body.ecran.solomode .ov .award button{font-size:clamp(16px,1.5vw,22px);min-height:56px}
+body.ecran.solomode .ov select{background:#1b2470;color:#fff}
+body.ecran.solomode .whobox{border-color:rgba(255,255,255,.15)}
+body.ecran .pfinal{flex:1;overflow:auto}
+body.ecran .lab{color:var(--mut)}
 @media print{.side,.mtop,.noprint,.toast{display:none!important}.app{display:block}.mainw{padding:0}body{background:#fff;color:#000}.card{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -285,7 +395,7 @@ body.ecran .turnbar{font-size:clamp(18px,1.8vw,28px)}
       <button data-v="questions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Questions</span></button>
     </nav>
     <span class="sync" id="sync">Chargement de la sauvegarde…</span>
-    <div class="acct"><button class="ghost" id="projB">Ouvrir l'écran élèves</button><button class="ghost" id="cdOpen">Changer le code</button><button class="ghost" id="lgOut">Se déconnecter</button></div>
+    <div class="acct"><button class="ghost" id="modeB">Changer de mode</button><button class="ghost" id="cdOpen">Changer le code</button><button class="ghost" id="lgOut">Se déconnecter</button></div>
   </aside>
   <div class="mainw">
     <div class="mtop"><b>Le Grand <span>Défi</span></b><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="sync" id="sync2"></span><button class="ghost" id="mMenu" style="min-height:36px;padding:0 10px;font-size:13px">Compte</button></span></div>
@@ -307,21 +417,32 @@ body.ecran .turnbar{font-size:clamp(18px,1.8vw,28px)}
 <div class="sheet" id="sheet" hidden><div class="sheetin" id="sheetIn"></div></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="qText">
   <div class="ovin">
-    <div class="row" style="justify-content:space-between"><span class="tag" id="qCat"></span><span class="pts" id="qPts"></span></div>
-    <div id="scrZone"></div>
+    <div class="qhead"><span class="tag" id="qCat"></span><span class="pts" id="qPts"></span></div>
     <div id="spZone"></div>
-    <div class="row" id="whoZone"></div>
+    <div id="scrZone"></div>
     <div id="qImg"></div>
     <h2 class="q" id="qText"></h2>
+    <div id="ficheZone"></div>
     <div class="row timer" style="gap:12px"><span class="clock" id="clock">30</span><div class="bar"><i id="barFill"></i></div><button class="yel" id="tStart">Lancer le chrono</button></div>
     <div id="hintZone"></div>
     <div id="ansZone"></div>
-    <div class="row"><button class="ghost" id="hintB">Voir l'indice (points divisés par 2)</button><button class="ghost" id="peekB">Voir la réponse (pour moi)</button><button class="pri" id="show">Montrer la réponse à tous</button></div>
-    <div id="flagZone"></div>
+    <div class="row qbtns"><button class="ghost" id="hintB">Donner l'indice</button><button class="ghost" id="peekB" hidden>Voir la réponse</button><button class="pri" id="show">Révéler la réponse</button></div>
     <div id="awardZone"></div>
-    <div><button class="ghost" id="closeQ">Fermer sans attribuer (la case reste disponible)</button></div>
+    <details class="whobox" id="whoBox"><summary id="whoSum">Élève interrogé</summary><div id="whoZone"></div></details>
+    <div class="qfoot"><div id="flagZone"></div><button class="ghost" id="closeQ">Fermer sans attribuer</button></div>
   </div>
 </div>
+
+<div class="home" id="home" hidden><div class="homein">
+  <div class="htitle">Le Grand <span>Défi</span></div>
+  <p class="hsub">Comment veux-tu jouer aujourd'hui ?</p>
+  <div class="hcards">
+    <button class="hcard" data-mode="regie"><svg viewBox="0 0 48 48"><rect x="14" y="4" width="20" height="40" rx="4"/><line x1="21" y1="38" x2="27" y2="38"/></svg><b>Téléphone régie</b><span>Je pilote depuis mon téléphone. Je vois les réponses, les indices et le raisonnement. Les élèves regardent l'écran.</span><em class="hrec" data-for="tel">Conseillé sur téléphone</em></button>
+    <button class="hcard" data-mode="ecran"><svg viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="27" rx="3"/><line x1="18" y1="41" x2="30" y2="41"/><line x1="24" y1="34" x2="24" y2="41"/></svg><b>Écran élèves</b><span>Cet ordinateur est branché au vidéoprojecteur. Il affiche le jeu, et je le pilote avec mon téléphone.</span></button>
+    <button class="hcard" data-mode="solo"><svg viewBox="0 0 48 48"><rect x="8" y="9" width="32" height="22" rx="3"/><path d="M3 37h42l-3 4H6z"/></svg><b>Tout sur un ordinateur</b><span>Un seul ordinateur projeté : j'anime et je clique moi-même. Les réponses restent cachées jusqu'à ce que je les révèle.</span><em class="hrec" data-for="pc">Conseillé sans téléphone</em></button>
+  </div>
+  <p class="hnote">Ce choix est gardé sur cet appareil. Tu peux le changer à tout moment avec « Changer de mode ».</p>
+</div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -374,7 +495,7 @@ function saveStore(){lsSet('store',ST);rWrite(base+'/store',ST)}
 function saveGames(){lsSet('games',GAMES)}
 function saveGame(g){saveGames();rWrite(base+'/store/games/'+g.id,g)}
 function delGame(id){GAMES=GAMES.filter(g=>g.id!==id);saveGames();rWrite(base+'/store/games/'+id,null)}
-function saveCur(){lsSet('cur',CUR);if(PROJ)return;rWrite(base+'/current',liveState());pushLive()}
+function saveCur(){lsSet('cur',CUR);if(PROJ)return;if(SOLO()){try{projEffects(SNAP,CUR)}catch(e){}SNAP=CUR?JSON.parse(JSON.stringify(CUR)):null}rWrite(base+'/current',liveState());pushLive()}
 function setSync(s){
   const m={off:'Hors ligne : les points sont gardés et seront envoyés au retour du réseau',ok:'Tout est enregistré en ligne automatiquement',local:'Sauvegarde sur cet appareil uniquement',slow:'La sauvegarde en ligne ne répond pas encore : les données restent sur cet appareil',err:'Dernière sauvegarde en ligne échouée : les données restent sur cet appareil',full:'Espace de sauvegarde plein : supprime de vieilles parties dans l\'historique'};
   $('sync').textContent=m[s]||'';$('sync2').textContent=s==='ok'?'Enregistré':s==='local'?'Sur cet appareil':s==='slow'||s==='err'||s==='off'?'Hors ligne':'';
@@ -450,8 +571,10 @@ let V='jouer';
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V=b.dataset.v;render()});
 function render(){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='resultat'&&b.dataset.v==='jouer')||(V==='bilan'&&b.dataset.v==='eleves')));
-  const m=$('main');
+  const m=$('main'),stage=PROJ||(SOLO()&&((CUR&&V==='jouer')||(V==='resultat'&&LAST)));
+  document.body.classList.toggle('ecran',!!stage);document.body.classList.toggle('solomode',SOLO());
   if(PROJ){m.innerHTML=projHTML();return}
+  if(stage){m.innerHTML=soloHTML();if(CUR&&CUR.open&&!$('ov').classList.contains('on'))renderQ();return}
   if(V==='jouer')m.innerHTML=CUR?gameHTML():setupHTML();
   else if(V==='resultat')m.innerHTML=resultHTML();
   else if(V==='eleves')m.innerHTML=elevesHTML();
@@ -567,9 +690,9 @@ function bindSetup(e){
 
 /* ---------- sons et effets ---------- */
 let AC=null;
-const sonOn=()=>PROJ?SCR.son!==false:(SCREENS>0?false:lsGet('son')!==false);
+const sonOn=()=>PROJ?SCR.son!==false:(screenOn()?false:lsGet('son')!==false);
 function beep(f,t,d,type,vol){if(!sonOn())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),gn=AC.createGain(),s=AC.currentTime+t,v=vol||.08;o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(v,s);gn.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(gn);gn.connect(AC.destination);o.start(s);o.stop(s+d+.03)}catch(e){}}
-const SND={
+const SND=window.SNDX={
   tick:()=>beep(880,0,.07,'square',.035),
   good:()=>{beep(523,0,.15);beep(659,.12,.15);beep(784,.24,.32)},
   bad:()=>{beep(220,0,.18,'sawtooth',.045);beep(165,.16,.3,'sawtooth',.045)},
@@ -580,7 +703,7 @@ const SND={
   applause:()=>{for(let i=0;i<140;i++)noise(Math.random()*2.6,.03+Math.random()*.05,.04+Math.random()*.09,1200+Math.random()*2000)}
 };
 function noise(t,d,vol,f){if(!sonOn())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const n=Math.max(1,Math.floor(AC.sampleRate*d)),buf=AC.createBuffer(1,n,AC.sampleRate),a=buf.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const src=AC.createBufferSource(),fl=AC.createBiquadFilter(),gn=AC.createGain(),s=AC.currentTime+t;src.buffer=buf;fl.type='bandpass';fl.frequency.value=f||1500;gn.gain.setValueAtTime(vol,s);gn.gain.exponentialRampToValueAtTime(.0001,s+d);src.connect(fl);fl.connect(gn);gn.connect(AC.destination);src.start(s)}catch(e){}}
-function toast(txt,kind){const t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=txt;document.body.appendChild(t);setTimeout(()=>t.remove(),1900)}
+function toast(txt,kind){if(SOLO()&&(kind==='good'||kind==='bad'))return;const t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=txt;document.body.appendChild(t);setTimeout(()=>t.remove(),1900)}
 
 /* ---------- cases spéciales ---------- */
 const SPEC={
@@ -593,15 +716,17 @@ function comps(g){const sc=scores(g);return g.equipes?g.equipes.map((t,i)=>({key
 function tLeft(o){if(!o||!o.dur)return 0;const r=PROJ&&o._run?o._run:o.run;return r?Math.max(0,o.left-(Date.now()-r)/1000):o.left}
 
 /* ---------- partie en cours (télécommande) ---------- */
+let PREVSC={};
 function scoreSide(g){
   const sc=scores(g);
-  if(g.equipes)return`<div class="scores">${g.equipes.map((t,i)=>`<div class="team ${i===g.turn&&!g.final?'turn':''}" data-sc="t${i}"><b><span class="dot" style="background:${TCOL[i]}"></span>${esc(t.nom)}</b><span class="big">${sc.T[i]}</span></div>`).join('')}</div>`;
+  const bump=(k,v)=>{const ch=PREVSC[k]!==undefined&&PREVSC[k]!==v;PREVSC[k]=v;return ch?' bump':''};
+  if(g.equipes)return`<div class="scores">${g.equipes.map((t,i)=>`<div class="team ${i===g.turn&&!g.final?'turn':''}" data-sc="t${i}" style="--tc:${TCOL[i]}"><b><span class="dot" style="background:${TCOL[i]}"></span>${esc(t.nom)}</b><span class="big${bump(g.id+'t'+i,sc.T[i])}">${sc.T[i]}</span></div>`).join('')}</div>`;
   const ord=g.joueurs.slice().sort((a,b)=>(sc.P[b.id]||0)-(sc.P[a.id]||0));const top=sc.P[ord[0].id]||0;
   return`<div class="solo">${ord.map(j=>`<span class="${top>0&&(sc.P[j.id]||0)===top?'top1':''}">${esc(j.nom)}<b>${sc.P[j.id]||0}</b></span>`).join('')}</div>`;
 }
 function boardHTML(g,clickable){
   const T=tiersOf(g);
-  return`<div class="board" style="--n:${g.mats.length};--r:${T.length}">${g.mats.map((m,mi)=>`<div class="col"><div class="cat">${esc(m)}</div>${T.map(ti=>{const k=mi+'-'+ti,c=g.cells[k];if(!c)return'<div></div>';return`<button class="cell t${ti+1}${c.done?' done':''}${g.open&&g.open.k===k?' cur':''}" data-k="${k}" ${c.done||!clickable?'disabled':''} aria-label="${esc(m)}, ${VALS[ti]} points">${c.done?esc(c.done):VALS[ti]}</button>`}).join('')}</div>`).join('')}</div>`;
+  return`<div class="board" style="--n:${g.mats.length};--r:${T.length}">${g.mats.map((m,mi)=>`<div class="col"><div class="cat" style="--mc:${MCOL[m]||'#ffd23f'}"><i>${MICO[m]||''}</i><span>${esc(m)}</span></div>${T.map(ti=>{const k=mi+'-'+ti,c=g.cells[k];if(!c)return'<div></div>';return`<button class="cell t${ti+1}${c.done?' done':''}${g.open&&g.open.k===k?' cur':''}" data-k="${k}" ${c.done||!clickable?'disabled':''} aria-label="${esc(m)}, ${VALS[ti]} points">${c.done?esc(c.done):VALS[ti]}</button>`}).join('')}</div>`).join('')}</div>`;
 }
 function gameHTML(){
   const g=CUR,total=Object.keys(g.cells).length,done=Object.values(g.cells).filter(c=>c.done).length;
@@ -626,6 +751,7 @@ function drawStudent(){
   const min=Math.min(...ids.map(id=>g.draws[id]||0));ids=ids.filter(id=>(g.draws[id]||0)===min);
   const id=ids[Math.floor(Math.random()*ids.length)];g.draws[id]=(g.draws[id]||0)+1;g.rep=id;
   if(screenOn()){const all=g.equipes?g.equipes[g.turn].membres:g.joueurs.map(j=>j.id);SCR.fx={id:rid(),type:'draw',at:Date.now(),names:all.map(x=>nameOf(g,x)),pick:nameOf(g,id),team:g.equipes?g.equipes[g.turn].nom:''};lsSet('scr',SCR)}
+  else if(SOLO()){const all=g.equipes?g.equipes[g.turn].membres:g.joueurs.map(j=>j.id);setTimeout(()=>runFx({type:'draw',names:all.map(x=>nameOf(g,x)),pick:nameOf(g,id),team:g.equipes?g.equipes[g.turn].nom:''}),50)}
   saveCur();render();
 }
 const basePts=()=>{const o=O(),v=VALS[CUR.cells[o.k].d-1];return o.hint?v/2:v};
@@ -647,18 +773,32 @@ function qBody(c,o,priv){
 }
 function renderQ(){
   const g=CUR,o=O();if(!o){$('ov').classList.remove('on');document.body.style.overflow='';return}
-  const c=g.cells[o.k],b=qBody(c,o,o.peek);
-  $('qCat').textContent=c.m+' · difficulté '+c.d+'/5';
+  const c=g.cells[o.k],solo=SOLO(),b=qBody(c,o,false);
+  $('ov').querySelector('.ovin').style.setProperty('--mc',MCOL[c.m]||'#ffd23f');
+  $('ov').classList.toggle('regie',!solo);
+  $('qCat').textContent=(solo?(MICO[c.m]||'')+' ':'')+c.m+' · difficulté '+c.d+'/5';
   $('qPts').textContent=winPts()+' points'+(o.hint?' (indice)':'')+(o.sp==='double'?' (doublés)':'');
   const people=g.equipes?g.equipes.map(t=>t.membres.length?`<optgroup label="${esc(t.nom)}">${t.membres.map(id=>`<option value="${esc(id)}" ${id===o.who?'selected':''}>${esc(nameOf(g,id))} (${esc(nivOf(g,id))})</option>`).join('')}</optgroup>`:'').join(''):g.joueurs.map(j=>`<option value="${esc(j.id)}" ${j.id===o.who?'selected':''}>${esc(j.nom)} (${esc(nivOf(g,j.id))})</option>`).join('');
   $('whoZone').innerHTML=(people?`<label for="whoSel" class="lab" style="margin:0">Élève interrogé :</label><select id="whoSel" style="width:auto"><option value="">— personne en particulier —</option>${people}</select>`:'')+
     `<div class="seg" id="lvlSeg"><span class="lab" style="margin:0 4px 0 6px;align-self:center">Programme :</span>${NIVS.map(n=>`<button data-n="${n}" class="${n===c.n?'on':''}">${n}</button>`).join('')}<button data-other="1">Autre question</button></div>`;
-  $('scrZone').innerHTML=screenOn()?(o.vis===false?`<div class="scrq"><button class="pri big" id="visGo">Afficher la question sur l'écran</button><span class="small mut">Les élèves voient pour l'instant la matière et les points. Tu peux lire la question et changer d'élève avant.</span></div>`:`<div class="scrq on"><span class="small"><span class="ldot on"></span>Question visible sur l'écran</span><button class="ghost" id="visOff">Cacher de l'écran</button></div>`):'';
+  const who=o.who?`${nameOf(g,o.who)} (${nivOf(g,o.who)})`:'';
+  $('whoSum').innerHTML=who?`Répond : <b>${esc(who)}</b> · <span class="mut">changer d'élève ou de question</span>`:`<span class="mut">Choisir l'élève interrogé, le programme ou une autre question</span>`;
+  if(screenOn()){
+    const st=(on,id,n,lab,sub)=>`<button class="step ${on?'done':''}" id="${id}" ${on?'disabled':''}><i>${on?'✓':n}</i><span><b>${lab}</b><small>${on?'visible sur l\'écran':sub}</small></span></button>`;
+    $('scrZone').innerHTML=`<div class="scrbox"><p class="lab"><span class="ldot on"></span>Ce que voient les élèves</p><div class="steps3">${st(o.vis!==false,'visGo',1,'Question','touche pour l\'afficher')}${c.h?st(o.hint,'stHint',2,'Indice','points ÷ 2'):''}${st(o.rev,'stRev',c.h?3:2,'Réponse','touche pour la montrer')}</div>${o.vis!==false&&!o.rev?'<button class="ghost small" id="visOff">Recacher la question</button>':''}</div>`;
+  }else $('scrZone').innerHTML='';
   $('spZone').innerHTML=b.sp;$('qImg').innerHTML=b.img;$('qText').textContent=c.q;$('hintZone').innerHTML=b.hint;
-  $('ansZone').innerHTML=b.ans;
-  $('hintB').style.display=c.h&&!o.hint?'':'none';
-  $('peekB').style.display=o.rev?'none':'';$('peekB').textContent=o.peek?'Cacher la réponse':'Voir la réponse (pour moi)';
-  $('show').style.display=o.rev?'none':'';
+  if(solo){
+    $('ficheZone').innerHTML='';$('ansZone').innerHTML=b.ans;
+    $('hintB').textContent='Donner un indice (points ÷ 2)';$('show').textContent='Révéler la réponse';
+    $('hintB').style.display=c.h&&!o.hint?'':'none';$('show').style.display=o.rev?'none':'';
+  }else{
+    $('hintZone').innerHTML='';$('ansZone').innerHTML='';
+    $('ficheZone').innerHTML=`<div class="fiche"><div class="frep"><span class="flab">Réponse</span><b>${esc(c.a)}</b></div>${c.h?`<div class="find ${o.hint?'given':''}"><span class="flab">Indice${o.hint?' · donné':''}</span>${esc(c.h)}</div>`:''}${c.x?`<div class="fexp"><span class="flab">Raisonnement à expliquer</span>${esc(c.x)}</div>`:''}</div>`;
+    $('hintB').textContent=o.hint?'':'Indice donné à l\'élève (points ÷ 2)';
+    $('hintB').style.display=!screenOn()&&c.h&&!o.hint?'':'none';$('show').style.display='none';
+  }
+  $('peekB').hidden=true;
   $('flagZone').innerHTML=ST.flags&&ST.flags[c.qid]?`<span class="small mut">Question signalée : ${esc(ST.flags[c.qid].r)}</span>`:`<details class="flag"><summary class="small">Signaler cette question</summary><div class="row" style="margin-top:6px">${['Trop facile','Trop difficile','Réponse fausse','Mal formulée'].map(r=>`<button class="ghost fl" data-r="${r}">${r}</button>`).join('')}</div></details>`;
   const bp=basePts(),wp=winPts();
   const cs=comps(g);let h='<p class="lab">Qui a bien répondu ?</p>';
@@ -682,9 +822,9 @@ function renderQ(){
 function drawClock(){
   const o=O();if(!o||!o.dur)return;const l=tLeft(o),s=Math.ceil(l);
   const ck=$('clock'),bf=$('barFill');if(!ck)return;
-  ck.textContent=PROJ&&s<=0&&o.run?'Temps écoulé !':s;ck.classList.toggle('low',s<=10);ck.classList.toggle('over',PROJ&&s<=0&&!!o.run);bf.style.width=(l/o.dur*100)+'%';
+  ck.textContent=(PROJ||SOLO())&&s<=0&&o.run?'Fini !':s;const rf=$('ringFill');if(rf){rf.style.strokeDashoffset=(326.7*(1-l/o.dur)).toFixed(1);rf.classList.toggle('low',s<=10)}ck.classList.toggle('low',s<=10);ck.classList.toggle('over',PROJ&&s<=0&&!!o.run);bf.style.width=(l/o.dur*100)+'%';
   if(o.run&&s!==drawClock.last){if(s<=5&&s>0)SND.tick();if(s===0){SND.bad()}drawClock.last=s}
-  if(o.run&&l<=0&&!PROJ){o.left=0;o.run=null;saveCur();$('tStart').textContent='Relancer'}
+  if(o.run&&l<=0&&!PROJ){o.left=0;o.run=null;saveCur();$('tStart').textContent='Relancer';if(SOLO())ck.textContent='Fini !'}
 }
 setInterval(()=>{if(O()&&(PROJ||$('ov').classList.contains('on')))drawClock()},250);
 function openQ(k){
@@ -717,7 +857,9 @@ $('hintB').addEventListener('click',()=>{const o=O();if(!o)return;o.hint=true;sa
 $('peekB').addEventListener('click',()=>{const o=O();if(!o)return;o.peek=!o.peek;renderQ()});
 $('show').addEventListener('click',()=>{const o=O();if(!o)return;o.rev=true;o.vis=true;if(o.run){o.left=tLeft(o);o.run=null}saveCur();renderQ()});
 $('closeQ').addEventListener('click',closeQ);
-$('scrZone').addEventListener('click',e=>{const o=O();if(!o)return;if(e.target.id==='visGo'){o.vis=true;saveCur();renderQ()}else if(e.target.id==='visOff'){o.vis=false;saveCur();renderQ()}});
+$('scrZone').addEventListener('click',e=>{const o=O();if(!o)return;const b=e.target.closest('button');if(!b)return;
+  if(b.id==='visGo')o.vis=true;else if(b.id==='visOff')o.vis=false;else if(b.id==='stHint'){o.hint=true;o.vis=true}else if(b.id==='stRev'){o.rev=true;o.vis=true;if(o.run){o.left=tLeft(o);o.run=null}}else return;
+  saveCur();renderQ()});
 $('flagZone').addEventListener('click',e=>{
   const b=e.target.closest('.fl');if(!b||!O())return;const c=CUR.cells[O().k];
   ST.flags=ST.flags||{};ST.flags[c.qid]={r:b.dataset.r,q:c.q,a:c.a,n:c.n,m:c.m,d:c.d,date:Date.now(),gen:String(c.qid).startsWith('gm|')};saveStore();renderQ();toast('Question signalée');
@@ -816,10 +958,29 @@ function resultHTML(){
   ${PROJ?'':`<div class="row" style="justify-content:center;margin-top:18px"><button class="pri" id="rNew">Nouvelle partie</button><button id="rHist">Voir l'historique</button></div>`}</div>`;
 }
 
+/* ---------- modes : régie / écran / un seul ordinateur ---------- */
+let MODE=null,SNAP=null;
+const SOLO=()=>!PROJ&&MODE==='solo';
+const MCOL={'Maths':'#4f8cff','Français':'#ff6b8b','Histoire-Géo-EMC':'#f5a524','SVT':'#34c77b','Physique-Chimie':'#a46bff','Technologie':'#22c3d6','Anglais':'#ff7a45','Culture générale':'#ffd23f'};
+const MICO={'Maths':'📐','Français':'📚','Histoire-Géo-EMC':'🌍','SVT':'🌱','Physique-Chimie':'⚗️','Technologie':'⚙️','Anglais':'💬','Culture générale':'💡'};
+function showHome(){const h=$('home');const narrow=innerWidth<700;h.querySelectorAll('.hrec').forEach(e=>{e.hidden=(e.dataset.for==='tel')!==narrow});h.querySelectorAll('.hcard').forEach(c=>c.classList.toggle('cur',c.dataset.mode===MODE));h.hidden=false}
+function chooseMode(m){
+  lsSet('mode2',m);
+  if(m==='ecran'){location.href=location.pathname+'?ecran';return}
+  MODE=m;$('home').hidden=true;V='jouer';render();liveChanged();
+}
+function goHome(){if(PROJ){lsSet('mode2',null);location.href=location.pathname}else{if(O())closeQ();closeSheet();showHome()}}
+$('home').addEventListener('click',e=>{const c=e.target.closest('.hcard');if(c)chooseMode(c.dataset.mode)});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='goHome'||b.id==='modeB'||b.id==='mMode'||b.id==='pHome'){if(b.id==='mMode')$('cdBox').hidden=true;goHome()}
+  else if(b.id==='sFull'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(err){}}
+});
+
 /* ---------- écran de projection + télécommande ---------- */
 let PROJ=false,LIVE=null,SCREENS=0,TELES=0,lastLive='',lastFx='',SCR=lsGet('scr')||{mode:'auto'};
 const rid=()=>Math.random().toString(36).slice(2,10);
-const screenOn=()=>!PROJ&&SCREENS>0;
+const screenOn=()=>!PROJ&&MODE==='regie'&&SCREENS>0;
 const hhmm=()=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 function liveState(){return{live:2,g:CUR,scr:SCR,sent:Date.now()}}
 function pushLive(){if(LIVE&&!PROJ&&LIVE.state==='joined')try{LIVE.send({type:'broadcast',event:'state',payload:liveState()})}catch(e){}}
@@ -842,7 +1003,7 @@ function startLive(){
 }
 function liveChanged(){
   document.querySelectorAll('.livest').forEach(el=>{el.innerHTML=liveStHTML()});
-  const f=$('scrFab');f.hidden=PROJ||!uid;f.classList.toggle('on',screenOn());f.innerHTML=screenOn()?'<span class="ldot on"></span>Écran':'<span class="ldot"></span>Connecter l\'écran';
+  const f=$('scrFab');f.hidden=PROJ||!uid||MODE!=='regie';f.classList.toggle('on',screenOn());f.innerHTML=screenOn()?'<span class="ldot on"></span>Écran':'<span class="ldot"></span>Connecter l\'écran';
   if(O())renderQ();
   if(!$('sheet').hidden){if(screenOn()&&GUIDE){GUIDE=false;renderSheet();toast('Écran connecté !','good')}else if(!screenOn()&&!GUIDE){GUIDE=true;renderSheet()}}
 }
@@ -924,7 +1085,7 @@ function confetti(){
   document.body.appendChild(box);setTimeout(()=>box.remove(),5200);
 }
 function runFx(f){
-  if(!PROJ||!f)return;
+  if((!PROJ&&!SOLO())||!f)return;
   if(f.type==='snd'){({roll:SND.roll,applause:SND.applause,good:SND.good,bad:SND.bad,ding:SND.ding}[f.s]||(()=>{}))();if(f.s==='applause')confetti();return}
   if(f.type==='draw'){
     const names=f.names&&f.names.length?f.names:[f.pick];
@@ -937,7 +1098,8 @@ function runFx(f){
   }
 }
 function projEffects(a,b){
-  if(!PROJ)return;
+  if(!PROJ&&!SOLO())return;
+  const SND=PROJ?window.SNDX:{good(){},bad(){},surprise(){},roll(){},end(){},ding(){},tick(){}};
   if(b&&a&&a.id===b.id){
     const na=a.events.length,nb=b.events.length;
     if(nb>na){
@@ -959,10 +1121,10 @@ function projEffects(a,b){
 }
 
 /* --- écran : affichage --- */
-function pTop(g){return`<div class="ptop"><div class="plogo">Le Grand <span>Défi</span>${!TELES&&g?'<span class="lost"><span class="ldot"></span>Téléphone déconnecté</span>':''}</div><div class="pinfo">${g?`${esc(g.classeNom)} <span class="tag2">${esc(lvls(g))}</span>${g.theme?` <span class="tag2">Thème : ${esc(g.theme)}</span>`:''}`:''}</div><div class="pclock" id="pClock">${hhmm()}</div></div>`}
+function pTop(g){return`<div class="ptop"><div class="plogo">Le Grand <span>Défi</span>${PROJ&&!TELES&&g?'<span class="lost"><span class="ldot"></span>Téléphone déconnecté</span>':''}</div><div class="pinfo">${g?`${esc(g.classeNom)} <span class="tag2">${esc(lvls(g))}</span>${g.theme?` <span class="tag2">Thème : ${esc(g.theme)}</span>`:''}`:''}</div><div class="pclock" id="pClock">${hhmm()}</div></div>`}
 function accueilHTML(){
   const SR=seasonRank(),top=SR.list.filter(r=>r.p>0).slice(0,5);
-  return`<div class="pacc"><div class="ptitle">Le Grand <span>Défi</span></div><p class="psub">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p>
+  return`<div class="pacc"><div class="ptitle">Le Grand <span>Défi</span></div><p class="psub">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p><div class="picons">${MATS.map(m=>`<span style="--mc:${MCOL[m]}">${MICO[m]}</span>`).join('')}</div>
   ${top.length?`<div class="prank"><h3>Classement du ${esc(SR.S.label)}</h3><ol>${top.map((r,i)=>`<li><span class="rk">${i+1}</span><span class="nm">${esc(stu(r.id).nom)}</span><span class="pt">${r.p} pts</span></li>`).join('')}</ol></div>`:''}
   ${TELES?`<div class="linkok"><span class="ldot on"></span>Téléphone connecté : la partie va bientôt commencer…</div>`:`<div class="linkcard"><h3>Relier ton téléphone</h3><ol class="steps"><li>Sur ton téléphone, ouvre <b>ludo2910.github.io/grand-defi</b></li><li>Tape ton code d'accès (le même qu'ici)</li><li>Le bouton « Écran » devient vert : c'est relié !</li></ol><div class="waitbox"><span class="pulse"></span>En attente du téléphone…</div></div>`}</div>`;
 }
@@ -987,14 +1149,15 @@ function finalBig(g){
   else h+=`${f.img?`<div class="qimg">${imgHTML(f.img)}</div>`:''}<p class="pq2">${esc(f.q)}</p><p class="pwait">Mises : ${cs.map(x=>`${esc(x.nom)} <b>${f.bets[x.key]||0}</b>`).join(' · ')}</p>${f.rev?`<div class="ans on">${esc(f.a)}${f.x?`<small><b>Explication :</b> ${esc(f.x)}</small>`:''}</div>`:''}`;
   return h+'</div>';
 }
-function boardBig(g){
-  return`<div class="game"><div class="gmain">${g.equipes?`<div class="turnbar"><span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b></span>${g.rep?`<span>Répond : <span class="rep">${esc(nameOf(g,g.rep))}</span></span>`:''}</div>`:(g.rep?`<div class="turnbar"><span>Répond : <span class="rep">${esc(nameOf(g,g.rep))}</span></span></div>`:'')}${boardHTML(g,false)}</div><aside class="gside">${scoreSide(g)}</aside></div>`;
+function boardBig(g,clickable){
+  return`<div class="game"><div class="gmain">${g.equipes?`<div class="turnbar"><span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b></span>${g.rep?`<span>Répond : <span class="rep">${esc(nameOf(g,g.rep))}</span></span>`:''}</div>`:(g.rep?`<div class="turnbar"><span>Répond : <span class="rep">${esc(nameOf(g,g.rep))}</span></span></div>`:'')}${boardHTML(g,!!clickable)}</div><aside class="gside">${scoreSide(g)}</aside></div>`;
 }
 function pqHTML(g){
   const o=g.open,c=g.cells[o.k],b=qBody(c,o,false),pts=(o.hint?VALS[c.d-1]/2:VALS[c.d-1])*(o.sp==='double'?2:1);
-  const head=`<div class="row" style="justify-content:space-between"><span class="tag">${esc(c.m)} · difficulté ${c.d}/5</span><span class="pts">${pts} points${o.sp==='double'?' (doublés)':''}</span></div>${o.who?`<p class="pwho">Répond : <b>${esc(nameOf(g,o.who))}</b></p>`:''}`;
-  if(o.vis===false)return`<div class="pq"><div class="ovin annonce">${head}<div class="acat">${esc(c.m)}</div><div class="apts">${pts} points</div>${o.sp?`<div class="spbox big">Case surprise : ${esc(SPEC[o.sp].nom)} !</div>`:''}<p class="pwait">Préparez-vous…</p></div></div>`;
-  return`<div class="pq"><div class="ovin">${head}${b.img}<h2 class="q">${esc(c.q)}</h2>${o.dur?`<div class="row timer" style="gap:16px"><span class="clock" id="clock">${Math.ceil(tLeft(o))}</span><div class="bar"><i id="barFill" style="width:${tLeft(o)/o.dur*100}%"></i></div></div>`:''}${b.hint}${b.ans}</div></div>`;
+  const head=`<div class="row" style="justify-content:space-between"><span class="tag">${MICO[c.m]||''} ${esc(c.m)} · difficulté ${c.d}/5</span><span class="pts">${pts} points${o.sp==='double'?' (doublés)':''}</span></div>${o.who?`<p class="pwho">Répond : <b>${esc(nameOf(g,o.who))}</b></p>`:''}`;
+  if(o.vis===false)return`<div class="pq"><div class="ovin annonce" style="--mc:${MCOL[c.m]}">${head}<div class="aico">${MICO[c.m]||''}</div><div class="acat">${esc(c.m)}</div><div class="apts">${pts} points</div>${o.sp?`<div class="spbox big">Case surprise : ${esc(SPEC[o.sp].nom)} !</div>`:''}<p class="pwait">Préparez-vous…</p></div></div>`;
+  const L=tLeft(o),ring=o.dur?`<div class="ringw"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="ringFill" style="stroke-dashoffset:${(326.7*(1-L/o.dur)).toFixed(1)}"/></svg><span class="clock" id="clock">${Math.ceil(L)}</span></div>`:'';
+  return`<div class="pq"><div class="ovin" style="--mc:${MCOL[c.m]}">${head}${b.img}<div class="qrow"><h2 class="q">${esc(c.q)}</h2>${ring}</div>${b.hint}${b.ans}</div></div>`;
 }
 function projHTML(){
   const g=CUR,m=SCR.mode||'auto';let body,top=g;
@@ -1006,9 +1169,14 @@ function projHTML(){
   else if(m==='scores')body=scoresBig(g);
   else if(g.final)body=finalBig(g);
   else body=boardBig(g);
-  let h=pTop(top)+body+`<div class="pexit"><button class="ghost" id="pFull">Plein écran</button><button class="ghost" id="pExit">Quitter le mode écran</button></div>`;
+  let h=pTop(top)+body+`<div class="pexit"><button class="ghost" id="pFull">Plein écran</button><button class="ghost" id="pHome">Changer de mode</button></div>`;
   if(g&&g.open&&g.cells[g.open.k]&&m==='auto'&&!g.final)h+=pqHTML(g);
   return h;
+}
+function soloHTML(){
+  if(!CUR)return pTop(null)+podiumBig(LAST)+`<div class="sbar"><button class="pri" id="rNew">Nouvelle partie</button><button id="rHist">Voir l'historique</button><button id="sFull">Plein écran</button><button id="goHome">Changer de mode</button></div>`;
+  const g=CUR,canDraw=g.equipes?g.equipes[g.turn].membres.length>0:true;
+  return pTop(g)+(g.final?`<div class="pfinal">${finalHTML(g)}</div>`:boardBig(g,true))+`<div class="sbar">${!g.final&&canDraw?'<button class="blu" id="gDraw">Tirer un élève au sort</button>':''}<button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gSon">${sonOn()?'Son : oui':'Son : non'}</button>${g.final?'':'<button id="gFinal">Manche finale</button>'}<button id="gEnd">Terminer</button><button id="gQuit">Abandonner</button><button id="sFull">Plein écran</button><button id="goHome">Changer de mode</button></div>`;
 }
 function projBoot(){
   document.body.classList.add('ecran');
@@ -1259,8 +1427,11 @@ setInterval(()=>{const el=$('elapsed');if(el&&CUR)el.textContent=mmss((Date.now(
 
 /* ---------- démarrage ---------- */
 ST=normStore(lsGet('store'));lsSet('store',ST);
-if(lsGet('mode')==='ecran'){lsSet('mode','');if(!location.search.includes('ecran'))location.replace(location.pathname+'?ecran')}
-PROJ=new URLSearchParams(location.search).has('ecran');if(PROJ)projBoot();
+if(lsGet('mode')==='ecran'){lsSet('mode','');lsSet('mode2','ecran')}
+PROJ=new URLSearchParams(location.search).has('ecran');MODE=PROJ?'ecran':lsGet('mode2');
+if(!PROJ&&MODE==='ecran')location.replace(location.pathname+'?ecran');
+if(PROJ){lsSet('mode2','ecran');projBoot()}else if(MODE!=='regie'&&MODE!=='solo'){MODE=null;showHome()}
+SNAP=lsGet('cur');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});GAMES=lsGet('games')||[];CUR=lsGet('cur');
 if(GAMES.map(migrate).some(Boolean))saveGames();if(migrate(CUR))lsSet('cur',CUR);
 render();
@@ -1298,8 +1469,7 @@ function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';
   });
   const openCd=()=>{$('cdBox').hidden=false;$('cdMsg').textContent='';$('cdNew').value='';$('cdNew2').value='';$('cdNew').focus()};
   $('cdOpen').addEventListener('click',openCd);
-  $('projB').addEventListener('click',()=>{location.href=location.pathname+'?ecran'});
-  $('mMenu').addEventListener('click',()=>{$('cdBox').hidden=false;$('cdMsg').innerHTML='';openCd();$('cdMsg').innerHTML='<span class="row"><button type="button" class="ghost" id="mProj" style="margin-top:4px">Ouvrir l\'écran élèves sur cet appareil</button><button type="button" class="ghost" id="mOut" style="margin-top:4px">Se déconnecter de cet appareil</button></span>'});
+  $('mMenu').addEventListener('click',()=>{$('cdBox').hidden=false;$('cdMsg').innerHTML='';openCd();$('cdMsg').innerHTML='<span class="row"><button type="button" class="ghost" id="mMode" style="margin-top:4px">Changer de mode</button><button type="button" class="ghost" id="mOut" style="margin-top:4px">Se déconnecter de cet appareil</button></span>'});
   $('cdCancel').addEventListener('click',()=>{$('cdBox').hidden=true});
   $('cdForm').addEventListener('click',async e=>{if(e.target.id==='mOut'){await sb.auth.signOut();location.reload()}if(e.target.id==='mProj'){location.href=location.pathname+'?ecran'}});
   $('cdForm').addEventListener('submit',async e=>{
