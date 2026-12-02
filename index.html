@@ -63,7 +63,7 @@ nav button:hover:not(.on){background:var(--card);color:var(--ink)}
 .sync{font-size:12px;color:var(--mut);padding:0 8px;margin-top:auto}
 .mtop{display:none}
 .acct{display:flex;flex-direction:column;gap:6px;padding:0 8px}.acct button{min-height:36px;font-size:13px}
-.login{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}.login[hidden]{display:none}
+.login{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}.login[hidden],#cdBox[hidden]{display:none!important}
 .lgcard{width:100%;max-width:400px;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:28px}
 .mainw{padding:clamp(18px,3vw,36px);max-width:1440px;width:100%}
 /* partie */
@@ -190,20 +190,24 @@ details.game summary b{font-size:16px}
       <button data-v="questions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Questions</span></button>
     </nav>
     <span class="sync" id="sync">Chargement de la sauvegarde…</span>
-    <div class="acct"><span class="small mut" id="who"></span><button class="ghost" id="lgOut">Se déconnecter</button></div>
+    <div class="acct"><button class="ghost" id="cdOpen">Changer le code</button><button class="ghost" id="lgOut">Se déconnecter</button></div>
   </aside>
   <div class="mainw">
-    <div class="mtop"><b>Le Grand <span>Défi</span></b><span class="sync" id="sync2"></span></div>
+    <div class="mtop"><b>Le Grand <span>Défi</span></b><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="sync" id="sync2"></span><button class="ghost" id="mMenu" style="min-height:36px;padding:0 10px;font-size:13px">Compte</button></span></div>
     <main id="main"></main>
   </div>
 </div>
 
-<div class="login" id="login" hidden><form class="lgcard" id="lgForm"><div class="brand" style="padding:0;font-size:24px">Le Grand <span>Défi</span></div><p class="mut small" style="margin:6px 0 18px">Connecte-toi pour retrouver tes élèves et tes parties sur tous tes appareils.</p>
-<label class="f" for="lgEm">E-mail</label><input id="lgEm" type="email" autocomplete="email" required>
-<label class="f" for="lgPw">Mot de passe</label><input id="lgPw" type="password" autocomplete="current-password" minlength="6" required>
+<div class="login" id="login" hidden><form class="lgcard" id="lgForm"><div class="brand" style="padding:0;font-size:24px">Le Grand <span>Défi</span></div><p class="mut small" style="margin:6px 0 18px">Tape ton code d'accès pour retrouver tes élèves et tes parties. Tout s'enregistre ensuite tout seul, sur tous tes appareils.</p>
+<label class="f" for="lgCode">Code d'accès</label><input id="lgCode" type="password" autocomplete="current-password" minlength="6" required style="font-size:20px;letter-spacing:.1em">
 <p class="small" id="lgMsg" role="status" style="min-height:1.5em;color:var(--bad)"></p>
-<button class="pri" id="lgIn" type="submit" style="width:100%">Se connecter</button>
-<button id="lgNew" type="submit" class="ghost" style="width:100%;margin-top:8px">Créer mon compte</button></form></div>
+<button class="pri" type="submit" style="width:100%">Entrer</button>
+<p class="small mut" style="margin:14px 0 0">Le code est demandé une seule fois par appareil.</p></form></div>
+<div class="ov" id="cdBox" hidden style="display:flex;align-items:center;justify-content:center"><form class="lgcard" id="cdForm"><h2>Changer le code d'accès</h2><p class="small mut">Au moins 6 caractères. Le nouveau code sera demandé sur les autres appareils lors de leur prochaine connexion.</p>
+<label class="f" for="cdNew">Nouveau code</label><input id="cdNew" type="password" autocomplete="new-password" minlength="6" required>
+<label class="f" for="cdNew2">Retape le nouveau code</label><input id="cdNew2" type="password" autocomplete="new-password" minlength="6" required>
+<p class="small" id="cdMsg" role="status" style="min-height:1.5em"></p>
+<div class="row"><button class="pri" type="submit">Enregistrer</button><button type="button" class="ghost" id="cdCancel">Annuler</button></div></form></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="qText">
   <div class="ovin">
     <div class="row" style="justify-content:space-between"><span class="tag" id="qCat"></span><span class="pts" id="qPts"></span></div>
@@ -265,8 +269,8 @@ function saveGame(g){saveGames();rWrite(base+'/store/games/'+g.id,g)}
 function delGame(id){GAMES=GAMES.filter(g=>g.id!==id);saveGames();rWrite(base+'/store/games/'+id,null)}
 function saveCur(){lsSet('cur',CUR);rWrite(base+'/current',{g:CUR})}
 function setSync(s){
-  const m={ok:'Sauvegardé en ligne',local:'Sauvegarde sur cet appareil uniquement',slow:'La sauvegarde en ligne ne répond pas encore : les données restent sur cet appareil',err:'Dernière sauvegarde en ligne échouée : les données restent sur cet appareil',full:'Espace de sauvegarde plein : supprime de vieilles parties dans l\'historique'};
-  $('sync').textContent=m[s]||'';$('sync2').textContent=s==='ok'?'Sauvegardé':s==='local'?'Sur cet appareil':s==='slow'||s==='err'?'Hors ligne':'';
+  const m={ok:'Tout est enregistré en ligne automatiquement',local:'Sauvegarde sur cet appareil uniquement',slow:'La sauvegarde en ligne ne répond pas encore : les données restent sur cet appareil',err:'Dernière sauvegarde en ligne échouée : les données restent sur cet appareil',full:'Espace de sauvegarde plein : supprime de vieilles parties dans l\'historique'};
+  $('sync').textContent=m[s]||'';$('sync2').textContent=s==='ok'?'Enregistré':s==='local'?'Sur cet appareil':s==='slow'||s==='err'?'Hors ligne':'';
 }
 
 /* ---------- questions ---------- */
@@ -576,10 +580,7 @@ function elevesHTML(){
   h+=`<h3 style="margin-top:20px">Ajouter des élèves</h3><div class="row" style="margin-top:8px"><input id="neCl" placeholder="Classe (ex. 5E)" maxlength="12" list="dlCl2" style="flex:1 1 120px;width:auto">${lvlSelect('neNiv','','5e','Niveau')}</div><datalist id="dlCl2">${cl.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
   <label class="f" for="neList">Un nom par ligne (tu peux coller une liste)</label><textarea id="neList" placeholder="Prénom Nom"></textarea><div class="row" style="margin-top:8px"><button class="pri" id="neGo">Ajouter</button><span class="small mut" id="neMsg"></span></div>
   </div><div class="card" id="fiche">${stuHTML()}</div></div>
-  <details class="card" style="margin-top:16px"><summary><b>Sauvegarde de secours</b> <span class="mut small">copier ou restaurer toutes les données</span></summary>
-  <p class="small mut">Tes données sont déjà enregistrées automatiquement. Ceci sert à les transférer ou à garder une copie.</p>
-  <div class="row"><button id="bkCopy">Copier toutes les données</button></div>
-  <label class="f" for="bkTxt">Coller une sauvegarde pour la restaurer</label><textarea id="bkTxt"></textarea><div class="row" style="margin-top:8px"><button class="ghost" id="bkLoad">Restaurer (remplace tout)</button><span class="small mut" id="bkMsg"></span></div></details>`;
+  `;
   return h;
 }
 function stuHTML(){
@@ -713,22 +714,35 @@ async function loadRemote(){
   }catch(e){setSync('err')}
   if(!$('ov').classList.contains('on'))render();
 }
-function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||''}
+function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';if(on)setTimeout(()=>$('lgCode').focus(),50)}
 (async()=>{
   const C=window.DEFI_CONFIG||{};
   if(!window.supabase||!C.url||C.url==='A_REMPLIR'){setSync('local');showLogin(false);return}
-  sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});
+  sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth'}});
   const {data:{session}}=await sb.auth.getSession();
-  if(session){uid=session.user.id;$('who').textContent=session.user.email;showLogin(false);loadRemote()}else showLogin(true);
-  sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT'){uid=null;showLogin(true)}else if(se&&se.user&&se.user.id!==uid){uid=se.user.id;$('who').textContent=se.user.email;showLogin(false);setTimeout(loadRemote,0)}});
+  if(session){uid=session.user.id;showLogin(false);loadRemote()}else showLogin(true);
+  sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT'){uid=null;showLogin(true)}else if(se&&se.user&&se.user.id!==uid){uid=se.user.id;showLogin(false);setTimeout(loadRemote,0)}});
   $('lgForm').addEventListener('submit',async e=>{
-    e.preventDefault();const em=$('lgEm').value.trim(),pw=$('lgPw').value;if(!em||!pw){showLogin(true,'Écris ton e-mail et ton mot de passe.');return}
-    const mode=e.submitter&&e.submitter.id==='lgNew'?'up':'in';$('lgMsg').textContent='Connexion…';
-    const r=mode==='up'?await sb.auth.signUp({email:em,password:pw}):await sb.auth.signInWithPassword({email:em,password:pw});
-    if(r.error)showLogin(true,/Invalid login/i.test(r.error.message)?'E-mail ou mot de passe incorrect.':r.error.message);
-    else if(mode==='up'&&!r.data.session)showLogin(true,'Compte créé : confirme ton adresse avec l\'e-mail reçu, puis connecte-toi.');
+    e.preventDefault();const code=$('lgCode').value;if(code.length<6){showLogin(true,'Le code fait au moins 6 caractères.');return}
+    $('lgMsg').textContent='Vérification…';
+    const r=await sb.auth.signInWithPassword({email:C.email,password:code});
+    if(r.error)showLogin(true,/Invalid login/i.test(r.error.message)?'Code incorrect.':'Connexion impossible pour le moment. Vérifie ta connexion Internet.');
+    else $('lgCode').value='';
   });
-  $('lgOut').addEventListener('click',async()=>{await sb.auth.signOut();try{['store','games','cur'].forEach(k=>localStorage.removeItem('gdefi_'+k))}catch(x){}location.reload()});
+  const openCd=()=>{$('cdBox').hidden=false;$('cdMsg').textContent='';$('cdNew').value='';$('cdNew2').value='';$('cdNew').focus()};
+  $('cdOpen').addEventListener('click',openCd);
+  $('mMenu').addEventListener('click',()=>{$('cdBox').hidden=false;$('cdMsg').innerHTML='';openCd();$('cdMsg').innerHTML='<button type="button" class="ghost" id="mOut" style="margin-top:4px">Se déconnecter de cet appareil</button>'});
+  $('cdCancel').addEventListener('click',()=>{$('cdBox').hidden=true});
+  $('cdForm').addEventListener('click',async e=>{if(e.target.id==='mOut'){await sb.auth.signOut();location.reload()}});
+  $('cdForm').addEventListener('submit',async e=>{
+    e.preventDefault();const a=$('cdNew').value,b=$('cdNew2').value;
+    if(a.length<6){$('cdMsg').textContent='Au moins 6 caractères.';return}
+    if(a!==b){$('cdMsg').textContent='Les deux codes ne sont pas identiques.';return}
+    const r=await sb.auth.updateUser({password:a});
+    $('cdMsg').textContent=r.error?'Le code n\'a pas pu être changé : '+r.error.message:'Code changé.';
+    if(!r.error)setTimeout(()=>{$('cdBox').hidden=true},1200);
+  });
+  $('lgOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
 })();
 
 }
