@@ -26,3 +26,5 @@ drop policy if exists "defi_games_own" on public.defi_games;
 create policy "defi_games_own" on public.defi_games for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 drop policy if exists "defi_current_own" on public.defi_current;
 create policy "defi_current_own" on public.defi_current for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+-- Droits d'accès pour les comptes connectés (nécessaire sur les projets récents)
+grant select, insert, update, delete on public.defi_store, public.defi_games, public.defi_current to authenticated;
