@@ -39,12 +39,12 @@ G['6e']=[
 
 G['5e']=[
 [ // 10
-()=>{const a=R(-9,9),b=R(-9,9);return{k:'rel'+a+'+'+b,q:`Calcule ${N(a)} + ${P(b)}.`,a:N(a+b),h:'Imagine une température qui monte ou qui descend.',x:`On part de ${N(a)} et on ${b>=0?'avance':'recule'} de ${Math.abs(b)} : on arrive à ${N(a+b)}.`}},
+()=>{let a,b;do{a=R(-9,9);b=R(-9,9)}while(a>=0&&b>=0||a===0||b===0);return{k:'rel'+a+'+'+b,q:`Calcule ${N(a)} + ${P(b)}.`,a:N(a+b),h:'Imagine une température qui monte ou qui descend.',x:`On part de ${N(a)} et on ${b>=0?'avance':'recule'} de ${Math.abs(b)} : on arrive à ${N(a+b)}.`}},
 ()=>{const a=R(2,9),b=R(2,9),c=R(2,9);return{k:'prio'+a+'+'+b+'x'+c,q:`Calcule ${a} + ${b} × ${c}.`,a:N(a+b*c),h:'La multiplication est prioritaire.',x:`D'abord ${b} × ${c} = ${b*c}, puis ${a} + ${b*c} = ${a+b*c}.`}},
 ()=>{const k=C([2,3,5]),n=R(1,9),d=R(n+1,12);if(gcd(n,d)!==1)return{k:'sf'+k+'_3_4',q:`Simplifie la fraction ${3*k}/${4*k}.`,a:'3/4',h:`Divise le numérateur et le dénominateur par ${k}.`,x:`${3*k} ÷ ${k} = 3 et ${4*k} ÷ ${k} = 4, donc ${3*k}/${4*k} = 3/4.`};return{k:'sf'+k+'_'+n+'_'+d,q:`Simplifie la fraction ${n*k}/${d*k}.`,a:`${n}/${d}`,h:`Divise le numérateur et le dénominateur par ${k}.`,x:`${n*k} ÷ ${k} = ${n} et ${d*k} ÷ ${k} = ${d}.`}},
 ],[ // 20
 ()=>{const a=R(2,9),b=R(2,9),c=R(2,6),d=R(1,9);return{k:'par'+a+b+c+d,q:`Calcule (${a} + ${b}) × ${c} − ${d}.`,a:N((a+b)*c-d),h:'Les parenthèses d\'abord, puis la multiplication.',x:`(${a} + ${b}) = ${a+b} ; ${a+b} × ${c} = ${(a+b)*c} ; ${(a+b)*c} − ${d} = ${(a+b)*c-d}.`}},
-()=>{const a=R(-9,9),b=R(-9,9);return{k:'sous'+a+'-'+b,q:`Calcule ${N(a)} − ${P(b)}.`,a:N(a-b),h:'Soustraire un nombre, c\'est ajouter son opposé.',x:`${N(a)} − ${P(b)} = ${N(a)} + ${P(-b)} = ${N(a-b)}.`}},
+()=>{let a,b;do{a=R(-9,9);b=R(-9,9)}while(a>=0&&b>=0||a===0||b===0);return{k:'sous'+a+'-'+b,q:`Calcule ${N(a)} − ${P(b)}.`,a:N(a-b),h:'Soustraire un nombre, c\'est ajouter son opposé.',x:`${N(a)} − ${P(b)} = ${N(a)} + ${P(-b)} = ${N(a-b)}.`}},
 ()=>{const x=R(30,80),y=R(30,150-x);return{k:'ang'+x+'_'+y,q:`Dans un triangle, deux angles mesurent ${x}° et ${y}°. Combien mesure le troisième ?`,a:(180-x-y)+'°',h:'La somme des angles d\'un triangle vaut 180°.',x:`180 − ${x} − ${y} = ${180-x-y}°.`}},
 ],[ // 30
 ()=>{const n=C([3,4]);let v=[],s;do{v=Array.from({length:n},()=>R(6,19));s=v.reduce((a,b)=>a+b,0)}while(s%n);return{k:'moy'+v.join('_'),q:`Quelle est la moyenne des notes ${v.join(' ; ')} ?`,a:N(s/n),h:'Additionne tout, puis divise par le nombre de notes.',x:`${v.join(' + ')} = ${s}, puis ${s} ÷ ${n} = ${s/n}.`}},
