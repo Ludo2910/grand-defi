@@ -1,0 +1,28 @@
+-- Le Grand Défi : tables dans le projet Supabase existant (préfixe defi_)
+create table if not exists public.defi_store (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.defi_games (
+  id text primary key,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  data jsonb not null,
+  played_at timestamptz not null default now()
+);
+create index if not exists defi_games_user_idx on public.defi_games(user_id, played_at desc);
+create table if not exists public.defi_current (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  data jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.defi_store enable row level security;
+alter table public.defi_games enable row level security;
+alter table public.defi_current enable row level security;
+-- Chaque compte ne voit et ne modifie que ses propres données
+drop policy if exists "defi_store_own" on public.defi_store;
+create policy "defi_store_own" on public.defi_store for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists "defi_games_own" on public.defi_games;
+create policy "defi_games_own" on public.defi_games for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists "defi_current_own" on public.defi_current;
+create policy "defi_current_own" on public.defi_current for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
