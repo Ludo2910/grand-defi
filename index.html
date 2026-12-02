@@ -79,7 +79,7 @@ nav button:hover:not(.on){background:var(--card);color:var(--ink)}
 .team .big{font-size:24px;font-variant-numeric:tabular-nums}
 .team.turn{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .solo{display:flex;flex-direction:column;gap:4px}
-.solo span{display:flex;justify-content:space-between;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:15px}
+.solo span{display:flex;justify-content:space-between;gap:10px;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:15px}
 .solo span b{color:var(--acc);font-variant-numeric:tabular-nums}
 .solo span.top1{border-color:var(--acc)}
 .turnbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
@@ -89,7 +89,13 @@ nav button:hover:not(.on){background:var(--card);color:var(--ink)}
 .col{display:grid;grid-template-rows:auto repeat(5,minmax(0,1fr));gap:8px}
 .cat{text-align:center;font-weight:600;font-size:13px;color:var(--mut);padding:0 2px;line-height:1.2;display:flex;align-items:end;justify-content:center;height:40px;overflow:hidden}
 .cell{background:var(--surf);color:var(--acc);font-size:clamp(18px,1.8vw,24px);font-weight:700;min-height:62px;border-radius:12px;padding:0 4px;font-variant-numeric:tabular-nums}
-.cell:hover:not(:disabled){background:var(--soft)}
+.cell{border-color:transparent}
+.cell.t1{background:light-dark(#eaf1fd,#18223a);color:light-dark(#1d3f8f,#9db6ff)}
+.cell.t2{background:light-dark(#cddcfa,#1f3157);color:light-dark(#173479,#b8cbff)}
+.cell.t3{background:light-dark(#9fbdf4,#28447f);color:light-dark(#0f2766,#dbe5ff)}
+.cell.t4{background:light-dark(#4f7fe0,#3a63cc);color:#fff}
+.cell.t5{background:light-dark(#1f3f9e,#6f90ff);color:light-dark(#fff,#0f1115)}
+.cell:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
 .cell:disabled{background:var(--card);color:var(--mut);border-color:transparent;font-size:12px;font-weight:500;line-height:1.2;overflow:hidden;opacity:1}
 .note{font-size:13px;color:var(--mut);margin-top:12px}
 /* fenêtre question */
@@ -448,7 +454,7 @@ function gameHTML(){
   <div class="row"><button id="gUndo" ${g.events.length?'':'disabled'}>Annuler le point</button><button class="yel" id="gEnd">Terminer</button><button class="ghost" id="gQuit">Abandonner</button></div></div>`;
   h+=`<div class="turnbar">${g.equipes?`<span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b></span>`:'<span>Choisis une case, puis interroge un élève.</span>'}
   ${canDraw?'<button class="blu" id="gDraw">Tirer un élève au sort</button>':''}${g.rep?`<span>Répond : <span class="rep">${esc(nameOf(g,g.rep))}</span> <span class="tag2">${esc(nivOf(g,g.rep))}</span></span>`:''}</div>`;
-  h+=`<div class="board" style="--n:${g.mats.length}">${g.mats.map((m,mi)=>`<div class="col"><div class="cat">${esc(m)}</div>${VALS.map((v,ti)=>{const k=mi+'-'+ti,c=g.cells[k];return c?`<button class="cell" data-k="${k}" ${c.done?'disabled':''} aria-label="${esc(m)}, ${v} points">${c.done?esc(c.done):v}</button>`:'<div></div>'}).join('')}</div>`).join('')}</div>`;
+  h+=`<div class="board" style="--n:${g.mats.length}">${g.mats.map((m,mi)=>`<div class="col"><div class="cat">${esc(m)}</div>${VALS.map((v,ti)=>{const k=mi+'-'+ti,c=g.cells[k];return c?`<button class="cell t${ti+1}" data-k="${k}" ${c.done?'disabled':''} aria-label="${esc(m)}, ${v} points">${c.done?esc(c.done):v}</button>`:'<div></div>'}).join('')}</div>`).join('')}</div>`;
   h+=`<p class="note">Plus le nombre est grand, plus la question est difficile. La partie est sauvegardée à chaque point.</p></div><aside class="gside"><h3>Scores</h3>${side}</aside></div>`;
   return h;
 }
