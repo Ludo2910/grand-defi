@@ -402,7 +402,7 @@ body.ecran .lab{color:var(--mut)}
 .lvlseg button{min-width:44px;padding:0 8px}
 .wzbig{display:grid;grid-template-columns:1fr;gap:12px}.wzbig.four{grid-template-columns:1fr 1fr}
 @media(min-width:560px){#suDur.wzbig{grid-template-columns:1fr 1fr}}
-#suDur.dur9{grid-template-columns:repeat(3,1fr)}#suDur.dur9 button{min-height:76px;padding:10px}#suDur.dur9 b{font-size:20px}
+#suDur.dur9{grid-template-columns:repeat(2,1fr)}@media(min-width:560px){#suDur.dur9{grid-template-columns:repeat(4,1fr)}}#suDur.dur9 button{min-height:76px;padding:10px}#suDur.dur9 b{font-size:20px}
 .wzbig button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;height:auto;min-height:84px;padding:18px 20px;text-align:left;border:2px solid var(--line);border-radius:18px;background:var(--surf);white-space:normal}
 .wzbig.four button{align-items:center;justify-content:center}
 .wzbig b{font-size:24px;color:var(--ink)}.wzbig span{color:var(--mut);font-weight:500;font-size:15px}
@@ -730,8 +730,8 @@ function presentIds(){return ST.eleves.filter(e=>SU.sel[e.id]).sort(byName).map(
 function makeTeams(){const ids=shuffle(presentIds());SU.equipes=Array.from({length:SU.nb},()=>[]);ids.forEach((id,i)=>SU.equipes[i%SU.nb].push(id))}
 function teamsOk(){const p=presentIds();if(!SU.equipes||SU.equipes.length!==SU.nb)return false;const all=SU.equipes.flat();return all.length===p.length&&p.every(id=>all.includes(id))}
 function nbCases(){return SU.mats.length&&SU.tiers.length?durInfo(SU.dureeP||'60').q:0}
-const DUREES=['10','20','30','40','50','60','70','80','90'],MAXSOLO=10,MAXEQ=4;
-const durLab=k=>{const m=+k;return m<60?m+' min':m===60?'1 h':'1 h '+String(m-60).padStart(2,'0')};
+const DUREES=['15','30','45','60','75','90','105','120'],MAXSOLO=10,MAXEQ=4;
+const durLab=k=>{const m=+k,h=Math.floor(m/60),r=m%60;return !h?m+' min':h+' h'+(r?' '+String(r).padStart(2,'0'):'')};
 /* 1 question = 2 min ; réparties sur les 5 niveaux, les matières tournent d'un niveau à l'autre */
 function planSlots(N,mats,tiers){
   const out=[],nt=tiers.length,base=Math.floor(N/nt),rest=N%nt;let pos=0;
@@ -746,7 +746,7 @@ function weakMats(ids){
 }
 function lvlSelect(cls,id,val,label){return`<select class="${cls}" data-id="${esc(id)}" aria-label="${esc(label)}" style="width:76px;min-height:38px;padding:4px 8px">${NIVS.map(n=>`<option ${n===val?'selected':''}>${n}</option>`).join('')}</select>`}
 function wzSteps(){const p=presentIds().length,s=['eleves','niveaux','mode'];if(SU.mode==='equipes'||!p)s.push('equipes');s.push('duree','go');return s}
-function durInfo(k){return{q:Math.round(+k/2),l:durLab(k)}}
+function durInfo(k){return{q:Math.floor(+k/2),l:durLab(k)}}
 function setupHTML(){
   const pres=presentIds(),steps=wzSteps();
   if(SU.step==null||SU.step>=steps.length)SU.step=0;
