@@ -685,7 +685,7 @@ function saveStore(){lsSet('store',ST);rWrite(base+'/store',ST)}
 function saveGames(){lsSet('games',GAMES)}
 function saveGame(g){saveGames();rWrite(base+'/store/games/'+g.id,g)}
 function delGame(id){GAMES=GAMES.filter(g=>g.id!==id);saveGames();rWrite(base+'/store/games/'+id,null)}
-function saveCur(){lsSet('cur',CUR);if(PROJ)return;if(SOLO()){try{projEffects(SNAP,CUR)}catch(e){}SNAP=CUR?JSON.parse(JSON.stringify(CUR)):null}rWrite(base+'/current',liveState());pushLive()}
+function saveCur(){if(CUR&&!PROJ)try{syncTurn(CUR)}catch(e){}lsSet('cur',CUR);if(PROJ)return;if(SOLO()){try{projEffects(SNAP,CUR)}catch(e){}SNAP=CUR?JSON.parse(JSON.stringify(CUR)):null}rWrite(base+'/current',liveState());pushLive()}
 function setSync(s){
   const m={off:'Hors ligne : les points sont gardés et seront envoyés au retour du réseau',ok:'Tout est enregistré en ligne automatiquement',local:'Sauvegarde sur cet appareil uniquement',slow:'La sauvegarde en ligne ne répond pas encore : les données restent sur cet appareil',err:'Dernière sauvegarde en ligne échouée : les données restent sur cet appareil',full:'Espace de sauvegarde plein : supprime de vieilles parties dans l\'historique'};
   $('sync').textContent=m[s]||'';$('sync2').textContent=s==='ok'?'Enregistré':s==='local'?'Sur cet appareil':s==='slow'||s==='err'||s==='off'?'Hors ligne':'';
@@ -784,18 +784,25 @@ function presentIds(){return ST.eleves.filter(e=>SU.sel[e.id]).sort(byName).map(
 function makeTeams(){const ids=shuffle(presentIds());SU.equipes=Array.from({length:SU.nb},()=>[]);ids.forEach((id,i)=>SU.equipes[i%SU.nb].push(id))}
 function lastTeamsOk(p){const L=lsGet('lastTeams');return !!(L&&L.length===SU.nb&&p.filter(id=>L.some(t=>t.includes(id))).length>=Math.min(2,p.length))}
 function useLastTeams(){const L=lsGet('lastTeams'),p=presentIds();SU.equipes=Array.from({length:SU.nb},(_,i)=>p.filter(id=>(L[i]||[]).includes(id)));p.filter(id=>!SU.equipes.some(t=>t.includes(id))).forEach(id=>{const m=SU.equipes.reduce((a,t,i)=>t.length<SU.equipes[a].length?i:a,0);SU.equipes[m].push(id)})}
+function teamLv(i){if(SU.tniv&&SU.tniv[i])return SU.tniv[i];const ids=(SU.equipes&&SU.equipes[i])||[];if(!ids.length)return SU.niveau;const c={};ids.forEach(id=>{const n=(stu(id)||{}).niveau;if(n)c[n]=(c[n]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||SU.niveau}
+function syncTurn(g){if(!g||!g.equipes)return;const k=nextKey(g),c=k&&g.cells[k];if(c&&c.t!=null)g.turn=c.t}
 function teamsOk(){const p=presentIds();if(!SU.equipes||SU.equipes.length!==SU.nb)return false;const all=SU.equipes.flat();return all.length===p.length&&p.every(id=>all.includes(id))}
-function nbCases(){return SU.mats.length&&SU.tiers.length?durInfo(SU.dureeP||'60').q:0}
+function nbCases(){return SU.mats.length&&SU.tiers.length?nbQuestions():0}
 const DUREES=['15','30','45','60','75','90','105','120'],MAXSOLO=10,MAXEQ=4;
 const durLab=k=>{const m=+k,h=Math.floor(m/60),r=m%60;return !h?m+' min':h+' h'+(r?' '+String(r).padStart(2,'0'):'')};
 /* 1 question = 2 min ; réparties sur les 5 niveaux, les matières tournent d'un niveau à l'autre */
-function planSlots(N,mats,tiers){
-  const out=[],nt=tiers.length,base=Math.floor(N/nt),rest=N%nt;let pos=0;
-  tiers.forEach((ti,i)=>{const c=base+(i>=nt-rest?1:0),seen={};
-    for(let j=0;j<c;j++){const m=mats[(pos+j)%mats.length],r=seen[m]=(seen[m]||0)+1;out.push({m,mi:MATS.indexOf(m),ti,o:j,r})}
-    pos+=c});
+/* Répartition équitable : des « tours » où chaque équipe reçoit une question de la même matière et du même niveau */
+const LVPICK={1:[2],2:[1,3],3:[0,2,4],4:[0,1,3,4]};
+function planSlots(N,mats,tiers,T){
+  T=Math.max(1,T||1);let Rn=Math.max(1,Math.floor(N/T));
+  const lv=Rn>=tiers.length?tiers.slice():(LVPICK[Rn]||[2]).map(i=>tiers[Math.min(i,tiers.length-1)]);
+  const nl=lv.length,base=Math.floor(Rn/nl),rest=Rn%nl,out=[];let pos=0;
+  lv.forEach((ti,li)=>{const c=base+(li>=nl-rest?1:0);
+    for(let r=0;r<c;r++){const m=mats[pos%mats.length];pos++;for(let t=0;t<T;t++)out.push({m,ti,o:r*T+t,t:T>1?t:null})}});
   return out;
 }
+function nbQuestions(){const T=SU.mode==='equipes'?SU.nb:1,N=durInfo(SU.dureeP||'60').q;return Math.max(1,Math.floor(N/T))*T}
+
 function weakMats(ids){
   const agg={};ids.forEach(id=>{const d=stuDetail(id);MATS.forEach(m=>{const x=d.mat[m];if(x&&x.q){const a=agg[m]=agg[m]||{q:0,ok:0};a.q+=x.q;a.ok+=x.ok}})});
   return Object.entries(agg).filter(([m,a])=>a.q>=2).sort((a,b)=>a[1].ok/a[1].q-b[1].ok/b[1].q).slice(0,4).map(x=>x[0]);
@@ -839,7 +846,7 @@ function setupHTML(){
       title='Les équipes';sub=pres.length?'Donne un nom à chaque équipe, puis choisis qui joue avec qui.':'Combien d\'équipes, et leurs noms ?';
       body=`<p class="wzlab">Nombre d'équipes</p><div class="seg big" id="suNb">${[2,3,4].map(x=>`<button class="${x===SU.nb?'on':''}" data-n="${x}">${x}</button>`).join('')}</div>
       <div class="row" style="margin-top:12px;gap:8px"><button class="ghost" id="suIdeas">Idées de noms</button><button class="ghost" id="suDefN">Noms par défaut (couleurs)</button></div>
-      <div class="teams">${Array.from({length:SU.nb},(_,i)=>`<div class="tcard" style="border-top-color:${TCOL[i]}"><label class="tlab2" for="tn${i}"><span class="dot" style="background:${TCOL[i]}"></span>Nom de l'équipe ${i+1}</label><div class="tnw"><input id="tn${i}" data-t="${i}" class="tname" maxlength="24" value="${esc(SU.noms[i])}" placeholder="${esc(TNOM[i])}" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></div>${pres.length&&SU.equipes?`<p class="tcount">${SU.equipes[i].length} élève${SU.equipes[i].length>1?'s':''}</p><div class="tmem">${SU.equipes[i].map(id=>esc(stu(id).nom)).join(', ')||'<span class="mut">Personne pour l\'instant</span>'}</div>`:''}</div>`).join('')}</div>
+      <div class="teams">${Array.from({length:SU.nb},(_,i)=>`<div class="tcard" style="border-top-color:${TCOL[i]}"><label class="tlab2" for="tn${i}"><span class="dot" style="background:${TCOL[i]}"></span>Nom de l'équipe ${i+1}</label><div class="tnw"><input id="tn${i}" data-t="${i}" class="tname" maxlength="24" value="${esc(SU.noms[i])}" placeholder="${esc(TNOM[i])}" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></div><p class="tlab2" style="margin:10px 0 6px">Niveau des questions</p><div class="seg tniv" data-t="${i}">${NIVS.map(n=>`<button class="${teamLv(i)===n?'on':''}" data-tn="${n}">${n}</button>`).join('')}</div>${pres.length&&SU.equipes?`<p class="tcount">${SU.equipes[i].length} élève${SU.equipes[i].length>1?'s':''}</p><div class="tmem">${SU.equipes[i].map(id=>esc(stu(id).nom)).join(', ')||'<span class="mut">Personne pour l\'instant</span>'}</div>`:''}</div>`).join('')}</div>
       ${pres.length?`<p class="wzlab" style="margin-top:16px">Qui va dans quelle équipe ?</p>
       <div class="asgn">${pres.slice().sort((a,b)=>stu(a).nom.localeCompare(stu(b).nom,'fr')).map(id=>{const t=SU.equipes.findIndex(x=>x.includes(id));return`<div class="asrow"><b>${esc(stu(id).nom)}</b><div class="asbt">${Array.from({length:SU.nb},(_,i)=>`<button class="as ${i===t?'on':''}" data-as="${esc(id)}" data-t="${i}" style="--tc:${TCOL[i]}" aria-pressed="${i===t}" aria-label="${esc(stu(id).nom)} dans ${esc(SU.noms[i]||TNOM[i])}">${esc((SU.noms[i]||TNOM[i]).slice(0,10))}</button>`).join('')}</div></div>`}).join('')}</div>
       <div class="row" style="margin-top:12px"><button id="suShuf">Répartir au hasard</button>${lastTeamsOk(pres)?'<button id="suLast">Mêmes équipes que la dernière fois</button>':''}</div>`:''}`;
@@ -853,18 +860,20 @@ function setupHTML(){
   else if(key==='duree'){
     title='Combien de temps ?';
     sub='Le nombre de questions est calculé tout seul : 1 question toutes les 2 minutes.';
-    body=`<div class="wzbig dur9" id="suDur">${DUREES.map(k=>{const d=durInfo(k);return`<button class="${SU.dureeP===k?'on':''}" data-d="${k}"><b>${d.l}</b><span>${d.q} questions</span></button>`}).join('')}</div>`;
+    const TT=SU.mode==='equipes'?SU.nb:1;
+    if(TT>1)sub+=` À chaque tour, les ${TT} équipes reçoivent une question de la même matière et du même niveau.`;
+    body=`<div class="wzbig dur9" id="suDur">${DUREES.map(k=>{const d=durInfo(k),n=Math.max(1,Math.floor(d.q/TT));return`<button class="${SU.dureeP===k?'on':''}" data-d="${k}"><b>${d.l}</b><span>${TT>1?n+' question'+(n>1?'s':'')+' par équipe':d.q+' questions'}</span></button>`}).join('')}</div>`;
     next='';
   }
   else{
     const nc=nbCases();
     title='Prêt à jouer ?';
     const who=pres.length?pres.map(id=>esc(stu(id).nom)).join(', '):(SU.mode==='equipes'?'Sans fiches élèves':SU.nomsJ.slice(0,SU.nbJ).map(esc).join(', '));
-    const how=SU.mode==='equipes'?`${SU.nb} équipes : ${SU.noms.slice(0,SU.nb).map(esc).join(', ')}`:'Chacun pour soi';
+    const how=SU.mode==='equipes'?`${SU.nb} équipes : ${Array.from({length:SU.nb},(_,i)=>`${esc((SU.noms[i]||'').trim()||TNOM[i])} (${teamLv(i)})`).join(', ')}`:'Chacun pour soi';
     body=`<div class="recap">
       <button class="rline" data-go="eleves"><span>Élèves</span><b>${who}</b><i>Modifier</i></button>
       <button class="rline" data-go="mode"><span>Jeu</span><b>${how}</b><i>Modifier</i></button>
-      <button class="rline" data-go="duree"><span>Durée</span><b>${durLab(SU.dureeP||'60')} · ${nc} questions sur 5 niveaux</b><i>Modifier</i></button>
+      <button class="rline" data-go="duree"><span>Durée</span><b>${durLab(SU.dureeP||'60')} · ${nc} questions${SU.mode==='equipes'?` (${nc/SU.nb} par équipe)`:''}</b><i>Modifier</i></button>
       <div class="rline"><span>Chaque question</span><b>${SU.chrono==='0'?'Pas de chrono':SU.chrono==='auto'?'Chrono selon la difficulté':mmss(+SU.chrono)+' pour répondre'} + 30 s de correction quand tu dévoiles la réponse</b></div>
       ${SU.theme.trim()?`<div class="rline"><span>Thème</span><b>${esc(SU.theme)}</b></div>`:''}
     </div>
@@ -890,18 +899,20 @@ function startGame(){
     eleves:el.map(e=>({id:e.id,nom:e.nom,niveau:e.niveau,classe:e.classe||''})),equipes:null,joueurs:null,cells:{},events:[],turn:0,draws:{},rep:null,start:Date.now()};
   if(SU.mode==='equipes'){
     if(pres.length&&!teamsOk())makeTeams();
-    g.equipes=Array.from({length:SU.nb},(_,i)=>({nom:(SU.noms[i]||'').trim()||TNOM[i],membres:pres.length?SU.equipes[i].slice():[]}));
+    g.equipes=Array.from({length:SU.nb},(_,i)=>({nom:(SU.noms[i]||'').trim()||TNOM[i],membres:pres.length?SU.equipes[i].slice():[],niveau:teamLv(i)}));
     if(pres.length)lsSet('lastTeams',SU.equipes.map(t=>t.slice()));
   }else{
     g.joueurs=pres.length?g.eleves.map(e=>({id:e.id,nom:e.nom,niveau:e.niveau})):Array.from({length:SU.nbJ},(_,i)=>({id:'j'+i,nom:(SU.nomsJ[i]||'').trim()||'Joueur '+(i+1),niveau:SU.lvlJ[i]||niv}));
   }
   g.pv=2;g.tiers=SU.tiers.slice().sort();const th=SU.theme.trim();if(th)g.theme=th;const ex={};
   g.duree=+(SU.dureeP||60);g.mats=MATS.slice();
-  const getQ=(m,ti)=>{let L=pool(niv,m,ti+1);if(th)L=NIVS.flatMap(n=>pool(n,m,ti+1)).filter(q=>themeHit(q,th));return pick(L,null,null,ex)};
-  planSlots(nbCases(),SU.mats,g.tiers).forEach(sl=>{let m=sl.m,q=getQ(m,sl.ti);
-    if(!q&&th){for(const m2 of shuffle(MATS)){q=getQ(m2,sl.ti);if(q){m=m2;break}}}
+  const getQ=(m,ti,lv)=>{let L=pool(lv,m,ti+1);if(th)L=NIVS.flatMap(n=>pool(n,m,ti+1)).filter(q=>themeHit(q,th));return pick(L,null,null,ex)};
+  const TT=g.equipes?g.equipes.length:1;
+  planSlots(durInfo(SU.dureeP||'60').q,SU.mats,g.tiers,TT).forEach(sl=>{const lv=sl.t!=null?g.equipes[sl.t].niveau:niv;let m=sl.m,q=getQ(m,sl.ti,lv);
+    if(!q&&th){for(const m2 of shuffle(MATS)){q=getQ(m2,sl.ti,lv);if(q){m=m2;break}}}
     if(!q)return;ex[q.qid]=1;ex['t:'+q.q]=1;let k=MATS.indexOf(m)+'-'+sl.ti,r=1;while(g.cells[k])k=MATS.indexOf(m)+'-'+sl.ti+'-'+(++r);
-    g.cells[k]={m,d:sl.ti+1,n:niv,o:sl.o,qid:q.qid,q:q.q,a:q.a,h:q.h,x:q.x,img:q.img||'',done:null}});
+    g.cells[k]={m,d:sl.ti+1,n:lv,o:sl.o,qid:q.qid,q:q.q,a:q.a,h:q.h,x:q.x,img:q.img||'',done:null};if(sl.t!=null)g.cells[k].t=sl.t});
+  syncTurn(g);
   const keys=Object.keys(g.cells);
   if(!keys.length){const er=$('suErr');if(er)er.textContent=th?'Aucune question ne contient « '+th+' ». Essaie un autre mot.':'Aucune question disponible avec ces réglages.';return}
   const nsp=keys.length>=30?3:keys.length>=15?2:1,types=shuffle(['double','vol','joker','double','vol']);g.special={};shuffle(keys).slice(0,nsp).forEach((k,i)=>{let t=types[i];if(t==='vol'&&(g.equipes?g.equipes.length:g.joueurs.length)<2)t='double';g.special[k]=t});
@@ -944,6 +955,7 @@ function bindSetup(e){
   else if(b.id==='suShuf'){makeTeams();render()}
   else if(b.dataset.as){const ti=+b.dataset.t,id=b.dataset.as;SU.equipes=SU.equipes.map(t=>t.filter(x=>x!==id));SU.equipes[ti].push(id);render()}
   else if(b.id==='suLast'){useLastTeams();render()}
+  else if(b.closest('.tniv')){const i=+b.closest('.tniv').dataset.t;SU.tniv=SU.tniv||[];SU.tniv[i]=b.dataset.tn;render()}
   else if(b.id==='suIdeas'){SU.noms=shuffle(TIDEAS).slice(0,6);lsSet('teamNames',SU.noms);render()}
   else if(b.id==='suDefN'){SU.noms=TNOM.slice();lsSet('teamNames',SU.noms);render()}
   else if(b.id==='suGo')startGame();
@@ -1118,7 +1130,7 @@ function gameHTML(){
   if(g.final)h+=finalHTML(g);
   else if(g.round)h+=roundHTML(g);
   else{
-    h+=`<div class="turnbar">${g.equipes?`<span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b></span>`:'<span>Les questions s\'enchaînent dans l\'ordre, niveau par niveau.</span>'}
+    h+=`<div class="turnbar">${g.equipes?`<span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b>${g.equipes[g.turn].niveau?` <span class="tag2">${esc(g.equipes[g.turn].niveau)}</span>`:''}</span>`:'<span>Les questions s\'enchaînent dans l\'ordre, niveau par niveau.</span>'}
     ${canDraw?'<button class="blu" id="gDraw">Tirer un élève au sort</button>':''}${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span> <span class="tag2">${esc(nivOf(g,g.rep))}</span></span>`:''}</div>`;
     h+=boardHTML(g,true);
     h+=`<p class="note">5 niveaux, de très facile à expert, une question par matière à chaque niveau. ${Object.keys(g.special||{}).length?'Des surprises se cachent dans certaines questions. ':''}Tout est enregistré à chaque point.</p>`;
@@ -1216,7 +1228,7 @@ function openQ(k){
   const dur=g.chrono==='auto'?CHR[c.d-1]:+g.chrono;
   g.open={k,who:g.rep||null,hint:false,rev:false,peek:false,run:null,left:dur,dur,sp,vis:!screenOn()};
   c.n=c.n||g.niveau;
-  const want=o_who()?nivOf(g,o_who()):c.n,vu=o_who()?(seenData().stu[o_who()]||{}):{};
+  const want=g.equipes&&c.t!=null&&g.equipes[c.t].niveau?g.equipes[c.t].niveau:o_who()?nivOf(g,o_who()):c.n,vu=o_who()?(seenData().stu[o_who()]||{}):{};
   if(want!==c.n||vu[c.qid])repick(c,want);
   saveCur();renderQ();if(sp)SND.surprise();
   if(SOLO()){zoomFrom(k,$('ov').querySelector('.ovin'));startReveal(k,sp?3200:650)}
@@ -1729,7 +1741,7 @@ function finalBig(g){
   return h+'</div>';
 }
 function boardBig(g,clickable){
-  return`<div class="game"><div class="gmain">${g.equipes?`<div class="turnbar"><span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b></span>${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span></span>`:''}</div>`:(g.rep?`<div class="turnbar"><span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span></span></div>`:'')}${boardHTML(g,!!clickable)}</div><aside class="gside">${scoreSide(g)}</aside></div>`;
+  return`<div class="game"><div class="gmain">${g.equipes?`<div class="turnbar"><span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b>${g.equipes[g.turn].niveau?` <span class="tag2">${esc(g.equipes[g.turn].niveau)}</span>`:''}</span>${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span></span>`:''}</div>`:(g.rep?`<div class="turnbar"><span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span></span></div>`:'')}${boardHTML(g,!!clickable)}</div><aside class="gside">${scoreSide(g)}</aside></div>`;
 }
 function pqHTML(g){
   const o=g.open,c=g.cells[o.k],b=qBody(c,o,false),pts=(o.hint?VALS[c.d-1]/2:VALS[c.d-1])*(o.sp==='double'?2:1);
