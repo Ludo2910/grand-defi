@@ -402,6 +402,7 @@ body.ecran .lab{color:var(--mut)}
 .lvlseg button{min-width:44px;padding:0 8px}
 .wzbig{display:grid;grid-template-columns:1fr;gap:12px}.wzbig.four{grid-template-columns:1fr 1fr}
 @media(min-width:560px){#suDur.wzbig{grid-template-columns:1fr 1fr}}
+#suDur.dur9{grid-template-columns:repeat(3,1fr)}#suDur.dur9 button{min-height:76px;padding:10px}#suDur.dur9 b{font-size:20px}
 .wzbig button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;height:auto;min-height:84px;padding:18px 20px;text-align:left;border:2px solid var(--line);border-radius:18px;background:var(--surf);white-space:normal}
 .wzbig.four button{align-items:center;justify-content:center}
 .wzbig b{font-size:24px;color:var(--ink)}.wzbig span{color:var(--mut);font-weight:500;font-size:15px}
@@ -728,15 +729,24 @@ const match=(e,q,f)=>(!f||e.classe===f)&&(!q||e.nom.toLowerCase().includes(q.toL
 function presentIds(){return ST.eleves.filter(e=>SU.sel[e.id]).sort(byName).map(e=>e.id)}
 function makeTeams(){const ids=shuffle(presentIds());SU.equipes=Array.from({length:SU.nb},()=>[]);ids.forEach((id,i)=>SU.equipes[i%SU.nb].push(id))}
 function teamsOk(){const p=presentIds();if(!SU.equipes||SU.equipes.length!==SU.nb)return false;const all=SU.equipes.flat();return all.length===p.length&&p.every(id=>all.includes(id))}
-function nbCases(){return SU.mats.length*SU.tiers.length}
-const DUREES={'60':{l:'1 h',t:[0,1,2,3,4],nm:8},'45':{l:'45 min',t:[0,1,2,3,4],nm:6},'30':{l:'30 min',t:[0,1,2,3,4],nm:4},'20':{l:'20 min',t:[0,1,2,3,4],nm:3}};
+function nbCases(){return SU.mats.length&&SU.tiers.length?durInfo(SU.dureeP||'60').q:0}
+const DUREES=['10','20','30','40','50','60','70','80','90'],MAXSOLO=10,MAXEQ=4;
+const durLab=k=>{const m=+k;return m<60?m+' min':m===60?'1 h':'1 h '+String(m-60).padStart(2,'0')};
+/* 1 question = 2 min ; réparties sur les 5 niveaux, les matières tournent d'un niveau à l'autre */
+function planSlots(N,mats,tiers){
+  const out=[],nt=tiers.length,base=Math.floor(N/nt),rest=N%nt;let pos=0;
+  tiers.forEach((ti,i)=>{const c=base+(i>=nt-rest?1:0),seen={};
+    for(let j=0;j<c;j++){const m=mats[(pos+j)%mats.length],r=seen[m]=(seen[m]||0)+1;out.push({m,mi:MATS.indexOf(m),ti,o:j,r})}
+    pos+=c});
+  return out;
+}
 function weakMats(ids){
   const agg={};ids.forEach(id=>{const d=stuDetail(id);MATS.forEach(m=>{const x=d.mat[m];if(x&&x.q){const a=agg[m]=agg[m]||{q:0,ok:0};a.q+=x.q;a.ok+=x.ok}})});
   return Object.entries(agg).filter(([m,a])=>a.q>=2).sort((a,b)=>a[1].ok/a[1].q-b[1].ok/b[1].q).slice(0,4).map(x=>x[0]);
 }
 function lvlSelect(cls,id,val,label){return`<select class="${cls}" data-id="${esc(id)}" aria-label="${esc(label)}" style="width:76px;min-height:38px;padding:4px 8px">${NIVS.map(n=>`<option ${n===val?'selected':''}>${n}</option>`).join('')}</select>`}
-function wzSteps(){const p=presentIds().length,s=['eleves','niveaux','mode'];if(SU.mode==='equipes'||!p)s.push('equipes');s.push('go');return s}
-function durInfo(k){const D=DUREES[k];return{q:D.t.length*D.nm,l:D.l}}
+function wzSteps(){const p=presentIds().length,s=['eleves','niveaux','mode'];if(SU.mode==='equipes'||!p)s.push('equipes');s.push('duree','go');return s}
+function durInfo(k){return{q:Math.round(+k/2),l:durLab(k)}}
 function setupHTML(){
   const pres=presentIds(),steps=wzSteps();
   if(SU.step==null||SU.step>=steps.length)SU.step=0;
@@ -764,13 +774,14 @@ function setupHTML(){
   }
   else if(key==='mode'){
     title='Comment jouer ?';
-    body=`<div class="wzbig" id="suM"><button class="${SU.mode==='equipes'?'on':''}" data-m="equipes"><b>En équipes</b><span>Les élèves sont répartis en équipes qui jouent à tour de rôle.</span></button><button class="${SU.mode==='solo'?'on':''}" data-m="solo"><b>Chacun pour soi</b><span>Chaque élève marque ses propres points.</span></button></div>`;
+    body=`<div class="wzbig" id="suM"><button class="${SU.mode==='equipes'?'on':''}" data-m="equipes"><b>En équipes</b><span>Les élèves sont répartis en équipes qui jouent à tour de rôle.</span></button><button class="${SU.mode==='solo'?'on':''}" data-m="solo" ${pres.length>MAXSOLO?'disabled':''}><b>Chacun pour soi</b><span>${pres.length>MAXSOLO?`Impossible : ${MAXSOLO} joueurs maximum (tu as ${pres.length} élèves).`:'Chaque élève marque ses propres points. '+MAXSOLO+' joueurs maximum.'}</span></button></div><p class="small mut" style="margin-top:10px">En équipes : ${MAXEQ} équipes maximum.</p>`;
+    if(pres.length>MAXSOLO&&SU.mode==='solo')SU.mode='equipes';
     next='';
   }
   else if(key==='equipes'){
     if(SU.mode==='equipes'){
       title='Les équipes';sub=pres.length?'Les élèves sont répartis au hasard. Touche un prénom pour le changer d\'équipe.':'Combien d\'équipes ?';
-      body=`<p class="wzlab">Nombre d'équipes</p><div class="seg big" id="suNb">${[2,3,4,5,6].map(x=>`<button class="${x===SU.nb?'on':''}" data-n="${x}">${x}</button>`).join('')}</div>
+      body=`<p class="wzlab">Nombre d'équipes</p><div class="seg big" id="suNb">${[2,3,4].map(x=>`<button class="${x===SU.nb?'on':''}" data-n="${x}">${x}</button>`).join('')}</div>
       <div class="teams">${Array.from({length:SU.nb},(_,i)=>`<div class="tcard" style="border-top-color:${TCOL[i]}"><input data-t="${i}" class="tname" maxlength="24" value="${esc(SU.noms[i])}" aria-label="Nom de l'équipe ${i+1}">${pres.length&&SU.equipes?`<div class="row">${SU.equipes[i].map(id=>`<button class="chip mv" data-id="${esc(id)}" data-t="${i}">${esc(stu(id).nom)}</button>`).join('')||'<span class="small mut">Aucun élève</span>'}</div>`:''}</div>`).join('')}</div>
       ${pres.length?'<button id="suShuf" style="margin-top:12px">Mélanger les équipes</button>':''}`;
     }else{
@@ -781,7 +792,8 @@ function setupHTML(){
   }
   else if(key==='duree'){
     title='Combien de temps ?';
-    body=`<div class="wzbig" id="suDur">${['20','30','45','60'].map(k=>{const d=durInfo(k);return`<button class="${SU.dureeP===k?'on':''}" data-d="${k}"><b>${d.l}</b><span>${d.q} questions</span></button>`}).join('')}</div>`;
+    sub='Le nombre de questions est calculé tout seul : 1 question toutes les 2 minutes.';
+    body=`<div class="wzbig dur9" id="suDur">${DUREES.map(k=>{const d=durInfo(k);return`<button class="${SU.dureeP===k?'on':''}" data-d="${k}"><b>${d.l}</b><span>${d.q} questions</span></button>`}).join('')}</div>`;
     next='';
   }
   else{
@@ -792,7 +804,7 @@ function setupHTML(){
     body=`<div class="recap">
       <button class="rline" data-go="eleves"><span>Élèves</span><b>${who}</b><i>Modifier</i></button>
       <button class="rline" data-go="mode"><span>Jeu</span><b>${how}</b><i>Modifier</i></button>
-      <div class="rline"><span>Partie</span><b>5 niveaux × ${SU.mats.length} matières = ${nc} questions</b></div>
+      <button class="rline" data-go="duree"><span>Durée</span><b>${durLab(SU.dureeP||'60')} · ${nc} questions sur 5 niveaux</b><i>Modifier</i></button>
       ${SU.theme.trim()?`<div class="rline"><span>Thème</span><b>${esc(SU.theme)}</b></div>`:''}
     </div>
     <details class="wzadd" ${SU.advOpen?'open':''} id="suAdv"><summary>Réglages avancés (facultatif)</summary><div class="adv">
@@ -822,8 +834,12 @@ function startGame(){
     g.joueurs=pres.length?g.eleves.map(e=>({id:e.id,nom:e.nom,niveau:e.niveau})):Array.from({length:SU.nbJ},(_,i)=>({id:'j'+i,nom:(SU.nomsJ[i]||'').trim()||'Joueur '+(i+1),niveau:SU.lvlJ[i]||niv}));
   }
   g.pv=2;g.tiers=SU.tiers.slice().sort();const th=SU.theme.trim();if(th)g.theme=th;const ex={};
-  g.mats.forEach((m,mi)=>g.tiers.forEach(ti=>{let L=pool(niv,m,ti+1);if(th){L=NIVS.flatMap(n=>pool(n,m,ti+1)).filter(q=>themeHit(q,th))}const q=pick(L,null,null,ex);if(q){ex[q.qid]=1;ex['t:'+q.q]=1;g.cells[mi+'-'+ti]={m,d:ti+1,n:niv,qid:q.qid,q:q.q,a:q.a,h:q.h,x:q.x,img:q.img||'',done:null}}}));
-  if(th){g.mats=g.mats.filter((m,mi)=>g.tiers.some(ti=>g.cells[mi+'-'+ti]));const cells={};let nmi=0;SU.mats.forEach((m,mi)=>{if(!g.mats.includes(m))return;g.tiers.forEach(ti=>{if(g.cells[mi+'-'+ti])cells[nmi+'-'+ti]=g.cells[mi+'-'+ti]});nmi++});g.cells=cells}
+  g.duree=+(SU.dureeP||60);g.mats=MATS.slice();
+  const getQ=(m,ti)=>{let L=pool(niv,m,ti+1);if(th)L=NIVS.flatMap(n=>pool(n,m,ti+1)).filter(q=>themeHit(q,th));return pick(L,null,null,ex)};
+  planSlots(nbCases(),SU.mats,g.tiers).forEach(sl=>{let m=sl.m,q=getQ(m,sl.ti);
+    if(!q&&th){for(const m2 of shuffle(MATS)){q=getQ(m2,sl.ti);if(q){m=m2;break}}}
+    if(!q)return;ex[q.qid]=1;ex['t:'+q.q]=1;let k=MATS.indexOf(m)+'-'+sl.ti,r=1;while(g.cells[k])k=MATS.indexOf(m)+'-'+sl.ti+'-'+(++r);
+    g.cells[k]={m,d:sl.ti+1,n:niv,o:sl.o,qid:q.qid,q:q.q,a:q.a,h:q.h,x:q.x,img:q.img||'',done:null}});
   const keys=Object.keys(g.cells);
   if(!keys.length){const er=$('suErr');if(er)er.textContent=th?'Aucune question ne contient « '+th+' ». Essaie un autre mot.':'Aucune question disponible avec ces réglages.';return}
   const nsp=keys.length>=30?3:keys.length>=15?2:1,types=shuffle(['double','vol','joker','double','vol']);g.special={};shuffle(keys).slice(0,nsp).forEach((k,i)=>{let t=types[i];if(t==='vol'&&(g.equipes?g.equipes.length:g.joueurs.length)<2)t='double';g.special[k]=t});
@@ -835,7 +851,7 @@ function bindSetup(e){
   if(t.id==='suQ'&&e.type==='input'){SU.q=t.value;const pos=t.selectionStart;render();const n=$('suQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}
   if(t.id==='suChr'&&e.type==='change'){SU.chrono=t.value;return}
   if(t.id==='suMal'&&e.type==='change'){SU.malus=t.checked;return}
-  if(t.id==='suNbJ'&&e.type==='change'){SU.nbJ=Math.max(2,Math.min(40,+t.value||2));render();return}
+  if(t.id==='suNbJ'&&e.type==='change'){SU.nbJ=Math.max(2,Math.min(MAXSOLO,+t.value||2));render();return}
   if(t.classList.contains('tname')&&e.type==='input'){SU.noms[+t.dataset.t]=t.value;return}
   if(t.classList.contains('jname')&&e.type==='input'){SU.nomsJ[+t.dataset.i]=t.value;return}
   if(t.classList.contains('jlvl')&&e.type==='change'){SU.lvlJ[+t.dataset.id]=t.value;return}
@@ -843,14 +859,15 @@ function bindSetup(e){
   if(t.id==='suTh'&&e.type==='input'){SU.theme=t.value;return}
   if(e.type!=='click'||!b)return;
   const go=d=>{SU.step=Math.max(0,SU.step+d);render();window.scrollTo&&window.scrollTo(0,0)};
+  SU.nb=Math.min(SU.nb,MAXEQ);SU.nbJ=Math.min(SU.nbJ,MAXSOLO);
   if(b.id==='wzNext'){go(1);return}
   if(b.id==='wzBack'){go(-1);return}
   if(b.id==='wzAnon'){SU.sel={};go(1);return}
   if(b.dataset.go){SU.step=wzSteps().indexOf(b.dataset.go);render();return}
   if(b.closest('#suAdv summary')){SU.advOpen=!b.closest('details').open;return}
-  if(b.classList.contains('nbm')){SU.nbJ=Math.max(2,Math.min(40,SU.nbJ+ +b.dataset.d));render();return}
+  if(b.classList.contains('nbm')){SU.nbJ=Math.max(2,Math.min(MAXSOLO,SU.nbJ+ +b.dataset.d));render();return}
   if(b.closest('.lvlseg')){const st=stu(b.closest('.lvlseg').dataset.id);if(st){st.niveau=b.dataset.lv;saveStore();render()}return}
-  if(b.closest('#suDur')){const D=DUREES[b.dataset.d];SU.dureeP=b.dataset.d;SU.tiers=D.t.slice();SU.mats=D.nm>=MATS.length?MATS.slice():shuffle(MATS).slice(0,D.nm).sort((a,b)=>MATS.indexOf(a)-MATS.indexOf(b));go(1);return}
+  if(b.closest('#suDur')){SU.dureeP=b.dataset.d;SU.tiers=[0,1,2,3,4];go(1);return}
   if(b.closest('#suTier')){const i=+b.dataset.t;SU.tiers=SU.tiers.includes(i)?SU.tiers.filter(x=>x!==i):SU.tiers.concat(i).sort();SU.dureeP='';render();return}
   if(b.id==='suWeak'){const w=weakMats(presentIds());if(w.length){SU.mats=MATS.filter(m=>w.includes(m));SU.dureeP='';render();$('weakMsg').textContent='Matières choisies : '+w.join(', ')}else $('weakMsg').textContent='Pas encore assez de parties pour repérer les matières faibles.';return}
   if(b.closest('#suN')){SU.niveau=b.dataset.n;go(1)}
@@ -1015,7 +1032,7 @@ function scoreSide(g){
   return`<div class="solo">${ord.map(j=>`<span class="${top>0&&(sc.P[j.id]||0)===top?'top1':''}">${esc(j.nom)}<b>${sc.P[j.id]||0}</b></span>`).join('')}</div>`;
 }
 const LVN=['Très facile','Facile','Moyen','Difficile','Expert'];
-function seqKeys(g){const out=[];tiersOf(g).forEach(ti=>g.mats.forEach((m,mi)=>{const k=mi+'-'+ti;if(g.cells[k])out.push(k)}));return out}
+function seqKeys(g){const T=tiersOf(g);return Object.keys(g.cells).filter(k=>T.includes(+k.split('-')[1])).sort((a,b)=>{const A=a.split('-'),B=b.split('-');return T.indexOf(+A[1])-T.indexOf(+B[1])||((g.cells[a].o??+A[0])-(g.cells[b].o??+B[0]))||((+A[2]||1)-(+B[2]||1))})}
 function nextKey(g){return seqKeys(g).find(k=>!g.cells[k].done)||null}
 function curTier(g){const k=nextKey(g);return k?+k.split('-')[1]:null}
 function boardHTML(g,clickable){
