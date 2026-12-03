@@ -524,6 +524,12 @@ body.ecran .solo span{border-left:6px solid var(--pc,var(--line))}body.ecran .re
 #secBox:not([hidden]){display:flex;align-items:center;justify-content:center}#secBox[hidden]{display:none!important}
 .instbox{margin:18px auto 0;text-align:center;max-width:520px}.instbox button{display:inline-flex;align-items:center;gap:8px}.instbox p{margin:10px 0 0;line-height:1.5}
 #pStart .instbox button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}#pStart .instbox p{color:#d6dcf5}
+.tcount{margin:6px 0 2px;font-size:13px;font-weight:700;color:var(--mut)}.tmem{font-size:14px;line-height:1.4}
+.asgn{display:flex;flex-direction:column;gap:6px}.asrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}
+.asrow>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.asbt{display:flex;gap:6px;flex:none}
+.as{min-height:40px;min-width:44px;padding:0 10px;border-radius:10px;border:2px solid var(--tc);background:transparent;color:var(--tc);font-weight:700;font-size:13px}
+.as.on{background:var(--tc);color:#fff}
+@media(max-width:480px){.as{font-size:0;min-width:40px;padding:0}.as::after{content:'';display:inline-block;width:14px;height:14px;border-radius:50%;background:currentColor}.as.on::after{background:#fff}}
 @media print{.side,.mtop,.noprint,.toast{display:none!important}.app{display:block}.mainw{padding:0}body{background:#fff;color:#000}.card{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -749,6 +755,8 @@ const byName=(a,b)=>a.nom.localeCompare(b.nom,'fr');
 const match=(e,q,f)=>(!f||e.classe===f)&&(!q||e.nom.toLowerCase().includes(q.toLowerCase()));
 function presentIds(){return ST.eleves.filter(e=>SU.sel[e.id]).sort(byName).map(e=>e.id)}
 function makeTeams(){const ids=shuffle(presentIds());SU.equipes=Array.from({length:SU.nb},()=>[]);ids.forEach((id,i)=>SU.equipes[i%SU.nb].push(id))}
+function lastTeamsOk(p){const L=lsGet('lastTeams');return !!(L&&L.length===SU.nb&&p.filter(id=>L.some(t=>t.includes(id))).length>=Math.min(2,p.length))}
+function useLastTeams(){const L=lsGet('lastTeams'),p=presentIds();SU.equipes=Array.from({length:SU.nb},(_,i)=>p.filter(id=>(L[i]||[]).includes(id)));p.filter(id=>!SU.equipes.some(t=>t.includes(id))).forEach(id=>{const m=SU.equipes.reduce((a,t,i)=>t.length<SU.equipes[a].length?i:a,0);SU.equipes[m].push(id)})}
 function teamsOk(){const p=presentIds();if(!SU.equipes||SU.equipes.length!==SU.nb)return false;const all=SU.equipes.flat();return all.length===p.length&&p.every(id=>all.includes(id))}
 function nbCases(){return SU.mats.length&&SU.tiers.length?durInfo(SU.dureeP||'60').q:0}
 const DUREES=['15','30','45','60','75','90','105','120'],MAXSOLO=10,MAXEQ=4;
@@ -801,10 +809,13 @@ function setupHTML(){
   }
   else if(key==='equipes'){
     if(SU.mode==='equipes'){
-      title='Les équipes';sub=pres.length?'Les élèves sont répartis au hasard. Touche un prénom pour le changer d\'équipe.':'Combien d\'équipes ?';
+      title='Les équipes';sub=pres.length?'Choisis qui joue avec qui : pour chaque élève, touche la couleur de son équipe.':'Combien d\'équipes ?';
       body=`<p class="wzlab">Nombre d'équipes</p><div class="seg big" id="suNb">${[2,3,4].map(x=>`<button class="${x===SU.nb?'on':''}" data-n="${x}">${x}</button>`).join('')}</div>
-      <div class="teams">${Array.from({length:SU.nb},(_,i)=>`<div class="tcard" style="border-top-color:${TCOL[i]}"><input data-t="${i}" class="tname" maxlength="24" value="${esc(SU.noms[i])}" aria-label="Nom de l'équipe ${i+1}">${pres.length&&SU.equipes?`<div class="row">${SU.equipes[i].map(id=>`<button class="chip mv" data-id="${esc(id)}" data-t="${i}">${esc(stu(id).nom)}</button>`).join('')||'<span class="small mut">Aucun élève</span>'}</div>`:''}</div>`).join('')}</div>
-      ${pres.length?'<button id="suShuf" style="margin-top:12px">Mélanger les équipes</button>':''}`;
+      <div class="teams">${Array.from({length:SU.nb},(_,i)=>`<div class="tcard" style="border-top-color:${TCOL[i]}"><input data-t="${i}" class="tname" maxlength="24" value="${esc(SU.noms[i])}" aria-label="Nom de l'équipe ${i+1}">${pres.length&&SU.equipes?`<p class="tcount">${SU.equipes[i].length} élève${SU.equipes[i].length>1?'s':''}</p><div class="tmem">${SU.equipes[i].map(id=>esc(stu(id).nom)).join(', ')||'<span class="mut">Personne pour l\'instant</span>'}</div>`:''}</div>`).join('')}</div>
+      ${pres.length?`<p class="wzlab" style="margin-top:16px">Qui va dans quelle équipe ?</p>
+      <div class="asgn">${pres.slice().sort((a,b)=>stu(a).nom.localeCompare(stu(b).nom,'fr')).map(id=>{const t=SU.equipes.findIndex(x=>x.includes(id));return`<div class="asrow"><b>${esc(stu(id).nom)}</b><div class="asbt">${Array.from({length:SU.nb},(_,i)=>`<button class="as ${i===t?'on':''}" data-as="${esc(id)}" data-t="${i}" style="--tc:${TCOL[i]}" aria-pressed="${i===t}" aria-label="${esc(stu(id).nom)} dans ${esc(SU.noms[i]||TNOM[i])}">${esc((SU.noms[i]||TNOM[i]).slice(0,10))}</button>`).join('')}</div></div>`}).join('')}</div>
+      <div class="row" style="margin-top:12px"><button id="suShuf">Répartir au hasard</button>${lastTeamsOk(pres)?'<button id="suLast">Mêmes équipes que la dernière fois</button>':''}</div>`:''}`;
+    if(pres.length&&SU.equipes&&SU.equipes.some(x=>!x.length)){nextOk=false;next='Chaque équipe doit avoir au moins un élève'}
     }else{
       for(let i=0;i<SU.nbJ;i++)if(SU.nomsJ[i]==null)SU.nomsJ[i]='Joueur '+(i+1);
       title='Les joueurs';sub='Combien de joueurs, et leurs prénoms.';
@@ -851,6 +862,7 @@ function startGame(){
   if(SU.mode==='equipes'){
     if(pres.length&&!teamsOk())makeTeams();
     g.equipes=Array.from({length:SU.nb},(_,i)=>({nom:(SU.noms[i]||'').trim()||TNOM[i],membres:pres.length?SU.equipes[i].slice():[]}));
+    if(pres.length)lsSet('lastTeams',SU.equipes.map(t=>t.slice()));
   }else{
     g.joueurs=pres.length?g.eleves.map(e=>({id:e.id,nom:e.nom,niveau:e.niveau})):Array.from({length:SU.nbJ},(_,i)=>({id:'j'+i,nom:(SU.nomsJ[i]||'').trim()||'Joueur '+(i+1),niveau:SU.lvlJ[i]||niv}));
   }
@@ -901,7 +913,8 @@ function bindSetup(e){
   else if(b.id==='qaGo'){const n=$('qaNom').value.trim();if(!n){$('qaNom').focus();return}const st=addStudent(n,$('qaCl').value,document.querySelector('.qaNiv').value);SU.sel[st.id]=1;SU.addOpen=true;saveStore();render();$('qaNom').focus()}
   else if(b.id==='suMat'||b.closest('#suMat')){const m=b.dataset.m;SU.mats=SU.mats.includes(m)?SU.mats.filter(x=>x!==m):MATS.filter(x=>x===m||SU.mats.includes(x));render()}
   else if(b.id==='suShuf'){makeTeams();render()}
-  else if(b.classList.contains('mv')){const ti=+b.dataset.t,id=b.dataset.id;SU.equipes[ti]=SU.equipes[ti].filter(x=>x!==id);SU.equipes[(ti+1)%SU.nb].push(id);render()}
+  else if(b.dataset.as){const ti=+b.dataset.t,id=b.dataset.as;SU.equipes=SU.equipes.map(t=>t.filter(x=>x!==id));SU.equipes[ti].push(id);render()}
+  else if(b.id==='suLast'){useLastTeams();render()}
   else if(b.id==='suGo')startGame();
 }
 
