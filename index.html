@@ -533,6 +533,19 @@ body.ecran .solo span{border-left:6px solid var(--pc,var(--line))}body.ecran .re
 .ansbar{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;border-radius:12px;background:light-dark(#e8f6ee,#10291d);color:var(--ok)}
 .ansbar b{font-size:22px;font-variant-numeric:tabular-nums}.ansbar .bar i{background:var(--ok)}.ansbar.over{background:light-dark(#fdeaea,#3a1616);color:var(--bad);grid-template-columns:auto auto}.ansbar.over .bar{display:none}
 .ansring .rfg{stroke:#2fd27a!important}.ansring{position:relative}.ansring small{position:absolute;bottom:-1.4em;left:0;right:0;text-align:center;font-size:clamp(12px,1vw,16px);color:#aab3df}
+.ptop3{gap:1.2vh}.ptop3 .tlab{margin:0;font-size:clamp(16px,1.6vw,26px);letter-spacing:.2em;text-transform:uppercase;color:#aab3df;animation:tfade .6s both}
+.ptop3 .ttl{margin:0;font-size:clamp(44px,6vw,110px);animation:tpop .7s .25s both}
+.ptop3 .podium.big{height:42vh;margin:1vh 0 0}.ptop3 .pod{position:relative;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 55%,#0a0e2a));justify-content:flex-start;padding-top:2vh;gap:.4vh;border-radius:18px 18px 0 0}
+.ptop3 .pod .prk{font-size:clamp(14px,1.3vw,22px);font-weight:700;opacity:.85}.ptop3 .pod b{font-size:clamp(20px,2.2vw,38px)}
+.ptop3 .pod.r1{box-shadow:0 0 0 3px #ffd23f,0 0 60px rgba(255,210,63,.45);animation:rise .9s cubic-bezier(.2,.9,.3,1.2) both,glow 2.4s ease-in-out infinite alternate}
+.ptop3 .pod.r1 .prk{color:#ffd23f;opacity:1}
+@keyframes glow{to{box-shadow:0 0 0 3px #ffd23f,0 0 90px rgba(255,210,63,.6)}}
+.trest{display:flex;flex-wrap:wrap;justify-content:center;gap:1vh 1vw;max-width:90vw}.trest span{display:flex;align-items:center;gap:.6em;padding:.5vh 1.1vw;border-radius:12px;background:rgba(255,255,255,.07);border-left:6px solid var(--c);font-size:clamp(16px,1.5vw,26px);animation:tslide .5s both}
+.trest i{font-style:normal;color:#aab3df;font-size:.8em}.trest b{color:#ffd23f}
+.twin{margin:1vh 0 0;font-size:clamp(28px,3.4vw,60px);font-weight:800;color:#ffd23f;animation:tpop .7s both}
+.tstats{margin:0;font-size:clamp(15px,1.4vw,24px);color:#c9d0f0;animation:tfade .8s both}.tstats b{color:#fff}
+@keyframes tfade{from{opacity:0;transform:translateY(10px)}}@keyframes tpop{from{opacity:0;transform:scale(.7)}60%{transform:scale(1.06)}}@keyframes tslide{from{opacity:0;transform:translateX(-30px)}}
+@media(prefers-reduced-motion:reduce){.ptop3 *{animation-duration:.01s!important;animation-delay:0s!important}}
 @media print{.side,.mtop,.noprint,.toast{display:none!important}.app{display:block}.mainw{padding:0}body{background:#fff;color:#000}.card{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -1084,7 +1097,7 @@ function curTier(g){const k=nextKey(g);return k?+k.split('-')[1]:null}
 function boardHTML(g,clickable){
   const T=tiersOf(g),nk=nextKey(g),ct=nk?+nk.split('-')[1]:null,keys=seqKeys(g).filter(k=>+k.split('-')[1]===ct);
   const steps=`<div class="lvsteps">${T.map((ti,i)=>{const st=ct==null||T.indexOf(ct)>i?'done':ti===ct?'cur':'';return`<div class="lvs ${st}"><b>${st==='done'?'✓':i+1}</b><span>${LVN[ti]}</span><small>${VALS[ti]} pts</small></div>`}).join('')}</div>`;
-  if(!nk)return`<div class="lvl">${steps}<div class="lvend"><h2>Tous les niveaux sont terminés</h2><p class="mut">Lance la manche finale ou termine la partie.</p></div></div>`;
+  if(!nk)return`<div class="lvl">${steps}<div class="lvend"><h2>Toutes les questions sont posées</h2><p class="mut">Lance la manche finale, ou affiche directement le classement.</p>${clickable?'<button class="pri big" id="gEndNow">Afficher le Top final</button>':''}</div></div>`;
   const pos=T.indexOf(ct)+1,c=g.cells[nk];
   return`<div class="lvl">${steps}
   <div class="lvhead"><span class="lvn">Niveau ${pos} sur ${T.length}</span><h2>${LVN[ct]}</h2><span class="lvp">${VALS[ct]} points par question</span></div>
@@ -1410,7 +1423,7 @@ function bindFinal(b){
 }
 function finishGame(){
   const g=CUR;g.fin=Date.now();g.duree=Math.round((g.fin-g.start)/60000);delete g.rep;g.open=null;
-  GAMES.unshift(g);saveGame(g);LAST=g;CUR=null;SCR.fin=g;SCR.mode='auto';lsSet('scr',SCR);saveCur();V='resultat';if(!SOLO())SND.end();render();
+  GAMES.unshift(g);saveGame(g);LAST=g;CUR=null;SCR.fin=g;SCR.mode='auto';lsSet('scr',SCR);saveCur();V='resultat';if(!SOLO())SND.end();else endShow(g);render();
 }
 function armBtn(b,txt,fn){
   if(b.dataset.armed){fn();return}
@@ -1658,7 +1671,7 @@ function projEffects(a,b){
     if(b.round&&b.round.type&&(!a.round||a.round.type!==b.round.type)){SNDX.roll();const R=RND[b.round.type];setTimeout(()=>splash(`<div class="sbig sm">${R.ico}</div><p class="lab">${esc(R.nom)}</p>`,'surp',2400),150)}
     if(b.round&&b.round.stage==='fin'&&a.round&&a.round.stage!=='fin'){if(/\+/.test(b.round.msg||''))SNDX.good();else SNDX.bad()}
   }
-  if(a&&!b&&SCR.fin&&SCR.fin.id===a.id){SNDX.win();setTimeout(confetti,300);}
+  if(a&&!b&&SCR.fin&&SCR.fin.id===a.id)endShow(SCR.fin);
   if(b&&(!a||a.id!==b.id)&&a!==undefined){SNDX.open()}
 }
 
@@ -1679,11 +1692,28 @@ function scoresBig(g){
   const L=comps(g).sort((a,b)=>b.s-a.s),mx=Math.max(1,...L.map(x=>x.s));
   return`<div class="pfull"><h2 class="phead">Scores</h2><div class="bigscores">${L.slice(0,10).map((x,i)=>`<div class="bs"><span class="rk">${i+1}</span><span class="nm"><span class="dot" style="background:${x.col}"></span>${esc(x.nom)}</span><span class="barw"><i style="width:${Math.max(2,x.s/mx*100)}%;background:${x.col}"></i></span><span class="pt">${x.s}</span></div>`).join('')}</div></div>`;
 }
+function endTimes(n){const t3=1.4+Math.max(0,n-3)*.35,t2=t3+1.1,t1=t2+3;return{t3,t2,t1}}
 function podiumBig(g){
-  const list=comps(g).sort((a,b)=>b.s-a.s),w=winner(g),pod=[list[1],list[0],list[2]].filter(Boolean),hts={0:'46vh',1:'34vh',2:'26vh'};
-  return`<div class="pfull"><h2 class="phead">${w.names.length>1?'Égalité : '+w.names.map(esc).join(' et '):'Victoire : '+esc(w.names[0])} !</h2>
-  <div class="podium big">${pod.map(p=>{const r=list.indexOf(p);return`<div class="pod" style="background:${p.col.startsWith('var')?'#3f6fd8':p.col};height:${hts[r]};animation-delay:${[.6,1.2,0][r]}s"><b>${esc(p.nom)}</b><span class="big">${p.s}</span><span>${r+1}${r?'e':'er'}</span></div>`}).join('')}</div>
-  ${list.length>3?`<p class="pwait" style="margin-top:2vh">${list.slice(3).map((p,i)=>`${i+4}e ${esc(p.nom)} (${p.s})`).join(' · ')}</p>`:''}</div>`;
+  const list=comps(g).sort((a,b)=>b.s-a.s),w=winner(g),n=list.length,T=endTimes(n),hts=['40vh','30vh','23vh'],dl=[T.t1,T.t2,T.t3];
+  const pod=[list[1],list[0],list[2]].filter(Boolean);
+  const sc=scores(g),stars=g.equipes?Object.entries(sc.P).filter(([id,p])=>p>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,p])=>`${esc(nameOf(g,id))} <b>${p}</b>`):[];
+  const nq=Object.values(g.cells||{}).filter(c=>c.done).length;
+  return`<div class="pfull ptop3">
+  <p class="tlab">Fin de la partie</p><h2 class="phead ttl">Le Top</h2>
+  <div class="podium big">${pod.map(p=>{const r=list.indexOf(p);return`<div class="pod r${r+1}" style="--c:${p.col};height:${hts[r]};animation-delay:${dl[r]}s"><span class="prk">${r+1}${r?'e':'er'}</span><b>${esc(p.nom)}</b><span class="big">${p.s}</span></div>`}).join('')}</div>
+  ${n>3?`<div class="trest">${list.slice(3).map((p,i)=>`<span style="--c:${p.col};animation-delay:${(1.2+(n-4-i)*.35).toFixed(2)}s"><i>${i+4}e</i>${esc(p.nom)}<b>${p.s}</b></span>`).join('')}</div>`:''}
+  <p class="twin" style="animation-delay:${T.t1+.5}s">${w.names.length>1?'Égalité : '+w.names.map(esc).join(' et '):'Victoire : '+esc(w.names[0])} !</p>
+  <p class="tstats" style="animation-delay:${T.t1+1.6}s">${nq} question${nq>1?'s':''}${g.duree?' · '+g.duree+' min':''}${stars.length?` · Meilleurs élèves : ${stars.join(', ')}`:''}</p>
+  </div>`;
+}
+function endShow(g){
+  if(!g)return;const T=endTimes(comps(g).length),S=window.SNDX;
+  try{S.open&&S.open()}catch(e){}
+  setTimeout(()=>{try{S.ding()}catch(e){}},T.t3*1000+300);
+  setTimeout(()=>{try{S.ding()}catch(e){}},T.t2*1000+300);
+  setTimeout(()=>{try{S.roll()}catch(e){}},(T.t2+.9)*1000);
+  setTimeout(()=>{confetti()},(T.t1+.35)*1000);
+  setTimeout(()=>{try{S.applause&&S.applause()}catch(e){}},(T.t1+.4)*1000);
 }
 function finalBig(g){
   const f=g.final,cs=comps(g);
@@ -1953,6 +1983,7 @@ $('main').addEventListener('click',e=>{
     else if(b.id==='gUndo')undo();
     else if(b.id==='gDraw')drawStudent();
     else if(b.id==='gEnd')armBtn(b,'Confirmer : terminer ?',finishGame);
+    else if(b.id==='gEndNow')finishGame();
     else if(b.id==='gQuit')armBtn(b,'Confirmer : partie perdue ?',()=>{CUR=null;SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();render()});
     return;
   }
