@@ -510,6 +510,15 @@ body.ecran #gNext{background:#ffd23f;color:#1a1300;border-color:#ffd23f;font-siz
 .secen{border:1px solid var(--line);border-radius:14px;padding:12px}.secen code{word-break:break-all}
 #ownAsk{position:fixed;inset:0;z-index:90;background:rgba(5,7,22,.85);display:flex;align-items:center;justify-content:center}
 .ownin{background:#1b2470;color:#fff;border-radius:22px;padding:28px 32px;max-width:640px;text-align:center;border:2px solid #ffd23f}.ownin h2{margin:0 0 8px;font-size:30px}.ownin p{color:#d6dcf5;font-size:18px}.ownin .row{justify-content:center;margin-top:16px}.ownin .big{min-height:56px;font-size:19px;padding:0 28px}
+.gtimer{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}.gtimer small{font-size:12px;color:var(--mut);font-weight:600}.gtimer b{font-size:26px;font-variant-numeric:tabular-nums}
+.gtimer.reg{align-items:flex-start;margin-top:6px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf);width:max-content}
+.gtimer.low b{color:#f07b16}.gtimer.over b{color:var(--bad)}.gtimer.over{border-color:var(--bad)}
+.pright{display:flex;align-items:center;gap:2vw}body.ecran .gtimer small{font-size:clamp(12px,1vw,16px);color:#aab3df}body.ecran .gtimer b{font-size:clamp(26px,2.6vw,46px);color:#fff}body.ecran .gtimer.low b{color:#ffb347}body.ecran .gtimer.over b{color:#ff6b6b}
+.solo span{border-left:5px solid var(--pc,var(--line))}.solo span .dot,.rep .dot,.pwho .dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:6px;vertical-align:.05em}
+.solo span{justify-content:flex-start;align-items:center}.solo span b{margin-left:auto}
+body.ecran .solo span{border-left:6px solid var(--pc,var(--line))}body.ecran .rep{color:var(--pc,#ffd23f)}
+.pulse2{animation:pls2 1.4s ease-in-out infinite;border-color:var(--bad)!important}@keyframes pls2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--bad) 25%,transparent)}}
+#secBox:not([hidden]){display:flex;align-items:center;justify-content:center}#secBox[hidden]{display:none!important}
 @media print{.side,.mtop,.noprint,.toast{display:none!important}.app{display:block}.mainw{padding:0}body{background:#fff;color:#000}.card{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -542,7 +551,7 @@ body.ecran #gNext{background:#ffd23f;color:#1a1300;border-color:#ffd23f;font-siz
 <input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="font-size:28px;letter-spacing:.3em;text-align:center">
 <p class="small" id="mfaMsg" role="status" style="min-height:1.5em;color:var(--bad)"></p>
 <button class="pri" type="submit" style="width:100%">Valider</button><button class="ghost" type="button" id="mfaOut" style="width:100%;margin-top:8px">Annuler et se déconnecter</button></form></div>
-<div class="ov" id="secBox" hidden style="display:flex;align-items:center;justify-content:center"><div class="lgcard sec" id="secIn"></div></div>
+<div class="ov" id="secBox" hidden><div class="lgcard sec" id="secIn"></div></div>
 <div class="ov" id="cdBox" hidden style="display:flex;align-items:center;justify-content:center"><form class="lgcard" id="cdForm"><h2>Changer le code d'accès</h2><p class="small mut">Au moins 10 caractères, avec des lettres et des chiffres (une petite phrase marche très bien). Le nouveau code sera demandé sur les autres appareils lors de leur prochaine connexion.</p>
 <label class="f" for="cdNew">Nouveau code</label><input id="cdNew" type="password" autocomplete="new-password" minlength="10" required>
 <label class="f" for="cdNew2">Retape le nouveau code</label><input id="cdNew2" type="password" autocomplete="new-password" minlength="10" required>
@@ -594,7 +603,13 @@ const MATS=['Maths','Français','Histoire-Géo-EMC','SVT','Physique-Chimie','Tec
 const NIVS=['6e','5e','4e','3e'];
 const VALS=[10,20,30,40,50];
 const CHR=[20,30,40,50,60];
-const TCOL=['#d9534f','#3f6fd8','#2a9d80','#8a63d2','#d98a2b','#c95896'];
+const PCOL=['#e5484d','#3e63dd','#2f9e5b','#8e4ec6','#f07b16','#d6409f','#0b9fbf','#c9a100','#9a6b45','#5f7086'];
+const TCOL=PCOL.slice(0,6);
+function pcol(g,id){if(g.equipes){const t=teamOf(g,id);return t>=0?TCOL[t]:'#ffd23f'}const i=g.joueurs.findIndex(j=>j.id===id);return i>=0?PCOL[i%PCOL.length]:'#ffd23f'}
+let CLKOFF=0;
+function gLeft(g){return g&&g.duree?g.duree*60-((Date.now()-(PROJ?CLKOFF:0))-g.start)/1000:null}
+function gTimerTxt(g){const L=gLeft(g);if(L==null)return'';return L>0?mmss(Math.ceil(L)):'Temps écoulé'}
+function gTimerCls(g){const L=gLeft(g);return L==null?'':L<=0?'over':L<=300?'low':''}
 const TNOM=['Rouges','Bleus','Verts','Violets','Oranges','Roses'];
 const QB=window.QB||{};
 const $=id=>document.getElementById(id);
@@ -1019,7 +1034,7 @@ const SPEC={
   joker:{nom:'Joker',desc:'L\'élève peut demander l\'aide d\'un coéquipier (en solo : il a droit à un deuxième essai).'}
 };
 const tiersOf=g=>g.tiers||[0,1,2,3,4];
-function comps(g){const sc=scores(g);return g.equipes?g.equipes.map((t,i)=>({key:'t'+i,nom:t.nom,s:sc.T[i],col:TCOL[i]})):g.joueurs.map(j=>({key:'e'+j.id,nom:j.nom,s:sc.P[j.id]||0,col:'var(--acc)'}))}
+function comps(g){const sc=scores(g);return g.equipes?g.equipes.map((t,i)=>({key:'t'+i,nom:t.nom,s:sc.T[i],col:TCOL[i]})):g.joueurs.map(j=>({key:'e'+j.id,nom:j.nom,s:sc.P[j.id]||0,col:pcol(g,j.id)}))}
 function tLeft(o){if(!o||!o.dur)return 0;const r=PROJ&&o._run?o._run:o.run;return r?Math.max(0,o.left-(Date.now()-r)/1000):o.left}
 
 /* ---------- partie en cours (télécommande) ---------- */
@@ -1029,7 +1044,7 @@ function scoreSide(g){
   const bump=(k,v)=>{const ch=PREVSC[k]!==undefined&&PREVSC[k]!==v;PREVSC[k]=v;return ch?' bump':''};
   if(g.equipes)return`<div class="scores">${g.equipes.map((t,i)=>`<div class="team ${i===g.turn&&!g.final?'turn':''}" data-sc="t${i}" style="--tc:${TCOL[i]}"><b><span class="dot" style="background:${TCOL[i]}"></span>${esc(t.nom)}</b><span class="big${bump(g.id+'t'+i,sc.T[i])}">${sc.T[i]}</span></div>`).join('')}</div>`;
   const ord=g.joueurs.slice().sort((a,b)=>(sc.P[b.id]||0)-(sc.P[a.id]||0));const top=sc.P[ord[0].id]||0;
-  return`<div class="solo">${ord.map(j=>`<span class="${top>0&&(sc.P[j.id]||0)===top?'top1':''}">${esc(j.nom)}<b>${sc.P[j.id]||0}</b></span>`).join('')}</div>`;
+  return`<div class="solo">${ord.map(j=>`<span class="${top>0&&(sc.P[j.id]||0)===top?'top1':''}" style="--pc:${pcol(g,j.id)}"><i class="dot" style="background:${pcol(g,j.id)}"></i>${esc(j.nom)}<b>${sc.P[j.id]||0}</b></span>`).join('')}</div>`;
 }
 const LVN=['Très facile','Facile','Moyen','Difficile','Expert'];
 function seqKeys(g){const T=tiersOf(g);return Object.keys(g.cells).filter(k=>T.includes(+k.split('-')[1])).sort((a,b)=>{const A=a.split('-'),B=b.split('-');return T.indexOf(+A[1])-T.indexOf(+B[1])||((g.cells[a].o??+A[0])-(g.cells[b].o??+B[0]))||((+A[2]||1)-(+B[2]||1))})}
@@ -1048,13 +1063,13 @@ function boardHTML(g,clickable){
 function gameHTML(){
   const g=CUR,total=Object.keys(g.cells).length,done=Object.values(g.cells).filter(c=>c.done).length;
   const canDraw=g.equipes?g.equipes[g.turn].membres.length>0:true;
-  let h=`<div class="game"><div class="gmain"><div class="gbar"><div><span class="big">${esc(g.classeNom)}</span><span class="tag2" style="margin-left:8px;vertical-align:3px">${esc(lvls(g))}</span>${g.theme?`<span class="tag2" style="margin-left:6px;vertical-align:3px">Thème : ${esc(g.theme)}</span>`:''}<div class="mut small"><span class="livest">${liveStHTML()}</span> · <span id="elapsed">${mmss((Date.now()-g.start)/1000)}</span> · ${done} / ${total} questions</div></div>
+  let h=`<div class="game"><div class="gmain"><div class="gbar"><div><span class="big">${esc(g.classeNom)}</span><span class="tag2" style="margin-left:8px;vertical-align:3px">${esc(lvls(g))}</span>${g.theme?`<span class="tag2" style="margin-left:6px;vertical-align:3px">Thème : ${esc(g.theme)}</span>`:''}<div class="mut small"><span class="livest">${liveStHTML()}</span> · ${done} / ${total} questions</div>${g.duree?`<div class="gtimer reg ${gTimerCls(g)}" id="gTimer"><small>Temps restant · ${g.duree} min</small><b>${gTimerTxt(g)}</b></div>`:`<span class="mut small" id="elapsed">${mmss((Date.now()-g.start)/1000)}</span>`}</div>
   <div class="row gtools"><button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gSon" class="ghost">${screenOn()?(SCR.son!==false?'Son écran : oui':'Son écran : non'):(sonOn()?'Son : oui':'Son : non')}</button>${g.final||g.round?'':'<button class="blu" id="gRound">Manches spéciales</button>'}${g.final?'':`<button class="yel" id="gFinal">Manche finale</button>`}<button id="gEnd">Terminer</button><button class="ghost" id="gQuit">Abandonner</button></div></div>`;
   if(g.final)h+=finalHTML(g);
   else if(g.round)h+=roundHTML(g);
   else{
     h+=`<div class="turnbar">${g.equipes?`<span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b></span>`:'<span>Les questions s\'enchaînent dans l\'ordre, niveau par niveau.</span>'}
-    ${canDraw?'<button class="blu" id="gDraw">Tirer un élève au sort</button>':''}${g.rep?`<span>Répond : <span class="rep">${esc(nameOf(g,g.rep))}</span> <span class="tag2">${esc(nivOf(g,g.rep))}</span></span>`:''}</div>`;
+    ${canDraw?'<button class="blu" id="gDraw">Tirer un élève au sort</button>':''}${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span> <span class="tag2">${esc(nivOf(g,g.rep))}</span></span>`:''}</div>`;
     h+=boardHTML(g,true);
     h+=`<p class="note">5 niveaux, de très facile à expert, une question par matière à chaque niveau. ${Object.keys(g.special||{}).length?'Des surprises se cachent dans certaines questions. ':''}Tout est enregistré à chaque point.</p>`;
   }
@@ -1125,7 +1140,7 @@ function renderQ(){
     h+=`<div class="row" style="margin-bottom:10px"><label for="volSel" class="lab" style="margin:0">Points pris à :</label><select id="volSel" style="width:auto">${cs.map(x=>`<option value="${esc(x.key)}" ${x.key===(o.victim||lead.key)?'selected':''}>${esc(x.nom)} (${x.s})</option>`).join('')}</select></div>`;
   }
   if(g.equipes)h+=`<div class="award">${g.equipes.map((t,i)=>`<button data-t="${i}"><span class="dot" style="background:${TCOL[i]}"></span>${esc(t.nom)} +${wp}</button>`).join('')}<button data-none="1" class="ghost" style="flex:0 1 auto">Personne</button></div>${people?'<p class="small mut" style="margin:8px 0 0">Les points perso vont à l\'élève interrogé choisi en haut.</p>':''}`;
-  else h+=`<div class="award solo2">${g.joueurs.slice().sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).map(j=>`<button data-e="${esc(j.id)}" class="${j.id===o.who?'pick':''}">${esc(j.nom)} +${wp}</button>`).join('')}<button data-none="1">Personne</button></div>`;
+  else h+=`<div class="award solo2">${g.joueurs.slice().sort((a,b)=>a.nom.localeCompare(b.nom,'fr')).map(j=>`<button data-e="${esc(j.id)}" class="${j.id===o.who?'pick':''}"><span class="dot" style="background:${pcol(g,j.id)}"></span>${esc(j.nom)} +${wp}</button>`).join('')}<button data-none="1">Personne</button></div>`;
   if(g.malus||o.sp==='double'){
     const lose=o.sp==='double'?bp:VALS[c.d-1];
     let def='';if(o.who){if(g.equipes){const ti=g.equipes.findIndex(t=>t.membres.includes(o.who));if(ti>=0)def='t'+ti}else def='e'+o.who}else if(g.equipes)def='t'+g.turn;
@@ -1232,7 +1247,7 @@ function roundQ(g,niv,tiers){
     const q=pick(L,null,null,used);if(q){g.used=(g.used||[]).concat(q.qid);return{m,d:t,n:niv,q:q.q,a:q.a,h:q.h||'',x:q.x||'',qid:q.qid}}}
   return null;
 }
-function compKeys(g){return g.equipes?g.equipes.map((t,i)=>({key:'t'+i,nom:t.nom,col:TCOL[i]})):g.joueurs.map(j=>({key:'e'+j.id,nom:j.nom,col:'#ffd23f'}))}
+function compKeys(g){return g.equipes?g.equipes.map((t,i)=>({key:'t'+i,nom:t.nom,col:TCOL[i]})):g.joueurs.map(j=>({key:'e'+j.id,nom:j.nom,col:pcol(g,j.id)}))}
 function keyName(g,k){return k[0]==='t'?g.equipes[+k.slice(1)].nom:nameOf(g,k.slice(1))}
 function roundStart(type){
   const g=CUR;
@@ -1314,7 +1329,7 @@ function roundBig(g){
     return h+`<div class="rbig"><span class="rclk huge" id="rClock">${Math.ceil(rLeft(r))}</span><div><p class="rwho">${esc(keyName(g,r.who))} · <b>+${r.ok*10}</b></p>${r.q?`<p class="tag" style="--mc:${MCOL[r.q.m]}">${MICO[r.q.m]||''} ${esc(r.q.m)}</p><p class="pq2" style="margin:1vh 0">${esc(r.q.q)}</p>`:''}</div></div></div>`;
   }
   if(r.type==='duel'){
-    const side=id=>{const t=teamOf(g,id);return`<div class="dside" style="--tc:${t>=0?TCOL[t]:'#ffd23f'}"><b>${esc(nameOf(g,id))}</b>${t>=0?`<span>${esc(g.equipes[t].nom)}</span>`:''}</div>`};
+    const side=id=>{const t=teamOf(g,id);return`<div class="dside" style="--tc:${pcol(g,id)}"><b>${esc(nameOf(g,id))}</b>${t>=0?`<span>${esc(g.equipes[t].nom)}</span>`:''}</div>`};
     h+=`<div class="duelvs">${r.a?side(r.a):''}<span class="vs">VS</span>${r.b?side(r.b):''}</div>`;
     if(r.stage==='jeu')h+=`<div class="rbig"><span class="rclk huge" id="rClock">${r.end?Math.ceil(rLeft(r)):20}</span><p class="pq2" style="margin:0">${esc(r.q.q)}</p></div>${r.rev?`<div class="ans on">${esc(r.q.a)}</div>`:''}`;
     return h+'</div>';
@@ -1553,7 +1568,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='shCod
 /* --- écran : réception --- */
 function normLive(d){if(d&&d.live===2)return d;return{live:2,g:d||null,scr:null,sent:Date.now()}}
 async function applyLive(raw){
-  if(raw&&raw.rank)XR=raw.rank;
+  if(raw&&raw.rank)XR=raw.rank;if(raw&&raw.sent)CLKOFF=Date.now()-raw.sent;
   const d=normLive(raw),key=JSON.stringify([d.g,d.scr]);if(key===lastLive)return;lastLive=key;
   const before=CUR,g=d.g;
   if(g&&g.open&&g.open.run)g.open._run=Date.now()-Math.max(0,(d.sent||Date.now())-g.open.run);
@@ -1617,7 +1632,7 @@ function projEffects(a,b){
 }
 
 /* --- écran : affichage --- */
-function pTop(g){return`<div class="ptop"><div class="plogo">Le Grand <span>Défi</span>${PROJ&&!TELES&&g?'<span class="lost"><span class="ldot"></span>Admin déconnecté · code '+fmtCode(SESS)+'</span>':''}</div><div class="pinfo">${g?`${esc(g.classeNom)} <span class="tag2">${esc(lvls(g))}</span>${g.theme?` <span class="tag2">Thème : ${esc(g.theme)}</span>`:''}`:''}</div><div class="pclock" id="pClock">${hhmm()}</div></div>`}
+function pTop(g){return`<div class="ptop"><div class="plogo">Le Grand <span>Défi</span>${PROJ&&!TELES&&g?'<span class="lost"><span class="ldot"></span>Admin déconnecté · code '+fmtCode(SESS)+'</span>':''}</div><div class="pinfo">${g?`${esc(g.classeNom)} <span class="tag2">${esc(lvls(g))}</span>${g.theme?` <span class="tag2">Thème : ${esc(g.theme)}</span>`:''}`:''}</div><div class="pright">${g&&g.duree?`<div class="gtimer ${gTimerCls(g)}" id="pTimer"><small>Temps restant</small><b>${gTimerTxt(g)}</b></div>`:''}<div class="pclock" id="pClock">${hhmm()}</div></div></div>`}
 function rankData(){if(PROJ)return XR?{S:{label:XR.label},list:XR.list}:{S:{label:''},list:[]};const SR=seasonRank();return{S:SR.S,list:SR.list.map(r=>{const e=stu(r.id)||{};return{nom:e.nom||'?',classe:e.classe||'',p:r.p,ok:r.ok}})}}
 function accueilHTML(){
   const SR=rankData(),top=SR.list.filter(r=>r.p>0).slice(0,5);
@@ -1647,11 +1662,11 @@ function finalBig(g){
   return h+'</div>';
 }
 function boardBig(g,clickable){
-  return`<div class="game"><div class="gmain">${g.equipes?`<div class="turnbar"><span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b></span>${g.rep?`<span>Répond : <span class="rep">${esc(nameOf(g,g.rep))}</span></span>`:''}</div>`:(g.rep?`<div class="turnbar"><span>Répond : <span class="rep">${esc(nameOf(g,g.rep))}</span></span></div>`:'')}${boardHTML(g,!!clickable)}</div><aside class="gside">${scoreSide(g)}</aside></div>`;
+  return`<div class="game"><div class="gmain">${g.equipes?`<div class="turnbar"><span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b></span>${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span></span>`:''}</div>`:(g.rep?`<div class="turnbar"><span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span></span></div>`:'')}${boardHTML(g,!!clickable)}</div><aside class="gside">${scoreSide(g)}</aside></div>`;
 }
 function pqHTML(g){
   const o=g.open,c=g.cells[o.k],b=qBody(c,o,false),pts=(o.hint?VALS[c.d-1]/2:VALS[c.d-1])*(o.sp==='double'?2:1);
-  const head=`<div class="row" style="justify-content:space-between"><span class="tag">${esc(c.m)} · ${LVN[c.d-1]}</span><span class="pts">${pts} points${o.sp==='double'?' (doublés)':''}</span></div>${o.who?`<p class="pwho">Répond : <b>${esc(nameOf(g,o.who))}</b></p>`:''}`;
+  const head=`<div class="row" style="justify-content:space-between"><span class="tag">${esc(c.m)} · ${LVN[c.d-1]}</span><span class="pts">${pts} points${o.sp==='double'?' (doublés)':''}</span></div>${o.who?`<p class="pwho">Répond : <b style="color:${pcol(g,o.who)}"><i class="dot" style="background:${pcol(g,o.who)}"></i>${esc(nameOf(g,o.who))}</b></p>`:''}`;
   if(o.vis===false)return`<div class="pq"><div class="ovin annonce" style="--mc:${MCOL[c.m]}">${head}<div class="aico">${MICO[c.m]||''}</div><div class="acat">${esc(c.m)}</div><div class="apts">${pts} points</div>${o.sp?`<div class="spbox big">Case surprise : ${esc(SPEC[o.sp].nom)} !</div>`:''}<p class="pwait">Préparez-vous…</p></div></div>`;
   const L=tLeft(o),ring=o.dur?`<div class="ringw"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="ringFill" style="stroke-dashoffset:${(326.7*(1-L/o.dur)).toFixed(1)}"/></svg><span class="clock" id="clock">${Math.ceil(L)}</span></div>`:'';
   return`<div class="pq"><div class="ovin" style="--mc:${MCOL[c.m]}">${head}${b.img}<div class="qrow"><h2 class="q">${esc(rvState(o.k,c.q).txt)}</h2>${ring}</div>${b.hint}${b.ans}</div></div>`;
@@ -1923,7 +1938,15 @@ $('main').addEventListener('change',e=>{
 });
 $('main').addEventListener('input',e=>{if(V==='jouer'&&!CUR)bindSetup(e);else if(e.target.id==='eQ'){EQ=e.target.value;const pos=e.target.selectionStart;render();const n=$('eQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
 $('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qaNom'){e.preventDefault();$('qaGo').click()}});
-setInterval(()=>{const el=$('elapsed');if(el&&CUR)el.textContent=mmss((Date.now()-CUR.start)/1000)},1000);
+setInterval(()=>{const el=$('elapsed');if(el&&CUR)el.textContent=mmss((Date.now()-CUR.start)/1000);
+  const g=CUR;if(!g||!g.duree)return;
+  ['pTimer','gTimer'].forEach(id=>{const t=$(id);if(t){t.className='gtimer'+(id==='gTimer'?' reg ':' ')+gTimerCls(g);t.querySelector('b').textContent=gTimerTxt(g)}});
+  const L=gLeft(g);TU=TU||{};
+  if(L<=300&&L>299-2&&!TU[g.id+'5']){TU[g.id+'5']=1;if(PROJ||MODE!=='regie'||!screenOn())splash('<p class="lab">Attention</p><div class="sbig sm">Plus que 5 minutes</div>','lvlup',2400)}
+  if(L<=0&&L>-3&&!TU[g.id]){TU[g.id]=1;if(PROJ||MODE!=='regie'||!screenOn()){try{SND.gong()}catch(e){}splash('<p class="lab">Fin du temps</p><div class="sbig sm">Temps écoulé !</div><p class="swho">Dernière question, puis on regarde les scores.</p>','lvlup',3500)}
+    if(!PROJ){const b=$('gEnd');if(b)b.classList.add('pulse2')}}
+},1000);
+let TU=null;
 
 /* ---------- démarrage ---------- */
 ST=normStore(lsGet('store'));lsSet('store',ST);
