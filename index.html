@@ -530,6 +530,9 @@ body.ecran .solo span{border-left:6px solid var(--pc,var(--line))}body.ecran .re
 .as{min-height:40px;min-width:44px;padding:0 10px;border-radius:10px;border:2px solid var(--tc);background:transparent;color:var(--tc);font-weight:700;font-size:13px}
 .as.on{background:var(--tc);color:#fff}
 @media(max-width:480px){.as{font-size:0;min-width:40px;padding:0}.as::after{content:'';display:inline-block;width:14px;height:14px;border-radius:50%;background:currentColor}.as.on::after{background:#fff}}
+.ansbar{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;border-radius:12px;background:light-dark(#e8f6ee,#10291d);color:var(--ok)}
+.ansbar b{font-size:22px;font-variant-numeric:tabular-nums}.ansbar .bar i{background:var(--ok)}.ansbar.over{background:light-dark(#fdeaea,#3a1616);color:var(--bad);grid-template-columns:auto auto}.ansbar.over .bar{display:none}
+.ansring .rfg{stroke:#2fd27a!important}.ansring{position:relative}.ansring small{position:absolute;bottom:-1.4em;left:0;right:0;text-align:center;font-size:clamp(12px,1vw,16px);color:#aab3df}
 @media print{.side,.mtop,.noprint,.toast{display:none!important}.app{display:block}.mainw{padding:0}body{background:#fff;color:#000}.card{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -579,6 +582,7 @@ body.ecran .solo span{border-left:6px solid var(--pc,var(--line))}body.ecran .re
     <h2 class="q" id="qText"></h2>
     <div id="ficheZone"></div>
     <div class="row timer" style="gap:12px"><span class="clock" id="clock">30</span><div class="bar"><i id="barFill"></i></div><button class="yel" id="tStart">Lancer le chrono</button></div>
+    <div class="ansbar" id="ansBar" hidden><span>Temps de correction</span><b>0:30</b><div class="bar"><i></i></div></div>
     <div id="hintZone"></div>
     <div id="ansZone"></div>
     <div class="row qbtns"><button class="ghost" id="hintB">Donner l'indice</button><button class="ghost" id="peekB" hidden>Voir la réponse</button><button class="pri" id="show">Révéler la réponse</button></div>
@@ -614,7 +618,14 @@ body.ecran .solo span{border-left:6px solid var(--pc,var(--line))}body.ecran .re
 const MATS=['Maths','Français','Histoire-Géo-EMC','SVT','Physique-Chimie','Technologie','Anglais','Culture générale'];
 const NIVS=['6e','5e','4e','3e'];
 const VALS=[10,20,30,40,50];
-const CHR=[20,30,40,50,60];
+const CHR=[20,30,40,50,60],ADUR=30;
+function revealNow(o){if(!o.rev){o.rev=true;o.ans=Date.now()}o.vis=true;if(o.run){o.left=tLeft(o);o.run=null}}
+function aLeft(o){return o&&o.rev&&o.ans?Math.max(0,ADUR-((Date.now()-(PROJ?CLKOFF:0))-o.ans)/1000):null}
+function drawAns(){const o=O();const L=aLeft(o);
+  const b=$('ansBar');if(b&&!PROJ){b.hidden=L==null;if(L!=null){b.classList.toggle('over',L<=0);b.querySelector('b').textContent=L>0?Math.ceil(L)+' s':'Terminé';b.querySelector('span').textContent=L>0?'Temps de correction':'Correction terminée : donne les points et passe à la suite';b.querySelector('i').style.width=(L/ADUR*100)+'%'}}
+  const a=$('aclock');if(a){a.textContent=L>0?Math.ceil(L):'0';const rf=$('aringFill');if(rf)rf.style.strokeDashoffset=(326.7*(1-L/ADUR)).toFixed(1)}
+  if(L!=null){const s=Math.ceil(L);if(drawAns.k!==o.k+'|'+o.ans){drawAns.k=o.k+'|'+o.ans;drawAns.last=s}else if(s!==drawAns.last){drawAns.last=s;if(s===0&&(stageOn()||!screenOn()))try{SNDX.ding()}catch(e){}}}
+}
 const PCOL=['#e5484d','#3e63dd','#2f9e5b','#8e4ec6','#f07b16','#d6409f','#0b9fbf','#c9a100','#9a6b45','#5f7086'];
 const TCOL=PCOL.slice(0,6);
 function pcol(g,id){if(g.equipes){const t=teamOf(g,id);return t>=0?TCOL[t]:'#ffd23f'}const i=g.joueurs.findIndex(j=>j.id===id);return i>=0?PCOL[i%PCOL.length]:'#ffd23f'}
@@ -748,7 +759,7 @@ function render(){
 }
 
 /* ---------- préparation ---------- */
-let SU={step:0,sel:{},q:'',f:'',niveau:'5e',mode:'equipes',nb:2,equipes:null,noms:TNOM.slice(),mats:MATS.slice(),tiers:[0,1,2,3,4],dureeP:'60',theme:'',chrono:'auto',malus:false,nbJ:4,nomsJ:[],lvlJ:[]};
+let SU={step:0,sel:{},q:'',f:'',niveau:'5e',mode:'equipes',nb:2,equipes:null,noms:TNOM.slice(),mats:MATS.slice(),tiers:[0,1,2,3,4],dureeP:'60',theme:'',chrono:'90',malus:false,nbJ:4,nomsJ:[],lvlJ:[]};
 const stu=id=>ST.eleves.find(e=>e.id===id);
 const classesList=()=>[...new Set(ST.eleves.map(e=>e.classe).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
 const byName=(a,b)=>a.nom.localeCompare(b.nom,'fr');
@@ -837,11 +848,12 @@ function setupHTML(){
       <button class="rline" data-go="eleves"><span>Élèves</span><b>${who}</b><i>Modifier</i></button>
       <button class="rline" data-go="mode"><span>Jeu</span><b>${how}</b><i>Modifier</i></button>
       <button class="rline" data-go="duree"><span>Durée</span><b>${durLab(SU.dureeP||'60')} · ${nc} questions sur 5 niveaux</b><i>Modifier</i></button>
+      <div class="rline"><span>Chaque question</span><b>${SU.chrono==='0'?'Pas de chrono':SU.chrono==='auto'?'Chrono selon la difficulté':mmss(+SU.chrono)+' pour répondre'} + 30 s de correction quand tu dévoiles la réponse</b></div>
       ${SU.theme.trim()?`<div class="rline"><span>Thème</span><b>${esc(SU.theme)}</b></div>`:''}
     </div>
     <details class="wzadd" ${SU.advOpen?'open':''} id="suAdv"><summary>Réglages avancés (facultatif)</summary><div class="adv">
       <p class="wzlab">Thème de révision</p><input id="suTh" type="search" value="${esc(SU.theme)}" placeholder="Un mot : Pythagore, Révolution, cellule…">
-      <p class="wzlab">Chrono par question</p><select id="suChr"><option value="auto" ${SU.chrono==='auto'?'selected':''}>Selon la difficulté (20 s à 60 s)</option><option value="30" ${SU.chrono==='30'?'selected':''}>30 secondes</option><option value="45" ${SU.chrono==='45'?'selected':''}>45 secondes</option><option value="0" ${SU.chrono==='0'?'selected':''}>Pas de chrono</option></select>
+      <p class="wzlab">Chrono par question</p><select id="suChr"><option value="90" ${SU.chrono==='90'?'selected':''}>1 min 30 (recommandé)</option><option value="60" ${SU.chrono==='60'?'selected':''}>1 minute</option><option value="45" ${SU.chrono==='45'?'selected':''}>45 secondes</option><option value="auto" ${SU.chrono==='auto'?'selected':''}>Selon la difficulté (20 s à 60 s)</option><option value="0" ${SU.chrono==='0'?'selected':''}>Pas de chrono</option></select>
       <label class="row" style="margin-top:12px"><input type="checkbox" id="suMal" style="width:22px;min-height:22px" ${SU.malus?'checked':''}> Retirer des points en cas de mauvaise réponse</label>
     </div></details><p class="small" id="suErr" style="color:var(--bad)"></p>`;
     next='Lancer la partie';nextOk=nc>0;
@@ -1179,7 +1191,7 @@ function drawClock(){
   if(o.run&&s!==drawClock.last){if(s<=5&&s>0)(st?SND.heart:SND.tick)();if(s===0){if(st){SND.gong();document.body.classList.add('timeup');setTimeout(()=>document.body.classList.remove('timeup'),900)}else SND.bad()}drawClock.last=s}
   if(o.run&&l<=0&&!PROJ){o.left=0;o.run=null;saveCur();$('tStart').textContent='Relancer';if(SOLO())ck.textContent='Fini !'}
 }
-setInterval(()=>{if(O()&&(PROJ||$('ov').classList.contains('on')))drawClock();else document.body.classList.remove('hurry')},250);
+setInterval(()=>{if(O()&&(PROJ||$('ov').classList.contains('on'))){drawClock();drawAns()}else document.body.classList.remove('hurry')},250);
 function openQ(k){
   const g=CUR,c=g.cells[k],sp=(g.special||{})[k]||null;
   const dur=g.chrono==='auto'?CHR[c.d-1]:+g.chrono;
@@ -1209,10 +1221,10 @@ $('tStart').addEventListener('click',()=>{
 });
 $('hintB').addEventListener('click',()=>{const o=O();if(!o)return;o.hint=true;saveCur();renderQ()});
 $('peekB').addEventListener('click',()=>{const o=O();if(!o)return;o.peek=!o.peek;renderQ()});
-$('show').addEventListener('click',()=>{const o=O();if(!o)return;o.rev=true;o.vis=true;if(o.run){o.left=tLeft(o);o.run=null}saveCur();renderQ()});
+$('show').addEventListener('click',()=>{const o=O();if(!o)return;revealNow(o);saveCur();renderQ()});
 $('closeQ').addEventListener('click',closeQ);
 $('scrZone').addEventListener('click',e=>{const o=O();if(!o)return;const b=e.target.closest('button');if(!b)return;
-  if(b.id==='visGo')o.vis=true;else if(b.id==='visOff')o.vis=false;else if(b.id==='stHint'){o.hint=true;o.vis=true}else if(b.id==='stRev'){o.rev=true;o.vis=true;if(o.run){o.left=tLeft(o);o.run=null}}else return;
+  if(b.id==='visGo')o.vis=true;else if(b.id==='visOff')o.vis=false;else if(b.id==='stHint'){o.hint=true;o.vis=true}else if(b.id==='stRev'){revealNow(o)}else return;
   saveCur();renderQ()});
 $('flagZone').addEventListener('click',e=>{
   const b=e.target.closest('.fl');if(!b||!O())return;const c=CUR.cells[O().k];
@@ -1687,7 +1699,8 @@ function pqHTML(g){
   const o=g.open,c=g.cells[o.k],b=qBody(c,o,false),pts=(o.hint?VALS[c.d-1]/2:VALS[c.d-1])*(o.sp==='double'?2:1);
   const head=`<div class="row" style="justify-content:space-between"><span class="tag">${esc(c.m)} · ${LVN[c.d-1]}</span><span class="pts">${pts} points${o.sp==='double'?' (doublés)':''}</span></div>${o.who?`<p class="pwho">Répond : <b style="color:${pcol(g,o.who)}"><i class="dot" style="background:${pcol(g,o.who)}"></i>${esc(nameOf(g,o.who))}</b></p>`:''}`;
   if(o.vis===false)return`<div class="pq"><div class="ovin annonce" style="--mc:${MCOL[c.m]}">${head}<div class="aico">${MICO[c.m]||''}</div><div class="acat">${esc(c.m)}</div><div class="apts">${pts} points</div>${o.sp?`<div class="spbox big">Case surprise : ${esc(SPEC[o.sp].nom)} !</div>`:''}<p class="pwait">Préparez-vous…</p></div></div>`;
-  const L=tLeft(o),ring=o.dur?`<div class="ringw"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="ringFill" style="stroke-dashoffset:${(326.7*(1-L/o.dur)).toFixed(1)}"/></svg><span class="clock" id="clock">${Math.ceil(L)}</span></div>`:'';
+  const AL=aLeft(o);
+  const L=tLeft(o),ring=AL!=null?`<div class="ringw ansring"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="aringFill" style="stroke-dashoffset:${(326.7*(1-AL/ADUR)).toFixed(1)}"/></svg><span class="clock" id="aclock">${Math.ceil(AL)}</span><small>correction</small></div>`:o.dur?`<div class="ringw"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="ringFill" style="stroke-dashoffset:${(326.7*(1-L/o.dur)).toFixed(1)}"/></svg><span class="clock" id="clock">${Math.ceil(L)}</span></div>`:'';
   return`<div class="pq"><div class="ovin" style="--mc:${MCOL[c.m]}">${head}${b.img}<div class="qrow"><h2 class="q">${esc(rvState(o.k,c.q).txt)}</h2>${ring}</div>${b.hint}${b.ans}</div></div>`;
 }
 function projHTML(){
