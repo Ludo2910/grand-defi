@@ -64,7 +64,7 @@ window.QB["5e"]["Anglais"]=[
 ["Comment dit-on « Je suis content » ?","I am happy","« Happy birthday »…","I am = je suis ; happy = heureux, content."],
 ["Comment dit-on « école » ?","School","Ça ressemble au français.","On dit « at school » pour « à l'école »."],
 ["Que veut dire « Saturday » ?","Samedi","Le premier jour du week-end.","Saturday = samedi, Sunday = dimanche."],
-["Comment dit-on « vert » ?","Green","Comme le green au golf.","Red = rouge, blue = bleu, green = vert."],
+["Comment dit-on « vert » ?","Green","La couleur de l'herbe.","Red = rouge, blue = bleu, green = vert."],
 ["Que veut dire « I'm hungry » ?","J'ai faim","Avant le repas…","En anglais on dit « je suis affamé » : I am hungry."],
 ["Que veut dire « How old are you? »","Quel âge as-tu ?","« Old » veut dire vieux.","Littéralement : « combien vieux es-tu ? ». On répond : I'm twelve."],
 ["Comment dit-on « Merci beaucoup » ?","Thank you very much","« Very much » = beaucoup.","On peut aussi dire « Thanks a lot »."],
@@ -157,7 +157,7 @@ window.QB["5e"]["Culture générale"]=[
 ["Quelle est la capitale du Brésil ?","Brasilia","Ce n'est pas Rio de Janeiro.","Brasilia a été construite exprès pour devenir la capitale, en 1960."],
 ["Quel métal est liquide à température ambiante ?","Le mercure","On l'utilisait dans les vieux thermomètres.","Il est toxique, c'est pourquoi on ne l'utilise presque plus."],
 ["Quel pays a gagné la Coupe du monde de football 2022 ?","L'Argentine","Lionel Messi était le capitaine.","Elle a battu la France aux tirs au but en finale, au Qatar."],
-["Combien la Terre a-t-elle de satellites naturels ?","Un seul : la Lune","Mars en a deux.","La Lune tourne autour de la Terre en environ 27 jours."],
+["Quel est le plus grand lac d'Afrique ?","Le lac Victoria","Il porte le nom d'une reine britannique.","Le Nil Blanc y prend sa source ; il est partagé entre l'Ouganda, le Kenya et la Tanzanie."],
 ["En quelle année a eu lieu la prise de la Bastille ?","1789","Le début de la Révolution française.","Le 14 juillet 1789 ; c'est devenu la fête nationale."],
 // 50
 ["Quel est le pays le plus peuplé du monde ?","L'Inde","Elle a dépassé la Chine en 2023.","Elle compte plus de 1,4 milliard d'habitants."],
@@ -169,5 +169,5 @@ window.QB["5e"]["Culture générale"]=[
 ["Quel élément chimique a pour symbole Na ?","Le sodium","On le trouve dans le sel de cuisine.","Le sel de cuisine est du chlorure de sodium (NaCl)."],
 ["Dans quelle ville ont eu lieu les premiers Jeux olympiques modernes, en 1896 ?","Athènes","En Grèce, comme les Jeux antiques.","Pierre de Coubertin a relancé les Jeux olympiques."],
 ["Qui a écrit « Vingt mille lieues sous les mers » ?","Jules Verne","Le capitaine Nemo et le Nautilus.","Jules Verne est né à Nantes en 1828."],
-["Combien de pays sont membres de l'Union européenne ?","27","Depuis le départ du Royaume-Uni.","Le Royaume-Uni a quitté l'Union européenne en 2020 (Brexit)."]
+["Quel est le plus long fleuve d'Asie ?","Le Yangzi Jiang (Yangtsé)","Il traverse la Chine d'ouest en est.","Avec environ 6 300 km, c'est le 3e plus long fleuve du monde."]
 ];

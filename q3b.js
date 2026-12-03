@@ -64,7 +64,7 @@ window.QB["3e"]["Physique-Chimie"]=[
 ["Quel est le pH de l'eau pure ?","7 (neutre)","Au milieu de l'échelle.","L'échelle va de 0 à 14 : en dessous de 7 c'est acide, au-dessus c'est basique."],
 ["Quelle est l'unité de la force ?","Le newton (N)","En hommage à un savant anglais.","On mesure une force avec un dynamomètre."],
 ["Quelle est l'unité de la masse ?","Le kilogramme (kg)","Ne pas confondre avec le poids.","La masse ne change pas selon la planète, contrairement au poids."],
-["Quel est le noyau de notre système solaire ?","Le Soleil","Une étoile.","Les planètes tournent autour du Soleil, attirées par sa gravitation."],
+["Quelle étoile se trouve au centre de notre système solaire ?","Le Soleil","Une étoile.","Les planètes tournent autour du Soleil, attirées par sa gravitation."],
 ["Quelle est l'unité de la résistance électrique ?","L'ohm (Ω)","Une lettre grecque.","Plus la résistance est grande, plus le courant passe difficilement."],
 ["Le jus de citron est-il acide ou basique ?","Acide","Il pique.","Son pH est d'environ 2 à 3."],
 ["Quels sont les deux grands types de sources d'énergie ?","Renouvelables et non renouvelables","Soleil ou pétrole ?","Les renouvelables se reconstituent ; les fossiles s'épuisent."],

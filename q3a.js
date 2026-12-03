@@ -41,7 +41,7 @@ window.QB["3e"]["Français"]=[
 ["Qu'est-ce qu'une concession dans une argumentation ?","Reconnaître une partie de l'idée adverse avant de la contester","« Certes…, mais… »","Elle rend l'argumentation plus solide et plus honnête."],
 ["Mets au subjonctif présent : « Il faut que vous (avoir) du courage. »","Que vous ayez","Avoir est irrégulier.","Que j'aie, que tu aies, qu'il ait, que nous ayons, que vous ayez, qu'ils aient."],
 ["Quelle est la différence entre « quoique » et « quoi que » ?","« Quoique » = bien que ; « quoi que » = quelle que soit la chose que","Remplace par « bien que ».","Quoiqu'il soit tard (bien que) ; quoi que tu fasses (n'importe quoi)."],
-["Qu'est-ce qu'un éloge ? Et un blâme ?","Éloge : texte qui fait l'éloge, qui célèbre ; blâme : texte qui critique","L'un loue, l'autre critique.","Ce sont les deux faces du registre épidictique."],
+["Qu'est-ce qu'un éloge ? Et un blâme ?","Éloge : texte qui célèbre les qualités de quelqu'un ; blâme : texte qui critique ses défauts","L'un loue, l'autre critique.","Ce sont les deux faces du registre épidictique."],
 ["Pourquoi dit-on qu'une fable est un apologue ?","C'est un court récit qui illustre une leçon morale","Comme les contes philosophiques.","L'apologue argumente de manière indirecte, à travers une histoire."],
 ["Mets au futur antérieur : « Quand tu (finir), tu sortiras. »","Quand tu auras fini","Une action future terminée avant une autre.","Auxiliaire au futur + participe passé : auras fini."],
 ["Qu'est-ce que la focalisation omnisciente ?","Le narrateur sait tout : les pensées de tous les personnages, le passé, l'avenir","Omni = tout, science = savoir.","Le narrateur est comme un dieu qui voit tout."],

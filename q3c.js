@@ -70,14 +70,14 @@ window.QB["3e"]["Anglais"]=[
 ["Comment dit-on « Je suis d'accord » ?","I agree","Agree est un verbe.","Pas « I am agree »."],
 ["Que veut dire « to succeed » ?","Réussir","Success = réussite.","He succeeded in his exams = il a réussi ses examens."],
 // 20
-["Quel est le prétérit de « to go » ?","Went","Go → went → gone.","I went to Spain last summer."],
+["Quel est le prétérit de « to go » ?","Went","C'est un verbe irrégulier ; son prétérit commence par W.","I went to Spain last summer."],
 ["Quel est le comparatif de « good » ?","Better","Irrégulier.","Good → better → the best."],
 ["Que veut dire « to be able to » ?","Être capable de, pouvoir","Remplace « can » aux autres temps.","I will be able to come = je pourrai venir."],
 ["Quelle différence entre « since » et « for » ?","Since : point de départ ; for : durée","Since 2020 / for 3 years.","On les utilise souvent avec le present perfect."],
-["Quel est le participe passé de « to take » ?","Taken","Take → took → taken.","I have taken the bus."],
+["Quel est le participe passé de « to take » ?","Taken","Verbe irrégulier : son prétérit est « took ».","I have taken the bus."],
 ["Traduis : « Je suis en train de réviser. »","I'm revising.","Be + -ing.","Le présent en be + -ing pour l'action en cours."],
 ["Que veut dire « I'd rather stay » ?","Je préférerais rester","I'd rather = I would rather.","Would rather exprime une préférence."],
-["Quel est le participe passé de « to break » ?","Broken","Break → broke → broken.","My phone is broken = mon téléphone est cassé."],
+["Quel est le participe passé de « to break » ?","Broken","Verbe irrégulier : son prétérit est « broke ».","My phone is broken = mon téléphone est cassé."],
 ["Que veut dire « unless » ?","À moins que, sauf si","If… not.","Unless you hurry, you'll be late = si tu ne te dépêches pas, tu seras en retard."],
 ["Comment dit-on « J'ai hâte de… » ?","I'm looking forward to…","Suivi de -ing.","I'm looking forward to seeing you."],
 // 30
