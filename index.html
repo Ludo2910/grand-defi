@@ -502,6 +502,13 @@ body.ecran #gNext{background:#ffd23f;color:#1a1300;border-color:#ffd23f;font-siz
 .sesscode{text-align:center;background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:2.4vh 4vw}
 .sesscode p{margin:0;color:var(--mut);font-size:clamp(16px,1.6vw,24px)}.sesscode .small{font-size:clamp(14px,1.2vw,18px);margin-top:1vh}
 .sesscode b{display:block;font-size:clamp(64px,10vw,160px);font-weight:900;letter-spacing:.08em;color:#ffd23f;line-height:1.1;font-variant-numeric:tabular-nums}
+.sec{width:min(520px,100%);display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.secrow{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px}.secrow p{margin:2px 0 0}
+.secst{font-size:13px;font-weight:700;padding:4px 12px;border-radius:20px;background:var(--card);color:var(--mut);white-space:nowrap}.secst.on{background:light-dark(#e3f6ec,#123326);color:var(--ok)}
+.secqr{width:200px;height:200px;background:#fff;border-radius:12px;padding:8px;align-self:center;display:block;margin:6px auto}
+.secen{border:1px solid var(--line);border-radius:14px;padding:12px}.secen code{word-break:break-all}
+#ownAsk{position:fixed;inset:0;z-index:90;background:rgba(5,7,22,.85);display:flex;align-items:center;justify-content:center}
+.ownin{background:#1b2470;color:#fff;border-radius:22px;padding:28px 32px;max-width:640px;text-align:center;border:2px solid #ffd23f}.ownin h2{margin:0 0 8px;font-size:30px}.ownin p{color:#d6dcf5;font-size:18px}.ownin .row{justify-content:center;margin-top:16px}.ownin .big{min-height:56px;font-size:19px;padding:0 28px}
 @media print{.side,.mtop,.noprint,.toast{display:none!important}.app{display:block}.mainw{padding:0}body{background:#fff;color:#000}.card{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -517,7 +524,7 @@ body.ecran #gNext{background:#ffd23f;color:#1a1300;border-color:#ffd23f;font-siz
       <button data-v="questions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Questions</span></button>
     </nav>
     <span class="sync" id="sync">Chargement de la sauvegarde…</span>
-    <div class="acct"><button class="ghost" id="modeB">Changer de mode</button><button class="ghost" id="cdOpen">Changer le code</button><button class="ghost" id="lgOut">Se déconnecter</button></div>
+    <div class="acct"><button class="ghost" id="modeB">Changer de mode</button><button class="ghost" id="secOpen">Sécurité</button><button class="ghost" id="cdOpen" hidden>Changer le code</button><button class="ghost" id="lgOut">Se déconnecter</button></div>
   </aside>
   <div class="mainw">
     <div class="mtop"><b>Le Grand <span>Défi</span></b><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="sync" id="sync2"></span><button class="ghost" id="mMenu" style="min-height:36px;padding:0 10px;font-size:13px">Compte</button></span></div>
@@ -529,10 +536,15 @@ body.ecran #gNext{background:#ffd23f;color:#1a1300;border-color:#ffd23f;font-siz
 <label class="f" for="lgCode">Code d'accès</label><input id="lgCode" type="password" autocomplete="current-password" minlength="6" required style="font-size:20px;letter-spacing:.1em">
 <p class="small" id="lgMsg" role="status" style="min-height:1.5em;color:var(--bad)"></p>
 <button class="pri" type="submit" style="width:100%">Entrer</button>
-<p class="small mut" style="margin:14px 0 0">Le code est demandé une seule fois par appareil.</p></form></div>
-<div class="ov" id="cdBox" hidden style="display:flex;align-items:center;justify-content:center"><form class="lgcard" id="cdForm"><h2>Changer le code d'accès</h2><p class="small mut">Au moins 6 caractères. Le nouveau code sera demandé sur les autres appareils lors de leur prochaine connexion.</p>
-<label class="f" for="cdNew">Nouveau code</label><input id="cdNew" type="password" autocomplete="new-password" minlength="6" required>
-<label class="f" for="cdNew2">Retape le nouveau code</label><input id="cdNew2" type="password" autocomplete="new-password" minlength="6" required>
+<p class="small mut" style="margin:14px 0 0">Le code est demandé une seule fois par appareil.</p></form>
+<form class="lgcard" id="mfaForm" hidden><div class="brand" style="padding:0;font-size:24px">Le Grand <span>Défi</span></div><h2 style="margin:10px 0 4px">Double vérification</h2><p class="mut small" style="margin:0 0 14px">Ouvre ton application d'authentification (Google Authenticator, Microsoft Authenticator…) et tape le code à 6 chiffres de « Le Grand Défi ».</p>
+<input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="font-size:28px;letter-spacing:.3em;text-align:center">
+<p class="small" id="mfaMsg" role="status" style="min-height:1.5em;color:var(--bad)"></p>
+<button class="pri" type="submit" style="width:100%">Valider</button><button class="ghost" type="button" id="mfaOut" style="width:100%;margin-top:8px">Annuler et se déconnecter</button></form></div>
+<div class="ov" id="secBox" hidden style="display:flex;align-items:center;justify-content:center"><div class="lgcard sec" id="secIn"></div></div>
+<div class="ov" id="cdBox" hidden style="display:flex;align-items:center;justify-content:center"><form class="lgcard" id="cdForm"><h2>Changer le code d'accès</h2><p class="small mut">Au moins 10 caractères, avec des lettres et des chiffres (une petite phrase marche très bien). Le nouveau code sera demandé sur les autres appareils lors de leur prochaine connexion.</p>
+<label class="f" for="cdNew">Nouveau code</label><input id="cdNew" type="password" autocomplete="new-password" minlength="10" required>
+<label class="f" for="cdNew2">Retape le nouveau code</label><input id="cdNew2" type="password" autocomplete="new-password" minlength="10" required>
 <p class="small" id="cdMsg" role="status" style="min-height:1.5em"></p>
 <div class="row"><button class="pri" type="submit">Enregistrer</button><button type="button" class="ghost" id="cdCancel">Annuler</button></div></form></div>
 <button class="scrfab" id="scrFab" hidden><span class="ldot"></span>Connecter l'écran</button>
@@ -1362,7 +1374,7 @@ const MCOL={'Maths':'#4f8cff','Français':'#ff6b8b','Histoire-Géo-EMC':'#f5a524
 const MICO={'Maths':'📐','Français':'📚','Histoire-Géo-EMC':'🌍','SVT':'🌱','Physique-Chimie':'⚗️','Technologie':'⚙️','Anglais':'💬','Culture générale':'💡'};
 function showHome(){const h=$('home');const narrow=innerWidth<700;h.querySelectorAll('.hrec').forEach(e=>{e.hidden=(e.dataset.for==='tel')!==narrow});h.querySelectorAll('.hcard').forEach(c=>c.classList.toggle('cur',c.dataset.mode===MODE));h.hidden=false}
 /* reprise d'une partie en cours */
-let RES_DONE=false;
+let RES_DONE=false,SEC_F=null;
 function maybeResume(){
   if(RES_DONE||PROJ||!CUR||!MODE||!$('home').hidden)return;RES_DONE=true;
   const g=CUR,keys=Object.keys(g.cells),done=keys.filter(k=>g.cells[k].done).length,ct=curTier(g);
@@ -1401,10 +1413,21 @@ document.addEventListener('click',e=>{
 /* ---------- écran de projection + télécommande ---------- */
 let PROJ=false,LIVE=null,SCREENS=0,TELES=0,lastLive='',lastFx='',SCR=lsGet('scr')||{mode:'auto'};
 const rid=()=>Math.random().toString(36).slice(2,10);
-const screenOn=()=>!PROJ&&MODE==='regie'&&SCREENS>0;
+const screenOn=()=>!PROJ&&MODE==='regie'&&SCREENS>0&&LINKED;
 const hhmm=()=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 function liveState(){return{live:2,g:CUR,scr:SCR,sent:Date.now()}}
-let SESS=lsGet('sess')||null,XR=null;
+let SESS=lsGet('sess')||null,XR=null,ATOK=null,OWNER=lsGet('sessowner')||null,PENDTOK=null,LINKED=false;
+let SKEY=null,LASTSENT=0;
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const EC={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'};
+async function adminKey(){
+  if(SKEY)return;let j=lsGet('adkey');
+  if(!j){const k=await crypto.subtle.generateKey(EC,true,['sign','verify']);j={pr:await crypto.subtle.exportKey('jwk',k.privateKey),pu:await crypto.subtle.exportKey('jwk',k.publicKey)};lsSet('adkey',j)}
+  SKEY=await crypto.subtle.importKey('jwk',j.pr,EC,false,['sign']);ATOK=j.pu.x+'.'+j.pu.y;
+}
+async function signState(st){const d=JSON.stringify(st);const sig=await crypto.subtle.sign(SG,SKEY,new TextEncoder().encode(d));return{d,sig:b64(sig),tok:ATOK}}
+async function checkState(p){try{const[x,y]=String(p.tok).split('.');const k=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x,y,ext:true},EC,false,['verify']);
+  if(!await crypto.subtle.verify(SG,k,ub64(p.sig),new TextEncoder().encode(p.d)))return null;const st=JSON.parse(p.d);if(!(st.sent>LASTSENT))return null;LASTSENT=st.sent;return st}catch(e){return null}}
 const fmtCode=c=>String(c||'').replace(/(\d{3})(\d{3})/,'$1 $2');
 function screenState(){
   const g=CUR?JSON.parse(JSON.stringify(CUR)):null;
@@ -1415,12 +1438,13 @@ function screenState(){
   let rank=null;try{const SR=seasonRank();rank={label:SR.S.label,list:SR.list.slice(0,10).map(r=>{const e=stu(r.id)||{};return{nom:e.nom||'?',classe:e.classe||'',p:r.p,ok:r.ok}})}}catch(e){}
   return{live:2,g,scr:SCR,sent:Date.now(),rank};
 }
-function pushLive(){if(LIVE&&!PROJ&&LIVE.state==='joined')try{LIVE.send({type:'broadcast',event:'state',payload:screenState()})}catch(e){}}
+function pushLive(){if(LIVE&&!PROJ&&SKEY&&LIVE.state==='joined'){const st=screenState();signState(st).then(p=>{try{LIVE.send({type:'broadcast',event:'state',payload:p})}catch(e){}})}}
 function saveScr(){lsSet('scr',SCR);saveCur()}
 function setScr(p){Object.assign(SCR,p);saveScr();renderSheet()}
 function fx(type,data){SCR.fx=Object.assign({id:rid(),type,at:Date.now()},data||{});saveScr()}
-function startLive(){
+async function startLive(){
   if(!sb||LIVE)return;
+  if(!PROJ&&uid&&SESS){try{await adminKey()}catch(e){return}}if(LIVE)return;
   if(PROJ){if(!SESS){SESS=String(Math.floor(100000+Math.random()*900000));lsSet('sess',SESS)}}
   else if(!uid||!SESS)return;
   try{
@@ -1428,14 +1452,24 @@ function startLive(){
     LIVE.on('presence',{event:'sync'},()=>{
       const k=Object.keys(LIVE.presenceState()),n=k.filter(x=>x.startsWith('ecran')).length,t=k.filter(x=>x.startsWith('tele')).length;
       if(PROJ){if(t!==TELES){TELES=t;render()}}
-      else if(n!==SCREENS){const was=SCREENS;SCREENS=n;liveChanged();if(n>was)pushLive()}
+      else if(n!==SCREENS){const was=SCREENS;SCREENS=n;if(!n)LINKED=false;liveChanged();if(n>was)pushLive()}
     });
-    LIVE.on('broadcast',{event:'state'},m=>{if(PROJ){LASTMSG=Date.now();applyLive(m.payload)}});
+    LIVE.on('broadcast',{event:'state'},async m=>{if(!PROJ)return;const p=m.payload||{};if(!p.tok||!p.sig)return;
+      if(!OWNER){if(PENDTOK!==p.tok&&await checkState(p)){LASTSENT=0;PENDTOK=p.tok;askOwner()}return}
+      if(p.tok!==OWNER)return;const st=await checkState(p);if(!st)return;LASTMSG=Date.now();applyLive(st);if(Date.now()-(startLive.ack||0)>4000){startLive.ack=Date.now();try{LIVE.send({type:'broadcast',event:'ack',payload:{tok:OWNER}})}catch(e){}}});
+    LIVE.on('broadcast',{event:'ack'},m=>{if(!PROJ&&m.payload&&m.payload.tok===ATOK&&!LINKED){LINKED=true;liveChanged()}});
     LIVE.on('broadcast',{event:'hello'},()=>{if(!PROJ)pushLive()});
     LIVE.subscribe(async st=>{if(st==='SUBSCRIBED'){try{await LIVE.track({at:Date.now()})}catch(e){}if(PROJ)LIVE.send({type:'broadcast',event:'hello',payload:{}});else pushLive()}});
   }catch(e){}
 }
-function stopLive(){try{if(LIVE)sb.removeChannel(LIVE)}catch(e){}LIVE=null;SCREENS=0;liveChanged()}
+function stopLive(){try{if(LIVE)sb.removeChannel(LIVE)}catch(e){}LIVE=null;SCREENS=0;LINKED=false;liveChanged()}
+function askOwner(){
+  let d=$('ownAsk');if(!d){d=document.createElement('div');d.id='ownAsk';document.body.appendChild(d)}
+  d.innerHTML=`<div class="ownin"><h2>Un admin veut piloter cet écran</h2><p>Autorise-le seulement si c'est toi qui viens de taper le code sur ton téléphone.</p><div class="row"><button class="pri big" id="ownYes">Autoriser</button><button class="big" id="ownNo">Refuser</button></div></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#ownYes,#ownNo');if(!b)return;
+  if(b.id==='ownYes'){OWNER=PENDTOK;lsSet('sessowner',OWNER);try{LIVE.send({type:'broadcast',event:'hello',payload:{}});LIVE.send({type:'broadcast',event:'ack',payload:{tok:OWNER}})}catch(x){}}
+  PENDTOK=null;const d=$('ownAsk');if(d)d.remove()});
 let LASTMSG=0;
 setInterval(()=>{if(PROJ&&LIVE&&LIVE.state==='joined'&&Date.now()-LASTMSG>12000){try{LIVE.send({type:'broadcast',event:'hello',payload:{}})}catch(e){}LASTMSG=Date.now()-6000}},3000);
 function linkScreen(code){code=String(code||'').replace(/\D/g,'');if(code.length!==6)return false;stopLive();SESS=code;lsSet('sess',code);startLive();return true}
@@ -1446,7 +1480,7 @@ function liveChanged(){
   if(O())renderQ();
   if(!$('sheet').hidden){if(screenOn()&&GUIDE){GUIDE=false;renderSheet();toast('Écran connecté !','good')}else if(!screenOn()&&!GUIDE){GUIDE=true;renderSheet()}}
 }
-function liveStHTML(){return screenOn()?'<span class="ldot on"></span>Écran connecté'+(SESS?' · session '+fmtCode(SESS):''):SESS?'<span class="ldot"></span>Session '+fmtCode(SESS)+' : écran pas encore relié':'<span class="ldot"></span>Pas d\'écran connecté'}
+function liveStHTML(){return !PROJ&&SCREENS>0&&!LINKED?'<span class="ldot"></span>Écran trouvé : clique « Autoriser » sur l\'écran':screenOn()?'<span class="ldot on"></span>Écran connecté'+(SESS?' · session '+fmtCode(SESS):''):SESS?'<span class="ldot"></span>Session '+fmtCode(SESS)+' : écran pas encore relié':'<span class="ldot"></span>Pas d\'écran connecté'}
 
 /* --- télécommande : panneau de l'écran --- */
 const ADDR='ludo2910.github.io/grand-defi/ecran';
@@ -1458,7 +1492,7 @@ function guideHTML(){
   </ol>
   <div class="codein"><input id="shCode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123 456" value="${SESS?fmtCode(SESS):''}"><button class="pri" id="shLink">Relier</button></div>
   <p class="small" id="shErr" style="color:var(--bad);margin:6px 0 0"></p>
-  ${SESS?`<div class="waitbox" style="margin-top:12px"><span class="pulse"></span>Session ${fmtCode(SESS)} : en attente de l'écran…</div><button class="ghost" id="shUnlink" style="margin-top:8px">Oublier ce code</button>`:''}
+  ${SESS?`<div class="waitbox" style="margin-top:12px"><span class="pulse"></span>${SCREENS>0?'Écran trouvé : clique « Autoriser » sur l\'écran des joueurs (une seule fois).':'Session '+fmtCode(SESS)+' : en attente de l\'écran…'}</div><button class="ghost" id="shUnlink" style="margin-top:8px">Oublier ce code</button>`:''}
   <p class="small mut" style="margin-top:12px">L'écran n'a pas besoin du code d'accès : il affiche seulement ce que tu montres, jamais les réponses à l'avance.</p>`;
 }
 const PRESETS=['Silence, s\'il vous plaît','On reprend dans 2 minutes','Rangez vos affaires','Bravo à tous !'];
@@ -1842,7 +1876,7 @@ function bindQuestions(b){
 /* ---------- événements globaux ---------- */
 $('main').addEventListener('click',e=>{
   if(e.target.closest('#suAddBox summary')){SU.addOpen=!e.target.closest('details').open;return}
-  if(PROJ){const b=e.target.closest('button');if(!b)return;if(b.id==='pExit')location.href=location.pathname;else if(b.id==='pNew'){lsSet('sess',null);location.reload()}else if(b.id==='pFull'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}return}
+  if(PROJ){const b=e.target.closest('button');if(!b)return;if(b.id==='pExit')location.href=location.pathname;else if(b.id==='pNew'){lsSet('sess',null);lsSet('sessowner',null);location.reload()}else if(b.id==='pFull'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}return}
   const b=e.target.closest('button,tr.click');if(!b)return;
   if(V==='jouer'&&!CUR){bindSetup(e);return}
   if(V==='jouer'&&CUR){
@@ -1907,15 +1941,34 @@ function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';
   if(!window.supabase||!C.url||C.url==='A_REMPLIR'){setSync('local');showLogin(false);maybeResume();return}
   sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth'}});
   if(PROJ){CUR=null;showLogin(false);startProj();render();return}
+  const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;$('mfaForm').hidden=true;$('lgForm').hidden=false;showLogin(false);loadRemote().then(()=>{flushPend();startLive();liveChanged();maybeResume()})};
+  let LOADED=false,GATING=false;
+  const gate=async se=>{
+    if(!se||GATING)return;GATING=true;
+    try{const r=await sb.auth.mfa.getAuthenticatorAssuranceLevel();const d=r.data||{};
+      if(d.nextLevel==='aal2'&&d.currentLevel!=='aal2'){showLogin(true);$('lgForm').hidden=true;$('mfaForm').hidden=false;$('mfaMsg').textContent='';$('mfaCode').value='';setTimeout(()=>$('mfaCode').focus(),50)}
+      else proceed(se);
+    }catch(e){proceed(se)}finally{GATING=false}
+  };
   const {data:{session}}=await sb.auth.getSession();
-  if(session){uid=session.user.id;showLogin(false);loadRemote().then(()=>{flushPend();if(PROJ)startProj();else{startLive();liveChanged();maybeResume()}})}else showLogin(true);
-  sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT'){uid=null;showLogin(true)}else if(se&&se.user&&se.user.id!==uid){uid=se.user.id;showLogin(false);setTimeout(()=>loadRemote().then(()=>{flushPend();if(PROJ)startProj();else{startLive();liveChanged();maybeResume()}}),0)}});
+  if(session)gate(session);else showLogin(true);
+  sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT'){uid=null;LOADED=false;showLogin(true)}else if(se&&se.user&&(ev==='SIGNED_IN'||ev==='MFA_CHALLENGE_VERIFIED')&&!LOADED)setTimeout(()=>gate(se),0)});
+  $('mfaForm').addEventListener('submit',async e=>{
+    e.preventDefault();const code=$('mfaCode').value.replace(/\D/g,'');if(code.length!==6){$('mfaMsg').textContent='Le code fait 6 chiffres.';return}
+    $('mfaMsg').textContent='Vérification…';
+    const f=await sb.auth.mfa.listFactors();const t=f.data&&f.data.totp&&f.data.totp[0];if(!t){$('mfaMsg').textContent='Aucune application liée.';return}
+    const r=await sb.auth.mfa.challengeAndVerify({factorId:t.id,code});
+    if(r.error){$('mfaMsg').textContent='Code incorrect ou expiré. Réessaie avec le code affiché maintenant.';return}
+    const {data:{session:s2}}=await sb.auth.getSession();proceed(s2);
+  });
+  $('mfaOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
   $('lgForm').addEventListener('submit',async e=>{
     e.preventDefault();const code=$('lgCode').value;if(code.length<6){showLogin(true,'Le code fait au moins 6 caractères.');return}
+    const lk=lsGet('lock')||{n:0,t:0};if(Date.now()<lk.t){showLogin(true,'Trop d\'essais. Réessaie dans '+Math.ceil((lk.t-Date.now())/1000)+' secondes.');return}
     $('lgMsg').textContent='Vérification…';
     const r=await sb.auth.signInWithPassword({email:C.email,password:code});
-    if(r.error)showLogin(true,/Invalid login/i.test(r.error.message)?'Code incorrect.':'Connexion impossible pour le moment. Vérifie ta connexion Internet.');
-    else $('lgCode').value='';
+    if(r.error){const n=lk.n+1;lsSet('lock',{n,t:n>=5?Date.now()+Math.min(600,30*2**(n-5))*1000:0});showLogin(true,/Invalid login/i.test(r.error.message)?'Code incorrect.'+(n>=5?' Trop d\'essais : attends un peu avant de réessayer.':''):/rate|too many/i.test(r.error.message)?'Trop d\'essais. Attends quelques minutes.':'Connexion impossible pour le moment. Vérifie ta connexion Internet.')}
+    else{lsSet('lock',null);$('lgCode').value=''}
   });
   const openCd=()=>{$('cdBox').hidden=false;$('cdMsg').textContent='';$('cdNew').value='';$('cdNew2').value='';$('cdNew').focus()};
   $('cdOpen').addEventListener('click',openCd);
@@ -1924,13 +1977,52 @@ function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';
   $('cdForm').addEventListener('click',async e=>{if(e.target.id==='mOut'){await sb.auth.signOut();location.reload()}if(e.target.id==='mProj'){location.href=location.pathname+'?ecran'}});
   $('cdForm').addEventListener('submit',async e=>{
     e.preventDefault();const a=$('cdNew').value,b=$('cdNew2').value;
-    if(a.length<6){$('cdMsg').textContent='Au moins 6 caractères.';return}
+    if(a.length<10){$('cdMsg').textContent='Au moins 10 caractères.';return}
+    if(!/[a-zA-Z]/.test(a)||!/[0-9]/.test(a)){$('cdMsg').textContent='Mélange des lettres et des chiffres.';return}
+    if(/^(.)\1+$/.test(a)||/0123|1234|2345|3456|4567|5678|6789|azerty|qwerty|password|motdepasse|grand.?defi/i.test(a)){$('cdMsg').textContent='Ce code est trop facile à deviner.';return}
     if(a!==b){$('cdMsg').textContent='Les deux codes ne sont pas identiques.';return}
     const r=await sb.auth.updateUser({password:a});
     $('cdMsg').textContent=r.error?'Le code n\'a pas pu être changé : '+r.error.message:'Code changé.';
     if(!r.error)setTimeout(()=>{$('cdBox').hidden=true},1200);
   });
   $('lgOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+  const secRender=async(extra)=>{
+    const f=await sb.auth.mfa.listFactors(),tot=(f.data&&f.data.totp)||[],on=tot.length>0;
+    $('secIn').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Sécurité</h2><button class="ghost" id="secClose">Fermer</button></div>
+    <div class="secrow"><div><b>Double vérification</b><p class="small mut">${on?'Activée : un code de ton application est demandé à chaque nouvelle connexion.':'Désactivée. Recommandé : même avec ton code d\'accès, personne ne peut entrer sans ton téléphone.'}</p></div><span class="secst ${on?'on':''}">${on?'Activée':'Désactivée'}</span></div>
+    ${extra||(on?'<button class="ghost" id="secOff">Désactiver la double vérification</button>':'<button class="pri" id="secOn">Activer la double vérification</button>')}
+    <div class="secrow"><div><b>Code d'accès</b><p class="small mut">Au moins 10 caractères, avec des lettres et des chiffres.</p></div><button id="secCode">Changer</button></div>
+    <div class="secrow"><div><b>Autres appareils</b><p class="small mut">Déconnecte tous les appareils sauf celui-ci (par exemple un ordinateur oublié connecté).</p></div><button id="secOthers">Déconnecter</button></div>
+    <p class="small" id="secMsg" style="min-height:1.4em"></p>`;
+  };
+  const openSec=()=>{$('secBox').hidden=false;$('secIn').innerHTML='<p class="mut">Chargement…</p>';secRender()};
+  $('secOpen').addEventListener('click',openSec);
+  $('secBox').addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.id==='secClose'){$('secBox').hidden=true;return}
+    if(b.id==='secCode'){$('secBox').hidden=true;openCd();return}
+    if(b.id==='secOthers'){const r=await sb.auth.signOut({scope:'others'});$('secMsg').textContent=r.error?'Impossible pour le moment.':'Les autres appareils sont déconnectés.';return}
+    if(b.id==='secOn'){
+      const f=await sb.auth.mfa.listFactors();for(const x of ((f.data&&f.data.all)||[]).filter(x=>x.status!=='verified'))await sb.auth.mfa.unenroll({factorId:x.id});
+      const r=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Le Grand Défi '+Date.now().toString(36)});
+      if(r.error){$('secMsg').textContent='Impossible d\'activer : '+r.error.message;return}
+      SEC_F=r.data.id;
+      secRender(`<div class="secen"><ol class="steps"><li>Installe une application d'authentification sur ton téléphone (Google Authenticator ou Microsoft Authenticator).</li><li>Dans l'application, ajoute un compte en scannant ce QR code :</li></ol><img src="${r.data.totp.qr_code}" alt="QR code" class="secqr"><p class="small mut">Pas de scan possible ? Tape cette clé : <code>${esc(r.data.totp.secret)}</code></p><ol class="steps" start="3"><li>Tape le code à 6 chiffres affiché par l'application :</li></ol><div class="codein"><input id="secCodeIn" inputmode="numeric" maxlength="6" placeholder="000000"><button class="pri" id="secVerify">Activer</button></div></div>`);
+      return;
+    }
+    if(b.id==='secVerify'){
+      const code=$('secCodeIn').value.replace(/\D/g,'');const r=await sb.auth.mfa.challengeAndVerify({factorId:SEC_F,code});
+      if(r.error){$('secMsg').textContent='Code incorrect. Tape le code affiché maintenant.';return}
+      await secRender();$('secMsg').textContent='Double vérification activée.';return;
+    }
+    if(b.id==='secOff'){
+      if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Confirmer la désactivation';b.classList.add('bad');return}
+      const f=await sb.auth.mfa.listFactors();let err=null;for(const x of ((f.data&&f.data.all)||[])){const r=await sb.auth.mfa.unenroll({factorId:x.id});if(r.error)err=r.error}
+      await secRender();$('secMsg').textContent=err?'Impossible : '+err.message:'Double vérification désactivée.';return;
+    }
+  });
+  $('mMenu').addEventListener('click',()=>{setTimeout(()=>{const m=$('cdMsg');if(m&&!$('mSec'))m.insertAdjacentHTML('afterbegin','<button type="button" class="ghost" id="mSec" style="margin:4px 6px 0 0">Sécurité</button>')},0)});
+  $('cdForm').addEventListener('click',e=>{if(e.target.id==='mSec'){$('cdBox').hidden=true;openSec()}});
 })();
 
 }
