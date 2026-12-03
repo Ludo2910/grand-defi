@@ -7,6 +7,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grand Défi">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Le Grand Défi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -519,6 +522,8 @@ body.ecran #gNext{background:#ffd23f;color:#1a1300;border-color:#ffd23f;font-siz
 body.ecran .solo span{border-left:6px solid var(--pc,var(--line))}body.ecran .rep{color:var(--pc,#ffd23f)}
 .pulse2{animation:pls2 1.4s ease-in-out infinite;border-color:var(--bad)!important}@keyframes pls2{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--bad) 25%,transparent)}}
 #secBox:not([hidden]){display:flex;align-items:center;justify-content:center}#secBox[hidden]{display:none!important}
+.instbox{margin:18px auto 0;text-align:center;max-width:520px}.instbox button{display:inline-flex;align-items:center;gap:8px}.instbox p{margin:10px 0 0;line-height:1.5}
+#pStart .instbox button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}#pStart .instbox p{color:#d6dcf5}
 @media print{.side,.mtop,.noprint,.toast{display:none!important}.app{display:block}.mainw{padding:0}body{background:#fff;color:#000}.card{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -586,6 +591,7 @@ body.ecran .solo span{border-left:6px solid var(--pc,var(--line))}body.ecran .re
     <button class="hcard" data-mode="ecran"><svg viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="27" rx="3"/><line x1="18" y1="41" x2="30" y2="41"/><line x1="24" y1="34" x2="24" y2="41"/></svg><b>Joueurs</b><span>L'écran projeté pour les élèves. Il affiche un code de session à taper sur le téléphone de l'admin. Aucun code d'accès.</span><em class="hrec" data-for="pc">Sur l'ordinateur de la salle</em></button>
   </div>
   <button class="link" data-mode="solo" id="hSolo">Pas de téléphone ? Tout faire sur un seul ordinateur</button>
+  <div class="instbox" id="instBox" hidden><button class="pri" id="instBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Installer l'application</button><p class="small" id="instHelp" hidden></p></div>
   <p class="hnote">Ce choix est gardé sur cet appareil. Tu peux le changer à tout moment avec « Changer de mode ».</p>
 </div></div>
 
@@ -1694,9 +1700,9 @@ function soloHTML(){
 function projBoot(){
   document.body.classList.add('ecran');
   const lf=$('lgForm');if(lf){lf.querySelector('p.mut').innerHTML='<b style="color:var(--ink)">Écran élèves.</b> Tape ton code d\'accès, le même que sur ton téléphone. Il n\'est demandé qu\'une fois sur cet ordinateur.';lf.querySelector('button.pri').textContent='Relier cet écran'}
-  const s=document.createElement('div');s.id='pStart';s.innerHTML=`<div><div class="ptitle">Le Grand <span>Défi</span></div><p>Écran des joueurs · relié au téléphone de l'animateur par un code de session</p><button class="pri" style="font-size:22px;min-height:60px;padding:0 34px">Démarrer l'écran</button><p class="small">Passe en plein écran, active le son et garde l'ordinateur allumé. Aucun code d'accès n'est demandé.</p></div>`;
-  document.body.appendChild(s);
-  s.addEventListener('click',()=>{try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}beep(660,0,.12);wake();s.remove()});
+  const s=document.createElement('div');s.id='pStart';s.innerHTML=`<div><div class="ptitle">Le Grand <span>Défi</span></div><p>Écran des joueurs · relié au téléphone de l'animateur par un code de session</p><button class="pri" style="font-size:22px;min-height:60px;padding:0 34px">Démarrer l'écran</button><p class="small">Passe en plein écran, active le son et garde l'ordinateur allumé. Aucun code d'accès n'est demandé.</p><div class="instbox" hidden><button class="ghost instbtn">Installer l'application sur cet ordinateur</button><p class="small insthelp" hidden></p></div></div>`;
+  document.body.appendChild(s);instRefresh();
+  s.addEventListener('click',e=>{if(e.target.closest('.instbox'))return;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}beep(660,0,.12);wake();s.remove()});
   setInterval(()=>{const c=$('pClock');if(c)c.textContent=hhmm();const p=$('pBig');if(p)p.textContent=hhmm()},5000);
   let idle;document.addEventListener('mousemove',()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),2500)});
 }
@@ -1948,15 +1954,31 @@ setInterval(()=>{const el=$('elapsed');if(el&&CUR)el.textContent=mmss((Date.now(
 },1000);
 let TU=null;
 
+/* ---------- installation de l'application ---------- */
+let DP=null;
+const STANDALONE=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true}catch(e){return false}};
+function instHelpTxt(){const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&'ontouchend' in document),android=/Android/.test(u),ff=/Firefox/.test(u),saf=/Safari/.test(u)&&!/Chrome|CriOS|Edg/.test(u);
+  if(ios)return'Sur iPhone / iPad : ouvre cette page dans <b>Safari</b>, touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut), puis <b>« Sur l\'écran d\'accueil »</b>.';
+  if(android)return'Ouvre le menu <b>⋮</b> de Chrome (en haut à droite), puis <b>« Installer l\'application »</b> ou <b>« Ajouter à l\'écran d\'accueil »</b>.';
+  if(ff||saf)return'Ce navigateur ne sait pas installer l\'application. Ouvre cette page dans <b>Google Chrome</b> ou <b>Microsoft Edge</b>, puis clique sur l\'icône d\'installation à droite de la barre d\'adresse.';
+  return'Clique sur l\'icône d\'installation à droite de la barre d\'adresse (un petit écran avec une flèche), ou menu <b>⋮</b> → <b>« Caster, enregistrer et partager »</b> → <b>« Installer la page »</b>.'}
+function instRefresh(){document.querySelectorAll('.instbox').forEach(b=>b.hidden=STANDALONE())}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;instRefresh()});
+addEventListener('appinstalled',()=>{DP=null;document.querySelectorAll('.instbox').forEach(b=>{b.innerHTML='<p class="small"><b>Application installée.</b> Tu la trouveras avec les autres applications de cet appareil.</p>'})});
+document.addEventListener('click',async e=>{const b=e.target.closest('.instbtn,#instBtn');if(!b)return;e.stopPropagation();const box=b.closest('.instbox'),help=box.querySelector('.insthelp,#instHelp');
+  if(DP){DP.prompt();try{const r=await DP.userChoice;if(r.outcome==='accepted'){DP=null}}catch(x){}return}
+  help.innerHTML=instHelpTxt();help.hidden=false},true);
+
 /* ---------- démarrage ---------- */
 ST=normStore(lsGet('store'));lsSet('store',ST);
 if(lsGet('mode')==='ecran'){lsSet('mode','');lsSet('mode2','ecran')}
 PROJ=new URLSearchParams(location.search).has('ecran');MODE=PROJ?'ecran':lsGet('mode2');
+if(new URLSearchParams(location.search).has('admin')){lsSet('mode2','regie');MODE='regie';history.replaceState(null,'',location.pathname)}
 if(!PROJ&&MODE==='ecran')location.replace(location.pathname+'?ecran');
 if(PROJ){lsSet('mode2','ecran');projBoot()}else if(MODE!=='regie'&&MODE!=='solo'){MODE=null;showHome()}
 SNAP=lsGet('cur');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});GAMES=lsGet('games')||[];CUR=lsGet('cur');
-if(GAMES.map(migrate).some(Boolean))saveGames();if(migrate(CUR))lsSet('cur',CUR);
+if(GAMES.map(migrate).some(Boolean))saveGames();if(migrate(CUR))lsSet('cur',CUR);instRefresh();
 render();
 async function loadRemote(){
   setSync('slow');
