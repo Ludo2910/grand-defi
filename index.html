@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#2f5bd3">
+<meta name="theme-color" content="#0B1020">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,18 +13,18 @@
 <title>Le Grand Défi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sobre et propre, un outil de classe calme et lisible
    IDEA: une appli de travail, comme un carnet de notes numérique bien rangé
    PICTURE: le plateau matières × points en cartes blanches, une seule couleur d'accent
    COLOUR and TYPE: fond gris très clair, cartes blanches, accent bleu ; Inter
    LAYOUT: menu à gauche et scores à droite sur ordinateur ; barre en bas et une ligne par matière sur téléphone */
-:root{color-scheme:light dark;
---bg:light-dark(#f5f6f8,#0f1115);--surf:light-dark(#ffffff,#171a21);--ink:light-dark(#151820,#eceef2);
---mut:light-dark(#626a77,#9aa1ad);--line:light-dark(#e2e5ea,#272b34);--card:light-dark(#f0f2f5,#1e222b);
---acc:light-dark(#2f5bd3,#7d9bff);--on:light-dark(#ffffff,#0f1115);--soft:light-dark(#edf2fd,#1b2336);
---red:var(--acc);--blue:var(--acc);--red2:var(--card);--yel:var(--soft);--ok:light-dark(#1f8a5b,#4cc38a);--bad:light-dark(#c2413b,#f07a73)}
+:root{color-scheme:dark;
+--bg:#0B1020;--surf:#151B33;--ink:#F4F6FF;
+--mut:#A7B0D6;--line:#26305A;--card:#1C2447;
+--acc:#FFD23F;--on:#0B1020;--soft:#232A4F;--cy:#38E1FF;
+--red:var(--acc);--blue:var(--acc);--red2:var(--card);--yel:var(--soft);--ok:#4ADE80;--bad:#F87171}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -550,6 +550,37 @@ body.ecran .solo span{border-left:6px solid var(--pc,var(--line))}body.ecran .re
 .tnw{position:relative}.tnw input{padding-right:38px;font-size:17px}.tnw svg{position:absolute;right:10px;top:50%;width:18px;height:18px;transform:translateY(-50%);fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 @media print{.side,.mtop,.noprint,.toast{display:none!important}.app{display:block}.mainw{padding:0}body{background:#fff;color:#000}.card{border:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- style B : arcade sombre (net, sans lueurs) ---------- */
+h1,h2,h3,.big,.brand,.clock,.gtimer b,.plogo,.ptitle,.pbigclock,.pts,.apts,.acat,.cell,.pmsg,.phead,.htitle,.pq2,.q,.pclock,.sbig,.bs .pt,.bigrank .pt,.pod .big,.est{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+.pri,.blu{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.award button:not(.ghost){background:var(--card);border:2px solid var(--line)}
+.ringw .clock,.clock{color:var(--ink)}
+.rfg{stroke:var(--cy)}.rfg.low{stroke:var(--bad)}.rbg{stroke:var(--line)}
+.bar i{background:var(--cy)}
+.gtimer.reg,.gtimer{font-family:'Space Grotesk',Inter,sans-serif}
+.pod,.ptop3 .pod{color:#0B1020}
+.as.on{color:#0B1020}
+.card,.team,.turnbar,details.game,.lgcard,.sheetin,.ovin{border-color:var(--line)}
+body.ecran{--bg:#0B1020;--surf:#151B33;--ink:#F4F6FF;--mut:#A7B0D6;--line:#26305A;--card:#1C2447;--acc:#FFD23F;--on:#0B1020;--soft:#232A4F;background:#0B1020;color:var(--ink)}
+body.ecran::before{display:none}
+body.ecran .team{background:var(--surf);border:2px solid var(--tc);border-radius:20px;box-shadow:none}
+body.ecran .team b{color:var(--ink)}
+body.ecran .team .big{color:var(--tc);text-shadow:none;font-family:'Space Grotesk',Inter,sans-serif}
+body.ecran .team.turn{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
+body.ecran .team.turn::after{background:var(--acc);color:#0B1020}
+body.ecran .team .dot{display:inline-block;width:.9em;height:.9em;border-radius:6px}
+body.ecran .pq,body.ecran .ov{background:rgba(5,8,20,.88);backdrop-filter:none}
+body.ecran .pq .ovin,body.ecran .ov .ovin{background:var(--surf);border:1px solid var(--line);border-top:10px solid var(--mc,var(--acc));box-shadow:none}
+body.ecran .cell,body.ecran .cell.t1,body.ecran .cell.t2,body.ecran .cell.t3,body.ecran .cell.t4,body.ecran .cell.t5{border:1px solid var(--line);text-shadow:none;box-shadow:none;color:var(--acc);font-weight:700}
+body.ecran .cell.t1{background:#17213F}body.ecran .cell.t2{background:#1B2A55}body.ecran .cell.t3{background:#203570}body.ecran .cell.t4{background:#27428C}body.ecran .cell.t5{background:#2F52AD}
+body.ecran .cell.cur{outline:4px solid var(--acc);box-shadow:none;animation:none}
+body.ecran .apts{text-shadow:none}
+body.ecran .ptitle{background:none;color:var(--ink);-webkit-background-clip:initial;background-clip:initial;animation:none}body.ecran .ptitle span{color:var(--acc)}
+.home{background:var(--bg)}
+.hcard{background:var(--surf);border-color:var(--line)}
+@media(max-height:820px){body.ecran .lvhead h2{font-size:clamp(34px,6vh,64px)}body.ecran .lvl{gap:1.2vh}body.ecran .lvm{padding:.8vh 1vw}body.ecran #gNext{min-height:48px}body.ecran .steps3,body.ecran .lvl .steps{gap:6px}.sbar{margin-top:.6vh;padding-top:0}.sbar button{min-height:34px}}
+body.ecran.solomode .ov .bar i{background:var(--cy)}body.ecran.solomode .ov .ansbar .bar i{background:var(--ok)}
 </style>
 </head>
 <body>
@@ -641,7 +672,7 @@ function drawAns(){const o=O();const L=aLeft(o);
   const a=$('aclock');if(a){a.textContent=L>0?Math.ceil(L):'0';const rf=$('aringFill');if(rf)rf.style.strokeDashoffset=(326.7*(1-L/ADUR)).toFixed(1)}
   if(L!=null){const s=Math.ceil(L);if(drawAns.k!==o.k+'|'+o.ans){drawAns.k=o.k+'|'+o.ans;drawAns.last=s}else if(s!==drawAns.last){drawAns.last=s;if(s===0&&(stageOn()||!screenOn()))try{SNDX.ding()}catch(e){}}}
 }
-const PCOL=['#e5484d','#3e63dd','#2f9e5b','#8e4ec6','#f07b16','#d6409f','#0b9fbf','#c9a100','#9a6b45','#5f7086'];
+const PCOL=['#FB923C','#60A5FA','#2DD4BF','#C084FC','#F472B6','#A3E635','#22D3EE','#FDE047','#D6A77A','#94A3B8'];
 const TCOL=PCOL.slice(0,6);
 function pcol(g,id){if(g.equipes){const t=teamOf(g,id);return t>=0?TCOL[t]:'#ffd23f'}const i=g.joueurs.findIndex(j=>j.id===id);return i>=0?PCOL[i%PCOL.length]:'#ffd23f'}
 let CLKOFF=0;
