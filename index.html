@@ -1298,6 +1298,7 @@ function availFor(g,id,c){
   for(const m of [c.m,...(g.mats||MATS).filter(x=>x!==c.m&&x!=='Maths')]){for(const t of (m===c.m?tiers:[c.d])){if(pool(niv,m,t).some(q=>!vu[q.qid]&&!ex[q.qid]&&!ex['t:'+q.q]))return true}}
   return false;
 }
+const AVC={};
 function repTag(g){return g.rep&&g.repEmpty?' <span class="noq">Plus de question disponible pour cet élève</span>':''}
 function qBody(c,o,priv){
   const sp=o.sp?SPEC[o.sp]:null;
@@ -1315,7 +1316,8 @@ function renderQ(){
   $('ov').classList.toggle('regie',!solo);
   $('qCat').textContent=c.m+' · '+LVN[c.d-1];
   $('qPts').textContent=winPts()+' points'+(o.hint?' (indice)':'')+(o.sp==='double'?' (doublés)':'');
-  const people=g.equipes?g.equipes.map(t=>t.membres.length?`<optgroup label="${esc(t.nom)}">${t.membres.map(id=>`<option value="${esc(id)}" ${id===o.who?'selected':''}>${esc(nameOf(g,id))} (${esc(nivOf(g,id))})</option>`).join('')}</optgroup>`:'').join(''):g.joueurs.map(j=>`<option value="${esc(j.id)}" ${j.id===o.who?'selected':''}>${esc(j.nom)} (${esc(nivOf(g,j.id))})</option>`).join('');
+  const nq=id=>{const k=id+'|'+c.qid+'|'+g.events.length;if(!(k in AVC))AVC[k]=!availFor(g,id,c);return AVC[k]?' ⚠ plus de question':''};
+  const people=g.equipes?g.equipes.map(t=>t.membres.length?`<optgroup label="${esc(t.nom)}">${t.membres.map(id=>`<option value="${esc(id)}" ${id===o.who?'selected':''}>${esc(nameOf(g,id))} (${esc(nivOf(g,id))})${nq(id)}</option>`).join('')}</optgroup>`:'').join(''):g.joueurs.map(j=>`<option value="${esc(j.id)}" ${j.id===o.who?'selected':''}>${esc(j.nom)} (${esc(nivOf(g,j.id))})${nq(j.id)}</option>`).join('');
   $('whoZone').innerHTML=(people?`<label for="whoSel" class="lab" style="margin:0">Élève interrogé :</label><select id="whoSel" style="width:auto"><option value="">— personne en particulier —</option>${people}</select>`:'')+
     `<div class="seg" id="lvlSeg"><span class="lab" style="margin:0 4px 0 6px;align-self:center">Programme :</span>${NIVS.map(n=>`<button data-n="${n}" class="${n===c.n?'on':''}">${n}</button>`).join('')}<button data-other="1">Autre question</button></div>`;
   const who=o.who?`${nameOf(g,o.who)} (${nivOf(g,o.who)})`:'';
@@ -1324,7 +1326,8 @@ function renderQ(){
     const st=(on,id,n,lab,sub)=>`<button class="step ${on?'done':''}" id="${id}" ${on?'disabled':''}><i>${on?'✓':n}</i><span><b>${lab}</b><small>${on?'visible sur l\'écran':sub}</small></span></button>`;
     $('scrZone').innerHTML=`<div class="scrbox"><p class="lab"><span class="ldot on"></span>Ce que voient les élèves</p><div class="steps3">${st(o.vis!==false,'visGo',1,'Question','touche pour l\'afficher')}${c.h?st(o.hint,'stHint',2,'Indice','points ÷ 2'):''}${st(o.rev,'stRev',c.h?3:2,'Réponse','touche pour la montrer')}</div>${o.vis!==false&&!o.rev?'<button class="ghost small" id="visOff">Recacher la question</button>':''}</div>`;
   }else $('scrZone').innerHTML='';
-  $('spZone').innerHTML=b.sp+(o.empty?`<div class="noqbox"><b>Plus de question disponible pour ${esc(nameOf(g,o.who))}</b><br>Il a déjà vu toutes les questions de ce programme. Choisis un autre élève, un autre niveau de programme, ou élargis les trimestres : la question affichée a déjà été posée.</div>`:'');$('qImg').innerHTML=b.img;$('qText').textContent=stageOn()?rvState(o.k,c.q).txt:c.q;$('hintZone').innerHTML=b.hint;
+  const gate=o.empty&&!o.ack,wn=o.who?esc(nameOf(g,o.who)):'';
+  $('spZone').innerHTML=(gate?`<div class="noqbox gate"><b>Attention : ${wn} ne peut pas répondre à cette question</b><br>${wn} a déjà eu toutes les questions disponibles pour ce programme. La question n'est pas encore affichée.<div class="row" style="margin-top:10px"><button class="yel" id="noqOther">Choisir un autre élève</button><button class="ghost" id="noqGo">Poser quand même</button></div></div>`:'')+b.sp+(o.empty&&o.ack?`<div class="noqbox"><b>${wn} a déjà vu cette question.</b></div>`:'');$('qImg').innerHTML=gate?'':b.img;$('qText').textContent=gate?'':(stageOn()?rvState(o.k,c.q).txt:c.q);$('hintZone').innerHTML=b.hint;
   if(solo){
     $('ficheZone').innerHTML='';$('ansZone').innerHTML=b.ans;
     $('hintB').textContent='Donner un indice (points ÷ 2)';$('show').textContent='Révéler la réponse';
@@ -1382,18 +1385,19 @@ function closeQ(){if(CUR&&CUR.open){CUR.open=null;saveCur()}$('ov').classList.re
 $('whoZone').addEventListener('change',e=>{
   if(e.target.id!=='whoSel'||!O())return;
   const o=O(),c=CUR.cells[o.k];o.who=e.target.value||null;
-  if(o.who){const n=nivOf(CUR,o.who),vu=seenData().stu[o.who]||{};if(n!==c.n||vu[c.qid]){const ok=repick(c,n);o.empty=!ok}else o.empty=false}else o.empty=false
+  if(o.who){const n=nivOf(CUR,o.who),vu=seenData().stu[o.who]||{};if(n!==c.n||vu[c.qid]){const ok=repick(c,n);o.empty=!ok}else o.empty=false}else o.empty=false;o.ack=false
   saveCur();renderQ();
 });
 $('whoZone').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!O())return;const o=O(),c=CUR.cells[o.k];
-  {const ok=repick(c,b.dataset.n||c.n);o.empty=!!o.who&&!ok}o.hint=false;o.rev=false;o.peek=false;o.run=null;o.left=o.dur;saveCur();renderQ();
+  {const ok=repick(c,b.dataset.n||c.n);o.empty=!!o.who&&!ok}o.ack=false;o.hint=false;o.rev=false;o.peek=false;o.run=null;o.left=o.dur;saveCur();renderQ();
 });
 $('tStart').addEventListener('click',()=>{
   const o=O();if(!o)return;o.vis=true;o.to=null;
   if(o.run){o.left=tLeft(o);o.run=null}else{if(o.left<=0)o.left=o.dur;o.run=Date.now()}
   saveCur();renderQ();
 });
+$('spZone').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!O())return;if(b.id==='noqGo'){O().ack=true;saveCur();renderQ()}else if(b.id==='noqOther'){const w=$('whoSel');if(w){w.focus();try{w.showPicker&&w.showPicker()}catch(_){}}}});
 $('hintB').addEventListener('click',()=>{const o=O();if(!o)return;o.hint=true;saveCur();renderQ()});
 $('peekB').addEventListener('click',()=>{const o=O();if(!o)return;o.peek=!o.peek;renderQ()});
 $('show').addEventListener('click',()=>{const o=O();if(!o)return;revealNow(o);saveCur();renderQ()});
@@ -1898,7 +1902,7 @@ function boardBig(g,clickable){
 function pqHTML(g){
   const o=g.open,c=g.cells[o.k],b=qBody(c,o,false),pts=(o.hint?VALS[c.d-1]/2:VALS[c.d-1])*(o.sp==='double'?2:1);
   const head=`<div class="row" style="justify-content:space-between"><span class="tag">${esc(c.m)} · ${LVN[c.d-1]}</span><span class="pts">${pts} points${o.sp==='double'?' (doublés)':''}</span></div>${o.who?`<p class="pwho">Répond : <b style="color:${pcol(g,o.who)}"><i class="dot" style="background:${pcol(g,o.who)}"></i>${esc(nameOf(g,o.who))}</b></p>`:''}`;
-  if(o.vis===false)return`<div class="pq"><div class="ovin annonce" style="--mc:${MCOL[c.m]}">${head}<div class="aico">${MICO[c.m]||''}</div><div class="acat">${esc(c.m)}</div><div class="apts">${pts} points</div>${o.sp?`<div class="spbox big">Case surprise : ${esc(SPEC[o.sp].nom)} !</div>`:''}<p class="pwait">Préparez-vous…</p></div></div>`;
+  if(o.vis===false||(o.empty&&!o.ack))return`<div class="pq"><div class="ovin annonce" style="--mc:${MCOL[c.m]}">${head}<div class="aico">${MICO[c.m]||''}</div><div class="acat">${esc(c.m)}</div><div class="apts">${pts} points</div>${o.sp?`<div class="spbox big">Case surprise : ${esc(SPEC[o.sp].nom)} !</div>`:''}<p class="pwait">Préparez-vous…</p></div></div>`;
   const AL=aLeft(o);
   const L=tLeft(o),ring=AL!=null?`<div class="ringw ansring"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="aringFill" style="stroke-dashoffset:${(326.7*(1-AL/ADUR)).toFixed(1)}"/></svg><span class="clock" id="aclock">${Math.ceil(AL)}</span><small>correction</small></div>`:o.dur?`<div class="ringw"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="ringFill" style="stroke-dashoffset:${(326.7*(1-L/o.dur)).toFixed(1)}"/></svg><span class="clock" id="clock">${Math.ceil(L)}</span></div>`:'';
   return`<div class="pq"><div class="ovin" style="--mc:${MCOL[c.m]}">${head}${b.img}<div class="qrow"><h2 class="q">${esc(rvState(o.k,c.q).txt)}</h2>${ring}</div>${b.hint}${b.ans}${o.to?'<p class="pwait">Question suivante dans quelques secondes…</p>':''}</div></div>`;
