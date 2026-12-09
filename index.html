@@ -581,6 +581,48 @@ body.ecran .ptitle{background:none;color:var(--ink);-webkit-background-clip:init
 .hcard{background:var(--surf);border-color:var(--line)}
 @media(max-height:820px){body.ecran .lvhead h2{font-size:clamp(34px,6vh,64px)}body.ecran .lvl{gap:1.2vh}body.ecran .lvm{padding:.8vh 1vw}body.ecran #gNext{min-height:48px}body.ecran .steps3,body.ecran .lvl .steps{gap:6px}.sbar{margin-top:.6vh;padding-top:0}.sbar button{min-height:34px}}
 body.ecran.solomode .ov .bar i{background:var(--cy)}body.ecran.solomode .ov .ansbar .bar i{background:var(--ok)}
+
+/* ---------- commandes de l'écran : onglets ---------- */
+.shtabs{display:flex;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:5px;margin:14px 0}
+.shtabs button{flex:1;border:0;background:transparent;color:var(--mut);min-height:44px;border-radius:10px}
+.shtabs button.on{background:var(--acc);color:var(--on)}
+.shbody{min-height:250px}
+.shnow{font-size:14px;color:var(--mut);font-weight:600;margin:0 0 12px}.shnow b{color:var(--acc)}
+.mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mtiles button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px;border-radius:16px;padding:0 6px}
+.mtiles button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mtiles button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.mpre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.mpre button{min-height:48px;font-size:14px;border-radius:12px;white-space:normal}
+.fxg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fxg button{min-height:72px;border-radius:14px;white-space:normal}.fxg button.flash{background:var(--soft);color:var(--acc)}
+.shsw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.shsw button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:56px;padding:0 16px;border-radius:14px;background:var(--bg);text-align:left}
+.swk{width:52px;height:30px;border-radius:99px;background:var(--line);padding:3px;display:flex;justify-content:flex-start;flex:none}
+.swk::after{content:'';width:24px;height:24px;border-radius:50%;background:#fff}
+.shsw button[aria-checked=true] .swk{background:var(--ok);justify-content:flex-end}
+@media(max-width:520px){.mtiles,.fxg{grid-template-columns:repeat(2,minmax(0,1fr))}.shsw{grid-template-columns:1fr}}
+/* ---------- écran élèves : classement à gauche, jeu à droite ---------- */
+body.ecran .mainw{padding:28px 36px}
+body.ecran .ptop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:64px;margin-bottom:2.4vh}
+body.ecran .pinfo{justify-self:center;display:flex;align-items:center;gap:10px}
+body.ecran .pright{justify-self:end;align-items:center}
+body.ecran .gtimer{align-items:flex-end;line-height:1.05}
+body.ecran .game{grid-template-columns:clamp(280px,26vw,360px) minmax(0,1fr);gap:28px;align-items:stretch}
+body.ecran .gside{order:-1;display:flex;flex-direction:column;gap:10px;min-height:0}
+body.ecran .gside::before{content:'CLASSEMENT';font-size:clamp(13px,1vw,16px);font-weight:700;letter-spacing:.1em;color:var(--mut)}
+body.ecran .gside .scores,body.ecran .gside .solo{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+body.ecran .gside .team{flex:1;max-height:170px;display:flex;align-items:center}
+body.ecran .solo{counter-reset:rk}
+body.ecran .solo span{flex:1;background:var(--surf);border:2px solid var(--pc);border-radius:16px;padding:0 18px;display:flex;align-items:center;justify-content:flex-start;gap:12px;font-size:clamp(18px,1.7vw,26px);font-weight:600;counter-increment:rk}
+body.ecran .solo span::before{content:counter(rk);font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;color:var(--mut);width:1.1em}
+body.ecran .solo span b{margin-left:auto;font-family:'Space Grotesk',Inter,sans-serif;font-size:clamp(28px,2.8vw,44px);color:var(--pc)}
+body.ecran .solo span.top1{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+body.ecran .gmain{display:flex;flex-direction:column;min-height:0}
+body.ecran .lvl{flex:1;justify-content:space-between;margin-top:0;gap:2vh}
+body.ecran .lvhead{text-align:left}
+body.ecran .lvmats{flex:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(60px,1fr);align-content:stretch}
+body.ecran .lvm{justify-content:center;padding:0 22px;border-radius:18px}
+body.ecran .lvm span{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700}
+@media(max-height:820px){body.ecran .lvs{padding:.7vh .5vw}body.ecran .lvs small{display:none}body.ecran .lvhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}body.ecran .lvhead h2{font-size:clamp(30px,5.5vh,56px)}body.ecran .lvmats{gap:8px}body.ecran .gside .team,body.ecran .solo span{max-height:96px}}
 </style>
 </head>
 <body>
@@ -1622,22 +1664,24 @@ function guideHTML(){
 }
 const PRESETS=['Silence, s\'il vous plaît','On reprend dans 2 minutes','Rangez vos affaires','Bravo à tous !'];
 const MODES=[['auto','Jeu'],['scores','Scores'],['classement','Classement'],['accueil','Accueil'],['pause','Pause']];
-let GUIDE=false;
+let GUIDE=false,SHTAB='aff';
 function openSheet(){GUIDE=!screenOn();$('sheet').hidden=false;renderSheet();document.body.classList.add('sheeton')}
 function closeSheet(){$('sheet').hidden=true;document.body.classList.remove('sheeton')}
 function renderSheet(){
   if($('sheet').hidden&&!arguments[0])return;
   if(GUIDE){$('sheetIn').innerHTML=guideHTML();return}
-  const m=SCR.mode||'auto';
-  $('sheetIn').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Commandes de l'écran</h2><button class="ghost" id="shClose">Fermer</button></div>
-  <p class="small mut" style="margin:4px 0 12px"><span class="livest">${liveStHTML()}</span></p>
-  <label class="f">Ce que voient les élèves</label><div class="seg wide" id="shMode">${MODES.map(([k,l])=>`<button data-m="${k}" class="${m===k?'on':''}">${l}</button>`).join('')}</div>
-  <label class="f" for="shMsg">Message en grand</label>
-  <div class="row"><input id="shMsg" placeholder="Écris un message…" value="${m==='msg'?esc(SCR.msg||''):''}" style="flex:1;min-width:160px"><button class="pri" id="shMsgGo">Afficher</button>${m==='msg'?'<button id="shMsgOff">Retirer</button>':''}</div>
-  <div class="row" style="margin-top:8px">${PRESETS.map(p=>`<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
-  <label class="f">Effets sonores</label><div class="row pad">${[['roll','Roulement de tambour'],['applause','Applaudissements'],['good','Bonne réponse'],['bad','Buzzer'],['ding','Ding']].map(([k,l])=>`<button data-s="${k}">${l}</button>`).join('')}</div>
-  <label class="f">Musique d'ambiance</label><div class="seg" id="shMus"><button data-v="1" class="${SCR.music===true?'on':''}">Activée</button><button data-v="0" class="${SCR.music!==true?'on':''}">Coupée</button></div>
-  <label class="f">Son sur l'écran</label><div class="seg" id="shSon"><button data-v="1" class="${SCR.son!==false?'on':''}">Activé</button><button data-v="0" class="${SCR.son===false?'on':''}">Coupé</button></div>
+  const m=SCR.mode||'auto',tab=SHTAB;
+  const IC={auto:'<path d="M8 5v14l11-7z"/>',scores:'<path d="M5 20V10M12 20V4M19 20v-7"/>',classement:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',accueil:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',pause:'<path d="M8 5v14M16 5v14"/>'};
+  const mlab=m==='msg'?'Message':(MODES.find(x=>x[0]===m)||[0,'Jeu'])[1];
+  let body='';
+  if(tab==='aff')body=`<p class="shnow">Ce que voient les élèves en ce moment : <b>${mlab}</b></p><div class="mtiles" id="shMode">${MODES.map(([k,l])=>`<button data-m="${k}" class="${m===k?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>${l}</button>`).join('')}</div>`;
+  else if(tab==='msg')body=`<label class="f" for="shMsg" style="margin-top:0">Message en grand</label><div class="row"><input id="shMsg" placeholder="Écris un message…" value="${m==='msg'?esc(SCR.msg||''):''}" style="flex:1;min-width:160px"><button class="pri" id="shMsgGo">Afficher</button>${m==='msg'?'<button id="shMsgOff">Retirer</button>':''}</div><div class="mpre">${PRESETS.map(p=>`<button class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>`;
+  else body=`<p class="shnow">Touche un effet pour le jouer sur l'écran.</p><div class="fxg">${[['roll','Tambour'],['applause','Applaudir'],['good','Bonne réponse'],['bad','Buzzer'],['ding','Ding']].map(([k,l])=>`<button data-s="${k}">${l}</button>`).join('')}</div>`;
+  const musOn=SCR.music===true,sonOn=SCR.son!==false;
+  $('sheetIn').innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h2 style="margin:0">Commandes de l'écran</h2><p class="small mut" style="margin:4px 0 0"><span class="livest">${liveStHTML()}</span></p></div><button class="ghost" id="shClose">Fermer</button></div>
+  <div class="shtabs" role="tablist">${[['aff','Affichage'],['msg','Message'],['son','Sons']].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
+  <div class="shbody">${body}</div>
+  <div class="shsw"><div id="shMus"><button role="switch" aria-checked="${musOn}" data-v="${musOn?0:1}">Musique d'ambiance<span class="swk"></span></button></div><div id="shSon"><button role="switch" aria-checked="${sonOn}" data-v="${sonOn?0:1}">Son sur l'écran<span class="swk"></span></button></div></div>
   <p class="small mut" style="margin-top:12px">Quand un écran est connecté, les sons sortent sur l'écran, pas sur ton téléphone.</p><button class="ghost" id="shUnlink" style="margin-top:6px">Délier l'écran (session ${fmtCode(SESS)})</button>`;
 }
 document.addEventListener('click',e=>{
@@ -1645,6 +1689,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='sheet'){closeSheet();return}
   const b=e.target.closest('#sheet button');if(!b)return;
   if(b.id==='shClose')closeSheet();
+  else if(b.dataset.tab){SHTAB=b.dataset.tab;renderSheet()}
   else if(b.id==='shLink'){if(linkScreen($('shCode').value)){renderSheet();liveChanged()}else $('shErr').textContent='Le code fait 6 chiffres.'}
   else if(b.id==='shUnlink'){unlinkScreen();renderSheet();liveChanged()}
   else if(b.id==='shCopy'){try{navigator.clipboard.writeText('https://'+ADDR);b.textContent='Copiée'}catch(e){}}
