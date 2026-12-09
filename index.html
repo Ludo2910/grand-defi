@@ -623,6 +623,11 @@ body.ecran .lvmats{flex:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-aut
 body.ecran .lvm{justify-content:center;padding:0 22px;border-radius:18px}
 body.ecran .lvm span{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700}
 @media(max-height:820px){body.ecran .lvs{padding:.7vh .5vw}body.ecran .lvs small{display:none}body.ecran .lvhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}body.ecran .lvhead h2{font-size:clamp(30px,5.5vh,56px)}body.ecran .lvmats{gap:8px}body.ecran .gside .team,body.ecran .solo span{max-height:96px}}
+
+.automsg{margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--acc);color:var(--on);font-weight:800;text-align:center}
+.mtrank{display:flex;flex-direction:column;gap:8px;margin:10px 0}.mtr{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:20px}.mtr b{flex:1}.mtr .rk{color:var(--acc);font-weight:800}.mtr .pt{font-weight:800;color:var(--acc)}
+body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
+#suChB.wzbig.four{grid-template-columns:repeat(3,1fr)}#suChB button.on,#suDur button.on{border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -669,7 +674,8 @@ body.ecran .lvm span{font-family:'Space Grotesk',Inter,sans-serif;font-weight:70
     <div id="qImg"></div>
     <h2 class="q" id="qText"></h2>
     <div id="ficheZone"></div>
-    <div class="row timer" style="gap:12px"><span class="clock" id="clock">30</span><div class="bar"><i id="barFill"></i></div><button class="yel" id="tStart">Lancer le chrono</button></div>
+    <div class="row timer" style="gap:12px"><span class="clock" id="clock">30</span><div class="bar"><i id="barFill"></i></div><button class="yel" id="tStart">Début</button></div>
+    <div class="automsg" id="autoMsg" hidden></div>
     <div class="ansbar" id="ansBar" hidden><span>Temps de correction</span><b>0:30</b><div class="bar"><i></i></div></div>
     <div id="hintZone"></div>
     <div id="ansZone"></div>
@@ -710,7 +716,7 @@ const CHR=[20,30,40,50,60],ADUR=30;
 function revealNow(o){if(!o.rev){o.rev=true;o.ans=Date.now()}o.vis=true;if(o.run){o.left=tLeft(o);o.run=null}}
 function aLeft(o){return o&&o.rev&&o.ans?Math.max(0,ADUR-((Date.now()-(PROJ?CLKOFF:0))-o.ans)/1000):null}
 function drawAns(){const o=O();const L=aLeft(o);
-  const b=$('ansBar');if(b&&!PROJ){b.hidden=L==null;if(L!=null){b.classList.toggle('over',L<=0);b.querySelector('b').textContent=L>0?Math.ceil(L)+' s':'Terminé';b.querySelector('span').textContent=L>0?'Temps de correction':'Correction terminée : donne les points et passe à la suite';b.querySelector('i').style.width=(L/ADUR*100)+'%'}}
+  const b=$('ansBar');if(b&&!PROJ){b.hidden=L==null||!!o.to;if(L!=null){b.classList.toggle('over',L<=0);b.querySelector('b').textContent=L>0?Math.ceil(L)+' s':'Terminé';b.querySelector('span').textContent=L>0?'Temps de correction':'Correction terminée : donne les points et passe à la suite';b.querySelector('i').style.width=(L/ADUR*100)+'%'}}
   const a=$('aclock');if(a){a.textContent=L>0?Math.ceil(L):'0';const rf=$('aringFill');if(rf)rf.style.strokeDashoffset=(326.7*(1-L/ADUR)).toFixed(1)}
   if(L!=null){const s=Math.ceil(L);if(drawAns.k!==o.k+'|'+o.ans){drawAns.k=o.k+'|'+o.ans;drawAns.last=s}else if(s!==drawAns.last){drawAns.last=s;if(s===0&&(stageOn()||!screenOn()))try{SNDX.ding()}catch(e){}}}
 }
@@ -718,7 +724,7 @@ const PCOL=['#FB923C','#60A5FA','#2DD4BF','#C084FC','#F472B6','#A3E635','#22D3EE
 const TCOL=PCOL.slice(0,6);
 function pcol(g,id){if(g.equipes){const t=teamOf(g,id);return t>=0?TCOL[t]:'#ffd23f'}const i=g.joueurs.findIndex(j=>j.id===id);return i>=0?PCOL[i%PCOL.length]:'#ffd23f'}
 let CLKOFF=0;
-function gLeft(g){return g&&g.duree?g.duree*60-((Date.now()-(PROJ?CLKOFF:0))-g.start)/1000:null}
+function gLeft(g){if(!g||!g.duree)return null;const now=g.mt==='on'&&g.mtStart?g.mtStart:Date.now()-(PROJ?CLKOFF:0);return g.duree*60-(now-g.start)/1000}
 function gTimerTxt(g){const L=gLeft(g);if(L==null)return'';return L>0?mmss(Math.ceil(L)):'Temps écoulé'}
 function gTimerCls(g){const L=gLeft(g);return L==null?'':L<=0?'over':L<=300?'low':''}
 const TNOM=['Rouges','Bleus','Verts','Violets','Oranges','Roses'];
@@ -882,7 +888,20 @@ function weakMats(ids){
 }
 function lvlSelect(cls,id,val,label){return`<select class="${cls}" data-id="${esc(id)}" aria-label="${esc(label)}" style="width:76px;min-height:38px;padding:4px 8px">${NIVS.map(n=>`<option ${n===val?'selected':''}>${n}</option>`).join('')}</select>`}
 function wzSteps(){const p=presentIds().length,s=['eleves','niveaux','mode'];if(SU.mode==='equipes'||!p)s.push('equipes');s.push('duree','go');return s}
-function durInfo(k){return{q:Math.floor(+k/2),l:durLab(k)}}
+const chSec=()=>SU.chrono==='auto'?28:SU.chrono==='0'?90:(+SU.chrono||90);
+function durInfo(k){return{q:Math.max(1,Math.floor(+k*60/(chSec()+30))),l:durLab(k)}}
+function mixTiers(Rn){
+  const e=Rn<4?Math.round(Rn/2):Math.floor(Rn/2),r=Rn-e,m=Math.ceil(r/2),h=r-m,c=[e,m,h],h1=Math.ceil(Rn/2),a=[0,0,0];let left=h1;
+  for(let i=0;i<3;i++){a[i]=Math.floor(c[i]/2);left-=a[i]}
+  for(let i=0;i<3;i++)if(left>0&&c[i]-a[i]*2>0){a[i]++;left--}
+  const f=[],g2=[];for(let i=0;i<3;i++){for(let j=0;j<a[i];j++)f.push(i);for(let j=0;j<c[i]-a[i];j++)g2.push(i)}
+  return shuffle(f).concat(shuffle(g2));
+}
+function planMix(N,mats,T){
+  T=Math.max(1,T||1);const Rn=Math.max(1,Math.floor(N/T)),tl=mixTiers(Rn),out=[];
+  tl.forEach((ti,r)=>{const m=mats[r%mats.length];for(let t=0;t<T;t++)out.push({m,ti,o:r*T+t,t:T>1?t:null})});
+  return out;
+}
 function setupHTML(){
   const pres=presentIds(),steps=wzSteps();
   if(SU.step==null||SU.step>=steps.length)SU.step=0;
@@ -932,10 +951,11 @@ function setupHTML(){
   }
   else if(key==='duree'){
     title='Combien de temps ?';
-    sub='Le nombre de questions est calculé tout seul : 1 question toutes les 2 minutes.';
+    sub='Le nombre de questions se calcule tout seul : durée ÷ (temps de réponse + 30 s). 50 % de faciles (10 pts), 25 % de moyennes (20 pts), 25 % de difficiles (30 pts), avec une mi-temps.';
     const TT=SU.mode==='equipes'?SU.nb:1;
     if(TT>1)sub+=` À chaque tour, les ${TT} équipes reçoivent une question de la même matière et du même niveau.`;
-    body=`<div class="wzbig dur9" id="suDur">${DUREES.map(k=>{const d=durInfo(k),n=Math.max(1,Math.floor(d.q/TT));return`<button class="${SU.dureeP===k?'on':''}" data-d="${k}"><b>${d.l}</b><span>${TT>1?n+' question'+(n>1?'s':'')+' par équipe':d.q+' questions'}</span></button>`}).join('')}</div>`;
+    const CH=[['30','30 s'],['45','45 s'],['60','1 min'],['90','1 min 30'],['auto','Selon la difficulté']];
+    body=`<p class="wzlab">Temps pour répondre à chaque question</p><div class="wzbig four" id="suChB">${CH.map(([v,l])=>`<button class="${SU.chrono===v?'on':''}" data-c="${v}"><b>${l}</b></button>`).join('')}</div><p class="wzlab" style="margin-top:18px">Durée de la partie</p><div class="wzbig dur9" id="suDur">${DUREES.map(k=>{const d=durInfo(k),n=Math.max(1,Math.floor(d.q/TT));return`<button class="${SU.dureeP===k?'on':''}" data-d="${k}"><b>${d.l}</b><span>${TT>1?n+' question'+(n>1?'s':'')+' par équipe':d.q+' questions'}</span></button>`}).join('')}</div>`;
     next='';
   }
   else{
@@ -947,12 +967,12 @@ function setupHTML(){
       <button class="rline" data-go="eleves"><span>Élèves</span><b>${who}</b><i>Modifier</i></button>
       <button class="rline" data-go="mode"><span>Jeu</span><b>${how}</b><i>Modifier</i></button>
       <button class="rline" data-go="duree"><span>Durée</span><b>${durLab(SU.dureeP||'60')} · ${nc} questions${SU.mode==='equipes'?` (${nc/SU.nb} par équipe)`:''}</b><i>Modifier</i></button>
-      <div class="rline"><span>Chaque question</span><b>${SU.chrono==='0'?'Pas de chrono':SU.chrono==='auto'?'Chrono selon la difficulté':mmss(+SU.chrono)+' pour répondre'} + 30 s de correction quand tu dévoiles la réponse</b></div>
+      <div class="rline"><span>Chaque question</span><b>${SU.chrono==='0'?'Pas de chrono':SU.chrono==='auto'?'Chrono selon la difficulté':mmss(+SU.chrono)+' pour répondre'} · temps écoulé : la réponse s'affiche et la question suivante arrive 5 s après (tu lances avec Début)</b></div>
       ${SU.theme.trim()?`<div class="rline"><span>Thème</span><b>${esc(SU.theme)}</b></div>`:''}
     </div>
     <details class="wzadd" ${SU.advOpen?'open':''} id="suAdv"><summary>Réglages avancés (facultatif)</summary><div class="adv">
       <p class="wzlab">Thème de révision</p><input id="suTh" type="search" value="${esc(SU.theme)}" placeholder="Un mot : Pythagore, Révolution, cellule…">
-      <p class="wzlab">Chrono par question</p><select id="suChr"><option value="90" ${SU.chrono==='90'?'selected':''}>1 min 30 (recommandé)</option><option value="60" ${SU.chrono==='60'?'selected':''}>1 minute</option><option value="45" ${SU.chrono==='45'?'selected':''}>45 secondes</option><option value="auto" ${SU.chrono==='auto'?'selected':''}>Selon la difficulté (20 s à 60 s)</option><option value="0" ${SU.chrono==='0'?'selected':''}>Pas de chrono</option></select>
+      <p class="wzlab">Chrono par question</p><select id="suChr"><option value="90" ${SU.chrono==='90'?'selected':''}>1 min 30 (recommandé)</option><option value="60" ${SU.chrono==='60'?'selected':''}>1 minute</option><option value="45" ${SU.chrono==='45'?'selected':''}>45 secondes</option><option value="30" ${SU.chrono==='30'?'selected':''}>30 secondes</option><option value="auto" ${SU.chrono==='auto'?'selected':''}>Selon la difficulté (20 s à 60 s)</option><option value="0" ${SU.chrono==='0'?'selected':''}>Pas de chrono</option></select>
       <label class="row" style="margin-top:12px"><input type="checkbox" id="suMal" style="width:22px;min-height:22px" ${SU.malus?'checked':''}> Retirer des points en cas de mauvaise réponse</label>
     </div></details><p class="small" id="suErr" style="color:var(--bad)"></p>`;
     next='Lancer la partie';nextOk=nc>0;
@@ -963,7 +983,7 @@ function setupHTML(){
   <div class="wzfoot">${SU.step>0?'<button class="ghost" id="wzBack">← Retour</button>':'<span></span>'}${next?`<button class="pri" id="${key==='go'?'suGo':'wzNext'}" ${nextOk?'':'disabled'}>${next}${key==='go'?'':' →'}</button>`:''}</div></div>`;
 }
 function startGame(){
-  SU.mats=MATS.slice();SU.tiers=[0,1,2,3,4];
+  SU.mats=MATS.slice();SU.tiers=[0,1,2];
   const pres=presentIds(),el=pres.map(stu);
   const cnt={};el.forEach(e=>cnt[e.niveau]=(cnt[e.niveau]||0)+1);
   const niv=el.length?Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]:SU.niveau;
@@ -981,10 +1001,11 @@ function startGame(){
   g.duree=+(SU.dureeP||60);g.mats=MATS.slice();
   const getQ=(m,ti,lv)=>{let L=pool(lv,m,ti+1);if(th)L=NIVS.flatMap(n=>pool(n,m,ti+1)).filter(q=>themeHit(q,th));return pick(L,null,null,ex)};
   const TT=g.equipes?g.equipes.length:1;
-  planSlots(durInfo(SU.dureeP||'60').q,SU.mats,g.tiers,TT).forEach(sl=>{const lv=sl.t!=null?g.equipes[sl.t].niveau:niv;let m=sl.m,q=getQ(m,sl.ti,lv);
+  g.mix=1;planMix(durInfo(SU.dureeP||'60').q,SU.mats,TT).forEach(sl=>{const lv=sl.t!=null?g.equipes[sl.t].niveau:niv;let m=sl.m,q=getQ(m,sl.ti,lv);
     if(!q&&th){for(const m2 of shuffle(MATS)){q=getQ(m2,sl.ti,lv);if(q){m=m2;break}}}
     if(!q)return;ex[q.qid]=1;ex['t:'+q.q]=1;let k=MATS.indexOf(m)+'-'+sl.ti,r=1;while(g.cells[k])k=MATS.indexOf(m)+'-'+sl.ti+'-'+(++r);
     g.cells[k]={m,d:sl.ti+1,n:lv,o:sl.o,qid:q.qid,q:q.q,a:q.a,h:q.h,x:q.x,img:q.img||'',done:null};if(sl.t!=null)g.cells[k].t=sl.t});
+  g.half=Math.ceil(Object.keys(g.cells).length/TT/2)*TT;
   syncTurn(g);
   const keys=Object.keys(g.cells);
   if(!keys.length){const er=$('suErr');if(er)er.textContent=th?'Aucune question ne contient « '+th+' ». Essaie un autre mot.':'Aucune question disponible avec ces réglages.';return}
@@ -1013,6 +1034,7 @@ function bindSetup(e){
   if(b.closest('#suAdv summary')){SU.advOpen=!b.closest('details').open;return}
   if(b.classList.contains('nbm')){SU.nbJ=Math.max(2,Math.min(MAXSOLO,SU.nbJ+ +b.dataset.d));render();return}
   if(b.closest('.lvlseg')){const st=stu(b.closest('.lvlseg').dataset.id);if(st){st.niveau=b.dataset.lv;saveStore();render()}return}
+  if(b.closest('#suChB')){SU.chrono=b.dataset.c;render();return}
   if(b.closest('#suDur')){SU.dureeP=b.dataset.d;SU.tiers=[0,1,2,3,4];go(1);return}
   if(b.closest('#suTier')){const i=+b.dataset.t;SU.tiers=SU.tiers.includes(i)?SU.tiers.filter(x=>x!==i):SU.tiers.concat(i).sort();SU.dureeP='';render();return}
   if(b.id==='suWeak'){const w=weakMats(presentIds());if(w.length){SU.mats=MATS.filter(m=>w.includes(m));SU.dureeP='';render();$('weakMsg').textContent='Matières choisies : '+w.join(', ')}else $('weakMsg').textContent='Pas encore assez de parties pour repérer les matières faibles.';return}
@@ -1181,11 +1203,28 @@ function scoreSide(g){
   const ord=g.joueurs.slice().sort((a,b)=>(sc.P[b.id]||0)-(sc.P[a.id]||0));const top=sc.P[ord[0].id]||0;
   return`<div class="solo">${ord.map(j=>`<span class="${top>0&&(sc.P[j.id]||0)===top?'top1':''}" style="--pc:${pcol(g,j.id)}"><i class="dot" style="background:${pcol(g,j.id)}"></i>${esc(j.nom)}<b>${sc.P[j.id]||0}</b></span>`).join('')}</div>`;
 }
-const LVN=['Très facile','Facile','Moyen','Difficile','Expert'];
-function seqKeys(g){const T=tiersOf(g);return Object.keys(g.cells).filter(k=>T.includes(+k.split('-')[1])).sort((a,b)=>{const A=a.split('-'),B=b.split('-');return T.indexOf(+A[1])-T.indexOf(+B[1])||((g.cells[a].o??+A[0])-(g.cells[b].o??+B[0]))||((+A[2]||1)-(+B[2]||1))})}
+const LVN=['Facile','Moyen','Difficile','Très difficile','Expert'];
+function seqKeys(g){const T=tiersOf(g);if(g.mix)return Object.keys(g.cells).sort((a,b)=>(g.cells[a].o??0)-(g.cells[b].o??0));return Object.keys(g.cells).filter(k=>T.includes(+k.split('-')[1])).sort((a,b)=>{const A=a.split('-'),B=b.split('-');return T.indexOf(+A[1])-T.indexOf(+B[1])||((g.cells[a].o??+A[0])-(g.cells[b].o??+B[0]))||((+A[2]||1)-(+B[2]||1))})}
 function nextKey(g){return seqKeys(g).find(k=>!g.cells[k].done)||null}
 function curTier(g){const k=nextKey(g);return k?+k.split('-')[1]:null}
+function mtHTML(g,clickable){
+  const cs=comps(g).slice().sort((a,b)=>b.s-a.s);
+  return`<div class="lvl mtbox"><div class="lvhead"><span class="lvn">Pause</span><h2>Mi-temps</h2><span class="lvp">${Object.values(g.cells).filter(c=>c.done).length} questions jouées sur ${Object.keys(g.cells).length}</span></div><div class="mtrank">${cs.map((c,i)=>`<div class="mtr"><span class="rk">${i+1}</span><b>${esc(c.nom)}</b><span class="pt">${c.s} pts</span></div>`).join('')}</div>${clickable?'<button class="pri big" id="gMtGo">Reprendre la 2e mi-temps</button>':''}</div>`;
+}
+function mixBoard(g,clickable){
+  const keys=seqKeys(g),nk=nextKey(g),tot=keys.length,dn=keys.filter(k=>g.cells[k].done).length;
+  const T=[0,1,2],cur=nk?g.cells[nk].d-1:-1;
+  const steps=`<div class="lvsteps">${T.map(t=>{const a=keys.filter(k=>g.cells[k].d-1===t),d=a.filter(k=>g.cells[k].done).length;return`<div class="lvs ${t===cur?'cur':(a.length&&d===a.length?'done':'')}"><b>${t+1}</b><span>${LVN[t]}</span><small>${VALS[t]} pts · ${d}/${a.length}</small></div>`}).join('')}</div>`;
+  if(!nk)return`<div class="lvl">${steps}<div class="lvend"><h2>Toutes les questions sont posées</h2><p class="mut">Lance la manche finale, ou affiche directement le classement.</p>${clickable?'<button class="pri big" id="gEndNow">Afficher le Top final</button>':''}</div></div>`;
+  const c=g.cells[nk],up=keys.filter(k=>!g.cells[k].done).slice(0,6);
+  return`<div class="lvl">${steps}
+  <div class="lvhead"><span class="lvn">Question ${dn+1} sur ${tot}</span><h2>${LVN[cur]}</h2><span class="lvp">${VALS[cur]} points${!g.mt&&g.half?` · mi-temps après la question ${g.half}`:''}</span></div>
+  <div class="lvmats">${up.map(k=>{const x=g.cells[k],cu=k===nk;return`<div class="lvm ${cu?'cur':''}" data-k="${k}"><span>${esc(x.m)}</span><small>${cu?'À suivre':VALS[x.d-1]+' pts'}</small></div>`}).join('')}</div>
+  ${clickable?`<button class="pri big" id="gNext" data-k="${nk}">Question suivante : ${esc(c.m)}</button>`:''}</div>`;
+}
 function boardHTML(g,clickable){
+  if(g.mt==='on')return mtHTML(g,clickable);
+  if(g.mix)return mixBoard(g,clickable);
   const T=tiersOf(g),nk=nextKey(g),ct=nk?+nk.split('-')[1]:null,keys=seqKeys(g).filter(k=>+k.split('-')[1]===ct);
   const steps=`<div class="lvsteps">${T.map((ti,i)=>{const st=ct==null||T.indexOf(ct)>i?'done':ti===ct?'cur':'';return`<div class="lvs ${st}"><b>${st==='done'?'✓':i+1}</b><span>${LVN[ti]}</span><small>${VALS[ti]} pts</small></div>`}).join('')}</div>`;
   if(!nk)return`<div class="lvl">${steps}<div class="lvend"><h2>Toutes les questions sont posées</h2><p class="mut">Lance la manche finale, ou affiche directement le classement.</p>${clickable?'<button class="pri big" id="gEndNow">Afficher le Top final</button>':''}</div></div>`;
@@ -1206,7 +1245,7 @@ function gameHTML(){
     h+=`<div class="turnbar">${g.equipes?`<span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b>${g.equipes[g.turn].niveau?` <span class="tag2">${esc(g.equipes[g.turn].niveau)}</span>`:''}</span>`:'<span>Les questions s\'enchaînent dans l\'ordre, niveau par niveau.</span>'}
     ${canDraw?'<button class="blu" id="gDraw">Tirer un élève au sort</button>':''}${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span> <span class="tag2">${esc(nivOf(g,g.rep))}</span></span>`:''}</div>`;
     h+=boardHTML(g,true);
-    h+=`<p class="note">5 niveaux, de très facile à expert, une question par matière à chaque niveau. ${Object.keys(g.special||{}).length?'Des surprises se cachent dans certaines questions. ':''}Tout est enregistré à chaque point.</p>`;
+    h+=`<p class="note">${g.mix?'Questions mélangées : 50 % faciles (10 pts), 25 % moyennes (20 pts), 25 % difficiles (30 pts). ':'5 niveaux, de très facile à expert, une question par matière à chaque niveau. '}${Object.keys(g.special||{}).length?'Des surprises se cachent dans certaines questions. ':''}Tout est enregistré à chaque point.</p>`;
   }
   h+=`</div><aside class="gside"><h3>Scores</h3>${scoreSide(g)}</aside></div>`;
   return h;
@@ -1282,7 +1321,7 @@ function renderQ(){
     h+=`<div class="row" style="margin-top:12px"><label for="malSel">Mauvaise réponse :</label><select id="malSel" style="width:auto">${cs.map(x=>`<option value="${esc(x.key)}" ${x.key===def?'selected':''}>${esc(x.nom)}</option>`).join('')}</select><button class="ghost" id="malGo">Retirer ${lose} points</button></div>`;
   }
   $('awardZone').innerHTML=h;
-  $('tStart').textContent=o.run?'Pause':(o.left<o.dur&&o.left>0?'Reprendre':(o.left<=0?'Relancer':'Lancer le chrono'));
+  $('tStart').textContent=o.run?'Pause':(o.left<o.dur&&o.left>0?'Reprendre':(o.left<=0?'Relancer':'Début'));
   document.querySelector('#ov .timer').style.display=o.dur?'':'none';
   drawClock();
   $('ov').classList.add('on');document.body.style.overflow='hidden';
@@ -1293,7 +1332,9 @@ function drawClock(){
   ck.textContent=(PROJ||SOLO())&&s<=0&&o.run?'Fini !':s;const rf=$('ringFill');if(rf){rf.style.strokeDashoffset=(326.7*(1-l/o.dur)).toFixed(1);rf.classList.toggle('low',s<=10)}ck.classList.toggle('low',s<=10);ck.classList.toggle('over',PROJ&&s<=0&&!!o.run);bf.style.width=(l/o.dur*100)+'%';
   const st=stageOn();if(st)document.body.classList.toggle('hurry',!!o.run&&s<=5&&s>0);
   if(o.run&&s!==drawClock.last){if(s<=5&&s>0)(st?SND.heart:SND.tick)();if(s===0){if(st){SND.gong();document.body.classList.add('timeup');setTimeout(()=>document.body.classList.remove('timeup'),900)}else SND.bad()}drawClock.last=s}
-  if(o.run&&l<=0&&!PROJ){o.left=0;o.run=null;saveCur();$('tStart').textContent='Relancer';if(SOLO())ck.textContent='Fini !'}
+  if(o.run&&l<=0&&!PROJ){o.left=0;o.run=null;revealNow(o);o.to=Date.now()+5000;saveCur();renderQ();if(SOLO())ck.textContent='Fini !'}
+  const am=$('autoMsg');
+  if(o.to&&!PROJ){const r=(o.to-Date.now())/1000;if(am){am.hidden=false;am.textContent='Question suivante dans '+Math.max(0,Math.ceil(r))+' s'}if(r<=0){o.to=null;autoNext()}}else if(am)am.hidden=true;
 }
 setInterval(()=>{if(O()&&(PROJ||$('ov').classList.contains('on'))){drawClock();drawAns()}else document.body.classList.remove('hurry')},250);
 function openQ(k){
@@ -1319,7 +1360,7 @@ $('whoZone').addEventListener('click',e=>{
   repick(c,b.dataset.n||c.n);o.hint=false;o.rev=false;o.peek=false;o.run=null;o.left=o.dur;saveCur();renderQ();
 });
 $('tStart').addEventListener('click',()=>{
-  const o=O();if(!o)return;o.vis=true;
+  const o=O();if(!o)return;o.vis=true;o.to=null;
   if(o.run){o.left=tLeft(o);o.run=null}else{if(o.left<=0)o.left=o.dur;o.run=Date.now()}
   saveCur();renderQ();
 });
@@ -1343,10 +1384,10 @@ $('awardZone').addEventListener('click',e=>{
     const lose=o.sp==='double'?basePts():VALS[c.d-1];
     const ev={p:-lose,qid:c.qid,m:c.m,d:c.d,n:c.n,ts:Date.now(),malus:1,q:c.q};evTarget($('malSel').value,ev);
     g.events.push(ev);SND.bad();toast('−'+lose+' points','bad');
-    if(o.sp==='double'){c.done='Raté';closeQ();g.events[g.events.length-1].k=o.k;if(o.who)g.events[g.events.length-1].w=o.who;if(g.equipes)g.turn=(g.turn+1)%g.equipes.length;g.rep=null;saveCur();if(Object.values(g.cells).every(x=>x.done))return askFinal();render();return}
+    if(o.sp==='double'){c.done='Raté';closeQ();g.events[g.events.length-1].k=o.k;if(o.who)g.events[g.events.length-1].w=o.who;if(g.equipes)g.turn=(g.turn+1)%g.equipes.length;g.rep=null;checkMT(g);saveCur();if(Object.values(g.cells).every(x=>x.done))return askFinal();render();return}
     saveCur();b.disabled=true;b.textContent='Points retirés';render();return;
   }
-  const pts=winPts();
+  const pts=winPts(),auto=!!(o.to||o.auto);
   const ev={k:o.k,p:0,m:c.m,d:c.d,n:c.n,ts:Date.now(),q:c.q,qid:c.qid};if(o.who)ev.w=o.who;if(g.equipes)ev.turn=g.turn;if(o.hint)ev.h=1;if(o.sp)ev.sp=o.sp;
   let wkey=null;
   if(b.dataset.none){c.done='Personne'}
@@ -1356,12 +1397,17 @@ $('awardZone').addEventListener('click',e=>{
   if(o.sp==='vol'&&wkey){const vk=($('volSel')&&$('volSel').value)||o.victim;if(vk&&vk!==wkey){const ve={p:-basePts(),m:c.m,d:c.d,qid:c.qid,ts:Date.now(),malus:1,vol:1,link:1,q:c.q};evTarget(vk,ve);g.events.push(ve)}}
   if(ev.p>0){SND.good();toast('+'+ev.p+' '+(g.equipes?g.equipes[ev.t].nom:nameOf(g,ev.e)),'good')}
   if(g.equipes)g.turn=(g.turn+1)%g.equipes.length;g.rep=null;
-  closeQ();saveCur();
-  if(Object.values(g.cells).every(x=>x.done))askFinal();else render();
+  closeQ();const mt=checkMT(g);saveCur();
+  const allDone=Object.values(g.cells).every(x=>x.done);
+  if(allDone)askFinal();else render();
+  if(auto&&!mt&&!allDone&&!g.round&&!g.final){const nk=nextKey(g);if(nk)openQ(nk)}
 });
+function checkMT(g){if(!g.mix||g.mt||!g.half)return false;const n=Object.values(g.cells).filter(c=>c.done).length;if(n>=g.half&&n<Object.keys(g.cells).length){g.mt='on';g.mtStart=Date.now();return true}return false}
+function mtResume(){const g=CUR;if(!g||g.mt!=='on')return;g.start+=Date.now()-g.mtStart;g.mt='done';delete g.mtStart;saveCur();render()}
+function autoNext(){const o=O();if(!o)return;o.auto=1;const nb=$('awardZone').querySelector('[data-none]');if(nb)nb.click()}
 function askFinal(){render();toast('Plateau terminé : lance la manche finale ou termine la partie')}
 function undo(){
-  const g=CUR;let ev=g.events.pop();if(!ev)return;
+  const g=CUR;let ev=g.events.pop();if(!ev)return;if(g.mt==='on'){g.start+=Date.now()-g.mtStart;g.mt=null;delete g.mtStart}
   if(ev.link)ev=g.events.pop();
   if(ev&&ev.k){g.cells[ev.k].done=null;if(g.equipes)g.turn=(g.turn-1+g.equipes.length)%g.equipes.length}
   saveCur();render();
@@ -1757,7 +1803,7 @@ function projEffects(a,b){
       else if(main&&main.p<0){SND.bad();splash(`<p class="lab">${main.k?'Raté !':'Mauvaise réponse'}</p><div class="sbig">${main.p}</div><p class="swho">${esc(who)}</p>${ans}`,'bad')}
       else if(main&&main.k&&!main.p){SND.bad();splash(`<p class="lab">Personne n'a trouvé</p>${ans}`,'none',3200)}
     }
-    let lvUp=false;if(nb>na&&!b.round){const ta=curTier(a),tb=curTier(b);lvUp=tb!=null&&ta!==tb;if(lvUp)setTimeout(()=>{SNDX.ding();splash(`<p class="lab">Niveau suivant</p><div class="sbig sm">${LVN[tb]}</div><p class="swho">${VALS[tb]} points par question</p>`,'lvlup',2600)},2700)}
+    let lvUp=false;if(b.mt==='on'&&a.mt!=='on')setTimeout(()=>{SNDX.ding();splash('<p class="lab">Pause</p><div class="sbig">Mi-temps</div>','lvlup',3200)},2700);if(nb>na&&!b.round&&!b.mix){const ta=curTier(a),tb=curTier(b);lvUp=tb!=null&&ta!==tb;if(lvUp)setTimeout(()=>{SNDX.ding();splash(`<p class="lab">Niveau suivant</p><div class="sbig sm">${LVN[tb]}</div><p class="swho">${VALS[tb]} points par question</p>`,'lvlup',2600)},2700)}
     if(nb>na){const la=leaderOf(a),lb=leaderOf(b);if(la&&lb&&la.key!==lb.key)setTimeout(()=>{SND.ding();splash(`<p class="lab">Retournement !</p><div class="sbig sm">${esc(lb.nom)}</div><p class="swho">${b.equipes?'passent en tête !':'passe en tête !'}</p>`,'lead',3000)},lvUp?5500:2750)}
     if(b.open&&(!a.open||a.open.k!==b.open.k)&&b.open.sp){SND.surprise();const sp=SPEC[b.open.sp];splash(`<p class="lab">Case surprise</p><div class="sbig sm">${esc(sp.nom)} !</div><p class="sans">${esc(sp.desc)}</p>`,'surp',3400)}
     if(b.final&&b.final.stage==='question'&&(!a.final||a.final.stage!=='question'))SND.surprise();
@@ -1825,7 +1871,7 @@ function pqHTML(g){
   if(o.vis===false)return`<div class="pq"><div class="ovin annonce" style="--mc:${MCOL[c.m]}">${head}<div class="aico">${MICO[c.m]||''}</div><div class="acat">${esc(c.m)}</div><div class="apts">${pts} points</div>${o.sp?`<div class="spbox big">Case surprise : ${esc(SPEC[o.sp].nom)} !</div>`:''}<p class="pwait">Préparez-vous…</p></div></div>`;
   const AL=aLeft(o);
   const L=tLeft(o),ring=AL!=null?`<div class="ringw ansring"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="aringFill" style="stroke-dashoffset:${(326.7*(1-AL/ADUR)).toFixed(1)}"/></svg><span class="clock" id="aclock">${Math.ceil(AL)}</span><small>correction</small></div>`:o.dur?`<div class="ringw"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="ringFill" style="stroke-dashoffset:${(326.7*(1-L/o.dur)).toFixed(1)}"/></svg><span class="clock" id="clock">${Math.ceil(L)}</span></div>`:'';
-  return`<div class="pq"><div class="ovin" style="--mc:${MCOL[c.m]}">${head}${b.img}<div class="qrow"><h2 class="q">${esc(rvState(o.k,c.q).txt)}</h2>${ring}</div>${b.hint}${b.ans}</div></div>`;
+  return`<div class="pq"><div class="ovin" style="--mc:${MCOL[c.m]}">${head}${b.img}<div class="qrow"><h2 class="q">${esc(rvState(o.k,c.q).txt)}</h2>${ring}</div>${b.hint}${b.ans}${o.to?'<p class="pwait">Question suivante dans quelques secondes…</p>':''}</div></div>`;
 }
 function projHTML(){
   const g=CUR,m=SCR.mode||'auto';let body,top=g;
@@ -2070,7 +2116,8 @@ $('main').addEventListener('click',e=>{
   if(V==='jouer'&&CUR){
     if(bindFinal(b))return;
     if(bindRound(b))return;
-    if(b.id==='gNext'&&b.dataset.k)openQ(b.dataset.k);
+    if(b.id==='gMtGo')mtResume();
+    else if(b.id==='gNext'&&b.dataset.k)openQ(b.dataset.k);
     else if(b.id==='gFinal')armBtn(b,'Confirmer : manche finale ?',finalStart);
     else if(b.id==='gMus'){lsSet('music',!musicOn());render()}
     else if(b.id==='gSon'){if(screenOn())setScr({son:SCR.son===false});else{lsSet('son',!sonOn());if(sonOn())SND.good()}render()}
