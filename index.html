@@ -628,6 +628,7 @@ body.ecran .lvm span{font-family:'Space Grotesk',Inter,sans-serif;font-weight:70
 .mtrank{display:flex;flex-direction:column;gap:8px;margin:10px 0}.mtr{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:20px}.mtr b{flex:1}.mtr .rk{color:var(--acc);font-weight:800}.mtr .pt{font-weight:800;color:var(--acc)}
 body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
 #suChB.wzbig.four{grid-template-columns:repeat(3,1fr)}#suChB button.on,#suDur button.on{border-color:var(--acc)}
+.trs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.trb{min-height:48px;padding:10px 18px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-weight:700}.trb.on{border-color:var(--acc);background:var(--soft);color:var(--acc)}
 </style>
 </head>
 <body>
@@ -702,7 +703,7 @@ body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="gm.js"></script>
-<script src="qimg.js"></script>
+<script src="qimg.js"></script><script src="qtri.js"></script>
 <script src="q5a.js"></script><script src="q5b.js"></script><script src="q5c.js"></script>
 <script src="q4a.js"></script><script src="q4b.js"></script><script src="q4c.js"></script>
 <script src="q3a.js"></script><script src="q3b.js"></script><script src="q3c.js"></script>
@@ -777,12 +778,14 @@ const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 const themeHit=(q,th)=>{const w=norm(th).trim();return !!w&&norm(q.q+' '+q.a+' '+(q.x||'')).includes(w)};
 function pool(niv,mat,tier,all){
   const out=[],arr=(QB[niv]&&QB[niv][mat])||[];
-  for(let i=(tier-1)*10;i<tier*10&&i<arr.length;i++){const e=arr[i];out.push({qid:niv+'|'+mat+'|'+hashS(e[0]),q:e[0],a:e[1],h:e[2]||'',x:e[3]||''})}
-  (window.QIMG||[]).forEach(x=>{if(x.mat===mat&&x.tier===tier&&x.niv.includes(niv))out.push({qid:'img|'+x.img,q:x.q,a:x.a,h:x.h||'',x:x.x||'',img:x.img})});
-  if(mat==='Maths'&&GEN[niv]){const fs=GEN[niv][tier-1],vu={};for(let i=0;i<36;i++){const o=fs[i%fs.length]();const id='gm|'+niv+'|'+o.k;if(!vu[id]){vu[id]=1;out.push({qid:id,q:o.q,a:o.a,h:o.h,x:o.x,gen:1})}}}
-  ST.custom.filter(c=>c.niveau===niv&&c.matiere===mat&&c.tier===tier).forEach(c=>out.push({qid:c.id,q:c.q,a:c.a,h:c.h||'',x:c.x||'',custom:1}));
+  const tg=(window.QT&&QT[niv]&&QT[niv][mat])||'';
+  for(let i=(tier-1)*10;i<tier*10&&i<arr.length;i++){const e=arr[i];out.push({qid:niv+'|'+mat+'|'+hashS(e[0]),q:e[0],a:e[1],h:e[2]||'',x:e[3]||'',t:+(tg[i]||0)})}
+  (window.QIMG||[]).forEach(x=>{if(x.mat===mat&&x.tier===tier&&x.niv.includes(niv))out.push({qid:'img|'+x.img,q:x.q,a:x.a,h:x.h||'',x:x.x||'',img:x.img,t:x.t||0})});
+  if(mat==='Maths'&&GEN[niv]){const fs=GEN[niv][tier-1],vu={};const tm=(window.QTM&&QTM[niv]&&QTM[niv][tier-1])||[];for(let i=0;i<36;i++){const o=fs[i%fs.length]();const id='gm|'+niv+'|'+o.k;if(!vu[id]){vu[id]=1;out.push({qid:id,q:o.q,a:o.a,h:o.h,x:o.x,gen:1,t:tm[i%fs.length]||0})}}}
+  ST.custom.filter(c=>c.niveau===niv&&c.matiere===mat&&c.tier===tier).forEach(c=>out.push({qid:c.id,q:c.q,a:c.a,h:c.h||'',x:c.x||'',custom:1,t:c.t||0}));
   const E=ST.edits||{};out.forEach(q=>{if(E[q.qid])Object.assign(q,E[q.qid])});
-  return all?out:out.filter(q=>!(ST.hidden&&ST.hidden[q.qid]));
+  const TR=TRSEL||(CUR&&CUR.trims);
+  return all?out:out.filter(q=>!(ST.hidden&&ST.hidden[q.qid])&&(!TR||!TR.length||TR.length>=3||!q.t||TR.includes(q.t)));
 }
 function seenData(){
   const cls={},stu={};
@@ -814,7 +817,10 @@ function winner(g){
   const m=Math.max(0,...g.joueurs.map(j=>sc.P[j.id]||0));
   return{names:g.joueurs.filter(j=>(sc.P[j.id]||0)===m).map(j=>j.nom),score:m};
 }
-function lvls(g){const l=[...new Set((g.eleves||[]).map(e=>e.niveau).concat((g.joueurs||[]).map(j=>j.niveau)).filter(Boolean))].sort();return l.length?l.join(', '):g.niveau}
+function lvls(g){const l=[...new Set((g.eleves||[]).map(e=>e.niveau).concat((g.joueurs||[]).map(j=>j.niveau)).filter(Boolean))].sort();return(l.length?l.join(', '):g.niveau)+trLab(g.trims)}
+const TRN={1:'1er trimestre',2:'2e trimestre',3:'3e trimestre'};
+function trLab(t){return t&&t.length&&t.length<3?' · '+(t.length===1?TRN[t[0]]:t.map(x=>'T'+x).join(' + ')):''}
+let TRSEL=null;
 function inGame(g,sid){return g.mode==='solo'?(g.joueurs||[]).some(j=>j.id===sid):(g.equipes||[]).some(t=>t.membres.includes(sid))}
 function stuStats(sid){
   const r={parties:0,perso:0,equipe:0,bonnes:0,mat:{},rows:[]};
@@ -854,7 +860,7 @@ function render(){
 }
 
 /* ---------- préparation ---------- */
-let SU={step:0,sel:{},q:'',f:'',niveau:'5e',mode:'equipes',nb:2,equipes:null,noms:(lsGet('teamNames')||TNOM).slice(),mats:MATS.slice(),tiers:[0,1,2,3,4],dureeP:'60',theme:'',chrono:'90',malus:false,nbJ:4,nomsJ:[],lvlJ:[]};
+let SU={step:0,sel:{},q:'',f:'',niveau:'5e',mode:'equipes',nb:2,equipes:null,noms:(lsGet('teamNames')||TNOM).slice(),mats:MATS.slice(),tiers:[0,1,2,3,4],trims:(lsGet('trims')||[1,2,3]),dureeP:'60',theme:'',chrono:'90',malus:false,nbJ:4,nomsJ:[],lvlJ:[]};
 const stu=id=>ST.eleves.find(e=>e.id===id);
 const classesList=()=>[...new Set(ST.eleves.map(e=>e.classe).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
 const byName=(a,b)=>a.nom.localeCompare(b.nom,'fr');
@@ -970,6 +976,7 @@ function setupHTML(){
       <div class="rline"><span>Chaque question</span><b>${SU.chrono==='0'?'Pas de chrono':SU.chrono==='auto'?'Chrono selon la difficulté':mmss(+SU.chrono)+' pour répondre'} · temps écoulé : la réponse s'affiche et la question suivante arrive 5 s après (tu lances avec Début)</b></div>
       ${SU.theme.trim()?`<div class="rline"><span>Thème</span><b>${esc(SU.theme)}</b></div>`:''}
     </div>
+    <p class="wzlab">Programme travaillé</p><div class="trs" id="suTr">${[1,2,3].map(t=>`<button class="trb ${SU.trims.length<3&&SU.trims.includes(t)?'on':''}" data-t="${t}">${t===1?'1er':t+'e'} trimestre</button>`).join('')}<button class="trb ${SU.trims.length===3?'on':''}" data-t="0">Toute l'année</button></div><p class="small mut" style="margin:6px 0 0">Les questions sont rangées selon une progression type de collège (octobre à décembre, janvier à mars, avril à juin). Tu peux en cocher plusieurs.</p>
     <details class="wzadd" ${SU.advOpen?'open':''} id="suAdv"><summary>Réglages avancés (facultatif)</summary><div class="adv">
       <p class="wzlab">Thème de révision</p><input id="suTh" type="search" value="${esc(SU.theme)}" placeholder="Un mot : Pythagore, Révolution, cellule…">
       <p class="wzlab">Chrono par question</p><select id="suChr"><option value="90" ${SU.chrono==='90'?'selected':''}>1 min 30 (recommandé)</option><option value="60" ${SU.chrono==='60'?'selected':''}>1 minute</option><option value="45" ${SU.chrono==='45'?'selected':''}>45 secondes</option><option value="30" ${SU.chrono==='30'?'selected':''}>30 secondes</option><option value="auto" ${SU.chrono==='auto'?'selected':''}>Selon la difficulté (20 s à 60 s)</option><option value="0" ${SU.chrono==='0'?'selected':''}>Pas de chrono</option></select>
@@ -999,13 +1006,20 @@ function startGame(){
   }
   g.pv=2;g.tiers=SU.tiers.slice().sort();const th=SU.theme.trim();if(th)g.theme=th;const ex={};
   g.duree=+(SU.dureeP||60);g.mats=MATS.slice();
-  const getQ=(m,ti,lv)=>{let L=pool(lv,m,ti+1);if(th)L=NIVS.flatMap(n=>pool(n,m,ti+1)).filter(q=>themeHit(q,th));return pick(L,null,null,ex)};
+  TRSEL=SU.trims.length&&SU.trims.length<3?SU.trims.slice():null;if(TRSEL)g.trims=TRSEL.slice();
+  const poolT=(lv,m,t)=>{let L=pool(lv,m,t+1);if(th)L=NIVS.flatMap(n=>pool(n,m,t+1)).filter(q=>themeHit(q,th));return L};
+  const fresh=L=>L.filter(q=>!ex[q.qid]&&!ex['t:'+q.q]);
+  const getQ=(m,ti,lv)=>{
+    const ord=[ti,...[0,1,2,3,4].filter(x=>x!==ti).sort((a,b)=>Math.abs(a-ti)-Math.abs(b-ti))];
+    for(const t of ord){const L=fresh(poolT(lv,m,t));if(L.length)return pick(L,null,null,ex)}
+    return pick(poolT(lv,m,ti),null,null,ex)};
   const TT=g.equipes?g.equipes.length:1;
   g.mix=1;planMix(durInfo(SU.dureeP||'60').q,SU.mats,TT).forEach(sl=>{const lv=sl.t!=null?g.equipes[sl.t].niveau:niv;let m=sl.m,q=getQ(m,sl.ti,lv);
-    if(!q&&th){for(const m2 of shuffle(MATS)){q=getQ(m2,sl.ti,lv);if(q){m=m2;break}}}
+    if((!q||ex[q.qid])&&(th||TRSEL)){for(const m2 of shuffle(MATS)){const q2=getQ(m2,sl.ti,lv);if(q2&&!ex[q2.qid]){q=q2;m=m2;break}}}
     if(!q)return;ex[q.qid]=1;ex['t:'+q.q]=1;let k=MATS.indexOf(m)+'-'+sl.ti,r=1;while(g.cells[k])k=MATS.indexOf(m)+'-'+sl.ti+'-'+(++r);
     g.cells[k]={m,d:sl.ti+1,n:lv,o:sl.o,qid:q.qid,q:q.q,a:q.a,h:q.h,x:q.x,img:q.img||'',done:null};if(sl.t!=null)g.cells[k].t=sl.t});
   g.half=Math.ceil(Object.keys(g.cells).length/TT/2)*TT;
+  TRSEL=null;
   syncTurn(g);
   const keys=Object.keys(g.cells);
   if(!keys.length){const er=$('suErr');if(er)er.textContent=th?'Aucune question ne contient « '+th+' ». Essaie un autre mot.':'Aucune question disponible avec ces réglages.';return}
@@ -1034,6 +1048,7 @@ function bindSetup(e){
   if(b.closest('#suAdv summary')){SU.advOpen=!b.closest('details').open;return}
   if(b.classList.contains('nbm')){SU.nbJ=Math.max(2,Math.min(MAXSOLO,SU.nbJ+ +b.dataset.d));render();return}
   if(b.closest('.lvlseg')){const st=stu(b.closest('.lvlseg').dataset.id);if(st){st.niveau=b.dataset.lv;saveStore();render()}return}
+  if(b.closest('#suTr')){const t=+b.dataset.t;let a;if(t===0)a=[1,2,3];else{a=SU.trims.length===3?[t]:(SU.trims.includes(t)?SU.trims.filter(x=>x!==t):SU.trims.concat(t));if(!a.length)a=[1,2,3]}SU.trims=a.sort();lsSet('trims',SU.trims);render();return}
   if(b.closest('#suChB')){SU.chrono=b.dataset.c;render();return}
   if(b.closest('#suDur')){SU.dureeP=b.dataset.d;SU.tiers=[0,1,2,3,4];go(1);return}
   if(b.closest('#suTier')){const i=+b.dataset.t;SU.tiers=SU.tiers.includes(i)?SU.tiers.filter(x=>x!==i):SU.tiers.concat(i).sort();SU.dureeP='';render();return}
@@ -2053,7 +2068,7 @@ function editForm(q){return`<div class="qedit" data-id="${esc(q.qid)}"><label cl
 function qItem(q){
   const hid=ST.hidden&&ST.hidden[q.qid],fl=ST.flags&&ST.flags[q.qid];
   if(QE===q.qid)return editForm(q);
-  return`<div class="qitem ${hid?'qhid':''}"><div>${q.img?`<div class="qimg sm">${imgHTML(q.img)}</div>`:''}${esc(q.q)}<small><b>Réponse :</b> ${esc(q.a)}</small>${q.h?`<small><b>Indice :</b> ${esc(q.h)}</small>`:''}${q.x?`<small><b>Explication :</b> ${esc(q.x)}</small>`:''}${fl?`<small class="flagged">Signalée : ${esc(fl.r)}</small>`:''}${ST.edits&&ST.edits[q.qid]?'<small class="mut">Modifiée par toi</small>':''}</div><div class="qact">${q.gen?'':`<button class="ghost qEdit" data-id="${esc(q.qid)}">Modifier</button>`}${hid?`<button class="ghost qShow" data-id="${esc(q.qid)}">Remettre</button>`:`<button class="ghost qHide" data-id="${esc(q.qid)}">Retirer</button>`}${q.custom?`<button class="ghost qDel" data-id="${esc(q.qid)}">Supprimer</button>`:''}</div></div>`;
+  return`<div class="qitem ${hid?'qhid':''}"><div>${q.t?`<span class="tag2" style="float:right;margin-left:8px">${q.t===1?'1er':q.t+'e'} trimestre</span>`:''}${q.img?`<div class="qimg sm">${imgHTML(q.img)}</div>`:''}${esc(q.q)}<small><b>Réponse :</b> ${esc(q.a)}</small>${q.h?`<small><b>Indice :</b> ${esc(q.h)}</small>`:''}${q.x?`<small><b>Explication :</b> ${esc(q.x)}</small>`:''}${fl?`<small class="flagged">Signalée : ${esc(fl.r)}</small>`:''}${ST.edits&&ST.edits[q.qid]?'<small class="mut">Modifiée par toi</small>':''}</div><div class="qact">${q.gen?'':`<button class="ghost qEdit" data-id="${esc(q.qid)}">Modifier</button>`}${hid?`<button class="ghost qShow" data-id="${esc(q.qid)}">Remettre</button>`:`<button class="ghost qHide" data-id="${esc(q.qid)}">Retirer</button>`}${q.custom?`<button class="ghost qDel" data-id="${esc(q.qid)}">Supprimer</button>`:''}</div></div>`;
 }
 function questionsHTML(){
   const tot=n=>MATS.reduce((s,m)=>s+((QB[n]&&QB[n][m])||[]).length,0)+ST.custom.filter(c=>c.niveau===n).length+(window.QIMG||[]).filter(x=>x.niv.includes(n)).length;
