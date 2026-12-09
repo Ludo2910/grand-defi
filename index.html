@@ -629,6 +629,7 @@ body.ecran .lvm span{font-family:'Space Grotesk',Inter,sans-serif;font-weight:70
 body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
 #suChB.wzbig.four{grid-template-columns:repeat(3,1fr)}#suChB button.on,#suDur button.on{border-color:var(--acc)}
 .trs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.trb{min-height:48px;padding:10px 18px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-weight:700}.trb.on{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.noq{display:inline-block;margin-left:8px;padding:4px 10px;border-radius:10px;background:var(--bad);color:#1a0505;font-weight:800;font-size:13px}.noqbox{margin:10px 0;padding:12px 14px;border-radius:12px;border:2px solid var(--bad);background:rgba(248,113,113,.12);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -789,9 +790,9 @@ function pool(niv,mat,tier,all){
 }
 function seenData(){
   const cls={},stu={};
-  const add=(g,ev)=>{if(ev.malus)return;const c=ev.k&&g.cells[ev.k];const qid=ev.qid||(c&&c.qid);if(!qid)return;cls[qid]=(cls[qid]||0)+1;const w=ev.w||ev.e;if(w)(stu[w]=stu[w]||{})[qid]=1};
+  const add=(g,ev,cur)=>{if(ev.malus)return;const c=ev.k&&g.cells[ev.k];const qid=ev.qid||(c&&c.qid);if(!qid)return;cls[qid]=(cls[qid]||0)+1;const w=ev.w||ev.e;if(w&&(cur||!/^j\d+$/.test(w)))(stu[w]=stu[w]||{})[qid]=1};
   GAMES.forEach(g=>g.events.forEach(ev=>add(g,ev)));
-  if(CUR)CUR.events.forEach(ev=>add(CUR,ev));
+  if(CUR)CUR.events.forEach(ev=>add(CUR,ev,1));
   return{cls,stu};
 }
 function pick(list,classeId,who,ex){
@@ -1258,7 +1259,7 @@ function gameHTML(){
   else if(g.round)h+=roundHTML(g);
   else{
     h+=`<div class="turnbar">${g.equipes?`<span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b>${g.equipes[g.turn].niveau?` <span class="tag2">${esc(g.equipes[g.turn].niveau)}</span>`:''}</span>`:'<span>Les questions s\'enchaînent dans l\'ordre, niveau par niveau.</span>'}
-    ${canDraw?'<button class="blu" id="gDraw">Tirer un élève au sort</button>':''}${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span> <span class="tag2">${esc(nivOf(g,g.rep))}</span></span>`:''}</div>`;
+    ${canDraw?'<button class="blu" id="gDraw">Tirer un élève au sort</button>':''}${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span> <span class="tag2">${esc(nivOf(g,g.rep))}</span>${repTag(g)}</span>`:''}</div>`;
     h+=boardHTML(g,true);
     h+=`<p class="note">${g.mix?'Questions mélangées : 50 % faciles (10 pts), 25 % moyennes (20 pts), 25 % difficiles (30 pts). ':'5 niveaux, de très facile à expert, une question par matière à chaque niveau. '}${Object.keys(g.special||{}).length?'Des surprises se cachent dans certaines questions. ':''}Tout est enregistré à chaque point.</p>`;
   }
@@ -1270,8 +1271,10 @@ const O=()=>CUR&&CUR.open;
 function drawStudent(){
   const g=CUR;let ids=g.equipes?g.equipes[g.turn].membres.slice():g.joueurs.map(j=>j.id);
   if(!ids.length)return;
-  const min=Math.min(...ids.map(id=>g.draws[id]||0));ids=ids.filter(id=>(g.draws[id]||0)===min);
-  const id=ids[Math.floor(Math.random()*ids.length)];g.draws[id]=(g.draws[id]||0)+1;g.rep=id;
+  const nk=nextKey(g),nc=nk&&g.cells[nk];
+  const min=Math.min(...ids.map(id=>g.draws[id]||0));const all0=ids.slice();ids=ids.filter(id=>(g.draws[id]||0)===min);
+  if(nc){if(ids.some(x=>availFor(g,x,nc)))ids=ids.filter(x=>availFor(g,x,nc));else{const alt=all0.filter(x=>availFor(g,x,nc));if(alt.length)ids=alt}}
+  const id=ids[Math.floor(Math.random()*ids.length)];g.draws[id]=(g.draws[id]||0)+1;g.rep=id;g.repEmpty=!!nc&&!availFor(g,id,nc);if(g.repEmpty)toast('Plus de question disponible pour '+nameOf(g,id),'bad');
   if(screenOn()){const all=g.equipes?g.equipes[g.turn].membres:g.joueurs.map(j=>j.id);SCR.fx={id:rid(),type:'draw',at:Date.now(),names:all.map(x=>nameOf(g,x)),pick:nameOf(g,id),team:g.equipes?g.equipes[g.turn].nom:''};lsSet('scr',SCR)}
   else if(SOLO()){const all=g.equipes?g.equipes[g.turn].membres:g.joueurs.map(j=>j.id);setTimeout(()=>runFx({type:'draw',names:all.map(x=>nameOf(g,x)),pick:nameOf(g,id),team:g.equipes?g.equipes[g.turn].nom:''}),50)}
   saveCur();render();
@@ -1279,11 +1282,23 @@ function drawStudent(){
 const basePts=()=>{const o=O(),v=VALS[CUR.cells[o.k].d-1];return o.hint?v/2:v};
 const winPts=()=>basePts()*(O().sp==='double'?2:1);
 function repick(c,niv){
-  const g=CUR,ex={};Object.values(g.cells).forEach(x=>{ex[x.qid]=1;ex['t:'+x.q]=1});
-  let L=pool(niv,c.m,c.d);if(g.theme){const f=L.filter(q=>themeHit(q,g.theme));if(f.length)L=f}
-  const q=pick(L,null,O()?O().who:null,ex);
-  if(q){c.n=niv;c.qid=q.qid;c.q=q.q;c.a=q.a;c.h=q.h||'';c.x=q.x||'';c.img=q.img||''}
+  const g=CUR,o=O(),who=o?o.who:null,ex={};Object.values(g.cells).forEach(x=>{ex[x.qid]=1;ex['t:'+x.q]=1});
+  const th=L=>{if(g.theme){const f=L.filter(q=>themeHit(q,g.theme));if(f.length)return f}return L};
+  const take=(q,m,n)=>{c.n=n;c.m=m;c.qid=q.qid;c.q=q.q;c.a=q.a;c.h=q.h||'';c.x=q.x||'';c.img=q.img||''};
+  if(!who){const q=pick(th(pool(niv,c.m,c.d)),null,null,ex);if(q)take(q,c.m,niv);return true}
+  const vu=seenData().stu[who]||{},fresh=L=>L.filter(q=>!vu[q.qid]&&!ex[q.qid]&&!ex['t:'+q.q]);
+  const tiers=[c.d,...[1,2,3,4,5].filter(x=>x!==c.d).sort((a,b)=>Math.abs(a-c.d)-Math.abs(b-c.d))];
+  const mats=[c.m,...(g.mats||MATS).filter(x=>x!==c.m&&x!=='Maths')];
+  for(const m of mats){for(const t of (m===c.m?tiers:[c.d])){const L=fresh(th(pool(niv,m,t)));if(L.length){take(pick(L,null,who,ex),m,niv);return true}}}
+  return false;
 }
+function availFor(g,id,c){
+  const niv=nivOf(g,id),vu=seenData().stu[id]||{},ex={};Object.values(g.cells).forEach(x=>{if(x.qid!==c.qid){ex[x.qid]=1;ex['t:'+x.q]=1}});
+  const tiers=[c.d,1,2,3,4,5];
+  for(const m of [c.m,...(g.mats||MATS).filter(x=>x!==c.m&&x!=='Maths')]){for(const t of (m===c.m?tiers:[c.d])){if(pool(niv,m,t).some(q=>!vu[q.qid]&&!ex[q.qid]&&!ex['t:'+q.q]))return true}}
+  return false;
+}
+function repTag(g){return g.rep&&g.repEmpty?' <span class="noq">Plus de question disponible pour cet élève</span>':''}
 function qBody(c,o,priv){
   const sp=o.sp?SPEC[o.sp]:null;
   return{
@@ -1309,7 +1324,7 @@ function renderQ(){
     const st=(on,id,n,lab,sub)=>`<button class="step ${on?'done':''}" id="${id}" ${on?'disabled':''}><i>${on?'✓':n}</i><span><b>${lab}</b><small>${on?'visible sur l\'écran':sub}</small></span></button>`;
     $('scrZone').innerHTML=`<div class="scrbox"><p class="lab"><span class="ldot on"></span>Ce que voient les élèves</p><div class="steps3">${st(o.vis!==false,'visGo',1,'Question','touche pour l\'afficher')}${c.h?st(o.hint,'stHint',2,'Indice','points ÷ 2'):''}${st(o.rev,'stRev',c.h?3:2,'Réponse','touche pour la montrer')}</div>${o.vis!==false&&!o.rev?'<button class="ghost small" id="visOff">Recacher la question</button>':''}</div>`;
   }else $('scrZone').innerHTML='';
-  $('spZone').innerHTML=b.sp;$('qImg').innerHTML=b.img;$('qText').textContent=stageOn()?rvState(o.k,c.q).txt:c.q;$('hintZone').innerHTML=b.hint;
+  $('spZone').innerHTML=b.sp+(o.empty?`<div class="noqbox"><b>Plus de question disponible pour ${esc(nameOf(g,o.who))}</b><br>Il a déjà vu toutes les questions de ce programme. Choisis un autre élève, un autre niveau de programme, ou élargis les trimestres : la question affichée a déjà été posée.</div>`:'');$('qImg').innerHTML=b.img;$('qText').textContent=stageOn()?rvState(o.k,c.q).txt:c.q;$('hintZone').innerHTML=b.hint;
   if(solo){
     $('ficheZone').innerHTML='';$('ansZone').innerHTML=b.ans;
     $('hintB').textContent='Donner un indice (points ÷ 2)';$('show').textContent='Révéler la réponse';
@@ -1358,7 +1373,7 @@ function openQ(k){
   g.open={k,who:g.rep||null,hint:false,rev:false,peek:false,run:null,left:dur,dur,sp,vis:!screenOn()};
   c.n=c.n||g.niveau;
   const want=g.equipes&&c.t!=null&&g.equipes[c.t].niveau?g.equipes[c.t].niveau:o_who()?nivOf(g,o_who()):c.n,vu=o_who()?(seenData().stu[o_who()]||{}):{};
-  if(want!==c.n||vu[c.qid])repick(c,want);
+  if(want!==c.n||vu[c.qid]){const ok=repick(c,want);g.open.empty=!ok&&!!o_who()}
   saveCur();renderQ();if(sp)SND.surprise();
   if(SOLO()){zoomFrom(k,$('ov').querySelector('.ovin'));startReveal(k,sp?3200:650)}
 }
@@ -1367,12 +1382,12 @@ function closeQ(){if(CUR&&CUR.open){CUR.open=null;saveCur()}$('ov').classList.re
 $('whoZone').addEventListener('change',e=>{
   if(e.target.id!=='whoSel'||!O())return;
   const o=O(),c=CUR.cells[o.k];o.who=e.target.value||null;
-  if(o.who){const n=nivOf(CUR,o.who),vu=seenData().stu[o.who]||{};if(n!==c.n||vu[c.qid])repick(c,n)}
+  if(o.who){const n=nivOf(CUR,o.who),vu=seenData().stu[o.who]||{};if(n!==c.n||vu[c.qid]){const ok=repick(c,n);o.empty=!ok}else o.empty=false}else o.empty=false
   saveCur();renderQ();
 });
 $('whoZone').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!O())return;const o=O(),c=CUR.cells[o.k];
-  repick(c,b.dataset.n||c.n);o.hint=false;o.rev=false;o.peek=false;o.run=null;o.left=o.dur;saveCur();renderQ();
+  {const ok=repick(c,b.dataset.n||c.n);o.empty=!!o.who&&!ok}o.hint=false;o.rev=false;o.peek=false;o.run=null;o.left=o.dur;saveCur();renderQ();
 });
 $('tStart').addEventListener('click',()=>{
   const o=O();if(!o)return;o.vis=true;o.to=null;
@@ -1878,7 +1893,7 @@ function finalBig(g){
   return h+'</div>';
 }
 function boardBig(g,clickable){
-  return`<div class="game"><div class="gmain">${g.equipes?`<div class="turnbar"><span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b>${g.equipes[g.turn].niveau?` <span class="tag2">${esc(g.equipes[g.turn].niveau)}</span>`:''}</span>${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span></span>`:''}</div>`:(g.rep?`<div class="turnbar"><span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span></span></div>`:'')}${boardHTML(g,!!clickable)}</div><aside class="gside">${scoreSide(g)}</aside></div>`;
+  return`<div class="game"><div class="gmain">${g.equipes?`<div class="turnbar"><span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b>${g.equipes[g.turn].niveau?` <span class="tag2">${esc(g.equipes[g.turn].niveau)}</span>`:''}</span>${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span>${repTag(g)}</span>`:''}</div>`:(g.rep?`<div class="turnbar"><span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span></span></div>`:'')}${boardHTML(g,!!clickable)}</div><aside class="gside">${scoreSide(g)}</aside></div>`;
 }
 function pqHTML(g){
   const o=g.open,c=g.cells[o.k],b=qBody(c,o,false),pts=(o.hint?VALS[c.d-1]/2:VALS[c.d-1])*(o.sp==='double'?2:1);
