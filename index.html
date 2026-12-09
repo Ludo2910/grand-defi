@@ -704,7 +704,7 @@ body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="gm.js"></script>
-<script src="qimg.js"></script><script src="qtri.js"></script>
+<script src="qimg.js"></script><script src="qtri.js"></script><script src="qx6.js"></script><script src="qx5.js"></script><script src="qx4.js"></script><script src="qx3.js"></script>
 <script src="q5a.js"></script><script src="q5b.js"></script><script src="q5c.js"></script>
 <script src="q4a.js"></script><script src="q4b.js"></script><script src="q4c.js"></script>
 <script src="q3a.js"></script><script src="q3b.js"></script><script src="q3c.js"></script>
@@ -781,6 +781,7 @@ function pool(niv,mat,tier,all){
   const out=[],arr=(QB[niv]&&QB[niv][mat])||[];
   const tg=(window.QT&&QT[niv]&&QT[niv][mat])||'';
   for(let i=(tier-1)*10;i<tier*10&&i<arr.length;i++){const e=arr[i];out.push({qid:niv+'|'+mat+'|'+hashS(e[0]),q:e[0],a:e[1],h:e[2]||'',x:e[3]||'',t:+(tg[i]||0)})}
+  ((window.QX&&QX[niv]&&QX[niv][mat])||[]).forEach(e=>{if(e[0]===tier)out.push({qid:niv+'|'+mat+'|'+hashS(e[2]),q:e[2],a:e[3],h:e[4]||'',x:e[5]||'',t:e[1]||0})});
   (window.QIMG||[]).forEach(x=>{if(x.mat===mat&&x.tier===tier&&x.niv.includes(niv))out.push({qid:'img|'+x.img,q:x.q,a:x.a,h:x.h||'',x:x.x||'',img:x.img,t:x.t||0})});
   if(mat==='Maths'&&GEN[niv]){const fs=GEN[niv][tier-1],vu={};const tm=(window.QTM&&QTM[niv]&&QTM[niv][tier-1])||[];for(let i=0;i<36;i++){const o=fs[i%fs.length]();const id='gm|'+niv+'|'+o.k;if(!vu[id]){vu[id]=1;out.push({qid:id,q:o.q,a:o.a,h:o.h,x:o.x,gen:1,t:tm[i%fs.length]||0})}}}
   ST.custom.filter(c=>c.niveau===niv&&c.matiere===mat&&c.tier===tier).forEach(c=>out.push({qid:c.id,q:c.q,a:c.a,h:c.h||'',x:c.x||'',custom:1,t:c.t||0}));
