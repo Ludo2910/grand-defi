@@ -1,0 +1,219 @@
+// Les 27 jeux de la Salle de jeux : titres, règles en deux phrases, rôle des buzzers. (généré)
+window.SALLE_META=[
+{
+"num": 1,
+"fam": "quiz",
+"titre": "Grille de catégories",
+"accroche": "Choisis ton thème, choisis ta valeur",
+"regle": "On choisit une case (thème + valeur). Le premier qui buzze répond ; une erreur coûte des points et les autres peuvent voler.",
+"buzzers": "Le dôme du plus rapide reste allumé, tous les autres s'éteignent : plus de dispute."
+},
+{
+"num": 2,
+"fam": "quiz",
+"titre": "Indices qui tombent",
+"accroche": "Plus tôt tu buzzes, plus tu gagnes",
+"regle": "5 indices tombent un par un, du plus difficile au plus facile : 5 points, puis 4, 3, 2 et 1.",
+"buzzers": "Chaque équipe buzze quand elle a une idée, avec une seule tentative par indice."
+},
+{
+"num": 3,
+"fam": "quiz",
+"titre": "Image qui se dévoile",
+"accroche": "Floue, puis nette : devine avant les autres",
+"regle": "L'image devient nette peu à peu. Buzze tôt pour gagner plus : 5 points, puis 3, puis 1.",
+"buzzers": "Le premier buzzer gèle l'image le temps de sa réponse et son dôme s'allume."
+},
+{
+"num": 4,
+"fam": "quiz",
+"titre": "Blind test",
+"accroche": "Musique, bruitages ou voix mystère",
+"regle": "Un extrait se lance. Le premier qui stoppe la musique donne le titre, puis l'artiste pour un point de plus.",
+"buzzers": "Le buzzer coupe le son aussitôt et son dôme s'allume : on sait qui a stoppé."
+},
+{
+"num": 5,
+"fam": "quiz",
+"titre": "Mot mystère",
+"accroche": "Les lettres apparaissent une à une",
+"regle": "Un mot se dévoile lettre par lettre. Plus il reste de lettres cachées quand tu buzzes, plus tu gagnes.",
+"buzzers": "Une mauvaise réponse éteint ton dôme : tu attends la lettre suivante pour retenter."
+},
+{
+"num": 6,
+"fam": "quiz",
+"titre": "Enchères",
+"accroche": "Combien peux-tu en citer ?",
+"regle": "On annonce combien d'éléments on saura citer. La plus haute enchère doit alors le prouver, sinon elle perd.",
+"buzzers": "On buzze pour surenchérir : le dôme allumé montre qui détient l'enchère."
+},
+{
+"num": 7,
+"fam": "quiz",
+"titre": "Estimation",
+"accroche": "Le plus proche gagne",
+"regle": "Tout le monde donne un chiffre. L'équipe la plus proche de la vraie valeur marque les points.",
+"buzzers": "On buzze pour dire « j'ai mon chiffre » ; l'ordre d'arrivée départage les égalités."
+},
+{
+"num": 8,
+"fam": "quiz",
+"titre": "Course au podium",
+"accroche": "Tous contre tous, puis duels, puis finale",
+"regle": "Des manches de plus en plus serrées : on élimine jusqu'au duel final, puis on monte sur le podium.",
+"buzzers": "Chaque dôme éliminé s'éteint ; les finalistes restent allumés jusqu'au bout."
+},
+{
+"num": 9,
+"fam": "soiree",
+"titre": "Devine le mot",
+"accroche": "Fais deviner sans dire les mots interdits",
+"regle": "Un joueur fait deviner un mot sans prononcer les mots interdits, affichés en secret. L'équipe a un temps limité.",
+"buzzers": "L'équipe buzze dès qu'elle trouve. Un buzzer adverse signale une faute : mot interdit prononcé."
+},
+{
+"num": 10,
+"fam": "soiree",
+"titre": "Dessin",
+"accroche": "Un crayon, un chrono, une seule tentative",
+"regle": "Un joueur dessine, les autres devinent. Le premier qui buzze propose sa réponse, une seule fois.",
+"buzzers": "Le dôme du premier buzzer s'allume et bloque les autres ; en cas d'erreur, le jeu repart."
+},
+{
+"num": 11,
+"fam": "soiree",
+"titre": "Trois manches, mêmes cartes",
+"accroche": "Décrire, un seul mot, puis mime",
+"regle": "Les mêmes cartes servent 3 fois, avec des règles de plus en plus dures : on décrit, on dit un mot, on mime.",
+"buzzers": "Le buzzer valide « trouvé » et passe à la carte suivante, avec le temps qui défile."
+},
+{
+"num": 12,
+"fam": "soiree",
+"titre": "Mini-jeux déjantés",
+"accroche": "Une roulette choisit la prochaine règle",
+"regle": "Une soirée en manches courtes aux règles toutes différentes, tirées au sort par la roulette.",
+"buzzers": "Les buzzers servent de touches : choisir, répondre, valider. Les dômes changent de rôle à chaque manche."
+},
+{
+"num": 13,
+"fam": "soiree",
+"titre": "Spécial famille",
+"accroche": "Citations, photos d'enfance : toute la tribu joue",
+"regle": "L'appli montre une photo ou une phrase de la famille. Premier à reconnaître la personne ou l'auteur gagne.",
+"buzzers": "Chaque buzzer est une équipe ; le dôme du plus rapide s'allume pour le fou rire de la réponse."
+},
+{
+"num": 14,
+"fam": "reflex",
+"titre": "Top départ",
+"accroche": "Qui a les meilleurs réflexes ?",
+"regle": "Les dômes sont éteints. Au signal, le premier qui appuie gagne. Trop tôt = faux départ et pénalité.",
+"buzzers": "L'appli mesure chaque réaction en millisecondes et classe les temps."
+},
+{
+"num": 15,
+"fam": "reflex",
+"titre": "Patate chaude",
+"accroche": "Passe la bombe avant qu'elle explose",
+"regle": "Une bombe passe de joueur en joueur. Chacun doit répondre vite à une question avant de la passer.",
+"buzzers": "Le dôme allumé montre qui tient la bombe. À l'explosion, il s'éteint pour celui qui perd."
+},
+{
+"num": 16,
+"fam": "reflex",
+"titre": "Simon des couleurs",
+"accroche": "Mémorise l'ordre, rejoue-le",
+"regle": "Les dômes s'allument dans un certain ordre. L'équipe doit le reproduire, et la séquence s'allonge à chaque tour.",
+"buzzers": "Les 5 buzzers jouent à la fois les touches et les lumières du jeu."
+},
+{
+"num": 17,
+"fam": "reflex",
+"titre": "Stop ou encore",
+"accroche": "Tente ta chance, mais sache t'arrêter",
+"regle": "Chaque appui fait monter la cagnotte. Si tu dépasses le seuil secret, tout est perdu. Appuie sur Stop à temps.",
+"buzzers": "Chaque équipe décide seule : continuer à appuyer ou buzzer pour encaisser."
+},
+{
+"num": 18,
+"fam": "reflex",
+"titre": "Chaise musicale",
+"accroche": "Quand la musique s'arrête, buzze !",
+"regle": "La musique s'arrête au hasard. Tout le monde buzze : le dernier arrivé est éliminé.",
+"buzzers": "Les dômes s'éteignent un à un : on voit tout de suite qui reste en jeu."
+},
+{
+"num": 19,
+"fam": "reflex",
+"titre": "Roi de la montagne",
+"accroche": "Un maximum d'appuis en 10 secondes",
+"regle": "Chaque équipe appuie sur son buzzer aussi vite que possible pendant 10 secondes. Le plus grand score est roi.",
+"buzzers": "Les dômes montent comme une jauge. À réserver aux buzzers passés au test de choc."
+},
+{
+"num": 20,
+"fam": "coop",
+"titre": "Escape game de salon",
+"accroche": "5 couleurs, un code, une équipe",
+"regle": "Les énigmes s'affichent à l'écran. L'équipe trouve un code et le tape en appuyant sur les buzzers dans le bon ordre.",
+"buzzers": "Les 5 couleurs forment un cadenas : chaque buzzer est une touche, et les dômes valident ou refusent."
+},
+{
+"num": 21,
+"fam": "coop",
+"titre": "Boss final",
+"accroche": "Toute la famille contre l'appli",
+"regle": "Chaque bonne réponse retire de la vie au boss. S'il est encore debout à la fin du temps, c'est lui qui gagne.",
+"buzzers": "Les buzzers désignent qui répond. Une erreur et le boss frappe : un dôme s'éteint pour un tour."
+},
+{
+"num": 22,
+"fam": "coop",
+"titre": "Enquête",
+"accroche": "Qui est le coupable ?",
+"regle": "Des indices tombent à l'écran. À la fin, chacun doit désigner le coupable parmi les 5 suspects.",
+"buzzers": "Les 5 couleurs sont les 5 suspects : au signal, chacun accuse en appuyant sur le buzzer de son choix."
+},
+{
+"num": 23,
+"fam": "coop",
+"titre": "L'imposteur",
+"accroche": "Un seul joueur n'a pas le même mot",
+"regle": "Tout le monde reçoit le même mot, sauf l'imposteur. On discute à tour de rôle, puis on vote pour le démasquer.",
+"buzzers": "Au signal, chacun vote en même temps en appuyant sur la couleur qu'il soupçonne ; les dômes révèlent le résultat."
+},
+{
+"num": 24,
+"fam": "learn",
+"titre": "Révisions personnelles",
+"accroche": "Tes propres cours, sans te lasser",
+"regle": "Tu importes ou tu génères tes cours. Les questions ratées reviennent plus souvent, les réussies de plus en plus rarement.",
+"buzzers": "Le buzzer vert dit « je savais », le rouge « raté » : l'appli range la carte dans la bonne boîte."
+},
+{
+"num": 25,
+"fam": "learn",
+"titre": "Ligue des classes",
+"accroche": "Saison, tournois, trophées",
+"regle": "Les points de chaque partie s'ajoutent au classement de la saison. Des tournois à élimination couronnent les meilleurs.",
+"buzzers": "Chaque équipe garde sa couleur pendant la manche ; le dôme du leader brille à la remise des points."
+},
+{
+"num": 26,
+"fam": "learn",
+"titre": "Jeux éclair",
+"accroche": "Calcul, conjugaison, langues : 5 secondes",
+"regle": "Une question tombe et on a 5 secondes pour répondre : calcul mental, conjugaison ou langue vivante.",
+"buzzers": "Le premier qui buzze répond ; son dôme reste allumé pendant le chrono."
+},
+{
+"num": 27,
+"fam": "learn",
+"titre": "Quiz depuis un texte",
+"accroche": "Colle une leçon, l'appli pose les questions",
+"regle": "Tu colles un cours ou un article. L'IA en tire des questions que tu relis avant la partie.",
+"buzzers": "Ensuite, c'est le jeu habituel : le premier buzzer répond et son dôme s'allume."
+}
+];

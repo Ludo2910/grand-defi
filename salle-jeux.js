@@ -1,0 +1,681 @@
+// Les jeux de la Salle de jeux. Chacun est enregistré avec SALLE.register(numéro, définition).
+// Une définition contient : opts (réglages), init, press (appui d'un buzzer), tick (minuteries), act (boutons de l'admin),
+// admin (ce que voit l'admin), view (ce qui part vers l'écran, sans les réponses), screen (dessin de l'écran), rank (classement).
+(function (root) {
+  'use strict';
+  if (!root.SALLE) return;
+  var U = SALLE.u, esc = U.esc, btn = U.btn, now = U.now;
+  var D = function () { return U.data(); };
+
+  var NIV = ['6e', '5e', '4e', '3e'];
+  var optNiv = { k: 'niv', lab: 'Niveau des questions', choices: NIV, def: '5e' };
+  var optMat = { k: 'mat', lab: 'Matière', choices: ['Toutes'].concat(U.MATS), def: 'Culture générale' };
+  var optDiff = { k: 'diff', lab: 'Difficulté', choices: ['Facile', 'Moyen', 'Difficile', 'Mélangé'], def: 'Facile' };
+
+  // ---- éléments communs --------------------------------------------------------------------------------
+  function judge(S, okLab, koLab) {
+    return '<div class="sl-judge">' + btn(okLab || '✔ Bonne réponse', 'g:ok', 'ok') + btn(koLab || '✘ Mauvaise réponse', 'g:ko', 'ko') + '</div>';
+  }
+  function qBlock(q, showAns) {
+    return '<div class="sl-q">' + esc(q.q) + '</div>' + (showAns ? '<div class="sl-ans"><b>Réponse :</b> ' + esc(q.a) + (q.h ? '<br><span class="mut small">Indice : ' + esc(q.h) + '</span>' : '') + (q.x ? '<br><span class="mut small">' + esc(q.x) + '</span>' : '') + '</div>' : '');
+  }
+  function podium(order, teams) {
+    // order = liste de bz du 1er au dernier ; teams = vue des équipes
+    var by = {};
+    teams.forEach(function (t) { by[t.bz] = t; });
+    var cols = ['#ffd23f', '#cfd6e6', '#d9965b'], h = ['30vh', '22vh', '16vh'], seq = [1, 0, 2];
+    var h2 = '<div class="sl-podium">';
+    seq.forEach(function (i) {
+      var bz = order[i];
+      if (bz == null) return;
+      var c = U.BZC[bz];
+      h2 += '<div class="p" style="--tc:' + c.hex + '"><div class="pn" style="color:' + c.hex + '">' + esc((by[bz] || {}).n || '') + '</div><div class="b" style="height:' + h[i] + ';background:' + cols[i] + ';color:#0b1020">' + (i + 1) + '</div></div>';
+    });
+    return h2 + '</div>';
+  }
+  function others(order, teams, from) {
+    var by = {};
+    teams.forEach(function (t) { by[t.bz] = t; });
+    return order.slice(from).map(function (bz, i) { return '<div class="sl-bs">' + (from + i + 1) + 'ᵉ · ' + esc((by[bz] || {}).n || '') + '</div>'; }).join('');
+  }
+  function endScreen(v, order) {
+    return '<div class="sl-ba">Fin de la partie</div>' + podium(order, v.teams) + others(order, v.teams, 3);
+  }
+  function rankBy(S, order) {
+    return order.map(function (bz) { return U.teamBz(bz); }).filter(Boolean);
+  }
+  function scoreRank(S) {
+    return S.teams.slice().sort(function (a, b) { return (b.sc || 0) - (a.sc || 0); });
+  }
+
+  // =====================================================================================================
+  // 8. COURSE AU PODIUM : manches, élimination, duel final
+  // =====================================================================================================
+  var QZ = {
+    ask: function (S, secs, keepLock) {
+      if (!keepLock) S.lock = {};
+      S.buzz = null; S.ph = 'ask';
+      S.tm = { t0: now(), end: now() + secs * 1000 };
+      U.hub.open();
+    },
+    next: function (S) {
+      var q = U.drawQ(S.cfg, S.used);
+      S.q = q || { q: 'Plus de question disponible avec ces réglages : élargis la matière ou la difficulté.', a: '—', h: '', x: '', mat: '' };
+      QZ.ask(S, +S.cfg.sec || 20);
+    },
+    elig: function (S, t) { return !t.out && !U.locked(t) && (!S.sd || S.sd.indexOf(t.bz) >= 0); },
+    anyElig: function (S) { return S.teams.some(function (t) { return QZ.elig(S, t); }); }
+  };
+
+  SALLE.register(8, {
+    title: 'Course au podium', min: 2, max: 5, noScore: true,
+    opts: [optNiv, optMat, optDiff,
+      { k: 'qm', lab: 'Questions par manche', choices: ['3', '4', '5'], def: '4' },
+      { k: 'sec', lab: 'Temps pour buzzer', choices: [{ v: '15', l: '15 s' }, { v: '20', l: '20 s' }, { v: '30', l: '30 s' }], def: '20' }],
+    init: function (S) {
+      S.used = {}; S.ord = []; S.rd = 1; S.qn = 0; S.sd = null; S.duelTo = 3;
+      S.duel = S.teams.length <= 2;
+      QZ.next(S);
+    },
+    sub: function (S) {
+      if (S.ph === 'end') return 'Podium';
+      if (S.duel) return 'Duel final · premier à ' + S.duelTo;
+      if (S.sd) return 'Mort subite';
+      return 'Manche ' + S.rd + ' · question ' + Math.min(S.qn + 1, +S.cfg.qm) + '/' + S.cfg.qm;
+    },
+    press: function (S, t) {
+      if (S.ph !== 'ask' || S.buzz || !QZ.elig(S, t)) return false;
+      U.grab(t); S.ph = 'ans'; S.tm = { t0: now(), ans: now() + 15000 };
+      return true;
+    },
+    tick: function (S, n) {
+      if (S.ph === 'ask' && n >= S.tm.end) { S.ph = 'rev'; S.winner = null; U.fx('ding'); return true; }
+      return false;
+    },
+    act: function (S, a) {
+      var g = SALLE._games[8], t = S.buzz && U.teamBz(S.buzz.bz);
+      if (a === 'ok' && S.ph === 'ans' && t) {
+        if (S.sd) S.sd = S.sd.filter(function (x) { return x !== t.bz; });
+        else U.add(t, 1);
+        S.ph = 'rev'; U.fx('good');
+        if (S.duel && t.sc >= S.duelTo) { g.finish(S, t); }
+        return true;
+      }
+      if (a === 'ko' && S.ph === 'ans' && t) {
+        S.lock[t.bz] = 1; S.buzz = null; U.fx('bad');
+        if (QZ.anyElig(S)) QZ.ask(S, +S.cfg.sec || 20, true); else S.ph = 'rev';
+        return true;
+      }
+      if (a === 'skip' && (S.ph === 'ask' || S.ph === 'ans')) { S.buzz = null; S.ph = 'rev'; return true; }
+      if (a === 'next' && S.ph === 'rev') { g.advance(S); return true; }
+      if (a === 'cont' && S.ph === 'elim') { QZ.next(S); return true; }
+      return false;
+    },
+    advance: function (S) {
+      S.buzz = null;
+      if (S.duel) return QZ.next(S);
+      if (S.sd) {
+        if (S.sd.length === 1) return SALLE._games[8].eliminate(S, S.sd[0]);
+        return QZ.next(S);
+      }
+      S.qn++;
+      if (S.qn >= +S.cfg.qm) return SALLE._games[8].endManche(S);
+      QZ.next(S);
+    },
+    endManche: function (S) {
+      var al = U.alive(), min = Math.min.apply(null, al.map(function (t) { return t.sc || 0; }));
+      var tied = al.filter(function (t) { return (t.sc || 0) === min; });
+      if (tied.length > 1) { S.sd = tied.map(function (t) { return t.bz; }); return QZ.next(S); }
+      SALLE._games[8].eliminate(S, tied[0].bz);
+    },
+    eliminate: function (S, bz) {
+      var t = U.teamBz(bz);
+      t.out = 1; S.ord.push(bz); S.sd = null; S.elim = bz; S.buzz = null; U.fx('boom');
+      S.teams.forEach(function (x) { x.sc = 0; });
+      if (U.alive().length <= 2) S.duel = true; else { S.rd++; S.qn = 0; }
+      S.ph = 'elim'; S.tm = {};
+      U.hub.close();
+    },
+    finish: function (S, w) {
+      S.win = w.bz; S.ph = 'end'; U.fx('win'); U.hub.close();
+    },
+    rank: function (S) {
+      var al = U.alive(), win = S.win != null ? U.teamBz(S.win) : null;
+      var order = [];
+      if (win) order.push(win.bz);
+      al.forEach(function (t) { if (order.indexOf(t.bz) < 0) order.push(t.bz); });
+      S.ord.slice().reverse().forEach(function (bz) { if (order.indexOf(bz) < 0) order.push(bz); });
+      return rankBy(S, order);
+    },
+    admin: function (S) {
+      var h = '';
+      if (S.ph === 'end') {
+        return '<div class="sl-card"><b>Partie terminée.</b><ol>' + SALLE._games[8].rank(S).map(function (t) { return '<li>' + esc(t.name) + '</li>'; }).join('') + '</ol></div>';
+      }
+      if (S.ph === 'elim') {
+        var e = U.teamBz(S.elim);
+        return '<div class="sl-card"><b>' + esc(e.name) + ' est éliminée.</b><p class="mut">' + (S.duel ? 'Il reste deux équipes : place au duel final.' : 'Nouvelle manche avec les équipes restantes.') + '</p><div class="sl-bar">' + btn('Continuer', 'g:cont', 'pri big') + '</div></div>';
+      }
+      h += qBlock(S.q, true);
+      if (S.ph === 'ask') {
+        h += '<p class="mut">Buzzers ouverts : <b data-cd="' + S.tm.end + '"></b> s</p>' + '<div class="sl-bar">' + btn('Passer la question', 'g:skip', '') + '</div>';
+      } else if (S.ph === 'ans') {
+        h += judge(S) + '<div class="sl-bar">' + btn('Passer la question', 'g:skip', '') + '</div>';
+      } else {
+        h += '<div class="sl-bar">' + btn('Question suivante', 'g:next', 'pri big') + '</div>';
+      }
+      return h;
+    },
+    view: function (S) {
+      return { ph: S.ph, q: S.q && S.q.q, a: (S.ph === 'rev') && S.q ? S.q.a : null, mat: S.q && S.q.mat, tm: S.tm, sd: S.sd, elim: S.elim, order: S.ph === 'end' ? SALLE._games[8].rank(S).map(function (t) { return t.bz; }) : null };
+    },
+    screen: function (v) {
+      var s = v.st;
+      if (s.ph === 'end') return endScreen(v, s.order);
+      if (s.ph === 'elim') {
+        var c = U.BZC[s.elim];
+        return '<div class="sl-bs">Éliminé</div><div class="sl-big" style="color:' + c.hex + '">' + esc(c.name.toUpperCase()) + '</div>';
+      }
+      var h = (s.mat ? '<div class="sl-bs">' + esc(s.mat) + '</div>' : '') + '<div class="sl-bq">' + esc(s.q) + '</div>';
+      if (s.ph === 'ask') h += U.timerBar(s.tm.t0, s.tm.end);
+      if (s.ph === 'ans') h += '<div class="sl-bs">Réponse en cours…</div>';
+      if (s.ph === 'rev') h += '<div class="sl-ba">' + esc(s.a) + '</div>';
+      if (s.sd) h += '<div class="sl-bs">Mort subite : ' + s.sd.map(function (b) { return U.BZC[b].name; }).join(', ') + '</div>';
+      return h;
+    }
+  });
+
+  // =====================================================================================================
+  // 26. JEUX ÉCLAIR : une question toutes les quelques secondes
+  // =====================================================================================================
+  SALLE.register(26, {
+    title: 'Jeux éclair', min: 2, max: 5,
+    opts: [{ k: 'mat', lab: 'Sujet', choices: [{ v: 'Maths', l: 'Calcul mental' }, { v: 'Toutes', l: 'Toutes matières' }, { v: 'Culture générale', l: 'Culture générale' }, { v: 'Anglais', l: 'Anglais' }], def: 'Maths' },
+      optNiv, optDiff,
+      { k: 'n', lab: 'Nombre de questions', choices: ['8', '12', '16'], def: '12' },
+      { k: 'sec', lab: 'Temps pour buzzer et pour répondre', choices: [{ v: '5', l: '5 s' }, { v: '8', l: '8 s' }, { v: '12', l: '12 s' }], def: '8' }],
+    init: function (S) { S.used = {}; S.qn = 0; SALLE._games[26].nextQ(S); },
+    sub: function (S) { return S.ph === 'end' ? 'Résultats' : 'Question ' + Math.min(S.qn + 1, +S.cfg.n) + '/' + S.cfg.n; },
+    nextQ: function (S) {
+      S.q = U.drawQ(S.cfg, S.used) || { q: 'Plus de question avec ces réglages.', a: '—', h: '', x: '' };
+      QZ.ask(S, +S.cfg.sec || 8);
+    },
+    press: function (S, t) {
+      if (S.ph !== 'ask' || S.buzz || U.locked(t)) return false;
+      U.grab(t); S.ph = 'ans'; S.tm = { t0: now(), ans: now() + (+S.cfg.sec || 8) * 1000 };
+      return true;
+    },
+    tick: function (S, n) {
+      var g = SALLE._games[26];
+      if (S.ph === 'ask' && n >= S.tm.end) { S.ph = 'rev'; S.tm = { auto: n + 4000 }; U.fx('ding'); return true; }
+      if (S.ph === 'ans' && n >= S.tm.ans) { return g.act(S, 'ko'); }
+      if (S.ph === 'rev' && S.tm.auto && n >= S.tm.auto) { return g.act(S, 'next'); }
+      return false;
+    },
+    act: function (S, a) {
+      var t = S.buzz && U.teamBz(S.buzz.bz);
+      if (a === 'ok' && S.ph === 'ans' && t) { U.add(t, 1); S.ph = 'rev'; S.tm = { auto: now() + 3500 }; U.fx('good'); return true; }
+      if (a === 'ko' && S.ph === 'ans' && t) {
+        U.add(t, -1); S.lock[t.bz] = 1; S.buzz = null; U.fx('bad');
+        if (S.teams.some(function (x) { return !U.locked(x); })) QZ.ask(S, +S.cfg.sec || 8, true); else { S.ph = 'rev'; S.tm = { auto: now() + 3500 }; }
+        return true;
+      }
+      if (a === 'skip' && (S.ph === 'ask' || S.ph === 'ans')) { S.buzz = null; S.ph = 'rev'; S.tm = { auto: now() + 3500 }; return true; }
+      if (a === 'next' && S.ph === 'rev') {
+        S.buzz = null; S.qn++;
+        if (S.qn >= +S.cfg.n) { S.ph = 'end'; U.fx('win'); U.hub.close(); } else SALLE._games[26].nextQ(S);
+        return true;
+      }
+      return false;
+    },
+    admin: function (S) {
+      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
+      var h = qBlock(S.q, true);
+      if (S.ph === 'ans') h += judge(S);
+      if (S.ph === 'ask' || S.ph === 'ans') h += '<div class="sl-bar">' + btn('Passer', 'g:skip', '') + '</div>';
+      if (S.ph === 'rev') h += '<div class="sl-bar">' + btn('Question suivante', 'g:next', 'pri big') + '</div><p class="mut small">La question suivante part toute seule dans quelques secondes.</p>';
+      return h;
+    },
+    view: function (S) {
+      return { ph: S.ph, q: S.q.q, a: S.ph === 'rev' ? S.q.a : null, tm: S.tm, order: S.ph === 'end' ? scoreRank(S).map(function (t) { return t.bz; }) : null };
+    },
+    screen: function (v) {
+      var s = v.st;
+      if (s.ph === 'end') return endScreen(v, s.order);
+      var h = '<div class="sl-bq">' + esc(s.q) + '</div>';
+      if (s.ph === 'ask') h += U.timerBar(s.tm.t0, s.tm.end);
+      if (s.ph === 'ans') h += U.timerBar(s.tm.t0, s.tm.ans);
+      if (s.ph === 'rev') h += '<div class="sl-ba">' + esc(s.a) + '</div>';
+      return h;
+    },
+    rank: function (S) { return scoreRank(S); }
+  });
+
+  // =====================================================================================================
+  // 2. INDICES QUI TOMBENT
+  // =====================================================================================================
+  SALLE.register(2, {
+    title: 'Indices qui tombent', min: 2, max: 5,
+    opts: [{ k: 'nb', lab: 'Nombre d\'énigmes', choices: ['6', '8', '10'], def: '8' },
+      { k: 'gap', lab: 'Un nouvel indice toutes les', choices: [{ v: '6', l: '6 s' }, { v: '9', l: '9 s' }, { v: '14', l: '14 s' }, { v: '0', l: 'À la main' }], def: '9' }],
+    init: function (S) {
+      S.items = U.shuffle(D().indices).slice(0, +S.cfg.nb || 8); S.i = 0; SALLE._games[2].start(S);
+    },
+    sub: function (S) { return S.ph === 'end' ? 'Résultats' : 'Énigme ' + (S.i + 1) + '/' + S.items.length; },
+    start: function (S) {
+      S.k = 1; S.lock = {}; S.buzz = null; S.ph = 'run'; S.rem = 0;
+      S.tm = { t0: now(), next: +S.cfg.gap ? now() + S.cfg.gap * 1000 : 0 };
+      U.hub.open();
+    },
+    pts: function (S) { return 6 - S.k; },
+    press: function (S, t) {
+      if (S.ph !== 'run' || S.buzz || U.locked(t)) return false;
+      U.grab(t); S.rem = S.tm.next ? Math.max(0, S.tm.next - now()) : 0; S.ph = 'ans';
+      return true;
+    },
+    clue: function (S) {
+      if (S.k < 5) { S.k++; S.lock = {}; S.tm = { t0: now(), next: +S.cfg.gap ? now() + S.cfg.gap * 1000 : 0 }; U.fx('tick'); U.hub.open(); }
+      else { S.ph = 'rev'; S.buzz = null; U.fx('bad'); }
+    },
+    tick: function (S, n) {
+      if (S.ph === 'run' && S.tm.next && n >= S.tm.next) { SALLE._games[2].clue(S); return true; }
+      return false;
+    },
+    act: function (S, a) {
+      var g = SALLE._games[2], t = S.buzz && U.teamBz(S.buzz.bz);
+      if (a === 'ok' && S.ph === 'ans' && t) { U.add(t, g.pts(S)); S.ph = 'rev'; S.win = t.bz; U.fx('good'); return true; }
+      if (a === 'ko' && S.ph === 'ans' && t) {
+        S.lock[t.bz] = 1; S.buzz = null; S.ph = 'run'; U.fx('bad');
+        if (+S.cfg.gap) S.tm.next = now() + Math.max(S.rem, 3000);
+        if (S.teams.every(function (x) { return U.locked(x); })) g.clue(S); else U.hub.open();
+        return true;
+      }
+      if (a === 'clue' && S.ph === 'run') { g.clue(S); return true; }
+      if (a === 'reveal' && (S.ph === 'run' || S.ph === 'ans')) { S.buzz = null; S.ph = 'rev'; return true; }
+      if (a === 'next' && S.ph === 'rev') {
+        S.i++; S.win = null;
+        if (S.i >= S.items.length) { S.ph = 'end'; U.fx('win'); U.hub.close(); } else g.start(S);
+        return true;
+      }
+      return false;
+    },
+    admin: function (S) {
+      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
+      var it = S.items[S.i];
+      var h = '<div class="sl-ans"><b>' + esc(it.r) + '</b> <span class="mut small">(' + esc(it.cat) + ')</span></div>';
+      h += '<p class="mut">Indice ' + S.k + '/5 · une bonne réponse maintenant vaut <b>' + (6 - S.k) + ' point' + (6 - S.k > 1 ? 's' : '') + '</b></p>';
+      h += '<ol class="small">' + it.c.map(function (c, i) { return '<li style="' + (i < S.k ? '' : 'opacity:.5') + '">' + esc(c) + '</li>'; }).join('') + '</ol>';
+      if (S.ph === 'ans') h += judge(S);
+      if (S.ph === 'run') h += '<div class="sl-bar">' + btn('Indice suivant', 'g:clue', '') + btn('Donner la réponse', 'g:reveal', '') + '</div>';
+      if (S.ph === 'rev') h += '<div class="sl-bar">' + btn('Énigme suivante', 'g:next', 'pri big') + '</div>';
+      return h;
+    },
+    view: function (S) {
+      var it = S.items[S.i] || { c: [], r: '', cat: '' };
+      return { ph: S.ph, k: S.k, c: it.c.slice(0, S.k), cat: it.cat, r: S.ph === 'rev' ? it.r : null, win: S.win, tm: S.tm, order: S.ph === 'end' ? scoreRank(S).map(function (t) { return t.bz; }) : null };
+    },
+    screen: function (v) {
+      var s = v.st;
+      if (s.ph === 'end') return endScreen(v, s.order);
+      var h = '<div class="sl-bs">' + esc(s.cat) + ' · indice ' + s.k + '/5 · vaut ' + (6 - s.k) + ' pt' + (6 - s.k > 1 ? 's' : '') + '</div><div class="sl-clues">';
+      for (var i = 0; i < 5; i++) {
+        var pl = (5 - i) + (i === 4 ? ' pt' : ' pts');
+        h += i < s.k ? '<div class="c"><i>' + pl + '</i><span>' + esc(s.c[i]) + '</span></div>' : '<div class="c no"><i>' + pl + '</i><span>Indice ' + (i + 1) + '…</span></div>';
+      }
+      h += '</div>';
+      if (s.r) h += '<div class="sl-ba">' + esc(s.r) + '</div>';
+      else if (s.ph === 'run' && s.tm.next) h += U.timerBar(s.tm.t0, s.tm.next);
+      return h;
+    },
+    rank: function (S) { return scoreRank(S); }
+  });
+
+  // =====================================================================================================
+  // 5. MOT MYSTÈRE
+  // =====================================================================================================
+  SALLE.register(5, {
+    title: 'Mot mystère', min: 2, max: 5,
+    opts: [{ k: 'nb', lab: 'Nombre de mots', choices: ['6', '8', '10'], def: '8' },
+      { k: 'gap', lab: 'Une nouvelle lettre toutes les', choices: [{ v: '3', l: '3 s' }, { v: '5', l: '5 s' }, { v: '8', l: '8 s' }], def: '5' }],
+    init: function (S) { S.words = U.shuffle(D().mots).slice(0, +S.cfg.nb || 8); S.i = 0; SALLE._games[5].start(S); },
+    sub: function (S) { return S.ph === 'end' ? 'Résultats' : 'Mot ' + (S.i + 1) + '/' + S.words.length; },
+    hidden: function (S) { return S.show.filter(function (x) { return !x; }).length; },
+    start: function (S) {
+      var w = S.words[S.i][1];
+      S.letters = w.split(''); S.show = S.letters.map(function () { return false; });
+      S.ord = U.shuffle(S.letters.map(function (_, i) { return i; }));
+      S.lock = {}; S.buzz = null; S.ph = 'run'; S.rem = 0; S.pts = 0;
+      SALLE._games[5].reveal(S);
+    },
+    reveal: function (S) {
+      var i = S.ord.shift();
+      if (i != null) S.show[i] = true;
+      S.lock = {}; S.tm = { t0: now(), next: now() + S.cfg.gap * 1000 };
+      U.fx('tick'); U.hub.open();
+    },
+    press: function (S, t) {
+      if (S.ph !== 'run' || S.buzz || U.locked(t)) return false;
+      U.grab(t); S.pts = Math.max(1, SALLE._games[5].hidden(S)); S.rem = Math.max(0, S.tm.next - now()); S.ph = 'ans';
+      return true;
+    },
+    tick: function (S, n) {
+      if (S.ph === 'run' && n >= S.tm.next) {
+        if (S.ord.length) SALLE._games[5].reveal(S);
+        else { S.ph = 'rev'; U.fx('bad'); }
+        return true;
+      }
+      return false;
+    },
+    act: function (S, a) {
+      var g = SALLE._games[5], t = S.buzz && U.teamBz(S.buzz.bz);
+      if (a === 'ok' && S.ph === 'ans' && t) { U.add(t, S.pts); S.show = S.show.map(function () { return true; }); S.ph = 'rev'; U.fx('good'); return true; }
+      if (a === 'ko' && S.ph === 'ans' && t) {
+        S.lock[t.bz] = 1; S.buzz = null; S.ph = 'run'; U.fx('bad'); S.tm.next = now() + Math.max(S.rem, 2000);
+        if (S.teams.every(function (x) { return U.locked(x); })) { if (S.ord.length) g.reveal(S); else S.ph = 'rev'; } else U.hub.open();
+        return true;
+      }
+      if (a === 'reveal' && (S.ph === 'run' || S.ph === 'ans')) { S.buzz = null; S.show = S.show.map(function () { return true; }); S.ph = 'rev'; return true; }
+      if (a === 'next' && S.ph === 'rev') {
+        S.i++;
+        if (S.i >= S.words.length) { S.ph = 'end'; U.fx('win'); U.hub.close(); } else g.start(S);
+        return true;
+      }
+      return false;
+    },
+    admin: function (S) {
+      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
+      var w = S.words[S.i];
+      var h = '<div class="sl-ans"><b>' + esc(w[1]) + '</b> <span class="mut small">(' + esc(w[0]) + ')</span></div>';
+      h += '<p class="mut">Lettres cachées : <b>' + SALLE._games[5].hidden(S) + '</b> · une bonne réponse maintenant vaut ce nombre de points.</p>';
+      if (S.ph === 'ans') h += '<p class="mut">Cette équipe marque <b>' + S.pts + ' point' + (S.pts > 1 ? 's' : '') + '</b> si elle a juste.</p>' + judge(S);
+      if (S.ph === 'run') h += '<div class="sl-bar">' + btn('Donner le mot', 'g:reveal', '') + '</div>';
+      if (S.ph === 'rev') h += '<div class="sl-bar">' + btn('Mot suivant', 'g:next', 'pri big') + '</div>';
+      return h;
+    },
+    view: function (S) {
+      return { ph: S.ph, th: S.words[S.i] && S.words[S.i][0], letters: S.letters ? S.letters.map(function (l, i) { return S.show[i] ? l : ''; }) : [], hid: S.show ? SALLE._games[5].hidden(S) : 0, tm: S.tm, order: S.ph === 'end' ? scoreRank(S).map(function (t) { return t.bz; }) : null };
+    },
+    screen: function (v) {
+      var s = v.st;
+      if (s.ph === 'end') return endScreen(v, s.order);
+      var h = '<div class="sl-bs">Thème : ' + esc(s.th) + ' · ' + s.hid + ' lettre' + (s.hid > 1 ? 's' : '') + ' cachée' + (s.hid > 1 ? 's' : '') + '</div><div class="sl-letters">';
+      s.letters.forEach(function (l) { h += '<b class="' + (l ? 'on' : '') + '">' + esc(l || '') + '</b>'; });
+      h += '</div>';
+      if (s.ph === 'run') h += U.timerBar(s.tm.t0, s.tm.next);
+      return h;
+    },
+    rank: function (S) { return scoreRank(S); }
+  });
+
+  // =====================================================================================================
+  // 7. ESTIMATION
+  // =====================================================================================================
+  var fmtN = function (n) { return Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 3 }); };
+  // Règle graduée : un point par équipe, un trait pour la bonne réponse (thème « mètre »)
+  function ruler(s) {
+    var vals = (s.res || []).map(function (r) { return +r.g; }).concat([+s.a]);
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), sp = hi - lo || Math.abs(hi) || 1;
+    lo -= sp * 0.08; hi += sp * 0.08;
+    var pos = function (x) { return ((x - lo) / (hi - lo) * 100).toFixed(2); };
+    var h = '<div class="sl-rule"><i class="ans" style="left:' + pos(+s.a) + '%"><u>' + esc(fmtN(s.a)) + '</u></i>';
+    (s.res || []).forEach(function (r) { h += '<b style="left:' + pos(+r.g) + '%;--tc:' + U.BZC[r.bz].hex + '"></b>'; });
+    return h + '</div>';
+  }
+  SALLE.register(7, {
+    title: 'Estimation', min: 2, max: 5,
+    opts: [{ k: 'nb', lab: 'Nombre de questions', choices: ['5', '8', '10'], def: '8' }],
+    init: function (S) { S.items = U.shuffle(D().estim).slice(0, +S.cfg.nb || 8); S.i = 0; SALLE._games[7].start(S); },
+    sub: function (S) { return S.ph === 'end' ? 'Résultats' : 'Question ' + (S.i + 1) + '/' + S.items.length; },
+    start: function (S) {
+      S.ph = 'ask'; S.guess = {}; S.ordr = []; S.res = null; S.buzz = null;
+      S.teams.forEach(function (t) { t.rdy = 0; });
+      U.hub.open();
+    },
+    press: function (S, t) {
+      if (S.ph !== 'ask' || t.rdy) return false;
+      t.rdy = 1; S.ordr.push(t.bz); U.hub.open();
+      return true;
+    },
+    input: function (S, key, val) {
+      var bz = +key.split(':')[1];
+      S.guess[bz] = val === '' ? null : parseFloat(String(val).replace(',', '.'));
+    },
+    act: function (S, a) {
+      var it = S.items[S.i];
+      if (a === 'reveal' && S.ph === 'ask') {
+        var rows = S.teams.filter(function (t) { return S.guess[t.bz] != null && !isNaN(S.guess[t.bz]); }).map(function (t) {
+          return { bz: t.bz, g: S.guess[t.bz], d: Math.abs(S.guess[t.bz] - it.a), o: S.ordr.indexOf(t.bz) < 0 ? 99 : S.ordr.indexOf(t.bz), p: 0 };
+        });
+        rows.sort(function (x, y) { return x.d - y.d || x.o - y.o; });
+        if (rows[0]) rows[0].p = 3;
+        if (rows[1] && rows.length >= 3) rows[1].p = 1;
+        rows.forEach(function (r) { if (r.d === 0) r.p += 1; U.add(U.teamBz(r.bz), r.p); });
+        S.res = rows; S.ph = 'rev'; S.teams.forEach(function (t) { t.rdy = 0; }); U.fx(rows.length ? 'good' : 'ding'); U.hub.close();
+        return true;
+      }
+      if (a === 'next' && S.ph === 'rev') {
+        S.i++;
+        if (S.i >= S.items.length) { S.ph = 'end'; U.fx('win'); } else SALLE._games[7].start(S);
+        return true;
+      }
+      return false;
+    },
+    admin: function (S) {
+      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
+      var it = S.items[S.i];
+      var h = '<div class="sl-q">' + esc(it.q) + '</div><div class="sl-ans"><b>Réponse : ' + esc(fmtN(it.a)) + '</b> ' + esc(it.u) + (it.n ? '<br><span class="mut small">' + esc(it.n) + '</span>' : '') + '</div>';
+      if (S.ph === 'ask') {
+        h += '<p class="mut">Chaque équipe buzze quand elle a son chiffre. Note ici le chiffre de chaque équipe, puis révèle.</p>';
+        S.teams.forEach(function (t) {
+          h += '<div class="sl-trow">' + U.dot(t.bz) + '<span style="min-width:90px">' + esc(t.name) + '</span><span class="mut small">' + (t.rdy ? 'prête' : 'pas prête') + '</span><input type="text" inputmode="decimal" autocomplete="off" data-g="guess:' + t.bz + '" value="' + (S.guess[t.bz] == null ? '' : S.guess[t.bz]) + '" placeholder="Son chiffre"></div>';
+        });
+        h += '<div class="sl-bar">' + btn('Révéler la réponse', 'g:reveal', 'pri big') + '</div>';
+      }
+      if (S.ph === 'rev') {
+        h += '<ol>' + (S.res || []).map(function (r) { return '<li>' + esc(U.teamBz(r.bz).name) + ' : ' + esc(fmtN(r.g)) + ' (écart ' + esc(fmtN(r.d)) + ') → +' + r.p + '</li>'; }).join('') + '</ol>' +
+          '<div class="sl-bar">' + btn('Question suivante', 'g:next', 'pri big') + '</div>';
+      }
+      return h;
+    },
+    view: function (S) {
+      var it = S.items[S.i] || {};
+      return { ph: S.ph, q: it.q, u: it.u, a: S.ph === 'rev' ? it.a : null, res: S.ph === 'rev' ? S.res : null, order: S.ph === 'end' ? scoreRank(S).map(function (t) { return t.bz; }) : null };
+    },
+    screen: function (v) {
+      var s = v.st, nm = {};
+      v.teams.forEach(function (t) { nm[t.bz] = t.n; });
+      if (s.ph === 'end') return endScreen(v, s.order);
+      var h = '<div class="sl-bq">' + esc(s.q) + '</div>';
+      if (s.ph === 'ask') h += '<div class="sl-bs">Buzze quand tu as ton chiffre' + (s.u ? ' (' + esc(s.u) + ')' : '') + '</div>';
+      if (s.ph === 'rev') {
+        h += '<div class="sl-ba">' + esc(fmtN(s.a)) + ' ' + esc(s.u) + '</div><div class="sl-res">';
+        (s.res || []).forEach(function (r, i) {
+          var c = U.BZC[r.bz];
+          h += '<div class="r' + (i === 0 ? ' win' : '') + '" style="--tc:' + c.hex + ';--ink2:' + c.ink + '"><b>' + esc(nm[r.bz]) + '</b><span>' + esc(fmtN(r.g)) + '</span><em>écart ' + esc(fmtN(r.d)) + '</em><span>+' + r.p + '</span></div>';
+        });
+        h += '</div>' + ruler(s);
+      }
+      return h;
+    },
+    rank: function (S) { return scoreRank(S); }
+  });
+
+  // =====================================================================================================
+  // 6. ENCHÈRES
+  // =====================================================================================================
+  SALLE.register(6, {
+    title: 'Enchères', min: 2, max: 5,
+    opts: [{ k: 'nb', lab: 'Nombre de manches', choices: ['4', '6', '8'], def: '6' },
+      { k: 'proof', lab: 'Temps pour tout citer', choices: [{ v: '30', l: '30 s' }, { v: '45', l: '45 s' }, { v: '60', l: '60 s' }], def: '45' }],
+    init: function (S) { S.items = U.shuffle(D().encheres).slice(0, +S.cfg.nb || 6); S.i = 0; SALLE._games[6].start(S); },
+    sub: function (S) { return S.ph === 'end' ? 'Résultats' : 'Manche ' + (S.i + 1) + '/' + S.items.length; },
+    start: function (S) { S.ph = 'bid'; S.bid = 0; S.holder = null; S.cand = null; S.got = 0; S.buzz = null; S.tm = {}; S.res = null; U.hub.open(); },
+    press: function (S, t) {
+      if (S.ph !== 'bid' || S.buzz || S.holder === t.bz) return false;
+      U.grab(t); S.cand = t.bz; S.val = S.bid + 1; S.ph = 'set';
+      return true;
+    },
+    tick: function (S, n) {
+      var g = SALLE._games[6];
+      if (S.ph === 'bid' && S.holder != null && S.tm.end && n >= S.tm.end) { g.toProof(S); return true; }
+      if (S.ph === 'prove' && n >= S.tm.end) { g.fail(S); return true; }
+      return false;
+    },
+    toProof: function (S) { S.ph = 'prove'; S.buzz = null; S.got = 0; S.tm = { t0: now(), end: now() + (+S.cfg.proof || 45) * 1000 }; U.hub.close(); U.fx('ding'); },
+    fail: function (S) {
+      S.teams.forEach(function (t) { if (t.bz !== S.holder) U.add(t, 1); });
+      S.res = 'fail'; S.ph = 'rev'; U.fx('bad');
+    },
+    act: function (S, a, arg) {
+      var g = SALLE._games[6];
+      if (S.ph === 'set') {
+        if (a === 'plus') { S.val++; return true; }
+        if (a === 'minus') { S.val = Math.max(S.bid + 1, S.val - 1); return true; }
+        if (a === 'valid') {
+          S.bid = S.val; S.holder = S.cand; S.cand = null; S.buzz = null; S.ph = 'bid'; S.tm = { t0: now(), end: now() + 12000 }; U.hub.open(); U.fx('ding');
+          return true;
+        }
+        if (a === 'cancel') { S.cand = null; S.buzz = null; S.ph = 'bid'; U.hub.open(); return true; }
+      }
+      if (S.ph === 'bid') {
+        if (a === 'go' && S.holder != null) { g.toProof(S); return true; }
+        if (a === 'skip') { S.res = 'none'; S.ph = 'rev'; U.hub.close(); return true; }
+      }
+      if (S.ph === 'prove') {
+        if (a === 'got') { S.got++; if (S.got >= S.bid) { U.add(U.teamBz(S.holder), S.bid); S.res = 'ok'; S.ph = 'rev'; U.fx('good'); } return true; }
+        if (a === 'lost') { S.got = Math.max(0, S.got - 1); return true; }
+        if (a === 'fail') { g.fail(S); return true; }
+      }
+      if (a === 'next' && S.ph === 'rev') {
+        S.i++;
+        if (S.i >= S.items.length) { S.ph = 'end'; U.fx('win'); } else g.start(S);
+        return true;
+      }
+      return false;
+    },
+    admin: function (S) {
+      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
+      var it = S.items[S.i], h = '<div class="sl-q">' + esc(it.q) + '</div>';
+      h += '<div class="sl-ans"><b>Quelques réponses valables :</b> ' + esc(it.ex.join(', ')) + '</div>';
+      h += '<p class="mut">Enchère actuelle : <b>' + S.bid + '</b>' + (S.holder != null ? ' · ' + esc(U.teamBz(S.holder).name) : '') + '</p>';
+      if (S.ph === 'bid') h += '<p class="mut">Les équipes surenchérissent en buzzant. Quand plus personne ne surenchérit, lance la preuve.</p><div class="sl-bar">' + (S.holder != null ? btn('Plus de surenchère : prouve-le !', 'g:go', 'pri big') : '') + btn('Passer cette manche', 'g:skip', '') + '</div>';
+      if (S.ph === 'set') h += '<p><b>' + esc(U.teamBz(S.cand).name) + '</b> surenchérit. Combien annonce-t-elle ?</p><div class="sl-bar">' + btn('−', 'g:minus', 'big') + '<b style="font-size:34px;min-width:2em;text-align:center">' + S.val + '</b>' + btn('+', 'g:plus', 'big') + '</div><div class="sl-bar">' + btn('Valider l\'enchère', 'g:valid', 'pri big') + btn('Annuler', 'g:cancel', '') + '</div>';
+      if (S.ph === 'prove') h += '<p class="mut">À citer : <b>' + S.bid + '</b> · cités : <b>' + S.got + '</b> · <b data-cd="' + S.tm.end + '"></b> s</p><div class="sl-bar">' + btn('+1 cité', 'g:got', 'pri big') + btn('−1', 'g:lost', '') + btn('Raté', 'g:fail', 'bad') + '</div>';
+      if (S.ph === 'rev') h += '<p>' + (S.res === 'ok' ? 'Gagné : ' + S.bid + ' points.' : S.res === 'fail' ? 'Raté : les autres équipes marquent 1 point.' : 'Manche passée.') + '</p><div class="sl-bar">' + btn('Manche suivante', 'g:next', 'pri big') + '</div>';
+      return h;
+    },
+    view: function (S) {
+      var it = S.items[S.i] || {};
+      return { ph: S.ph, lot: S.i + 1, q: it.q, bid: S.bid, holder: S.holder, got: S.got, cand: S.cand, val: S.val, tm: S.tm, res: S.res, ex: S.ph === 'rev' && S.res !== 'ok' ? it.ex : null, order: S.ph === 'end' ? scoreRank(S).map(function (t) { return t.bz; }) : null };
+    },
+    screen: function (v) {
+      var s = v.st;
+      if (s.ph === 'end') return endScreen(v, s.order);
+      var h = '<div class="sl-bs sl-lot">Lot n° ' + s.lot + '</div><div class="sl-bq">' + esc(s.q) + '</div>';
+      var hc = s.holder != null ? U.BZC[s.holder] : null;
+      h += '<div class="sl-big"' + (hc ? ' style="color:' + hc.hex + ';--tc:' + hc.hex + '"' : '') + '>' + (s.ph === 'set' ? s.val + ' ?' : s.bid) + '</div>';
+      if (s.ph === 'bid') h += '<div class="sl-bs">' + (s.holder != null ? 'Qui ose surenchérir ?' : 'Buzze pour annoncer combien tu peux en citer') + '</div>' + (s.holder != null && s.tm && s.tm.end ? U.timerBar(s.tm.t0, s.tm.end) : '');
+      if (s.ph === 'set') h += '<div class="sl-bs">' + esc((v.teams.filter(function (t) { return t.bz === s.cand; })[0] || {}).n || '') + ' annonce un chiffre…</div>';
+      if (s.ph === 'prove') {
+        h += '<div class="sl-slots">';
+        for (var i = 0; i < s.bid; i++) h += '<i class="' + (i < s.got ? 'on' : '') + '">' + (i < s.got ? '✓' : i + 1) + '</i>';
+        h += '</div>' + U.timerBar(s.tm.t0, s.tm.end);
+      }
+      if (s.ph === 'rev') {
+        h += '<div class="sl-ba">' + (s.res === 'ok' ? 'Défi réussi !' : s.res === 'fail' ? 'Raté !' : 'Manche passée') + '</div>';
+        if (s.ex) h += '<div class="sl-bs">Par exemple : ' + s.ex.slice(0, 8).map(esc).join(', ') + '</div>';
+      }
+      return h;
+    },
+    rank: function (S) { return scoreRank(S); }
+  });
+
+  // =====================================================================================================
+  // 15. PATATE CHAUDE
+  // =====================================================================================================
+  SALLE.register(15, {
+    title: 'Patate chaude', min: 2, max: 5, noScore: true,
+    opts: [optNiv, { k: 'diff', lab: 'Difficulté', choices: ['Facile', 'Moyen', 'Mélangé'], def: 'Facile' },
+      { k: 'lives', lab: 'Vies par équipe', choices: ['2', '3', '4'], def: '3' },
+      { k: 'fuse', lab: 'Durée de la mèche', choices: [{ v: 's', l: 'Courte (15 à 30 s)' }, { v: 'm', l: 'Moyenne (25 à 45 s)' }, { v: 'l', l: 'Longue (40 à 70 s)' }], def: 'm' }],
+    init: function (S) {
+      S.cfg.mat = S.cfg.mat || 'Toutes'; S.used = {}; S.ordOut = [];
+      S.teams.forEach(function (t) { t.lives = +S.cfg.lives || 3; t.sc = 0; });
+      var al = U.alive(); S.holder = U.pick(al).bz;
+      SALLE._games[15].fuse(S);
+    },
+    sub: function (S) { return S.ph === 'end' ? 'Résultats' : 'Mèche allumée'; },
+    fuse: function (S) {
+      var r = { s: [15, 30], m: [25, 45], l: [40, 70] }[S.cfg.fuse] || [25, 45];
+      S.tm = { t0: now(), boom: now() + U.rnd(r[0], r[1]) * 1000 };
+      SALLE._games[15].q(S);
+    },
+    q: function (S) {
+      S.q = U.drawQ(S.cfg, S.used) || { q: 'Plus de question avec ces réglages.', a: '—', h: '', x: '' };
+      S.ph = 'q'; S.buzz = { bz: S.holder, t: now() }; S.lock = {};
+      U.hub.open();
+    },
+    pass: function (S) {
+      var al = U.alive().map(function (t) { return t.bz; }), i = al.indexOf(S.holder);
+      S.holder = al[(i + 1) % al.length];
+      SALLE._games[15].q(S); U.fx('tick');
+    },
+    press: function (S, t) {
+      if (S.ph !== 'pass' || t.bz !== S.holder) return false;
+      SALLE._games[15].pass(S);
+      return true;
+    },
+    noBuzzFx: true,
+    tick: function (S, n) {
+      if ((S.ph === 'q' || S.ph === 'pass') && n >= S.tm.boom) {
+        var t = U.teamBz(S.holder);
+        t.lives--; if (t.lives <= 0) { t.out = 1; S.ordOut.push(t.bz); }
+        S.ph = 'boom'; U.fx('boom'); U.hub.close();
+        return true;
+      }
+      return false;
+    },
+    act: function (S, a) {
+      var g = SALLE._games[15];
+      if (a === 'ok' && S.ph === 'q') { S.ph = 'pass'; U.fx('good'); return true; }
+      if (a === 'ko' && S.ph === 'q') { U.fx('bad'); g.q(S); return true; }
+      if (a === 'pass' && S.ph === 'pass') { g.pass(S); return true; }
+      if (a === 'cont' && S.ph === 'boom') {
+        if (U.alive().length <= 1) { S.ph = 'end'; S.buzz = null; U.fx('win'); return true; }
+        var al = U.alive().map(function (t) { return t.bz; });
+        var nxt = al.filter(function (b) { return b > S.holder; })[0];
+        S.holder = nxt != null ? nxt : al[0];
+        g.fuse(S);
+        return true;
+      }
+      return false;
+    },
+    admin: function (S) {
+      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
+      var h = '';
+      if (S.ph === 'q') h += qBlock(S.q, true) + '<p class="mut">La bombe est chez <b>' + esc(U.teamBz(S.holder).name) + '</b>.</p>' + judge(S, '✔ Juste : elle peut passer', '✘ Faux : nouvelle question');
+      if (S.ph === 'pass') h += '<p><b>Juste !</b> ' + esc(U.teamBz(S.holder).name) + ' doit buzzer pour passer la bombe.</p><div class="sl-bar">' + btn('Passer la bombe', 'g:pass', 'pri big') + '</div>';
+      if (S.ph === 'boom') h += '<p><b>DRING !</b> −1 vie pour ' + esc(U.teamBz(S.holder).name) + '.</p><div class="sl-bar">' + btn('Continuer', 'g:cont', 'pri big') + '</div>';
+      return h;
+    },
+    view: function (S) {
+      return { ph: S.ph, q: S.ph === 'q' ? S.q.q : '', holder: S.holder, tm: S.tm, order: S.ph === 'end' ? SALLE._games[15].rank(S).map(function (t) { return t.bz; }) : null };
+    },
+    screen: function (v) {
+      var s = v.st;
+      if (s.ph === 'end') return endScreen(v, s.order);
+      var hc = U.BZC[s.holder], nm = (v.teams.filter(function (t) { return t.bz === s.holder; })[0] || {}).n || '';
+      if (s.ph === 'boom') return '<div class="sl-big">DRING !</div><div class="sl-ba">−1 vie pour ' + esc(nm) + '</div>';
+      var h = '<div class="sl-bomb" data-pulse="' + Math.round(s.tm.boom) + '"></div>';
+      if (s.ph === 'q') h += '<div class="sl-bs">La bombe est chez ' + esc(nm) + '</div><div class="sl-bq">' + esc(s.q) + '</div>';
+      if (s.ph === 'pass') h += '<div class="sl-ba" style="color:' + hc.hex + '">Juste ! Buzze pour passer la bombe</div>';
+      return h;
+    },
+    rank: function (S) {
+      var al = U.alive().sort(function (a, b) { return b.lives - a.lives; }).map(function (t) { return t.bz; });
+      var order = al.concat(S.ordOut.slice().reverse());
+      return rankBy(S, order);
+    }
+  });
+
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

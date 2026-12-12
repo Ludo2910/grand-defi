@@ -637,10 +637,12 @@ body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
   <aside class="side">
     <div class="brand">Le Grand <span>Défi</span></div>
     <nav id="nav">
-      <button data-v="jouer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Jouer</span></button>
+      <button data-v="salle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10v5M5.5 12.5h5"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="18" cy="13.5" r=".9" fill="currentColor"/></svg><span>Salle de jeux</span></button>
+      <button data-v="jouer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Grand Défi</span></button>
       <button data-v="eleves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg><span>Élèves</span></button>
       <button data-v="histo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Historique</span></button>
       <button data-v="questions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Questions</span></button>
+      <button data-v="buzzers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19h14"/><path d="M6.5 19a5.5 5.5 0 0 1 11 0"/><path d="M12 5v3M5.6 8.2l2 2M18.4 8.2l-2 2"/></svg><span>Buzzers</span></button>
     </nav>
     <span class="sync" id="sync">Chargement de la sauvegarde…</span>
     <div class="acct"><button class="ghost" id="modeB">Changer de mode</button><button class="ghost" id="secOpen">Sécurité</button><button class="ghost" id="cdOpen" hidden>Changer le code</button><button class="ghost" id="lgOut">Se déconnecter</button></div>
@@ -704,6 +706,8 @@ body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="gm.js"></script>
+<script src="buzzers.js"></script>
+<script src="salle-themes.js"></script><script src="salle-data.js"></script><script src="jeux-meta.js"></script><script src="salle.js"></script><script src="salle-jeux.js"></script>
 <script src="qimg.js"></script><script src="qtri.js"></script><script src="qx6.js"></script><script src="qx5.js"></script><script src="qx4.js"></script><script src="qx3.js"></script>
 <script src="q5a.js"></script><script src="q5b.js"></script><script src="q5c.js"></script>
 <script src="q4a.js"></script><script src="q4b.js"></script><script src="q4c.js"></script>
@@ -844,19 +848,23 @@ function normStore(v){
 }
 
 /* ---------- navigation ---------- */
-let V='jouer';
+let V=lsGet('cur')?'jouer':'salle';
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V=b.dataset.v;render()});
 function render(){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='resultat'&&b.dataset.v==='jouer')||(V==='bilan'&&b.dataset.v==='eleves')));
-  const m=$('main'),stage=PROJ||(SOLO()&&((CUR&&V==='jouer')||(V==='resultat'&&LAST)));
+  const m=$('main'),salleStage=!PROJ&&SOLO()&&V==='salle'&&window.SALLE&&SALLE.running(),stage=PROJ||salleStage||(SOLO()&&((CUR&&V==='jouer')||(V==='resultat'&&LAST)));
+  if(!(salleStage||(PROJ&&window.SALLE&&SCR.salle&&SCR.salle.on)))document.body.removeAttribute('data-slth');
   document.body.classList.toggle('ecran',!!stage);document.body.classList.toggle('solomode',SOLO());
-  if(PROJ){const o=CUR&&CUR.open,nr=o&&o.vis!==false&&(!REVEAL||REVEAL.k!==o.k);if(nr)REVEAL={k:o.k,t0:Date.now()};m.innerHTML=projHTML();stageAfter();if(nr)requestAnimationFrame(revealLoop);return}
+  if(PROJ){const o=CUR&&CUR.open,nr=o&&o.vis!==false&&(!REVEAL||REVEAL.k!==o.k);if(nr)REVEAL={k:o.k,t0:Date.now()};m.innerHTML=projHTML();stageAfter();if(window.SALLE&&SCR.salle&&SCR.salle.on)SALLE.screenAfter();if(nr)requestAnimationFrame(revealLoop);return}
+  if(salleStage){m.innerHTML=SALLE.soloHTML();SALLE.mount(m);SALLE.screenAfter();return}
   if(stage){m.innerHTML=soloHTML();if(CUR&&CUR.open&&!$('ov').classList.contains('on'))renderQ();stageAfter();return}
   if(V==='jouer')m.innerHTML=CUR?gameHTML():setupHTML();
   else if(V==='resultat')m.innerHTML=resultHTML();
   else if(V==='eleves')m.innerHTML=elevesHTML();
   else if(V==='bilan')m.innerHTML=bilanHTML();
   else if(V==='histo')m.innerHTML=histoHTML();
+  else if(V==='salle'){m.innerHTML=window.SALLE?SALLE.html():'<p class="mut">La salle de jeux n\'est pas disponible.</p>';if(window.SALLE)SALLE.mount(m)}
+  else if(V==='buzzers'){m.innerHTML=window.BZ?BZ.html():'<p class="mut">Les buzzers ne sont pas disponibles.</p>';if(window.BZ)BZ.mount(m)}
   else m.innerHTML=questionsHTML();
   if(CUR&&CUR.open&&V==='jouer'&&!$('ov').classList.contains('on'))renderQ();
 }
@@ -1648,7 +1656,7 @@ $('resume').addEventListener('click',e=>{
 function chooseMode(m){
   lsSet('mode2',m);
   if(m==='ecran'){location.href=location.pathname+'?ecran';return}
-  MODE=m;$('home').hidden=true;V='jouer';render();liveChanged();maybeResume();
+  MODE=m;$('home').hidden=true;V=CUR?'jouer':'salle';render();liveChanged();maybeResume();
 }
 function goHome(){if(PROJ){lsSet('mode2',null);location.href=location.pathname}else{if(O())closeQ();closeSheet();showHome()}}
 $('home').addEventListener('click',e=>{const c=e.target.closest('.hcard,#hSolo');if(c)chooseMode(c.dataset.mode)});
@@ -1690,6 +1698,13 @@ function pushLive(){if(LIVE&&!PROJ&&SKEY&&LIVE.state==='joined'){const st=screen
 function saveScr(){lsSet('scr',SCR);saveCur()}
 function setScr(p){Object.assign(SCR,p);saveScr();renderSheet()}
 function fx(type,data){SCR.fx=Object.assign({id:rid(),type,at:Date.now()},data||{});saveScr()}
+window.BZ_APP={view:()=>V,rerender:()=>render(),teams:()=>CUR&&CUR.equipes?CUR.equipes.map(t=>t.nom):(SU&&SU.noms?SU.noms.slice(0,SU.nb||2):[]),fx:(type,data)=>{SCR.fx=Object.assign({id:rid(),type,at:Date.now()},data||{});lsSet('scr',SCR);pushLive()}};
+window.SALLE_APP={
+  now:()=>Date.now()-(PROJ?CLKOFF:0),proj:()=>PROJ,solo:()=>SOLO(),sound:()=>sonOn(),
+  pool:(niv,mat,tier)=>pool(niv,mat,tier),rerender:()=>render(),
+  publish:v=>{SCR.salle=v;lsSet('scr',SCR);if(!PROJ&&!SOLO())pushLive()},
+  show:()=>{V='salle';render()},classic:()=>{V='jouer';render()}
+};
 async function startLive(){
   if(!sb||LIVE)return;
   if(!PROJ&&uid&&SESS){try{await adminKey()}catch(e){return}}if(LIVE)return;
@@ -1812,6 +1827,7 @@ function confetti(){
 }
 function runFx(f){
   if((!PROJ&&!SOLO())||!f)return;
+  if(f.type==='buzz'||f.type==='buzzoff'){if(window.BZ)BZ.screenFx(f);return}
   if(f.type==='snd'){({roll:SND.roll,applause:SND.applause,good:SND.good,bad:SND.bad,ding:SND.ding}[f.s]||(()=>{}))();if(f.s==='applause')confetti();return}
   if(f.type==='draw'){
     const names=f.names&&f.names.length?f.names:[f.pick];
@@ -1909,6 +1925,7 @@ function pqHTML(g){
   return`<div class="pq"><div class="ovin" style="--mc:${MCOL[c.m]}">${head}${b.img}<div class="qrow"><h2 class="q">${esc(rvState(o.k,c.q).txt)}</h2>${ring}</div>${b.hint}${b.ans}${o.to?'<p class="pwait">Question suivante dans quelques secondes…</p>':''}</div></div>`;
 }
 function projHTML(){
+  if(SCR.salle&&SCR.salle.on&&window.SALLE)return SALLE.screenHTML(SCR.salle)+`<div class="pexit"><button class="ghost" id="pFull">Plein écran</button><button class="ghost" id="pNew">Nouveau code</button><button class="ghost" id="pHome">Changer de mode</button></div>`;
   const g=CUR,m=SCR.mode||'auto';let body,top=g;
   if(m==='msg')body=`<div class="pmsg">${esc(SCR.msg||'')}</div>`;
   else if(m==='pause')body=`<div class="ppause"><div class="pbigclock" id="pBig">${hhmm()}</div><p>Pause</p></div>`;
@@ -2210,6 +2227,7 @@ if(new URLSearchParams(location.search).has('admin')){lsSet('mode2','regie');MOD
 if(!PROJ&&MODE==='ecran')location.replace(location.pathname+'?ecran');
 if(PROJ){lsSet('mode2','ecran');projBoot()}else if(MODE!=='regie'&&MODE!=='solo'){MODE=null;showHome()}
 SNAP=lsGet('cur');
+if(window.SALLE&&!PROJ){SALLE.resume();if(!SALLE.running()&&SCR.salle&&SCR.salle.on){SCR.salle={on:0};lsSet('scr',SCR)}}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});GAMES=lsGet('games')||[];CUR=lsGet('cur');
 if(GAMES.map(migrate).some(Boolean))saveGames();if(migrate(CUR))lsSet('cur',CUR);instRefresh();
 render();
@@ -2235,7 +2253,7 @@ function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';
   const C=window.DEFI_CONFIG||{};
   if(!window.supabase||!C.url||C.url==='A_REMPLIR'){setSync('local');showLogin(false);maybeResume();return}
   sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth'}});
-  if(PROJ){CUR=null;showLogin(false);startProj();render();return}
+  if(PROJ){CUR=null;SCR.salle=null;showLogin(false);startProj();render();return}
   const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;$('mfaForm').hidden=true;$('lgForm').hidden=false;showLogin(false);loadRemote().then(()=>{flushPend();startLive();liveChanged();maybeResume()})};
   let LOADED=false,GATING=false;
   const gate=async se=>{
