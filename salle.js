@@ -2027,7 +2027,7 @@
     // outils pour les jeux
     u: {
       esc: esc, now: now, rnd: rnd, pick: pick, shuffle: shuffle, norm: norm, btn: btn, dot: dot, rc: rc, mmss: mmss, fx: fx, snd: snd, hub: hub, grab: grab,
-      record: recordExt, alive: alive, teamBz: teamBz, locked: locked, add: add, drawQ: drawQ, distract: distract, defOpts: function (num) { return defaultSetup(num).opts; }, musicOpts: function () { var ok = lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0; return { ok: ok, vol: ok ? 0.55 * rg('vol') / 100 : 0 }; }, space: space, capacityQ: capacityQ, drawN: drawN, drawProg: drawProg, isProg: isProg, progCls: progCls, pmul: pmul, progPlan: progPlan, capacityList: capacityList, seenMark: function (id) { if (S) seenMark(S.num, id); }, timerBar: timerBar, cd: cd, BZC: BZC, MATS: MATS, commit: function () { commit(); },
+      record: recordExt, alive: alive, teamBz: teamBz, locked: locked, add: add, drawQ: drawQ, distract: distract, defOpts: function (num) { return defaultSetup(num).opts; }, musicOpts: function () { var ok = lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0; return { ok: ok, vol: ok ? 0.55 * rg('vol') / 100 : 0 }; }, space: space, capacityQ: capacityQ, drawN: drawN, drawProg: drawProg, isProg: isProg, progCls: progCls, pmul: pmul, progPlan: progPlan, capacityList: capacityList, seenMark: function (id) { if (S) seenMark(S.num, id); }, timerBar: timerBar, cd: cd, ls: { get: function (k) { return lsGet(K(k)); }, set: function (k, v) { lsSet(K(k), v); } }, BZC: BZC, MATS: MATS, commit: function () { commit(); },
       remember: remember, ranking: ranking, data: function () { return root.SALLE_DATA || {}; }
     },
     // pour les tests
