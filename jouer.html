@@ -309,7 +309,16 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
       render();
     }
   }, { passive: false });
-  document.addEventListener('focusin', function () { window.scrollTo(0, 0); });
+  // iPhone : le clavier ne redimensionne pas la page, il la fait glisser. On cale l'appli sur la zone réellement visible.
+  function fitApp() {
+    var v = window.visualViewport, a = $('#app'); if (!v || !a) return;
+    a.style.bottom = 'auto'; a.style.height = Math.round(v.height) + 'px'; a.style.transform = 'translateY(' + Math.round(v.offsetTop) + 'px)';
+    window.scrollTo(0, 0);
+  }
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', fitApp); window.visualViewport.addEventListener('scroll', fitApp); }
+  document.addEventListener('focusin', function () { window.scrollTo(0, 0); setTimeout(fitApp, 60); setTimeout(fitApp, 300); });
+  document.addEventListener('focusout', function () { setTimeout(fitApp, 60); setTimeout(fitApp, 350); });
+  window.addEventListener('orientationchange', function () { setTimeout(fitApp, 200); });
   if (window.visualViewport) window.visualViewport.addEventListener('scroll', function () { window.scrollTo(0, 0); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = $('.go:not([disabled])'); if (b && document.activeElement && document.activeElement.tagName === 'INPUT') b.click(); } });
   window.addEventListener('pagehide', function () { try { send({ t: 'bye' }); } catch (e) { /* ignoré */ } });
