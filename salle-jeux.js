@@ -22,6 +22,7 @@
     help: 'Le niveau (6e à 3e) ne compte que pour les matières d\'école. Les sujets tout public sont gradués de facile (enfants) à difficile (adultes).'
   };
   var optDiff = { k: 'diff', lab: 'Difficulté', choices: ['Facile', 'Moyen', 'Difficile', 'Progressif', 'Mélangé'], def: 'Facile', help: 'Progressif : 40 % de questions faciles, puis 40 % moyennes, puis 20 % difficiles. Les points montent avec la difficulté (×1, ×2, ×3).' };
+  SALLE.qopts = { mat: optMat, niv: optNiv, diff: optDiff, setCls: setCls };
   // ---- difficulté progressive : classe de la question en cours (1 facile, 2 moyen, 3 difficile) et multiplicateur de points ----
   function setCls(S, c) { S.pc = c || 0; S.pm = c ? U.pmul(c) : 1; }
   // liste d'éléments : tirage rangé du plus facile au plus difficile en mode progressif, sinon tirage habituel

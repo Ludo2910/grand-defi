@@ -418,4 +418,5 @@
     est: function (c) { return (+c.n || 2) * ((+c.sec || 10) + 20) + 10; },
     sum: function (c) { return c.n + ' manche' + (+c.n > 1 ? 's' : ''); }
   });
+  SALLE.x = { scoreRank: scoreRank, endScreen: endScreen, orderOf: orderOf, dot: dot, finish: finish, podium: podium, others: others, rg: rg_ };
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
