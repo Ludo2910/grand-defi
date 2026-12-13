@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#16278c">
 <title>Le Grand Défi · Joueur</title>
 <style>
@@ -165,9 +165,23 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   function me(size) { return window.SALLE_MASC && S.mk ? SALLE_MASC.svg(S.mk, size || 180) : ''; }
   function shell(cls, html) { var a = $('#app'); a.className = cls || ''; a.innerHTML = html + (S.offline && S.joined ? '<div class="off">Connexion perdue… reconnexion</div>' : ''); }
 
+  // Le clavier ne doit pas se fermer ni l'écran bouger pendant qu'on écrit : si rien d'important n'a changé, on ne reconstruit pas la page.
+  function sig() {
+    var st = S.st || {}, a = S.ack || {}, pv = S.priv || {};
+    return JSON.stringify([st.ph, st.qi, st.k, st.kind, st.pause, st.clues && st.clues.length, st.look, st.q, a.ok, a.locked, a.wait, pv.qi, pv.screen, S.offline, S.joined, S.step, S.err]);
+  }
   function render() {
+    var ae = document.activeElement, id = ae && ae.tagName === 'INPUT' ? ae.id : '', sg = sig();
+    if (id && S.lastSig === sg && $('#' + id)) return;
+    var pos = id ? ae.selectionStart : 0, val = id ? ae.value : '';
+    S.lastSig = sg;
+    renderMain();
+    if (id) { var n = $('#' + id); if (n && !n.disabled) { try { n.focus({ preventScroll: true }); if (n.value === val) n.setSelectionRange(pos, pos); } catch (e) { /* ignoré */ } } }
+    window.scrollTo(0, 0);
+  }
+  function renderMain() {
     var st = S.st, h;
-    if (st && st.pause && S.joined && S.step !== 'kicked') return shell('', '<div class="c"><div class="me">' + me(120) + '</div><h1>Pause</h1><p class="sub">' + (st.pause.indexOf(S.name) >= 0 ? 'Tu es déconnecté, la partie t\'attend…' : 'On attend ' + st.pause.map(esc).join(', ') + '…') + '<br>Ça reprend dès que tout le monde est revenu.</p></div>');
+    if (st && st.pause && S.joined && S.step !== 'kicked') return shell('', '<div class="c"><div class="me">' + me(120) + '</div><h1>Pause</h1><p class="sub">' + (!st.pause.length ? 'La partie est en pause…<br>Ça reprend dès que l\'animateur relance.' : (st.pause.indexOf(S.name) >= 0 ? 'Tu es déconnecté, la partie t\'attend…' : 'On attend ' + st.pause.map(esc).join(', ') + '…') + '<br>Ça reprend dès que tout le monde est revenu.') + '</p></div>');
     if (S.step === 'kicked') return shell('', '<div class="c"><h1>Tu as été retiré de la partie</h1><p class="sub">Demande à l\'animateur si c\'est une erreur.</p><button class="go" data-a="again">Rejoindre à nouveau</button></div>');
     if (!S.joined || !st) {
       if (S.step === 'code' && !S.code) return shell('', '<div class="c"><h1>Rejoindre une partie</h1><p class="sub">Tape le code affiché sur l\'écran</p><input class="inp" id="code" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><div class="err">' + esc(S.err) + '</div></div><button class="go" data-a="code">Suivant →</button>');
@@ -295,6 +309,8 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
       render();
     }
   }, { passive: false });
+  document.addEventListener('focusin', function () { window.scrollTo(0, 0); });
+  if (window.visualViewport) window.visualViewport.addEventListener('scroll', function () { window.scrollTo(0, 0); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = $('.go:not([disabled])'); if (b && document.activeElement && document.activeElement.tagName === 'INPUT') b.click(); } });
   window.addEventListener('pagehide', function () { try { send({ t: 'bye' }); } catch (e) { /* ignoré */ } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.bus && S.joined) { send({ t: 'ping' }); } });

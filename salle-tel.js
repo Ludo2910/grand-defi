@@ -267,7 +267,7 @@
   // Messages vers les téléphones
   // ---------------------------------------------------------------------------------------------------------------
   function stMsg() {
-    var o = { t: 'st', ph: T.ph === 'menu2' || T.ph === 'par2' ? 'menu' : T.ph, n: plist().length, N: plist().length, pause: T.paused ? pausedNames() : null };
+    var o = { t: 'st', ph: T.ph === 'menu2' || T.ph === 'par2' ? 'menu' : T.ph, n: plist().length, N: plist().length, pause: T.paused ? (T.paused.manual ? [] : pausedNames()) : null };
     if (T.ph === 'intro') { o.g = T.g; o.title = T.def.title; o.par = T.par ? { m: T.par.m + 1, N: T.par.N } : null; }
     if (T.ph === 'q') {
       var rem = Math.max(0, T.qEnd - now());
@@ -405,6 +405,20 @@
     music('lobby', 0.05, 0); sfx('bad');
     broadcast(); showPause();
   }
+  function pauseManual() {
+    if (!T || T.paused || !/^(intro|q|rev)$/.test(T.ph)) return;
+    T.paused = { at: now(), ids: '', manual: 1 };
+    if (root.SALLE_MEL) { try { root.SALLE_MEL.sync(null); } catch (e) { /* ignoré */ } }
+    music('lobby', 0.05, 0); sfx('bad');
+    broadcast(); render();
+  }
+  // « Passer le jeu » : en Parcours on file à l'écran de la manche suivante (ou à la fin), sinon retour au choix des jeux
+  function skipGame() {
+    if (!T || T.paused || !/^(intro|q|rev)$/.test(T.ph)) return;
+    T.askSkip = 0;
+    if (root.SALLE_MEL) { try { root.SALLE_MEL.sync(null); } catch (e) { /* ignoré */ } }
+    if (T.par) finish(); else toMenu();
+  }
   function resumeGame() {
     var dt = now() - T.paused.at;
     ['introEnd', 'qEnd', 'qStart', 'clueEnd'].forEach(function (k) { if (T[k]) T[k] += dt; });
@@ -418,6 +432,10 @@
     var old = el.querySelector('.tv-pause'); if (old) old.remove();
     var who = plist().filter(function (p) { return !p.on && !p.skip; });
     var d = document.createElement('div'); d.className = 'tv-pause';
+    if (T.paused.manual) {
+      d.innerHTML = '<div class="tv-pbox"><h2>Pause</h2><p>La partie est en pause.<br>Les chronos sont arrêtés.</p><button class="tv-btn" data-t="resume">▶ Reprendre</button></div>';
+      el.appendChild(d); return;
+    }
     d.innerHTML = '<div class="tv-pbox"><h2>Pause</h2><div class="tv-pw">' + who.map(function (p) { return '<div>' + mask(p.mk, 84) + '<b>' + esc(p.name) + '</b></div>'; }).join('') + '</div><p>' + (who.length > 1 ? 'Ces joueurs sont déconnectés.' : 'Ce joueur est déconnecté.') + '<br>La partie reprend toute seule dès qu\'' + (who.length > 1 ? 'ils reviennent' : 'il revient') + '.</p><button class="tv-btn ghost" data-t="skip">Continuer sans ' + (who.length > 1 ? 'eux' : 'lui') + '</button></div>';
     el.appendChild(d);
   }
@@ -497,6 +515,7 @@
     plist().forEach(function (p) { var on = !p.bye && t - p.last < 14000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
     var gone = /^(intro|q|rev|mid)$/.test(T.ph) ? plist().filter(function (p) { return !p.on && !p.skip; }) : [];
     if (T.paused) {
+      if (T.paused.manual) return;
       if (!gone.length) { resumeGame(); return; }
       var ids = gone.map(function (p) { return p.pid; }).join();
       if (ids !== T.paused.ids) { T.paused.ids = ids; broadcast(); showPause(); }
@@ -650,7 +669,7 @@
   var shortUrl = function () { var u = TB.joinUrl(T.code).replace(/^https?:\/\//, '').replace(/\?.*$/, '').replace(/\.html$/, ''); return u; };
 
   function chrome(inner, bottom, topExtra) {
-    el.innerHTML = '<div class="tv-top"><div class="tv-brand">Le Grand <span>Défi</span></div><div class="tv-tag">' + (topExtra || '') + '<b>Code ' + esc(T.code) + '</b><b>' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + '</b><button class="tv-x" data-t="quit">' + (T.askQuit ? 'Confirmer : quitter' : '✕ Quitter') + '</button></div></div>' +
+    el.innerHTML = '<div class="tv-top"><div class="tv-brand">Le Grand <span>Défi</span></div><div class="tv-tag">' + (topExtra || '') + '<b>Code ' + esc(T.code) + '</b><b>' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + '</b>' + (/^(intro|q|rev)$/.test(T.ph) ? '<button class="tv-x" data-t="pause">⏸ Pause</button><button class="tv-x" data-t="skipg">' + (T.askSkip ? 'Confirmer : passer' : '⏭ Passer le jeu') + '</button>' : '') + '<button class="tv-x" data-t="quit">' + (T.askQuit ? 'Confirmer : quitter' : '✕ Quitter') + '</button></div></div>' +
       '<div class="tv-main">' + inner + '<div class="tv-toasts" id="tvToasts"></div></div><div class="tv-bot">' + bottom + '</div>';
   }
   function pill(p, cls) { return '<div class="tv-p ' + (cls || '') + (p.on ? '' : ' off') + '" data-t="kick" data-v="' + esc(p.pid) + '">' + mask(p.mk, 52) + '<span>' + esc(p.name) + '</span></div>'; }
@@ -804,6 +823,9 @@
     var a = b.getAttribute('data-t'), v = b.getAttribute('data-v');
     if (a === 'quit') { if (T.askQuit) return close(); T.askQuit = 1; setTimeout(function () { if (T) { T.askQuit = 0; render(); } }, 3500); render(); return; }
     T.askQuit = 0;
+    if (a === 'resume') { if (T.paused && T.paused.manual) resumeGame(); return; }
+    if (a === 'pause') { pauseManual(); return; }
+    if (a === 'skipg') { if (T.askSkip) return skipGame(); T.askSkip = 1; setTimeout(function () { if (T && T.askSkip) { T.askSkip = 0; render(); } }, 3500); render(); return; }
     if (a === 'skip') { plist().forEach(function (p) { if (!p.on) p.skip = 1; }); if (T.paused) resumeGame(); return; }
     if (T.paused) return;
     if (a === 'menu') { if (T.ph === 'lobby' && !online().length) return toastText('Attends qu\'un joueur se connecte'); toMenu(); }
@@ -833,6 +855,8 @@
     keyFn = function (e) {
       if (!T) return;
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); primary(); }
+      else if ((e.key === 'p' || e.key === 'P') && /^(intro|q|rev)$/.test(T.ph) && !T.paused) pauseManual();
+      else if ((e.key === 'p' || e.key === 'P') && T.paused && T.paused.manual) resumeGame();
       else if (e.key === 'Escape') { T.askQuit ? close() : (T.askQuit = 1, render()); }
     };
     document.addEventListener('keydown', keyFn);
