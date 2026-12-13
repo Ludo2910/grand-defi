@@ -328,7 +328,8 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.bus && S.joined) { send({ t: 'ping' }); } });
 
   // ---- départ ------------------------------------------------------------------------------------------------------
-  var okSess = false; try { okSess = !!sessionStorage.getItem('gdj_ok_' + S.code); } catch (e) { /* ignoré */ }
+  // la question est reposée à chaque scan du QR code ; un simple rechargement de la page (par erreur) ne la repose pas
+  var okSess = false; try { var nv = (performance.getEntriesByType('navigation')[0] || {}).type; okSess = !!sessionStorage.getItem('gdj_ok_' + S.code) && (nv === 'reload' || nv === 'back_forward'); } catch (e) { /* ignoré */ }
   if (S.code && S.name && S.mk && qs.get('c') && !qs.get('pid') && !okSess) { S.step = 'choose'; render(); }
   else if (S.code && S.name && S.mk && qs.get('c')) { S.step = 'join'; render(); connect(); }
   else if (S.code && qs.get('c')) { S.step = 'name'; render(); }
