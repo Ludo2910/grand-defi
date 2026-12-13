@@ -66,12 +66,38 @@
     "@27{--bgc:#10172e;--ink:#f6efd8;--mut:#a9b0c9;--acc:#ffd23f;--line:#2a3560;--card:#18224a;--ok:#3ddc84;--bad:#ff5d6c;font-family:'Libre Baskerville','Playfair Display',serif;font-weight:400}",
     '@27 .tx-q{font-size:clamp(22px,3.6cqw,64px);line-height:1.5;text-align:center;max-width:88cqw;font-weight:700}',
     '@27 .tx-gap{display:inline-block;min-width:8cqw;border-bottom:.6cqh solid #ffd23f;color:#ffd23f;padding:0 .6cqw}',
+    // ---- 9 Devine le mot
+    "@9{--bgc:#2a0b1f;--ink:#fff0f4;--mut:#e0a3b8;--acc:#ff3b6b;--line:#6a1e45;--card:#3a1029;--ok:#3ddc84;--bad:#ff5d6c;font-family:'Nunito','Inter',sans-serif;font-weight:900}",
+    '@9 .td-who,@11 .td-who{font-size:clamp(34px,7cqw,120px);line-height:1.05;text-align:center;text-transform:uppercase;letter-spacing:.02em}',
+    '@9 .td-n,@11 .td-n{display:flex;flex-direction:column;align-items:center;line-height:1}@9 .td-n b,@11 .td-n b{font-size:clamp(80px,22cqh,300px);color:var(--acc)}@9 .td-n small,@11 .td-n small{font-size:clamp(16px,2.4cqw,40px);color:var(--mut);text-transform:uppercase;letter-spacing:.1em}',
+    '@9 .td-f{font-size:clamp(22px,3.4cqw,56px);color:#ff5d6c;letter-spacing:.2em}',
+    // ---- 10 Dessin
+    "@10{--bgc:#12301f;--ink:#f4f7ee;--mut:#9fc4a8;--acc:#ffe27a;--line:#2d5a3f;--card:#1a4029;--ok:#3ddc84;--bad:#ff7a6a;font-family:'DM Sans','Inter',sans-serif;font-weight:700}",
+    '@10 .ds-who{font-size:clamp(34px,7cqw,120px);line-height:1.05;text-align:center;text-transform:uppercase}@10 .ds-pen{font-size:clamp(90px,24cqh,340px);line-height:1;transform:rotate(-12deg);animation:dspen 1.4s ease-in-out infinite alternate}@keyframes dspen{from{transform:rotate(-18deg) translateX(-1cqw)}to{transform:rotate(-6deg) translateX(1cqw)}}',
+    // ---- 11 Trois manches
+    "@11{--bgc:#0f1a3a;--ink:#f6f1e1;--mut:#9fb0d9;--acc:#f5c542;--line:#27407c;--card:#16244f;--ok:#3ddc84;--bad:#ff5d6c;font-family:'Playfair Display','Libre Baskerville',serif;font-weight:700}",
+    '@11 .tm-rule{display:flex;flex-direction:column;align-items:center;gap:.4cqh}@11 .tm-rule span{font-size:clamp(14px,2cqw,34px);color:var(--mut);text-transform:uppercase;letter-spacing:.2em}@11 .tm-rule b{font-size:clamp(36px,8cqw,140px);color:var(--acc);line-height:1}',
+    // ---- 12 Mini-jeux déjantés
+    "@12{--bgc:#0d0818;--ink:#fff7e6;--mut:#c4a97a;--acc:#ff9f1c;--line:#4a2a66;--card:#1c1030;--ok:#3ddc84;--bad:#ff5d6c;font-family:'Barlow Condensed','Inter',sans-serif;font-weight:800}",
+    '@12 .mj-wheel{display:flex;gap:2cqw;justify-content:center;flex-wrap:wrap}@12 .mj-seg{display:flex;flex-direction:column;align-items:center;gap:.6cqh;background:#1c1030;border:.5cqh solid #4a2a66;border-radius:2cqh;padding:2cqh 2.6cqw;min-width:14cqw;animation:mjseg .8s steps(1) infinite}',
+    '@12 .mj-seg span{font-size:clamp(50px,11cqw,170px);line-height:1}@12 .mj-seg b{font-size:clamp(18px,3cqw,50px);text-transform:uppercase;letter-spacing:.06em}@keyframes mjseg{0%{background:#ff9f1c;color:#0d0818;transform:scale(1.1)}25%,100%{background:#1c1030;color:#fff7e6;transform:scale(1)}}',
+    '@12 .mj-tag{background:#ff9f1c;color:#0d0818;border-radius:99px;padding:.6cqh 2.6cqw;font-size:clamp(18px,3cqw,52px);text-transform:uppercase;letter-spacing:.1em}',
+    '@12 .mj-vs{font-size:clamp(30px,6cqw,100px);text-align:center;text-transform:uppercase}@12 .mj-vs i{font-style:normal;font-size:.5em;color:var(--mut);margin:0 1cqw}',
+    '@12 .mj-go{font-size:clamp(60px,15cqw,260px);line-height:1;text-transform:uppercase;color:#ff9f1c}',
+    '@12 .rm-cols{display:flex;gap:2cqw;align-items:flex-end;justify-content:center;height:34cqh;width:min(92%,90cqw)}@12 .rm-col{flex:1;max-width:16cqw;height:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:center;gap:.8cqh}',
+    '@12 .rm-bar{width:100%;background:var(--pc);border-radius:1.2cqh 1.2cqh 0 0;min-height:1.2cqh;transition:height .12s linear}@12 .rm-col b{font-size:clamp(18px,3cqw,52px);font-variant-numeric:tabular-nums}@12 .rm-col small{font-size:clamp(12px,1.8cqw,30px);color:#c4a97a;text-transform:uppercase}',
+    // ---- 13 Spécial famille
+    "@13{--bgc:#2a1f14;--ink:#f6e9d2;--mut:#c3ab84;--acc:#e0b36a;--line:#5a4328;--card:#3a2b1b;--ok:#3ddc84;--bad:#ff7a6a;font-family:'Libre Baskerville','Playfair Display',serif;font-weight:400}",
+    '@13 .fm-quote{font-size:clamp(24px,4.2cqw,76px);line-height:1.45;text-align:center;max-width:86cqw;font-style:italic;font-weight:700}',
+    '@13 .fm-photo{background:#f6e9d2;padding:1.6cqh 1.6cqh 5cqh;box-shadow:0 2cqh 5cqh rgba(0,0,0,.5);transform:rotate(-2deg)}@13 .fm-photo img{display:block;max-height:46cqh;max-width:60cqw;object-fit:contain}',
     // ---- liseré du panneau de commande + fonds
-    '.sl[data-th="14"]{--thc:#ff2b2b}.sl[data-th="16"]{--thc:#7c5cff}.sl[data-th="17"]{--thc:#3ddc84}.sl[data-th="18"]{--thc:#ff5cc8}.sl[data-th="19"]{--thc:#7dd3fc}.sl[data-th="3"]{--thc:#ffd23f}.sl[data-th="4"]{--thc:#ff3df0}.sl[data-th="21"]{--thc:#ff5a3c}.sl[data-th="27"]{--thc:#ffd23f}',
+    '.sl[data-th="14"]{--thc:#ff2b2b}.sl[data-th="16"]{--thc:#7c5cff}.sl[data-th="17"]{--thc:#3ddc84}.sl[data-th="18"]{--thc:#ff5cc8}.sl[data-th="19"]{--thc:#7dd3fc}.sl[data-th="3"]{--thc:#ffd23f}.sl[data-th="4"]{--thc:#ff3df0}.sl[data-th="21"]{--thc:#ff5a3c}.sl[data-th="27"]{--thc:#ffd23f}.sl[data-th="9"]{--thc:#ff3b6b}.sl[data-th="10"]{--thc:#ffe27a}.sl[data-th="11"]{--thc:#f5c542}.sl[data-th="12"]{--thc:#ff9f1c}.sl[data-th="13"]{--thc:#e0b36a}',
     'body.ecran[data-slth="14"],body[data-slth="14"]{background:#08090d!important}body.ecran[data-slth="16"],body[data-slth="16"]{background:#14102b!important}',
     'body.ecran[data-slth="17"],body[data-slth="17"]{background:#0d2b1c!important}body.ecran[data-slth="18"],body[data-slth="18"]{background:#1b0f3d!important}',
     'body.ecran[data-slth="19"],body[data-slth="19"]{background:#0c1a2e!important}body.ecran[data-slth="3"],body[data-slth="3"]{background:#0b2a3a!important}body.ecran[data-slth="4"],body[data-slth="4"]{background:#16061f!important}',
-    'body.ecran[data-slth="21"],body[data-slth="21"]{background:#1c0a0f!important}body.ecran[data-slth="27"],body[data-slth="27"]{background:#10172e!important}'
+    'body.ecran[data-slth="21"],body[data-slth="21"]{background:#1c0a0f!important}body.ecran[data-slth="27"],body[data-slth="27"]{background:#10172e!important}',
+    'body.ecran[data-slth="9"],body[data-slth="9"]{background:#2a0b1f!important}body.ecran[data-slth="10"],body[data-slth="10"]{background:#12301f!important}body.ecran[data-slth="11"],body[data-slth="11"]{background:#0f1a3a!important}',
+    'body.ecran[data-slth="12"],body[data-slth="12"]{background:#0d0818!important}body.ecran[data-slth="13"],body[data-slth="13"]{background:#2a1f14!important}'
   ];
   var css = T.map(function (r) { return r.replace(/@(\d+)(?![\d%])/g, '.sl-scr[data-th="$1"]'); }).join('');
   root.SALLE_THEMES_CSS = (root.SALLE_THEMES_CSS || '') + css;
