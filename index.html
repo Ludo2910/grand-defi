@@ -2374,6 +2374,7 @@ function remClear(){try{localStorage.removeItem(REMK)}catch(e){}}
 function remFill(){const r=remGet(),c=$('lgRem');if(!c)return;if(r){c.checked=true;const i=$('lgId'),p=$('lgCode');if(i&&(!i.value||i.value.trim().toLowerCase()===r.i))i.value=r.i;if(p&&!p.value&&i&&i.value.trim().toLowerCase()===r.i)p.value=r.p}}
 function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').style.color='';$('lgMsg').textContent=msg||'';if(on){const i=$('lgId');if(i&&!i.value)i.value=lsGet('lastid')||'';remFill();setTimeout(()=>(i&&!i.value?i:$('lgCode')).focus(),50)}}
 /* l'identifiant tapé devient l'adresse du compte : « ludo » → ludo@(domaine du compte) ; une vraie adresse e-mail est acceptée telle quelle */
+async function signInPw(sb,mail,pw){let r=await sb.auth.signInWithPassword({email:mail,password:pw});if(r.error&&/Invalid login/i.test(r.error.message||'')){const m=/^([^@]+)@(.+)$/.exec(mail);if(m&&!/^grand-defi\./.test(m[2])){const r2=await sb.auth.signInWithPassword({email:m[1]+'@grand-defi.'+m[2],password:pw});if(!r2.error)return r2}}return r}
 function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return'';if(id.includes('@'))return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)?id:'';if(!/^[a-z0-9._-]{2,40}$/.test(id))return'';const dom=String((C&&C.email)||'').split('@')[1]||'';return dom?id+'@'+dom:''}
 (async()=>{
   const C=window.DEFI_CONFIG||{};
@@ -2427,7 +2428,7 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
     const btn=e.submitter||$('suForm').querySelector('.pri');btn.disabled=true;$('suMsg').style.color='var(--mut)';$('suMsg').textContent='Création du compte…';
     const r=await acct({action:'signup',login:id,password:pw,qid,answer:ans});
     if(!r.ok){btn.disabled=false;return bad('suMsg',r.error||'Impossible de créer le compte pour le moment.')}
-    const mail=loginEmail(id,C),l=await sb.auth.signInWithPassword({email:mail,password:pw});
+    const mail=loginEmail(id,C),l=await signInPw(sb,mail,pw);
     btn.disabled=false;
     if(l.error){lgView('lgForm');$('lgId').value=id;showLogin(true,'');$('lgMsg').style.color='var(--ok,#1a9d5b)';$('lgMsg').textContent='Compte créé. Connecte-toi avec ton mot de passe.';return}
     lsSet('lastid',id);$('suPw').value='';$('suPw2').value='';$('suA').value='';
@@ -2465,7 +2466,7 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
     e.preventDefault();const code=$('lgCode').value;const mail=loginEmail($('lgId').value,C);if(!mail){showLogin(true,'Entre ton identifiant (lettres, chiffres, point, tiret).');return}if(code.length<6){showLogin(true,'Le mot de passe fait au moins 6 caractères.');return}
     const lk=lsGet('lock')||{n:0,t:0};if(Date.now()<lk.t){showLogin(true,'Trop d\'essais. Réessaie dans '+Math.ceil((lk.t-Date.now())/1000)+' secondes.');return}
     $('lgMsg').textContent='Vérification…';
-    const r=await sb.auth.signInWithPassword({email:mail,password:code});
+    const r=await signInPw(sb,mail,code);
     if(r.error){if(/Invalid login/i.test(r.error.message||''))remClear();const n=lk.n+1;lsSet('lock',{n,t:n>=5?Date.now()+Math.min(600,30*2**(n-5))*1000:0});showLogin(true,/Invalid login/i.test(r.error.message)?'Identifiant ou mot de passe incorrect.'+(n>=5?' Trop d\'essais : attends un peu avant de réessayer.':''):/rate|too many/i.test(r.error.message)?'Trop d\'essais. Attends quelques minutes.':'Connexion impossible pour le moment. Vérifie ta connexion Internet.')}
     else{lsSet('lock',null);const lid=$('lgId').value.trim().toLowerCase();lsSet('lastid',lid);if($('lgRem').checked){try{localStorage.setItem(REMK,JSON.stringify({i:lid,p:code}))}catch(e){}}else remClear();$('lgCode').value=''}
   });
