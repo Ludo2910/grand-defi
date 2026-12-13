@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>try{var __r=JSON.parse(localStorage.getItem('gdefi_reglages'))||{};document.documentElement.dataset.skin=__r.skin||'bleu'}catch(e){document.documentElement.dataset.skin='bleu'}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0B1020">
@@ -630,9 +631,38 @@ body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
 #suChB.wzbig.four{grid-template-columns:repeat(3,1fr)}#suChB button.on,#suDur button.on{border-color:var(--acc)}
 .trs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.trb{min-height:48px;padding:10px 18px;border-radius:14px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-weight:700}.trb.on{border-color:var(--acc);background:var(--soft);color:var(--acc)}
 .noq{display:inline-block;margin-left:8px;padding:4px 10px;border-radius:10px;background:var(--bad);color:#1a0505;font-weight:800;font-size:13px}.noqbox{margin:10px 0;padding:12px 14px;border-radius:12px;border:2px solid var(--bad);background:rgba(248,113,113,.12);color:var(--ink)}
+
+#gback{position:fixed;top:10px;left:244px;z-index:2000;min-height:44px;padding:0 18px 0 12px;border-radius:999px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-weight:800;font-size:16px;box-shadow:0 4px 16px rgba(0,0,0,.35);display:flex;align-items:center;gap:6px}
+body.hasback:not(.ecran) .mainw{padding-top:52px}
+@media(max-width:700px){.qitem button.qHide{min-height:44px;min-width:64px}input[type=checkbox]{min-width:26px;min-height:26px}}
+#gback:hover{border-color:var(--acc);color:var(--acc)}#gback[hidden]{display:none}
+@media(max-width:980px){#gback{left:88px}}@media(max-width:700px){#gback{left:8px;top:8px;min-height:40px;font-size:15px}}
+@media print{#gback{display:none}}
+/* ---------- thèmes (Réglages) : bleu par défaut, blanc, nuit ---------- */
+:root[data-skin=bleu]{color-scheme:dark;--bg:#0a2468;--surf:#0f3290;--ink:#fff;--mut:#bcd0ff;--line:#2f63d6;--card:#123a9f;--acc:#ffd23f;--on:#0a2468;--soft:#1b4fc4;--cy:#46c0ff;--ok:#5ee08a;--bad:#ff8a8a}
+:root[data-skin=bleu] body{background:radial-gradient(900px 500px at 15% -5%,rgba(70,192,255,.28),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(122,92,255,.22),transparent 60%),linear-gradient(160deg,#134bbd,#0a2468) fixed}
+:root[data-skin=blanc]{color-scheme:light;--bg:#eef1fb;--surf:#fff;--ink:#14204d;--mut:#5a6591;--line:#d3daf0;--card:#fff;--acc:#2554d8;--on:#fff;--soft:#e4ebff;--cy:#0f8fd6;--ok:#12a150;--bad:#d93b3b}
+:root[data-skin=blanc] body{background:linear-gradient(180deg,#f6f8ff,#e8edfb) fixed}
+:root[data-skin=nuit]{color-scheme:dark}
+:root[data-skin=bleu] .sl-chips button.on,:root[data-skin=bleu] .esp button.on{background:linear-gradient(#46c0ff,#1f86e0);border-color:#9ee0ff;color:#fff}
+:root[data-skin=blanc] .sl-chips button.on,:root[data-skin=blanc] .esp button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-skin=bleu] nav button.on{background:linear-gradient(#46c0ff,#1f86e0);color:#fff}
+:root[data-skin=blanc] nav button.on{background:var(--acc);color:#fff}
+body:not(.ecran){zoom:var(--ts,1)}
+body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+.rgpage .rgt{display:block;font-size:18px;margin-bottom:2px}.rgpage .sl-card{margin:14px 0}.rgpage .rg+.rg{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.rgpage textarea{background:var(--surf);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px;font:13px/1.4 monospace}
+.rgpage button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+body[data-esp=col] #nav [data-v=salle]{display:none}
+body[data-esp=fam] #nav [data-v=jouer],body[data-esp=fam] #nav [data-v=eleves],body[data-esp=fam] #nav [data-v=histo],body[data-esp=fam] #nav [data-v=questions]{display:none}
+.esp{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:820px;margin:18px auto 22px}
+.esp button{min-height:84px;border-radius:18px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-size:20px;font-weight:800;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:12px 20px;text-align:left}
+.esp button span{font-size:13px;font-weight:500;color:var(--mut)}
+.esp button.on{border-color:var(--acc);background:var(--soft);color:var(--acc)}
 </style>
 </head>
 <body>
+<button id="gback" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
 <div class="app">
   <aside class="side">
     <div class="brand">Le Grand <span>Défi</span></div>
@@ -643,6 +673,8 @@ body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
       <button data-v="histo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Historique</span></button>
       <button data-v="questions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Questions</span></button>
       <button data-v="buzzers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19h14"/><path d="M6.5 19a5.5 5.5 0 0 1 11 0"/><path d="M12 5v3M5.6 8.2l2 2M18.4 8.2l-2 2"/></svg><span>Buzzers</span></button>
+      <button data-v="joueurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.6-3.6 3.1-5.4 6.2-5.4s5.6 1.8 6.2 5.4"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.6c2.4.1 4 1.5 4.4 4"/></svg><span>Joueurs</span></button>
+      <button data-v="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>Réglages</span></button>
     </nav>
     <span class="sync" id="sync">Chargement de la sauvegarde…</span>
     <div class="acct"><button class="ghost" id="modeB">Changer de mode</button><button class="ghost" id="secOpen">Sécurité</button><button class="ghost" id="cdOpen" hidden>Changer le code</button><button class="ghost" id="lgOut">Se déconnecter</button></div>
@@ -653,17 +685,18 @@ body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
   </div>
 </div>
 
-<div class="login" id="login" hidden><form class="lgcard" id="lgForm"><div class="brand" style="padding:0;font-size:24px">Le Grand <span>Défi</span></div><p class="mut small" style="margin:6px 0 18px">Tape ton code d'accès pour retrouver tes élèves et tes parties. Tout s'enregistre ensuite tout seul, sur tous tes appareils.</p>
-<label class="f" for="lgCode">Code d'accès</label><input id="lgCode" type="password" autocomplete="current-password" minlength="6" required style="font-size:20px;letter-spacing:.1em">
+<div class="login" id="login" hidden><form class="lgcard" id="lgForm"><div class="brand" style="padding:0;font-size:24px">Le Grand <span>Défi</span></div><p class="mut small" style="margin:6px 0 18px">Entre ton identifiant et ton mot de passe pour retrouver tes élèves et tes parties. Sans eux, rien n'est affiché.</p>
+<label class="f" for="lgId">Identifiant</label><input id="lgId" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" required style="font-size:18px">
+<label class="f" for="lgCode" style="margin-top:10px">Mot de passe</label><input id="lgCode" type="password" autocomplete="current-password" minlength="6" required style="font-size:20px;letter-spacing:.1em">
 <p class="small" id="lgMsg" role="status" style="min-height:1.5em;color:var(--bad)"></p>
 <button class="pri" type="submit" style="width:100%">Entrer</button>
-<p class="small mut" style="margin:14px 0 0">Le code est demandé une seule fois par appareil.</p></form>
+<p class="small mut" style="margin:14px 0 0">Le mot de passe est demandé une seule fois par appareil.</p></form>
 <form class="lgcard" id="mfaForm" hidden><div class="brand" style="padding:0;font-size:24px">Le Grand <span>Défi</span></div><h2 style="margin:10px 0 4px">Double vérification</h2><p class="mut small" style="margin:0 0 14px">Ouvre ton application d'authentification (Google Authenticator, Microsoft Authenticator…) et tape le code à 6 chiffres de « Le Grand Défi ».</p>
 <input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="font-size:28px;letter-spacing:.3em;text-align:center">
 <p class="small" id="mfaMsg" role="status" style="min-height:1.5em;color:var(--bad)"></p>
 <button class="pri" type="submit" style="width:100%">Valider</button><button class="ghost" type="button" id="mfaOut" style="width:100%;margin-top:8px">Annuler et se déconnecter</button></form></div>
 <div class="ov" id="secBox" hidden><div class="lgcard sec" id="secIn"></div></div>
-<div class="ov" id="cdBox" hidden style="display:flex;align-items:center;justify-content:center"><form class="lgcard" id="cdForm"><h2>Changer le code d'accès</h2><p class="small mut">Au moins 10 caractères, avec des lettres et des chiffres (une petite phrase marche très bien). Le nouveau code sera demandé sur les autres appareils lors de leur prochaine connexion.</p>
+<div class="ov" id="cdBox" hidden style="display:flex;align-items:center;justify-content:center"><form class="lgcard" id="cdForm"><h2>Changer le mot de passe</h2><p class="small mut">Au moins 10 caractères, avec des lettres et des chiffres (une petite phrase marche très bien). Le nouveau code sera demandé sur les autres appareils lors de leur prochaine connexion.</p>
 <label class="f" for="cdNew">Nouveau code</label><input id="cdNew" type="password" autocomplete="new-password" minlength="10" required>
 <label class="f" for="cdNew2">Retape le nouveau code</label><input id="cdNew2" type="password" autocomplete="new-password" minlength="10" required>
 <p class="small" id="cdMsg" role="status" style="min-height:1.5em"></p>
@@ -693,6 +726,7 @@ body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
 <div class="resume" id="resume" hidden><div class="resin" id="resIn"></div></div>
 <div class="home" id="home" hidden><div class="homein">
   <div class="htitle">Le Grand <span>Défi</span></div>
+  <div class="esp" id="espBox"><button data-esp="col">Collège<span>Le Grand Défi, élèves, programme</span></button><button data-esp="fam">Famille et amis<span>La salle de jeux</span></button></div>
   <p class="hsub">Comment veux-tu jouer aujourd'hui ?</p>
   <div class="hcards two">
     <button class="hcard" data-mode="regie"><svg viewBox="0 0 48 48"><rect x="14" y="4" width="20" height="40" rx="4"/><line x1="21" y1="38" x2="27" y2="38"/></svg><b>Admin</b><span>Je prépare et je pilote la partie, en général depuis mon téléphone. Je vois les réponses, les indices et le raisonnement. Code d'accès demandé.</span><em class="hrec" data-for="tel">Sur ton téléphone</em></button>
@@ -707,7 +741,7 @@ body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
 <script src="config.js"></script>
 <script src="gm.js"></script>
 <script src="buzzers.js"></script>
-<script src="salle-themes.js"></script><script src="salle-data.js"></script><script src="jeux-meta.js"></script><script src="salle.js"></script><script src="salle-jeux.js"></script>
+<script src="mascottes.js"></script><script src="mascottes3d.js"></script><script src="salle-themes.js"></script><script src="salle-data.js"></script><script src="salle-data-plus.js"></script><script src="salle-meta.js"></script><script src="salle-q.js"></script><script src="salle-gen.js"></script><script src="salle-bank.js"></script><script src="jeux-meta.js"></script><script src="salle.js"></script><script src="salle-jeux.js"></script><script src="salle-scenes.js"></script>
 <script src="qimg.js"></script><script src="qtri.js"></script><script src="qx6.js"></script><script src="qx5.js"></script><script src="qx4.js"></script><script src="qx3.js"></script>
 <script src="q5a.js"></script><script src="q5b.js"></script><script src="q5c.js"></script>
 <script src="q4a.js"></script><script src="q4b.js"></script><script src="q4c.js"></script>
@@ -847,10 +881,41 @@ function normStore(v){
   return out;
 }
 
+/* ---------- réglages d'apparence ---------- */
+function applySkin(){const r=lsGet('reglages')||{};document.documentElement.dataset.skin=r.skin||'bleu';document.documentElement.style.setProperty('--ts',String((r.ts||100)/100));document.body.classList.toggle('rm',!!r.calm)}
+applySkin();
 /* ---------- navigation ---------- */
-let V=lsGet('cur')?'jouer':'salle';
+const ESP=()=>lsGet('espace')==='fam'?'fam':'col';
+let V=ESP()==='fam'?'salle':'jouer';
+function espFix(){const c=ESP()==='col';document.body.dataset.esp=c?'col':'fam';const ok=c?['jouer','resultat','eleves','bilan','histo','questions','buzzers','joueurs','reglages']:['salle','buzzers','joueurs','reglages'];if(!ok.includes(V))V=c?'jouer':'salle';document.querySelectorAll('#espBox button').forEach(b=>b.classList.toggle('on',b.dataset.esp===ESP()))}
+function backCtx(){
+  if(PROJ)return null;
+  const sh=$('sheet');if(sh&&!sh.hidden)return closeSheet;
+  if($('ov').classList.contains('on'))return closeQ;
+  if(!$('home').hidden)return MODE?()=>{$('home').hidden=true;render()}:null;
+  const SA=window.SALLE;
+  if(V==='salle'&&SA){
+    const st=SA._state&&SA._state();
+    if(st)return null;
+    const ui=SA._ui;
+    if(ui&&ui.pick!=null&&ui.setup&&(ui.step||0)>0&&!window.__NOWIZ){return()=>{ui.step--;ui.anim='b';render()}}
+    if(ui&&(ui.info!=null||ui.pick!=null||ui.setup)){return()=>{if(ui.pick!=null){ui.info=ui.pick;ui.pick=null;ui.setup=null}else{ui.info=null;ui.pick=null;ui.setup=null}render()}}
+    if(ui&&ui.fam&&ui.fam!=='all')return()=>{ui.fam='all';render()};
+    return goHome;
+  }
+  if(V!=='jouer')return()=>{V=ESP()==='fam'?'salle':'jouer';render()};
+  if(!CUR&&SU.step>0)return()=>{SU.step--;render()};
+  if(CUR&&CUR.open)return closeQ;
+  return goHome;
+}
+function backUpd(){const b=$('gback');if(!b)return;const f=backCtx();b.hidden=!f;b._f=f;document.body.classList.toggle('hasback',!!f)}
+$('gback').addEventListener('click',()=>{const f=backCtx();if(f){f();setTimeout(backUpd,60)}});
+setInterval(()=>{if(!document.hidden)backUpd()},500);
+document.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowLeft'){const f=backCtx();if(f){e.preventDefault();f()}}});
+document.addEventListener('click',e=>{const b=e.target.closest('#espBox button');if(!b)return;lsSet('espace',b.dataset.esp);V=b.dataset.esp==='fam'?'salle':'jouer';espFix();render()});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V=b.dataset.v;render()});
 function render(){
+  espFix();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='resultat'&&b.dataset.v==='jouer')||(V==='bilan'&&b.dataset.v==='eleves')));
   const m=$('main'),salleStage=!PROJ&&SOLO()&&V==='salle'&&window.SALLE&&SALLE.running(),stage=PROJ||salleStage||(SOLO()&&((CUR&&V==='jouer')||(V==='resultat'&&LAST)));
   if(!(salleStage||(PROJ&&window.SALLE&&SCR.salle&&SCR.salle.on)))document.body.removeAttribute('data-slth');
@@ -864,6 +929,8 @@ function render(){
   else if(V==='bilan')m.innerHTML=bilanHTML();
   else if(V==='histo')m.innerHTML=histoHTML();
   else if(V==='salle'){m.innerHTML=window.SALLE?SALLE.html():'<p class="mut">La salle de jeux n\'est pas disponible.</p>';if(window.SALLE)SALLE.mount(m)}
+  else if(V==='joueurs'){m.innerHTML=window.SALLE?SALLE.playersHTML():'';if(window.SALLE)SALLE.mount(m)}
+  else if(V==='reglages'){m.innerHTML=window.SALLE?SALLE.settingsHTML():'<p class="mut">Réglages indisponibles.</p>';if(window.SALLE)SALLE.mount(m)}
   else if(V==='buzzers'){m.innerHTML=window.BZ?BZ.html():'<p class="mut">Les buzzers ne sont pas disponibles.</p>';if(window.BZ)BZ.mount(m)}
   else m.innerHTML=questionsHTML();
   if(CUR&&CUR.open&&V==='jouer'&&!$('ov').classList.contains('on'))renderQ();
@@ -1070,7 +1137,7 @@ function bindSetup(e){
   else if(b.classList.contains('pick2')){const id=b.dataset.id;if(SU.sel[id])delete SU.sel[id];else SU.sel[id]=1;render()}
   else if(b.id==='suAll'){ST.eleves.filter(x=>match(x,SU.q,SU.f)).forEach(x=>SU.sel[x.id]=1);render()}
   else if(b.id==='suNone'){SU.sel={};render()}
-  else if(b.id==='qaGo'){const n=$('qaNom').value.trim();if(!n){$('qaNom').focus();return}const st=addStudent(n,$('qaCl').value,document.querySelector('.qaNiv').value);SU.sel[st.id]=1;SU.addOpen=true;saveStore();render();$('qaNom').focus()}
+  else if(b.id==='qaGo'){const n=$('qaNom').value.trim();if(!n){toast('Écris d\'abord le prénom de l\'élève');$('qaNom').focus();return}const st=addStudent(n,$('qaCl').value,document.querySelector('.qaNiv').value);SU.sel[st.id]=1;SU.addOpen=true;saveStore();render();$('qaNom').focus()}
   else if(b.id==='suMat'||b.closest('#suMat')){const m=b.dataset.m;SU.mats=SU.mats.includes(m)?SU.mats.filter(x=>x!==m):MATS.filter(x=>x===m||SU.mats.includes(x));render()}
   else if(b.id==='suShuf'){makeTeams();render()}
   else if(b.dataset.as){const ti=+b.dataset.t,id=b.dataset.as;SU.equipes=SU.equipes.map(t=>t.filter(x=>x!==id));SU.equipes[ti].push(id);render()}
@@ -1084,7 +1151,7 @@ function bindSetup(e){
 /* ---------- sons et effets ---------- */
 let AC=null;
 const sonOn=()=>PROJ?SCR.son!==false:(screenOn()?false:lsGet('son')!==false);
-function beep(f,t,d,type,vol){if(!sonOn())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),gn=AC.createGain(),s=AC.currentTime+t,v=vol||.08;o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(v,s);gn.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(gn);gn.connect(AC.destination);o.start(s);o.stop(s+d+.03)}catch(e){}}
+function beep(f,t,d,type,vol){if(!sonOn())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),gn=AC.createGain(),s=AC.currentTime+t,v=(vol||.08)*((lsGet('reglages')||{}).vol??100)/100;o.type=type||'sine';o.frequency.value=f;gn.gain.setValueAtTime(v,s);gn.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(gn);gn.connect(AC.destination);o.start(s);o.stop(s+d+.03)}catch(e){}}
 const SND=window.SNDX={
   tick:()=>beep(880,0,.07,'square',.035),
   good:()=>{beep(523,0,.15);beep(659,.12,.15);beep(784,.24,.32)},
@@ -1628,7 +1695,7 @@ let MODE=null,SNAP=null;
 const SOLO=()=>!PROJ&&MODE==='solo';
 const MCOL={'Maths':'#4f8cff','Français':'#ff6b8b','Histoire-Géo-EMC':'#f5a524','SVT':'#34c77b','Physique-Chimie':'#a46bff','Technologie':'#22c3d6','Anglais':'#ff7a45','Culture générale':'#ffd23f'};
 const MICO={'Maths':'📐','Français':'📚','Histoire-Géo-EMC':'🌍','SVT':'🌱','Physique-Chimie':'⚗️','Technologie':'⚙️','Anglais':'💬','Culture générale':'💡'};
-function showHome(){const h=$('home');const narrow=innerWidth<700;h.querySelectorAll('.hrec').forEach(e=>{e.hidden=(e.dataset.for==='tel')!==narrow});h.querySelectorAll('.hcard').forEach(c=>c.classList.toggle('cur',c.dataset.mode===MODE));h.hidden=false}
+function showHome(){const h=$('home');const narrow=innerWidth<700;h.querySelectorAll('.hrec').forEach(e=>{e.hidden=(e.dataset.for==='tel')!==narrow});h.querySelectorAll('.hcard').forEach(c=>c.classList.toggle('cur',c.dataset.mode===MODE));h.hidden=false;espFix()}
 /* reprise d'une partie en cours */
 let RES_DONE=false,SEC_F=null;
 function maybeResume(){
@@ -1656,7 +1723,7 @@ $('resume').addEventListener('click',e=>{
 function chooseMode(m){
   lsSet('mode2',m);
   if(m==='ecran'){location.href=location.pathname+'?ecran';return}
-  MODE=m;$('home').hidden=true;V=CUR?'jouer':'salle';render();liveChanged();maybeResume();
+  MODE=m;$('home').hidden=true;V=ESP()==='fam'?'salle':'jouer';render();liveChanged();maybeResume();
 }
 function goHome(){if(PROJ){lsSet('mode2',null);location.href=location.pathname}else{if(O())closeQ();closeSheet();showHome()}}
 $('home').addEventListener('click',e=>{const c=e.target.closest('.hcard,#hSolo');if(c)chooseMode(c.dataset.mode)});
@@ -1701,9 +1768,12 @@ function fx(type,data){SCR.fx=Object.assign({id:rid(),type,at:Date.now()},data||
 window.BZ_APP={view:()=>V,rerender:()=>render(),teams:()=>CUR&&CUR.equipes?CUR.equipes.map(t=>t.nom):(SU&&SU.noms?SU.noms.slice(0,SU.nb||2):[]),fx:(type,data)=>{SCR.fx=Object.assign({id:rid(),type,at:Date.now()},data||{});lsSet('scr',SCR);pushLive()}};
 window.SALLE_APP={
   now:()=>Date.now()-(PROJ?CLKOFF:0),proj:()=>PROJ,solo:()=>SOLO(),sound:()=>sonOn(),
-  pool:(niv,mat,tier)=>pool(niv,mat,tier),rerender:()=>render(),
+  pool:(niv,mat,tier)=>pool(niv,mat,tier),rerender:()=>{applySkin();render()},applySkin,
   publish:v=>{SCR.salle=v;lsSet('scr',SCR);if(!PROJ&&!SOLO())pushLive()},
-  show:()=>{V='salle';render()},classic:()=>{V='jouer';render()}
+  eleves:()=>(ST.eleves||[]).map(e=>({id:e.id,nom:e.nom,classe:e.classe||''})),
+  show:()=>{V='salle';render()},classic:()=>{V='jouer';render()},
+  link:()=>({mode:MODE,screen:screenOn(),screens:SCREENS,linked:LINKED,sess:SESS,tele:TELES,canLive:!!(typeof sb!=='undefined'&&sb&&typeof uid!=='undefined'&&uid)}),
+  openScreen:()=>openSheet(),goSolo:()=>chooseMode('solo'),goHome:()=>goHome()
 };
 async function startLive(){
   if(!sb||LIVE)return;
@@ -2248,10 +2318,12 @@ async function loadRemote(){
   }catch(e){setSync('err')}
   if(!$('ov').classList.contains('on'))render();
 }
-function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';if(on)setTimeout(()=>$('lgCode').focus(),50)}
+function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';if(on){const i=$('lgId');if(i&&!i.value)i.value=lsGet('lastid')||'';setTimeout(()=>(i&&!i.value?i:$('lgCode')).focus(),50)}}
+/* l'identifiant tapé devient l'adresse du compte : « ludo » → ludo@(domaine du compte) ; une vraie adresse e-mail est acceptée telle quelle */
+function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return'';if(id.includes('@'))return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)?id:'';if(!/^[a-z0-9._-]{2,40}$/.test(id))return'';const dom=String((C&&C.email)||'').split('@')[1]||'';return dom?id+'@'+dom:''}
 (async()=>{
   const C=window.DEFI_CONFIG||{};
-  if(!window.supabase||!C.url||C.url==='A_REMPLIR'){setSync('local');showLogin(false);maybeResume();return}
+  if(!window.supabase||!C.url||C.url==='A_REMPLIR'||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){setSync('local');showLogin(false);maybeResume();return}
   sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth'}});
   if(PROJ){CUR=null;SCR.salle=null;showLogin(false);startProj();render();return}
   const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;$('mfaForm').hidden=true;$('lgForm').hidden=false;showLogin(false);loadRemote().then(()=>{flushPend();startLive();liveChanged();maybeResume()})};
@@ -2276,12 +2348,12 @@ function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';
   });
   $('mfaOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
   $('lgForm').addEventListener('submit',async e=>{
-    e.preventDefault();const code=$('lgCode').value;if(code.length<6){showLogin(true,'Le code fait au moins 6 caractères.');return}
+    e.preventDefault();const code=$('lgCode').value;const mail=loginEmail($('lgId').value,C);if(!mail){showLogin(true,'Entre ton identifiant (lettres, chiffres, point, tiret).');return}if(code.length<6){showLogin(true,'Le mot de passe fait au moins 6 caractères.');return}
     const lk=lsGet('lock')||{n:0,t:0};if(Date.now()<lk.t){showLogin(true,'Trop d\'essais. Réessaie dans '+Math.ceil((lk.t-Date.now())/1000)+' secondes.');return}
     $('lgMsg').textContent='Vérification…';
-    const r=await sb.auth.signInWithPassword({email:C.email,password:code});
-    if(r.error){const n=lk.n+1;lsSet('lock',{n,t:n>=5?Date.now()+Math.min(600,30*2**(n-5))*1000:0});showLogin(true,/Invalid login/i.test(r.error.message)?'Code incorrect.'+(n>=5?' Trop d\'essais : attends un peu avant de réessayer.':''):/rate|too many/i.test(r.error.message)?'Trop d\'essais. Attends quelques minutes.':'Connexion impossible pour le moment. Vérifie ta connexion Internet.')}
-    else{lsSet('lock',null);$('lgCode').value=''}
+    const r=await sb.auth.signInWithPassword({email:mail,password:code});
+    if(r.error){const n=lk.n+1;lsSet('lock',{n,t:n>=5?Date.now()+Math.min(600,30*2**(n-5))*1000:0});showLogin(true,/Invalid login/i.test(r.error.message)?'Identifiant ou mot de passe incorrect.'+(n>=5?' Trop d\'essais : attends un peu avant de réessayer.':''):/rate|too many/i.test(r.error.message)?'Trop d\'essais. Attends quelques minutes.':'Connexion impossible pour le moment. Vérifie ta connexion Internet.')}
+    else{lsSet('lock',null);lsSet('lastid',$('lgId').value.trim().toLowerCase());$('lgCode').value=''}
   });
   const openCd=()=>{$('cdBox').hidden=false;$('cdMsg').textContent='';$('cdNew').value='';$('cdNew2').value='';$('cdNew').focus()};
   $('cdOpen').addEventListener('click',openCd);
@@ -2292,10 +2364,10 @@ function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';
     e.preventDefault();const a=$('cdNew').value,b=$('cdNew2').value;
     if(a.length<10){$('cdMsg').textContent='Au moins 10 caractères.';return}
     if(!/[a-zA-Z]/.test(a)||!/[0-9]/.test(a)){$('cdMsg').textContent='Mélange des lettres et des chiffres.';return}
-    if(/^(.)\1+$/.test(a)||/0123|1234|2345|3456|4567|5678|6789|azerty|qwerty|password|motdepasse|grand.?defi/i.test(a)){$('cdMsg').textContent='Ce code est trop facile à deviner.';return}
-    if(a!==b){$('cdMsg').textContent='Les deux codes ne sont pas identiques.';return}
+    if(/^(.)\1+$/.test(a)||/0123|1234|2345|3456|4567|5678|6789|azerty|qwerty|password|motdepasse|grand.?defi/i.test(a)){$('cdMsg').textContent='Ce mot de passe est trop facile à deviner.';return}
+    if(a!==b){$('cdMsg').textContent='Les deux mots de passe ne sont pas identiques.';return}
     const r=await sb.auth.updateUser({password:a});
-    $('cdMsg').textContent=r.error?'Le code n\'a pas pu être changé : '+r.error.message:'Code changé.';
+    $('cdMsg').textContent=r.error?'Le mot de passe n\'a pas pu être changé : '+r.error.message:'Mot de passe changé.';
     if(!r.error)setTimeout(()=>{$('cdBox').hidden=true},1200);
   });
   $('lgOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
@@ -2304,7 +2376,7 @@ function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';
     $('secIn').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Sécurité</h2><button class="ghost" id="secClose">Fermer</button></div>
     <div class="secrow"><div><b>Double vérification</b><p class="small mut">${on?'Activée : un code de ton application est demandé à chaque nouvelle connexion.':'Désactivée. Recommandé : même avec ton code d\'accès, personne ne peut entrer sans ton téléphone.'}</p></div><span class="secst ${on?'on':''}">${on?'Activée':'Désactivée'}</span></div>
     ${extra||(on?'<button class="ghost" id="secOff">Désactiver la double vérification</button>':'<button class="pri" id="secOn">Activer la double vérification</button>')}
-    <div class="secrow"><div><b>Code d'accès</b><p class="small mut">Au moins 10 caractères, avec des lettres et des chiffres.</p></div><button id="secCode">Changer</button></div>
+    <div class="secrow"><div><b>Mot de passe</b><p class="small mut">Au moins 10 caractères, avec des lettres et des chiffres.</p></div><button id="secCode">Changer</button></div>
     <div class="secrow"><div><b>Autres appareils</b><p class="small mut">Déconnecte tous les appareils sauf celui-ci (par exemple un ordinateur oublié connecté).</p></div><button id="secOthers">Déconnecter</button></div>
     <p class="small" id="secMsg" style="min-height:1.4em"></p>`;
   };

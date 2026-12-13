@@ -8,6 +8,7 @@
   var SVC = '7d1f0001-9a4e-4b6f-8f3a-6c1d5e2b9a01';
   var EVT = '7d1f0002-9a4e-4b6f-8f3a-6c1d5e2b9a01';
   var CMD = '7d1f0003-9a4e-4b6f-8f3a-6c1d5e2b9a01';
+  function cool() { try { var r = JSON.parse(localStorage.getItem('gdefi_reglages')); if (r && r.cool != null) return r.cool * 1000; } catch (e) { /* ignoré */ } return 10000; }
   var COOL = 10000; // délai de 10 s après avoir gagné la main (mode essai seulement : la centrale gère le vrai)
 
   // Ordre des buzzers = ordre dans le programme : 0 blanc, 1 jaune, 2 vert, 3 bleu, 4 rouge
@@ -219,7 +220,7 @@
   function simPress(i, now) {
     now = now == null ? Date.now() : now;
     if (S.link !== 'sim' || S.st !== 'o' || now < sim.cd[i]) return false;
-    sim.cd[i] = now + COOL;
+    sim.cd[i] = now + cool();
     simApply('l', i);
     return true;
   }
@@ -371,10 +372,10 @@
       if (k === 'connect') connect();
       else if (k === 'disconnect') disconnect();
       else if (k === 'sim') { unlockAudio(); if (S.link === 'sim') simOff(); else simOn(); }
-      else if (k === 'rearm') rearm();
+      else if (k === 'rearm') { rearm(); if (root.toast) root.toast('Buzzers réarmés'); }
       else if (k === 'close') closeAll();
       else if (k === 'test') lightTest(i);
-      else if (k === 'press') { unlockAudio(); simPress(i); }
+      else if (k === 'press') { unlockAudio(); if (!simPress(i)) { if (S.link !== 'sim') S.err = 'Le mode essai n\'est pas activé : active-le plus haut.'; else if (S.st !== 'o') S.err = 'Les buzzers sont fermés : appuie d\'abord sur Réarmer.'; lastSig = ''; draw(); } else { if (S.err) { S.err = ''; lastSig = ''; draw(); } if (root.toast) root.toast('Buzzer ' + (BUZ[i] && BUZ[i].name || '') + ' : appui reçu'); } }
       else if (k === 'opt') { var key = b.getAttribute('data-k'); P[key] = !P[key]; savePrefs(); lastSig = ''; draw(); }
     };
     el.onchange = function (e) {
