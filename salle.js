@@ -189,19 +189,124 @@
 
   function subOf() { var g = G[S.num]; return g.sub ? g.sub(S) : (S.sub || ''); }
 
+  // Avancement de la partie (0 → 1) pour la musique : elle monte en intensité jusqu'à la fin.
+  function musOf() {
+    if (S.ph === 'end') return { m: 'end', l: 0.7, h: 0 };
+    if (S.ph === 'setup') return { m: 'lobby', l: 0.1, h: 0 };
+    var n = 0, i = 0, hot = 0, nt = S.teams.length;
+    if (S.num === 26) { n = +S.cfg.n || 12; i = S.qn || 0; }
+    else if (S.num === 8) { n = (nt > 2 ? (nt - 2) * (+S.cfg.qm || 4) : 0) + 5; i = S.qtot || 0; if (S.duel) { i = n; hot = 1; } }
+    else if (S.num === 15) { var lv = +S.cfg.lives || 3, left = 0; S.teams.forEach(function (t) { left += t.lives == null ? lv : Math.max(0, t.lives); }); n = nt * lv; i = n - left; if (S.teams.filter(function (t) { return !t.out; }).length <= 2) hot = 1; }
+    else { var L = S.items || S.words || []; n = L.length; i = (S.i || 0) + (S.ph === 'rev' ? 1 : 0); }
+    var l = n > 0 ? Math.max(0.04, Math.min(1, i / n)) : 0.3;
+    return { m: 'play', l: Math.round(l * 100) / 100, h: hot || l >= 0.8 ? 1 : 0 };
+  }
   function view() {
     var g = G[S.num], m = meta(S.num) || {};
     return {
       on: 1, num: S.num, title: m.titre || g.title, sub: subOf(), ph: S.ph,
       teams: S.teams.map(function (t) { return { bz: t.bz, n: t.name, s: t.sc || 0, l: t.lives == null ? null : t.lives, o: t.out ? 1 : 0, k: locked(t) ? 1 : 0, r: t.rdy ? 1 : 0, mm: (t.mm || []).map(function (m) { return { n: m.n, k: m.k }; }) }; }),
       buzz: S.buzz ? { bz: S.buzz.bz, who: S.buzz.who != null ? S.buzz.who : (function () { var tb = teamBz(S.buzz.bz); return tb && tb.mm && tb.mm.length === 1 ? tb.mm[0].n : null; })() } : null,
-      st: (function () { var o = g.view(S); if (S.pc) { o.dc = S.pc; o.dm = S.pm || 1; } return o; })(), fx: S.fx, tm: S.tm, t: Date.now(),
+      st: (function () { var o = g.view(S); if (S.pc) { o.dc = S.pc; o.dm = S.pm || 1; } return o; })(), mus: musOf(), fx: S.fx, tm: S.tm, t: Date.now(),
+      note: S.note && Date.now() - S.note.t < NOTE_SHOW ? { id: S.note.id, txt: S.note.txt, bz: S.note.bz, age: Date.now() - S.note.t } : null,
       sj: S.sj ? { bz: S.sj.bz, st: S.sj.st, t0: S.sj.t0, end: S.sj.end, a: S.sj.st === 'self' ? String(g.auto.judge.ans(S)) : null } : null, auto: isAuto() ? 1 : 0
     };
   }
 
+
+  // ---- petits commentaires à l'écran : une phrase de temps en temps (prise de tête, égalité, éliminations…), jamais plus d'une toutes les ~22 s
+  var NOTE_GAP = 22000, NOTE_SHOW = 5500;
+  var NP = {
+    lead: ['{A} [prend|prennent] la tête !', '{A} [passe|passent] devant {B} !', '{A} [double|doublent] {B} et [prend|prennent] la tête.'],
+    leadClose: ['{A} [passe|passent] devant {B} de justesse !', 'Ça se joue à un point : {A} devant {B}.'],
+    tie: ['{A} et {B} sont à égalité en tête !', 'Égalité en tête entre {A} et {B}.'],
+    first: ['{A} [ouvre|ouvrent] le score !', 'Premiers points pour {A} !'],
+    streak: ['{A} [enchaîne|enchaînent] : trois bonnes réponses de suite !', '{A} [est|sont] en feu : trois d\'affilée !'],
+    streak5: ['{A} [continue|continuent] : cinq de suite !'],
+    catchup: ['{A} [revient|reviennent] à un point de {B} !', '{A} [recolle|recollent] à {B} !'],
+    gap: ['{A} [creuse|creusent] l\'écart sur {B}.', '{A} [prend|prennent] le large.'],
+    late: ['Dernière ligne droite : {A} devant {B} d\'un seul point !', 'Tout se joue sur la fin : {A} devant {B} de peu.'],
+    zero: ['{A} [n\'a|n\'ont] pas encore marqué : ça peut vite changer !'],
+    last: ['{A} [joue|jouent] [sa|leur] dernière vie !'],
+    out: ['{A} [quitte|quittent] la course.', 'Fin de l\'aventure pour {A}.'],
+    two: ['Plus que deux équipes : {A} et {B} !'],
+    duel: ['Duel final : {A} contre {B} !']
+  };
+  function nPlural(n) { n = String(n || '').trim(); return /^(les|des|ses|nos|vos)\s/i.test(n) || /[sx]$/i.test(n); }
+  function nFmt(tpl, A, B) {
+    var pa = nPlural(A);
+    var low = function (n) { return String(n || '').replace(/^(Les|Des)\s/, function (m) { return m.toLowerCase(); }); };
+    return tpl.replace(/\[([^|\]]*)\|([^\]]*)\]/g, function (_, a, b) { return pa ? b : a; }).replace(/\{A\}/g, function (m, off) { return off === 0 ? A : low(A); }).replace(/\{B\}/g, low(B));
+  }
+  function nPick(kind, A, B) {
+    var l = NP[kind], used = (S.nused = S.nused || {}), i = (used[kind] = ((used[kind] == null ? Math.floor(Math.random() * l.length) : used[kind] + 1) % l.length));
+    return nFmt(l[i], A, B);
+  }
+  function noteCheck() {
+    if (!S) return;
+    var g = G[S.num], old = S.nsn, cur = {};
+    S.teams.forEach(function (t) { cur[t.bz] = { sc: t.sc || 0, lv: t.lives == null ? null : t.lives, out: t.out ? 1 : 0 }; });
+    S.nsn = cur;
+    var skip = S.nskip; S.nskip = 0;
+    if (!old || skip || S.ph === 'end' || lsGet('notes') === false) return;
+    var nm = function (bz) { return teamBz(bz).name; }, ev = null, changed = [], n = now();
+    S.teams.forEach(function (t) { if (cur[t.bz].sc !== old[t.bz].sc || cur[t.bz].lv !== old[t.bz].lv || cur[t.bz].out !== old[t.bz].out) changed.push(t); });
+    if (!changed.length) return;
+    var gp = function (arr) { // classement : {bz, sc} triés
+      return arr.slice().sort(function (a, b) { return b.sc - a.sc; });
+    };
+    var live = function (c) { return S.teams.filter(function (t) { return !c[t.bz].out; }).map(function (t) { return { bz: t.bz, sc: c[t.bz].sc }; }); };
+    var progress = (musOf().l || 0);
+    var seq = [];   // événements par ordre d'importance
+    S.nf = S.nf || {};
+    // éliminations, vies, duel (jeux à élimination)
+    changed.forEach(function (t) {
+      if (cur[t.bz].out && !old[t.bz].out) seq.push({ k: 'out', a: t.bz, hi: 1 });
+      else if (cur[t.bz].lv === 1 && old[t.bz].lv > 1) seq.push({ k: 'last', a: t.bz, hi: 1 });
+    });
+    var alive = S.teams.filter(function (t) { return !cur[t.bz].out; });
+    var was = S.teams.filter(function (t) { return !old[t.bz].out; });
+    if (S.teams.length > 2 && alive.length === 2 && was.length > 2) seq.unshift({ k: S.num === 8 ? 'duel' : 'two', a: alive[0].bz, b: alive[1].bz, hi: 1 });
+    // points : seulement pour les jeux à score
+    if (!g.noScore) {
+      var po = gp(live(old)), pc = gp(live(cur)), lo = po[0], lc = pc[0], l2 = pc[1];
+      var upTeams = changed.filter(function (t) { return cur[t.bz].sc > old[t.bz].sc; });
+      var anyOld = po.some(function (x) { return x.sc > 0; });
+      var uniq = function (arr) { return arr.length < 2 || arr[0].sc > arr[1].sc; };
+      if (upTeams.length === 1) {
+        var u = upTeams[0].bz, st = S.nstk && S.nstk.bz === u ? S.nstk.n + 1 : 1;
+        S.nstk = { bz: u, n: st };
+        if (st === 3) seq.push({ k: 'streak', a: u });
+        if (st === 5) seq.push({ k: 'streak5', a: u });
+      } else if (changed.length > 1) S.nstk = null;
+      if (!anyOld && lc.sc > 0 && upTeams.length === 1) seq.push({ k: 'first', a: upTeams[0].bz });
+      if (anyOld && lc.sc > 0 && uniq(pc)) {
+        if (lo.sc > 0 && lc.bz !== lo.bz && (uniq(po) || po[0].bz !== lc.bz)) {
+          seq.push({ k: l2 && lc.sc - l2.sc <= 1 && l2.bz === lo.bz ? 'leadClose' : 'lead', a: lc.bz, b: lo.bz, hi: 1 });
+        }
+        if (lc.bz === lo.bz && l2 && lc.sc - l2.sc >= 5 && !S.nf.gap) { S.nf.gap = 1; seq.push({ k: 'gap', a: lc.bz, b: l2.bz }); }
+        if (progress >= .75 && l2 && lc.sc - l2.sc === 1 && !S.nf.late) { S.nf.late = 1; seq.push({ k: 'late', a: lc.bz, b: l2.bz }); }
+      } else if (!uniq(pc) && lc.sc > 0 && uniq(po)) seq.push({ k: 'tie', a: pc[0].bz, b: pc[1].bz, hi: 1 });
+      // rattrapage : une équipe qui était à 3 points ou plus du leader et qui revient à 1
+      changed.forEach(function (t) {
+        var bz = t.bz, ob = lo ? lo.sc - old[bz].sc : 0, nb = lc.sc - cur[bz].sc;
+        if (bz !== lc.bz && cur[bz].sc > old[bz].sc && ob >= 3 && nb <= 1 && nb > 0) seq.push({ k: 'catchup', a: bz, b: lc.bz });
+      });
+      if (progress >= .5 && lc.sc >= 3) {
+        S.teams.forEach(function (t) { if (!cur[t.bz].out && cur[t.bz].sc === 0 && !(S.nf['z' + t.bz])) { S.nf['z' + t.bz] = 1; seq.push({ k: 'zero', a: t.bz, lo: 1 }); } });
+      }
+    }
+    if (!seq.length) return;
+    var last = S.nT || 0, ready = n - last >= NOTE_GAP;
+    var cand = seq.filter(function (e) { return e.hi ? n - last >= 7000 : ready; })[0];
+    if (!cand) return;
+    S.nT = n;
+    S.note = { id: n.toString(36), t: n, k: cand.k, bz: cand.a, txt: nPick(cand.k, nm(cand.a), cand.b != null ? nm(cand.b) : '') };
+  }
+
   function commit() {
     if (!S) return;
+    try { noteCheck(); } catch (e) { /* ignoré */ }
     if (S.ph === 'end') S.buzz = null;
     if (S.ph === 'end' && !S.recd) { S.recd = 1; remember(); }
     save();
@@ -214,6 +319,7 @@
     var y = root.scrollY, ae = document.activeElement, key = ae && ae.getAttribute ? ae.getAttribute('data-g') : null, pos = null;
     try { pos = ae && ae.selectionStart; } catch (e) { pos = null; }
     if (A().rerender) A().rerender();
+    musicSync(document.querySelector('.sl-scr'));
     try { root.scrollTo(0, y); } catch (e) { /* ignoré */ }
     // si l'admin était en train de taper un chiffre, on lui rend le curseur
     if (key) {
@@ -590,6 +696,7 @@
     '.sl-prep .sl-card{background:rgba(5,22,84,.35);border-color:rgba(255,255,255,.18);border-radius:20px}',
     ':root[data-skin=blanc] .sl-prep .sl-card{background:#fff;border-color:var(--line)}',
     '.sl-team{background:var(--surf);border:1px solid var(--line);border-left:8px solid var(--tc);border-radius:14px;padding:8px 12px;margin:8px 0}',
+    '.sl-sws{display:inline-flex;gap:8px;flex:none}.sl-sw{width:36px;height:36px;min-height:36px;min-width:36px;padding:0;border-radius:50%;border:3px solid rgba(255,255,255,.35)!important;opacity:1!important;filter:none!important;box-shadow:0 2px 0 rgba(0,0,0,.25);position:relative}.sl-sw.on{border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.35),0 2px 0 rgba(0,0,0,.25);transform:scale(1.14)}.sl-sw.on::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 18px/1 system-ui;color:#0b1020}',
     '.sl-team input{border:0;background:transparent;font-weight:800;font-size:18px;color:var(--ink)}',
     '.sl-prep .sl-bar .pri.big{min-height:60px;min-width:220px;border-radius:999px;font-size:21px;font-weight:900;background:#fff;color:#0a2468;border:0;box-shadow:0 5px 0 rgba(0,0,0,.28)}',
     ':root[data-skin=blanc] .sl-prep .sl-bar .pri.big{background:var(--acc);color:#fff}',
@@ -610,6 +717,33 @@
     '.sl-sc .t b{min-width:1.6em;text-align:center;font-size:20px}.sl-sc .t button{min-height:44px;min-width:44px;padding:0;border-radius:10px;font-size:20px}',
     '.sl-sc .t.out{opacity:.4}.sl-sc .t.lk{border-style:dashed}',
     '.sl-manual{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.sl-manual button{min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-weight:700}',
+    '.sl-note{position:absolute;left:50%;top:2.2cqh;z-index:40;max-width:82cqw;display:flex;align-items:center;gap:1.2cqw;padding:1.1cqh 2.4cqw 1.1cqh 1.6cqw;border-radius:999px;background:rgba(8,12,38,.88);color:#fff;font-weight:800;font-size:clamp(18px,2.8cqw,54px);line-height:1.2;box-shadow:0 .6cqh 0 rgba(0,0,0,.28);pointer-events:none;opacity:0;transform:translate(-50%,-1.5cqh);animation:slNote 5.5s ease-out both}',
+    '.sl-note i{flex:none;width:1.1cqw;height:3.4cqh;min-width:8px;border-radius:99px;background:var(--tc);box-shadow:0 0 0 2px rgba(255,255,255,.55)}',
+    '@keyframes slNote{0%{opacity:0;transform:translate(-50%,-1.5cqh)}7%{opacity:1;transform:translate(-50%,0)}88%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-.6cqh)}}',
+    '.rc{display:flex;flex-direction:column;gap:14px}',
+    '.rc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.rc-top b{font-size:19px}',
+    '.rc-pill{display:inline-block;margin-left:10px;padding:5px 12px;border-radius:99px;background:var(--soft);color:var(--ink);font-weight:800;font-size:14px;vertical-align:middle}',
+    '.rc .rc-q{min-height:40px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--mut);font-weight:700}',
+    '.rc-now{position:relative;padding:16px 16px 14px;border-radius:20px;background:var(--card);border:2px solid var(--line);font-size:clamp(17px,4.4vw,21px);line-height:1.4}',
+    '.rc-now b{color:var(--acc)}.rc-now .sl-dif{float:right;margin:0 0 6px 8px}',
+    '.rc-tag{display:inline-block;margin:0 10px 6px 0;padding:3px 10px;border-radius:99px;background:#ff3d71;color:#fff;font-weight:900;font-size:12px;letter-spacing:.08em;vertical-align:middle}',
+    '.rc-rk{margin:8px 0 0;padding-left:22px}.rc-rk li{margin:4px 0}.rc-rk li .sl-dot{margin-right:8px;vertical-align:middle}',
+    '.rc-main{width:100%;min-height:96px;border:0;border-radius:26px;background:var(--acc);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 18px;box-shadow:0 8px 0 rgba(0,0,0,.38);transition:transform .08s,box-shadow .08s}',
+    '.rc-main b{font-size:clamp(22px,6vw,30px);font-weight:900;line-height:1.15;color:var(--on)}.rc-main small{font-size:15px;font-weight:700;opacity:.78}',
+    '.rc-main:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.38)}',
+    '.rc-lab{margin:4px 0 -6px;font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}',
+    '.rc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}',
+    '.rc-tile{min-height:92px;border:0;border-radius:22px;background:var(--tc);color:var(--ink2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px;box-shadow:0 6px 0 rgba(0,0,0,.38);transition:transform .08s,box-shadow .08s}',
+    '.rc-tile b{font-size:19px;font-weight:900;line-height:1.1;color:var(--ink2);word-break:break-word}.rc-tile small{font-size:15px;font-weight:800;opacity:.75}',
+    '.rc-tile:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.38)}.rc-tile.off{opacity:.42}.rc-tile.on{outline:5px solid #fff;outline-offset:2px}',
+    '.rc-ans{margin:0;padding:14px 16px;font-size:clamp(20px,5vw,26px);border-radius:18px}.rc-ans b{color:var(--ink)}',
+    '.rc-secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}',
+    '.rc-sec{min-height:58px;padding:8px 12px;border-radius:18px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:800;font-size:16px;line-height:1.2}.rc-sec.bad{border-color:var(--bad);color:var(--bad)}',
+    '.rc-tog{align-self:flex-start;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:transparent;color:var(--mut);font-weight:700;text-decoration:underline}',
+    '.rc .sl-judge{margin:0;gap:12px}.rc .sl-judge button{min-height:104px;font-size:clamp(22px,6vw,28px);font-weight:900;border-radius:26px;box-shadow:0 8px 0 rgba(0,0,0,.38)}.rc .sl-judge button:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.38)}',
+    '.rc .sl-buzzed{margin:0;border-radius:20px;font-size:clamp(20px,5.4vw,28px);line-height:1.15}.rc .sl-buzzed small{font-size:12px;letter-spacing:.1em;opacity:.8}',
+    '.rc-step{display:flex;align-items:center;justify-content:center;gap:18px}.rc-step b{min-width:2.4em;text-align:center;font-size:52px;color:var(--ink)}.rc-step button{min-width:84px;min-height:84px;border-radius:24px;font-size:38px;font-weight:900}',
+    '.rc-g{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;border:2px solid var(--line);border-left:10px solid var(--tc);background:var(--surf)}.rc-g i{display:none}.rc-g span{flex:1;font-weight:800}.rc-g small{font-weight:600;color:var(--mut)}.rc-g input{width:42%;min-height:48px;font-size:20px;font-weight:800}',
     '.sl-pb{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0}.sl-pb i{display:block;height:100%;background:var(--acc);width:0}',
     '.sl-hist li{margin:4px 0}.sl-hist{padding-left:18px;margin:6px 0}',
     '.sl-info{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:760px){.sl-info{grid-template-columns:1fr}}',
@@ -669,7 +803,7 @@
     '.sl-t.bump .s{display:inline-block;animation:slbump .55s ease-out}',
     '.sl-t.ld .s{text-decoration:underline;text-decoration-thickness:.5cqh;text-underline-offset:.7cqh;text-decoration-color:var(--acc)}',
     '.sl-t.lit{animation:slflash .6s ease-out}',
-    '@media(prefers-reduced-motion:reduce){.sl-bomb,.sl-bz,.sl-buzzed,.sl-sj,.sl-pop,.sl-t.lit,.sl-t.bump .s,.sl-stage.sl-in>*{animation:none!important}}'
+    '@media(prefers-reduced-motion:reduce){.sl-note{animation-duration:5.5s}.sl-bomb,.sl-bz,.sl-buzzed,.sl-sj,.sl-pop,.sl-t.lit,.sl-t.bump .s,.sl-stage.sl-in>*{animation:none!important}}'
   ].join('') + (root.SALLE_THEMES_CSS || '');
 
   // ---- le menu des jeux ---------------------------------------------------------------------------------------
@@ -722,9 +856,10 @@
   function defaultSetup(num) {
     var g = G[num], last = lsGet(K('salle_setup')) || {};
     var dur0 = root.__NOWIZ ? 0 : (last.dur != null ? last.dur : rg('dur'));
-    var names = last.names || [];
+    var names = [];   // chaque partie repart du nom de la couleur ; les noms fixes se règlent dans Réglages
     var teams = [];
-    var rn = rg('names') || []; for (var i = 0; i < 5; i++) teams.push({ bz: i, name: names[i] || rn[i] || BZC[i].plur });
+    var rn = rg('names') || [], cols = last.cols && last.cols.length === 5 && last.cols.slice().sort().join() === '0,1,2,3,4' ? last.cols : [0, 1, 2, 3, 4];
+    for (var i = 0; i < 5; i++) teams.push({ bz: cols[i], name: names[i] || rn[i] || BZC[cols[i]].plur });
     var opts = {};
     (g.opts || []).forEach(function (o) {
       var saved = last.opts && last.opts[num] && last.opts[num][o.k] != null, v = saved ? last.opts[num][o.k] : (o.k === 'anim' ? rg('anim') : (o.k === 'diff' && o.choices.indexOf(rg('diff')) >= 0 ? rg('diff') : o.def));
@@ -808,14 +943,30 @@
     return '';
   }
 
+  // Choix de la couleur (= du buzzer) de chaque équipe : on touche une pastille ; si une autre équipe l'avait, elles échangent.
+  function swatches(i) {
+    var u = UI.setup, cur = u.teams[i].bz, h = '<span class="sl-sws" role="group" aria-label="Couleur du buzzer">';
+    for (var c = 0; c < 5; c++) h += '<button type="button" class="sl-sw' + (c === cur ? ' on' : '') + '" data-sl="tcol:' + i + ':' + c + '" style="background:' + BZC[c].hex + '" aria-label="Buzzer ' + BZC[c].name + '" title="Buzzer ' + BZC[c].name + '"></button>';
+    return h + '</span>';
+  }
+  function setTeamColor(i, c) {
+    var u = UI.setup, a = u.teams[i], j = -1, old = a.bz;
+    if (old === c) return;
+    for (var k = 0; k < u.teams.length; k++) if (u.teams[k].bz === c) j = k;
+    var follow = function (t, from, to) { if (t.name === BZC[from].plur) t.name = BZC[to].plur; };
+    a.bz = c; follow(a, old, c);
+    if (j >= 0) { u.teams[j].bz = old; follow(u.teams[j], c, old); }
+    UI.bzt = {};
+  }
   // Les morceaux de la préparation (utilisés par l'assistant pas à pas, et par la page complète des tests).
   function secEquipes(num) {
     var g = G[num], u = UI.setup;
     var h = '<div class="sl-card"><b>Équipes</b><div class="sl-chips">';
     for (var n = g.min || 2; n <= (g.max || 5); n++) h += btn(n + ' équipes', 'nb:' + n, n === u.nb ? 'on' : '');
-    h += '</div>';
+    h += '</div><p class="mut small" style="margin:10px 0 0">Choisis la couleur de chaque équipe : c\'est la couleur de son buzzer. Le nom est celui de la couleur : change-le si tu veux.</p>';
     for (var i = 0; i < u.nb; i++) {
-      h += '<div class="sl-trow sl-team" style="--tc:' + BZC[i].hex + '">' + dot(i) + '<input type="text" maxlength="24" data-name="' + i + '" value="' + esc(u.teams[i].name) + '" aria-label="Nom de l\'équipe ' + BZC[i].fem + '"><span class="mut small" data-mem="' + i + '">' + esc(membersOf(u, i).map(function (x) { return x.nom; }).join(', ')) + '</span></div>';
+      var tb = u.teams[i].bz;
+      h += '<div class="sl-trow sl-team" style="--tc:' + BZC[tb].hex + '">' + swatches(i) + '<input type="text" maxlength="24" data-name="' + i + '" value="' + esc(u.teams[i].name) + '" placeholder="' + esc(BZC[tb].plur) + '" aria-label="Nom de l\'équipe ' + BZC[tb].fem + '"><span class="mut small" data-mem="' + i + '">' + esc(membersOf(u, i).map(function (x) { return x.nom; }).join(', ')) + '</span></div>';
     }
     return h + '</div>';
   }
@@ -827,7 +978,7 @@
       sel2.forEach(function (p) {
         var cur = (u.assign || {})[p.id];
         h += '<div class="sl-trow"><span style="min-width:110px;font-weight:700;display:inline-flex;align-items:center;gap:8px">' + mq(pmasc(p), 34) + esc(p.nom) + '</span><span class="sl-chips">';
-        for (var k = 0; k < u.nb; k++) h += btn(dot(k) + ' ' + esc(BZC[k].name), 'asg:' + esc(p.id) + ':' + k, cur === k ? 'on' : '');
+        for (var k = 0; k < u.nb; k++) h += btn(dot(u.teams[k].bz) + ' ' + esc(BZC[u.teams[k].bz].name), 'asg:' + esc(p.id) + ':' + k, cur === k ? 'on' : '');
         h += '</span></div>';
       });
     } else h += '<p class="mut small" style="margin:10px 0 0">Choisis des joueurs plus haut pour les répartir dans les équipes.</p>';
@@ -880,7 +1031,7 @@
       : L.sess ? { ok: false, txt: 'En attente de l\'écran (session ' + String(L.sess).replace(/(\d{3})(\d{3})/, '$1 $2') + ').' }
       : { ok: false, txt: 'Aucun écran relié.' };
     var tel = solo ? { ok: true, txt: 'Les commandes sont à droite, sur ce même ordinateur.' } : { ok: true, txt: 'Ce téléphone pilote la partie' + (u.opts && u.opts.anim === 'auto' ? ' sans voir les réponses.' : ' et voit les réponses.') };
-    var miss = []; for (var i = 0; i < u.nb; i++) if (!tested[i]) miss.push(i);
+    var miss = []; for (var i = 0; i < u.nb; i++) if (!tested[u.teams[i].bz]) miss.push(i);
     var bz = { live: live, miss: miss, ok: !live || !miss.length, txt: live ? 'Centrale connectée.' : 'Pas de centrale : tu joues avec les touches 1 à 5 ou les boutons de la page.' };
     return { L: L, solo: solo, scr: scr, tel: tel, bz: bz, ok: scr.ok && tel.ok && bz.ok };
   }
@@ -901,8 +1052,8 @@
     if (c.solo && !c.L.canLive) h += '<p class="mut small" style="margin:8px 0 0">Pour un écran séparé et ton téléphone, il faut le logiciel en ligne avec ta connexion.</p>';
     h += '<div class="sl-card"><b>Test des buzzers</b><p class="mut small" style="margin:4px 0 8px">' + (c.bz.live ? 'Chaque équipe appuie sur son buzzer.' : 'Touche la touche de l\'équipe (1 à 5) ou son bouton.') + '</p>';
     for (var i = 0; i < u.nb; i++) {
-      var okk = (UI.bzt || {})[i];
-      h += '<div class="sl-trow sl-team" style="--tc:' + BZC[i].hex + '">' + dot(i) + '<span style="flex:1;font-weight:800">' + esc(u.teams[i].name) + ' <span class="mut small">touche ' + (i + 1) + '</span></span>' + (okk ? '<b class="sl-okk">✓ Reçu</b>' : btn('Buzz', 'bzt:' + i, 'ghost')) + '</div>';
+      var tz = u.teams[i].bz, okk = (UI.bzt || {})[tz];
+      h += '<div class="sl-trow sl-team" style="--tc:' + BZC[tz].hex + '">' + dot(tz) + '<span style="flex:1;font-weight:800">' + esc(u.teams[i].name) + ' <span class="mut small">touche ' + (tz + 1) + '</span></span>' + (okk ? '<b class="sl-okk">✓ Reçu</b>' : btn('Buzz', 'bzt:' + tz, 'ghost')) + '</div>';
     }
     return h + '</div>';
   }
@@ -929,7 +1080,7 @@
       var seen = {};
       for (var i = 0; i < u.nb; i++) {
         var nm = norm(u.teams[i].name).trim();
-        if (!nm) return { msg: 'L\'équipe ' + BZC[i].fem + ' n\'a pas de nom.' };
+        if (!nm) nm = norm(BZC[u.teams[i].bz].plur).trim();
         if (seen[nm]) return { msg: 'Deux équipes s\'appellent « ' + u.teams[i].name.trim() + ' » : donne-leur des noms différents.' };
         seen[nm] = 1;
       }
@@ -1030,25 +1181,58 @@
     if (!c) return '';
     return '<div class="' + (cls || 'sl-dif') + ' d' + c + '"><span>' + '★'.repeat(c) + '<u>' + '★'.repeat(3 - c) + '</u></span>' + (m > 1 ? '<b>×' + m + '</b>' : '') + '</div>';
   }
-  function adminHTML() {
-    var g = G[S.num], m = meta(S.num) || {};
-    var h = '<div class="sl" data-th="' + S.num + '"><div class="sl-bar" style="justify-content:space-between"><div><b>' + esc(m.titre || '') + '</b> <span class="mut small">' + esc(subOf()) + '</span></div><div class="row">' +
-      (UI.ask === 'quit' ? btn('Confirmer : abandonner', 'quit2', 'bad') + btn('Non', 'noquit', '') : btn('Quitter', 'quit', '')) + '</div></div>';
-    if (S.buzz) {
-      var t = teamBz(S.buzz.bz), c = BZC[S.buzz.bz];
-      h += '<div class="sl-buzzed" style="background:' + c.hex + ';color:' + c.ink + '">' + dot(S.buzz.bz) + '<span>' + esc(c.name.toUpperCase()) + ' a la main · ' + esc(t.name) + '</span></div>';
+  // ---- commandes de l'admin : une « télécommande » (gros bouton d'étape, couleurs d'équipes à toucher) -------------
+  // Chaque jeu décrit sa phase avec un objet : now (ce qui est à l'écran), main (le gros bouton jaune), judge (juste / faux),
+  // tiles (les couleurs à toucher quand une équipe buzze), extra (réglages propres au jeu), ans (la réponse, que l'admin seul voit), second (boutons discrets).
+  var rc = {
+    main: function (label, sub, act) { return '<button type="button" class="rc-main" data-sl="' + act + '"><b>' + label + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; },
+    sec: function (label, act, cls) { return '<button type="button" class="rc-sec ' + (cls || '') + '" data-sl="' + act + '">' + label + '</button>'; },
+    ans: function (lab, html) { return '<div class="rc-lab">' + (lab || 'Réponse (que toi seul vois)') + '</div><div class="sl-ans rc-ans">' + html + '</div>'; },
+    judge: function (okLab, koLab, okAct, koAct) { return '<div class="sl-judge">' + btn(okLab || '✔ Juste', okAct || 'g:ok', 'ok') + btn(koLab || '✘ Faux', koAct || 'g:ko', 'ko') + '</div>'; },
+    now: function (html) { return '<div class="rc-now"><span class="rc-tag">SUR L\'ÉCRAN</span>' + html + '</div>'; },
+    tiles: function (lab) {
+      return '<div class="rc-lab">' + (lab || 'Une équipe a buzzé ? Touche sa couleur') + '</div><div class="rc-tiles">' + S.teams.map(function (t) {
+        var c = BZC[t.bz], off = t.out || locked(t), on = S.buzz && S.buzz.bz === t.bz;
+        return '<button type="button" class="rc-tile' + (on ? ' on' : '') + (off ? ' off' : '') + '" style="--tc:' + c.hex + ';--ink2:' + c.ink + '" data-sl="buzz:' + t.bz + '"' + (t.out ? ' disabled' : '') + '><b>' + esc(t.name) + '</b><small>' +
+          (t.out ? 'éliminée' : locked(t) ? 'bloquée' : t.lives != null ? '♥'.repeat(Math.max(0, t.lives)) : (G[S.num].noScore && !S.duel) ? '' : (t.sc || 0) + ' pt' + (Math.abs(t.sc || 0) > 1 ? 's' : '')) + '</small></button>';
+      }).join('') + '</div>';
     }
-    if (S.est && S.est.est) { var el = (Date.now() - S.start) / 1000; h += '<p class="mut small sl-clock" style="margin:0 0 8px">⏱ ' + fmtDur(Math.max(60, el)) + ' écoulées sur environ ' + fmtDur(S.est.est) + ' prévues</p>'; }
-    if (S.buzz) { var tb = teamBz(S.buzz.bz); if (tb && tb.mm && tb.mm.length > 1) h += '<div class="sl-who"><span class="mut small">Qui répond ?</span>' + tb.mm.map(function (m) { return btn(mq(m.k, 26) + ' ' + esc(m.n), 'who:' + esc(m.n), S.buzz.who === m.n ? 'on' : ''); }).join('') + '</div>'; }
-    if (S.cycled) h += '<p class="mut small" style="margin:0 0 8px">Tout le contenu de ce choix a déjà été joué : la mémoire a été remise à zéro, des éléments peuvent revenir.</p>';
-    h += difBadge(S.pc, S.pm) + (isAuto() ? autoPad(g) : g.admin(S));
-    h += '<div class="sl-sc">' + S.teams.map(function (t) {
+  };
+  function scoresRC() {
+    var h = '<button type="button" class="rc-tog" data-sl="sctog">' + (UI.scOpen ? 'Cacher les scores ▴' : 'Corriger un score ▾') + '</button>';
+    if (!UI.scOpen) return h;
+    return h + '<div class="sl-sc">' + S.teams.map(function (t) {
       return '<div class="t' + (t.out ? ' out' : '') + (locked(t) ? ' lk' : '') + '">' + dot(t.bz) + '<span>' + esc(t.name) + ((t.mm && t.mm.length) ? ' <span class="sl-mrow">' + t.mm.map(function (m) { return mq(m.k, 22) + '<span class="mut small">' + esc(m.n) + '</span>'; }).join(' ') + '</span>' : (t.m && t.m.length ? ' <span class="mut small">' + esc(t.m.join(', ')) + '</span>' : '')) + '</span>' + (t.lives != null ? '<span>' + '♥'.repeat(Math.max(0, t.lives)) + '</span>' : '') +
         btn('−', 'adj:' + t.bz + ':-1', '', ' aria-label="Retirer un point à ' + esc(t.name) + '"') + '<b>' + (t.sc || 0) + '</b>' + btn('+', 'adj:' + t.bz + ':1', '', ' aria-label="Donner un point à ' + esc(t.name) + '"') + '</div>';
     }).join('') + '</div>';
-    h += '<div class="sl-manual"><span class="mut small">Buzz à la main :</span>' + S.teams.map(function (t) {
-      return '<button type="button" data-sl="buzz:' + t.bz + '">' + dot(t.bz) + ' ' + esc(BZC[t.bz].name) + '</button>';
-    }).join('') + btn('Réarmer', 'rearm', '') + '</div>';
+  }
+  function adminHTML() {
+    var g = G[S.num], m = meta(S.num) || {}, auto = isAuto(), o = null;
+    var h = '<div class="sl rc" data-th="' + S.num + '"><div class="rc-top"><div><b>' + esc(m.titre || '') + '</b><span class="rc-pill">' + esc(subOf()) + '</span></div>' +
+      (UI.ask === 'quit' ? '<div class="row">' + btn('Oui, abandonner', 'quit2', 'bad') + btn('Non', 'noquit', '') + '</div>' : btn('Quitter', 'quit', 'rc-q')) + '</div>';
+    if (S.ph === 'end') {
+      var rk = g.rank ? g.rank(S) : [];
+      h += rc.now('<b>Partie terminée</b>' + (rk.length ? '<ol class="rc-rk">' + rk.map(function (t) { return '<li>' + dot(t.bz) + esc(t.name) + ' <b>' + (t.sc || 0) + '</b></li>'; }).join('') + '</ol>' : ''));
+      return h + rc.main('Retour aux jeux', '', 'quit2') + '</div>';
+    }
+    if (auto) return h + autoPad(g) + scoresRC() + '</div>';
+    o = g.admin(S) || {};
+    if (typeof o === 'string') o = { extra: o };
+    if (o.now) h += rc.now((S.pc ? difBadge(S.pc, S.pm) : '') + o.now);
+    if (S.buzz && !o.nobanner) {
+      var t = teamBz(S.buzz.bz), c = BZC[S.buzz.bz];
+      h += '<div class="sl-buzzed rc-bz" style="background:' + c.hex + ';color:' + c.ink + '"><span><small>A BUZZÉ</small><br>' + esc(t.name) + '</span></div>';
+      if (t && t.mm && t.mm.length > 1) h += '<div class="sl-who"><span class="mut small">Qui répond ?</span>' + t.mm.map(function (mm) { return btn(mq(mm.k, 26) + ' ' + esc(mm.n), 'who:' + esc(mm.n), S.buzz.who === mm.n ? 'on' : ''); }).join('') + '</div>';
+    }
+    if (o.extraFirst && o.extra) h += o.extra;
+    h += o.judge || o.main || '';
+    if (o.tiles) h += rc.tiles(o.tilesLab);
+    if (!o.extraFirst && o.extra) h += o.extra;
+    if (o.ans) h += o.ans;
+    if (o.second || (S.buzz && !o.noRearm)) h += '<div class="rc-secs">' + (o.second || '') + (S.buzz && !o.noRearm ? rc.sec('Annuler ce buzz', 'rearm') : '') + '</div>';
+    h += scoresRC();
+    if (S.est && S.est.est) { var el = (Date.now() - S.start) / 1000; h += '<p class="mut small sl-clock" style="margin:10px 0 0">⏱ ' + fmtDur(Math.max(60, el)) + ' écoulées sur environ ' + fmtDur(S.est.est) + ' prévues</p>'; }
+    if (S.cycled) h += '<p class="mut small" style="margin:8px 0 0">Tout le contenu de ce choix a déjà été joué : la mémoire a été remise à zéro, des éléments peuvent revenir.</p>';
     return h + '</div>';
   }
 
@@ -1061,7 +1245,7 @@
     if (g && g.scene) return sceneHTML(v, g, sig, c);
     var best = -1, bestN = 0;
     v.teams.forEach(function (t) { if (t.l == null && !t.o) { if (t.s > best) { best = t.s; bestN = 1; } else if (t.s === best) bestN++; } });
-    var h = '<div class="sl-scr' + (c ? ' buzzed' : '') + '" data-th="' + v.num + '" data-sig="' + esc(sig) + '"' + (c ? ' style="--tc:' + c.hex + '"' : '') + ' data-fx="' + esc(v.fx ? v.fx.id : '') + '" data-fxk="' + esc(v.fx ? v.fx.k : '') + '">';
+    var h = '<div class="sl-scr' + (c ? ' buzzed' : '') + '" data-th="' + v.num + '" data-mus="' + musAttr(v) + '" data-sig="' + esc(sig) + '"' + (c ? ' style="--tc:' + c.hex + '"' : '') + ' data-fx="' + esc(v.fx ? v.fx.id : '') + '" data-fxk="' + esc(v.fx ? v.fx.k : '') + '">';
     h += '<div class="sl-top"><div class="sl-gname">' + esc(v.title) + '</div><div class="sl-ph">' + esc(v.sub) + '</div></div>';
     h += '<div class="sl-stage">';
     if (c && !v.sj) {
@@ -1075,19 +1259,24 @@
       var cc = BZC[t.bz], lit = v.buzz && v.buzz.bz === t.bz;
       return '<div class="sl-t' + (lit ? ' lit' : '') + (t.k ? ' lk' : '') + (t.o ? ' out' : '') + (bestN === 1 && best > 0 && t.s === best && t.l == null ? ' ld' : '') + '" data-bz="' + t.bz + '" data-s="' + (t.l != null ? 'l' + t.l : t.s) + '" style="--tc:' + cc.hex + ';--ink2:' + cc.ink + '">' + (t.r ? '<span class="rd">prêt</span>' : '') +
         '<div class="n">' + esc(t.n) + '</div>' + (t.l != null ? '<div class="s hp">' + (t.l > 0 ? '♥'.repeat(t.l) : '✕') + '</div>' : '<div class="s">' + t.s + '</div>') + '</div>';
-    }).join('') + '</div></div>';
+    }).join('') + '</div>' + noteHTML(v) + '</div>';
     return h;
   }
 
   // Écran « scène » : chaque jeu dessine tout son décor sur une toile fixe de 1920 × 1080, mise à l'échelle de l'écran.
   var scK = 0.5;
   function sceneHTML(v, g, sig, c) {
-    var h = '<div class="sl-scr sc sc' + v.num + (c ? ' bzd' : '') + '" data-sc="' + v.num + '" data-sig="' + esc(sig) + '" data-fx="' + esc(v.fx ? v.fx.id : '') + '" data-fxk="' + esc(v.fx ? v.fx.k : '') + '" style="--lp:-' + (Date.now() % 600000) + 'ms' + (c ? ';--tc:' + c.hex : '') + '">';
+    var h = '<div class="sl-scr sc sc' + v.num + (c ? ' bzd' : '') + '" data-sc="' + v.num + '" data-mus="' + musAttr(v) + '" data-sig="' + esc(sig) + '" data-fx="' + esc(v.fx ? v.fx.id : '') + '" data-fxk="' + esc(v.fx ? v.fx.k : '') + '" style="--lp:-' + (Date.now() % 600000) + 'ms' + (c ? ';--tc:' + c.hex : '') + '">';
     var hasBand = v.teams.some(function (t) { return t.mm && t.mm.length; });
     h += '<div class="sc-cv" style="transform:translate(-50%,-50%) translateY(' + (hasBand ? -85 * scK : 0) + 'px) scale(' + scK + ')">' + g.scene(v) + (v.st && v.st.dc && v.ph !== 'end' ? difBadge(v.st.dc, v.st.dm, 'sc-dif' + ({ 8: ' sc-dif-m', 26: ' sc-dif-m', 5: ' sc-dif-b', 2: ' sc-dif-b' }[v.num] || '')) : '');
     if (v.sj) h += '<div class="sc-sjw ' + v.sj.st + '">' + sjHTML(v) + '</div>';
     var band = rosterHTML(v);
-    return h + '</div>' + band + '</div>';
+    return h + '</div>' + band + noteHTML(v) + '</div>';
+  }
+  function noteHTML(v) {
+    if (!v.note) return '';
+    var c = BZC[v.note.bz] || BZC[0];
+    return '<div class="sl-note" style="--tc:' + c.hex + ';animation-delay:-' + Math.max(0, Math.round(v.note.age || 0)) + 'ms" data-note="' + esc(v.note.id) + '"><i></i><span>' + esc(v.note.txt) + '</span></div>';
   }
   // Bandeau des équipes : les joueurs de chaque équipe avec leur mascotte, sur tous les jeux.
   function rosterHTML(v) {
@@ -1138,10 +1327,20 @@
   }
 
   var lastFx = null, lastSig = null, lastScore = {}, lastLet = null, lastClues = 0, lastSec = null;
+  function musAttr(v) { var m = v.mus || {}; return v.num + '|' + (m.m || 'play') + '|' + (m.l == null ? 0.3 : m.l) + '|' + (m.h ? 1 : 0); }
+  // La musique ne joue que sur l'écran des joueurs (écran séparé, ou cet appareil en mode solo).
+  function musicSync(el) {
+    var M = root.SALLE_MUSIC; if (!M) return;
+    var on = !!el && (isProj() || isSolo()) && lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0;
+    if (!on) { M.apply({ on: false }); return; }
+    var p = (el.getAttribute('data-mus') || '').split('|');
+    M.apply({ on: true, game: +p[0], mode: p[1], level: +p[2], hot: p[3] === '1', vol: 0.55 * rg('vol') / 100 });
+  }
   // Appelé après chaque dessin de l'écran : son de l'événement, animations (seulement ce qui change), minuteries.
   function screenAfter() {
     if (!hasDom) return;
     var el = document.querySelector('.sl-scr');
+    musicSync(el);
     if (!el) return;
     var cv = el.querySelector('.sc-cv');
     if (cv) { fitScene(el, cv); fitText(cv); }
@@ -1175,6 +1374,8 @@
     if (C.length > lastClues && lastClues > 0) C[C.length - 1].classList.add('sl-pop');
     lastClues = C.length;
   }
+  // filet de sécurité : si l'écran de jeu a disparu (changement de page), la musique s'arrête
+  if (hasDom) setInterval(function () { if (root.SALLE_MUSIC && root.SALLE_MUSIC.isOn() && !document.querySelector('.sl-scr')) musicSync(null); }, 1200);
   function tickers() {
     if (!hasDom) return;
     var t = now();
@@ -1227,16 +1428,17 @@
     else if (a === 'who' && S && S.buzz) { S.buzz.who = p[1]; commit(); return; }
     else if (a === 'dur') { UI.setup.dur = +p[1]; var lsx = lsGet(K('salle_setup')) || {}; lsx.dur = UI.setup.dur; lsSet(K('salle_setup'), lsx); }
     else if (a === 'nb') { UI.setup.nb = +p[1]; UI.bzt = {}; }
+    else if (a === 'tcol') { setTeamColor(+p[1], +p[2]); }
     else if (a === 'opt') { UI.setup.opts[p[1]] = el.getAttribute('data-v'); }
     else if (a === 'start') {
       var u = UI.setup;
       if (!root.__NOWIZ) { var wb = wizFirstBad(+p[1], wizSteps(+p[1]).slice(0, -1)); if (wb) { UI.step = wb.i; UI.anim = 'b'; refresh(); return; } }
       var plan = (!root.__NOWIZ && u.dur) ? applyPlan(+p[1], u) : null;
       var last = lsGet(K('salle_setup')) || { opts: {} }; last.dur = u.dur || 0;
-      last.names = u.teams.map(function (t) { return t.name; }); last.nb = u.nb; last.roster = (u.roster || []).slice(); last.assign = JSON.parse(JSON.stringify(u.assign || {})); last.opts = last.opts || {}; last.opts[+p[1]] = u.opts; lsSet(K('salle_setup'), last);
+      last.cols = u.teams.map(function (t) { return t.bz; }); last.nb = u.nb; last.roster = (u.roster || []).slice(); last.assign = JSON.parse(JSON.stringify(u.assign || {})); last.opts = last.opts || {}; last.opts[+p[1]] = u.opts; lsSet(K('salle_setup'), last);
       UI.pick = null; UI.info = null;
       unlock();
-      startGame(+p[1], { teams: u.teams.slice(0, u.nb).map(function (t, ix) { return { bz: t.bz, name: t.name, m: membersOf(u, ix).map(function (x) { return x.nom; }), mm: membersOf(u, ix).map(function (x) { return { id: x.id, n: x.nom, k: pmasc(x) }; }) }; }), opts: u.opts, roster: rosterIds(), est: plan ? { raw: plan.raw, est: plan.est, dur: u.dur, sum: plan.sum } : null });
+      startGame(+p[1], { teams: u.teams.slice(0, u.nb).map(function (t, ix) { return { bz: t.bz, name: (t.name || '').trim() || BZC[t.bz].plur, m: membersOf(u, ix).map(function (x) { return x.nom; }), mm: membersOf(u, ix).map(function (x) { return { id: x.id, n: x.nom, k: pmasc(x) }; }) }; }), opts: u.opts, roster: rosterIds(), est: plan ? { raw: plan.raw, est: plan.est, dur: u.dur, sum: plan.sum } : null });
       return;
     }
     else if (a === 'sj' && S) { autoSj(p[1]); commit(); return; }
@@ -1274,10 +1476,11 @@
     else if (a === 'resume') { UI.info = null; UI.pick = null; if (A().show) A().show(); return; }
     else if (a === 'quit') { if (rg('quit')) UI.ask = 'quit'; else { endGame(); return; } }
     else if (a === 'noquit') { UI.ask = null; }
+    else if (a === 'sctog') { UI.scOpen = !UI.scOpen; }
     else if (a === 'quit2') { UI.ask = null; endGame(); return; }
-    else if (a === 'adj' && S) { var t = teamBz(+p[1]); if (t) { add(t, +p[2]); commit(); } return; }
+    else if (a === 'adj' && S) { var t = teamBz(+p[1]); if (t) { add(t, +p[2]); S.nskip = 1; commit(); } return; }
     else if (a === 'buzz' && S) { unlock(); press(+p[1], 'tap'); return; }
-    else if (a === 'rearm' && S) { S.buzz = null; hub.open(); if (G[S.num].rearm) G[S.num].rearm(S); commit(); return; }
+    else if (a === 'rearm' && S) { if (S.ph === 'ans' && G[S.num].unbuzz) G[S.num].unbuzz(S); else S.buzz = null; hub.open(); commit(); return; }
     else if (a === 'g' && S) {
       var g = G[S.num];
       if (g.act && g.act(S, p[1], p[2], el)) commit();
@@ -1408,7 +1611,7 @@
   function settingsHTML() {
     css();
     var h = '<div class="sl rgpage"><h2>Réglages</h2>';
-    var sonv = lsGet('son') !== false ? '1' : '0', musv = lsGet('music') === true ? '1' : '0';
+    var sonv = lsGet('son') !== false ? '1' : '0', musv = lsGet('music') !== false ? '1' : '0';
     h += '<div class="sl-card"><b class="rgt">Apparence</b>' +
       rgRow('Thème', rgChips('skin', [['bleu', 'Bleu'], ['blanc', 'Blanc'], ['nuit', 'Nuit']], rg('skin'))) +
       rgRow('Taille de l\'interface', rgChips('ts', [[90, '90 %'], [100, '100 %'], [115, '115 %'], [130, '130 %']], rg('ts'))) +
@@ -1417,6 +1620,7 @@
       rgRow('Sons', rgChips('son', YN, sonv)) +
       rgRow('Volume', rgChips('vol', [[25, '25 %'], [50, '50 %'], [75, '75 %'], [100, '100 %']], rg('vol'))) +
       rgRow('Musique d\'ambiance', rgChips('music', YN, musv)) +
+      rgRow('Petits commentaires à l\'écran', rgChips('notes', YN, lsGet('notes') !== false ? '1' : '0'), 'Une courte phrase de temps en temps : « les Bleus prennent la tête », une égalité, une élimination…') +
       rgRow('Vibration du téléphone', rgChips('vib', [[1, 'Oui'], [0, 'Non']], rg('vib'))) + '</div>';
     h += '<div class="sl-card"><b class="rgt">Buzzers et temps de réponse</b>' +
       rgRow('Blocage après avoir gagné la main', rgChips('cool', [[0, 'Aucun'], [5, '5 s'], [10, '10 s'], [15, '15 s'], [30, '30 s']], rg('cool')), 'Dans le mode essai : le temps avant qu\'une équipe puisse rebuzzer.') +
@@ -1446,7 +1650,7 @@
   function rgActions(a, p, el) {
     if (a === 'rg') {
       var k = p[1], v = el.getAttribute('data-v');
-      if (k === 'son' || k === 'music') { lsSet(k, v === '1'); }
+      if (k === 'son' || k === 'music' || k === 'notes') { lsSet(k, v === '1'); }
       else rgSet(k, RGNUM[k] ? Number(v) : v);
       if (A().applySkin) A().applySkin();
       return true;
@@ -1503,7 +1707,7 @@
   // Clavier : touches 1 à 5 = buzzers blanc, jaune, vert, bleu, rouge.
   if (hasDom) {
     document.addEventListener('keydown', function (e) {
-      if (!S && UI.hooked && UI.setup && !isProj()) { var tg0 = e.target && e.target.tagName; if (tg0 !== 'INPUT' && tg0 !== 'TEXTAREA' && e.key >= '1' && e.key <= '5' && +e.key <= UI.setup.nb) { UI.bzt = UI.bzt || {}; UI.bzt[+e.key - 1] = true; refresh(); } return; }
+      if (!S && UI.hooked && UI.setup && !isProj()) { var tg0 = e.target && e.target.tagName; if (tg0 !== 'INPUT' && tg0 !== 'TEXTAREA' && e.key >= '1' && e.key <= '5' && UI.setup.teams.slice(0, UI.setup.nb).some(function (t) { return t.bz === +e.key - 1; })) { UI.bzt = UI.bzt || {}; UI.bzt[+e.key - 1] = true; refresh(); } return; }
       if (!S || isProj()) return;
       var tg = e.target && e.target.tagName;
       if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1516,7 +1720,7 @@
     register: register, autoDef: autoDef, timing: timing, resume: resume, press: press,
     // outils pour les jeux
     u: {
-      esc: esc, now: now, rnd: rnd, pick: pick, shuffle: shuffle, norm: norm, btn: btn, dot: dot, mmss: mmss, fx: fx, snd: snd, hub: hub, grab: grab,
+      esc: esc, now: now, rnd: rnd, pick: pick, shuffle: shuffle, norm: norm, btn: btn, dot: dot, rc: rc, mmss: mmss, fx: fx, snd: snd, hub: hub, grab: grab,
       alive: alive, teamBz: teamBz, locked: locked, add: add, drawQ: drawQ, capacityQ: capacityQ, drawN: drawN, drawProg: drawProg, isProg: isProg, progCls: progCls, pmul: pmul, progPlan: progPlan, capacityList: capacityList, seenMark: function (id) { if (S) seenMark(S.num, id); }, timerBar: timerBar, cd: cd, BZC: BZC, MATS: MATS, commit: function () { commit(); },
       remember: remember, ranking: ranking, data: function () { return root.SALLE_DATA || {}; }
     },

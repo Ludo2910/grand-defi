@@ -114,6 +114,7 @@
       U.grab(t); S.ph = 'ans'; S.tm = { t0: now(), ans: now() + 15000 };
       return true;
     },
+    unbuzz: function (S) { QZ.ask(S, +S.cfg.sec || 20, true); },
     tick: function (S, n) {
       if (S.ph === 'ask' && n >= S.tm.end) { S.ph = 'rev'; S.winner = null; U.fx('ding'); return true; }
       return false;
@@ -174,23 +175,15 @@
       return rankBy(S, order);
     },
     admin: function (S) {
-      var h = '';
-      if (S.ph === 'end') {
-        return '<div class="sl-card"><b>Partie terminée.</b><ol>' + SALLE._games[8].rank(S).map(function (t) { return '<li>' + esc(t.name) + '</li>'; }).join('') + '</ol></div>';
-      }
+      var R = U.rc;
       if (S.ph === 'elim') {
         var e = U.teamBz(S.elim);
-        return '<div class="sl-card"><b>' + esc(e.name) + ' est éliminée.</b><p class="mut">' + (S.duel ? 'Il reste deux équipes : place au duel final.' : 'Nouvelle manche avec les équipes restantes.') + '</p><div class="sl-bar">' + btn('Continuer', 'g:cont', 'pri big') + '</div></div>';
+        return { now: '<b>' + esc(e.name) + ' est éliminée.</b><br>' + (S.duel ? 'Il reste deux équipes : place au duel final.' : 'Nouvelle manche avec les équipes restantes.'), main: R.main('Continuer', 'lancer la manche suivante', 'g:cont') };
       }
-      h += qBlock(S.q, true);
-      if (S.ph === 'ask') {
-        h += '<p class="mut">Buzzers ouverts : <b data-cd="' + S.tm.end + '"></b> s</p>' + '<div class="sl-bar">' + btn('Passer la question', 'g:skip', '') + '</div>';
-      } else if (S.ph === 'ans') {
-        h += judge(S) + '<div class="sl-bar">' + btn('Passer la question', 'g:skip', '') + '</div>';
-      } else {
-        h += '<div class="sl-bar">' + btn('Question suivante', 'g:next', 'pri big') + '</div>';
-      }
-      return h;
+      var q = '« ' + esc(S.q.q) + ' »', ans = R.ans('', '<b>' + esc(S.q.a) + '</b>' + (S.q.h ? '<br><span class="mut small">Indice : ' + esc(S.q.h) + '</span>' : '') + (S.q.x ? '<br><span class="mut small">' + esc(S.q.x) + '</span>' : ''));
+      if (S.ph === 'ask') return { now: q + '<br><b>Les buzzers sont ouverts</b> · encore <b data-cd="' + S.tm.end + '"></b> s', tiles: true, ans: ans, second: R.sec('Passer la question', 'g:skip') };
+      if (S.ph === 'ans') return { now: q + '<br><b>Une équipe répond</b>', judge: R.judge('✔ Juste', '✘ Faux'), ans: ans, second: R.sec('Passer la question', 'g:skip') };
+      return { now: q + '<br><b>La réponse est affichée.</b>', main: R.main('Question suivante', '', 'g:next'), ans: ans };
     },
     view: function (S) {
       return { ph: S.ph, q: S.q && S.q.q, a: (S.ph === 'rev') && S.q ? S.q.a : null, mat: S.q && S.q.mat, tm: S.tm, sd: S.sd, elim: S.elim, order: S.ph === 'end' ? SALLE._games[8].rank(S).map(function (t) { return t.bz; }) : null };
@@ -234,6 +227,7 @@
       U.grab(t); S.ph = 'ans'; S.tm = { t0: now(), ans: now() + (+S.cfg.sec || 8) * 1000 };
       return true;
     },
+    unbuzz: function (S) { QZ.ask(S, +S.cfg.sec || 8, true); },
     tick: function (S, n) {
       var g = SALLE._games[26];
       if (S.ph === 'ask' && n >= S.tm.end) { S.ph = 'rev'; S.tm = { auto: n + 4000 }; U.fx('ding'); return true; }
@@ -258,12 +252,11 @@
       return false;
     },
     admin: function (S) {
-      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
-      var h = qBlock(S.q, true);
-      if (S.ph === 'ans') h += judge(S);
-      if (S.ph === 'ask' || S.ph === 'ans') h += '<div class="sl-bar">' + btn('Passer', 'g:skip', '') + '</div>';
-      if (S.ph === 'rev') h += '<div class="sl-bar">' + btn('Question suivante', 'g:next', 'pri big') + '</div><p class="mut small">La question suivante part toute seule dans quelques secondes.</p>';
-      return h;
+      var R = U.rc;
+      var q = '« ' + esc(S.q.q) + ' »', ans = R.ans('', '<b>' + esc(S.q.a) + '</b>' + (S.q.h ? '<br><span class="mut small">Indice : ' + esc(S.q.h) + '</span>' : ''));
+      if (S.ph === 'ask') return { now: q + '<br><b>Les buzzers sont ouverts</b> · encore <b data-cd="' + S.tm.end + '"></b> s', tiles: true, ans: ans, second: R.sec('Passer la question', 'g:skip') };
+      if (S.ph === 'ans') return { now: q + '<br><b>Une équipe répond</b>', judge: R.judge('✔ Juste', '✘ Faux (−' + (S.pm || 1) + ')'), ans: ans, second: R.sec('Passer la question', 'g:skip') };
+      return { now: q + '<br><b>La réponse est affichée.</b>', main: R.main('Question suivante', 'sinon elle part toute seule dans quelques secondes', 'g:next'), ans: ans };
     },
     view: function (S) {
       return { ph: S.ph, q: S.q.q, a: S.ph === 'rev' ? S.q.a : null, tm: S.tm, order: S.ph === 'end' ? scoreRank(S).map(function (t) { return t.bz; }) : null };
@@ -308,6 +301,7 @@
       if (S.k < 5) { S.k++; S.lock = {}; S.tm = { t0: now(), next: +S.cfg.gap ? now() + S.cfg.gap * 1000 : 0 }; U.fx('tick'); U.hub.open(); }
       else { S.ph = 'rev'; S.buzz = null; U.fx('bad'); }
     },
+    unbuzz: function (S) { S.buzz = null; S.ph = 'run'; if (+S.cfg.gap) S.tm.next = now() + Math.max(S.rem, 3000); U.hub.open(); },
     tick: function (S, n) {
       if (S.ph === 'run' && S.tm.next && n >= S.tm.next) { SALLE._games[2].clue(S); return true; }
       return false;
@@ -331,15 +325,15 @@
       return false;
     },
     admin: function (S) {
-      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
-      var it = S.items[S.i];
-      var h = '<div class="sl-ans"><b>' + esc(it.r) + '</b> <span class="mut small">(' + esc(it.cat) + ')</span></div>';
-      h += '<p class="mut">Indice ' + S.k + '/5 · une bonne réponse maintenant vaut <b>' + pl(SALLE._games[2].pts(S)) + '</b></p>';
-      h += '<ol class="small">' + it.c.map(function (c, i) { return '<li style="' + (i < S.k ? '' : 'opacity:.5') + '">' + esc(c) + '</li>'; }).join('') + '</ol>';
-      if (S.ph === 'ans') h += judge(S);
-      if (S.ph === 'run') h += '<div class="sl-bar">' + btn('Indice suivant', 'g:clue', '') + btn('Donner la réponse', 'g:reveal', '') + '</div>';
-      if (S.ph === 'rev') h += '<div class="sl-bar">' + btn('Énigme suivante', 'g:next', 'pri big') + '</div>';
-      return h;
+      var R = U.rc, it = S.items[S.i], g = SALLE._games[2], p = g.pts(S);
+      var ans = R.ans('', '<b>' + esc(it.r) + '</b> <span class="mut small">(' + esc(it.cat) + ')</span>');
+      var head = '<b>Indice ' + S.k + ' sur 5</b> affiché · une bonne réponse vaut <b>' + pl(p) + '</b>';
+      if (S.ph === 'run') {
+        var mn = S.k < 5 ? R.main('Montrer l\'indice suivant', 'l\'indice ' + (S.k + 1) + ' vaudra ' + pl((5 - S.k) * (S.pm || 1)), 'g:clue') : R.main('Donner la réponse', 'c\'était le dernier indice', 'g:reveal');
+        return { now: head, main: mn, tiles: true, ans: ans, second: S.k < 5 ? R.sec('Donner la réponse à tous', 'g:reveal') : '' };
+      }
+      if (S.ph === 'ans') return { now: head + '<br><b>Une équipe répond</b>', judge: R.judge('✔ Juste +' + p, '✘ Faux'), ans: ans, second: R.sec('Donner la réponse à tous', 'g:reveal') };
+      return { now: '<b>La réponse est affichée.</b>', main: R.main('Énigme suivante', '', 'g:next'), ans: ans };
     },
     view: function (S) {
       var it = S.items[S.i] || { c: [], r: '', cat: '' };
@@ -390,6 +384,7 @@
       U.grab(t); S.pts = Math.max(1, SALLE._games[5].hidden(S)) * (S.pm || 1); S.rem = Math.max(0, S.tm.next - now()); S.ph = 'ans';
       return true;
     },
+    unbuzz: function (S) { S.buzz = null; S.ph = 'run'; S.tm.next = now() + Math.max(S.rem, 2000); U.hub.open(); },
     tick: function (S, n) {
       if (S.ph === 'run' && n >= S.tm.next) {
         if (S.ord.length) SALLE._games[5].reveal(S);
@@ -415,14 +410,11 @@
       return false;
     },
     admin: function (S) {
-      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
-      var w = S.words[S.i];
-      var h = '<div class="sl-ans"><b>' + esc(w[1]) + '</b> <span class="mut small">(' + esc(w[0]) + ')</span></div>';
-      h += '<p class="mut">Lettres cachées : <b>' + SALLE._games[5].hidden(S) + '</b> · une bonne réponse maintenant vaut ' + pl(Math.max(1, SALLE._games[5].hidden(S)) * (S.pm || 1)) + '.</p>';
-      if (S.ph === 'ans') h += '<p class="mut">Cette équipe marque <b>' + S.pts + ' point' + (S.pts > 1 ? 's' : '') + '</b> si elle a juste.</p>' + judge(S);
-      if (S.ph === 'run') h += '<div class="sl-bar">' + btn('Donner le mot', 'g:reveal', '') + '</div>';
-      if (S.ph === 'rev') h += '<div class="sl-bar">' + btn('Mot suivant', 'g:next', 'pri big') + '</div>';
-      return h;
+      var R = U.rc, w = S.words[S.i], hid = SALLE._games[5].hidden(S);
+      var ans = R.ans('', '<b>' + esc(w[1]) + '</b> <span class="mut small">(' + esc(w[0]) + ')</span>');
+      if (S.ph === 'run') return { now: '<b>' + hid + ' lettre' + (hid > 1 ? 's' : '') + ' cachée' + (hid > 1 ? 's' : '') + '</b> · une bonne réponse vaut <b>' + pl(Math.max(1, hid) * (S.pm || 1)) + '</b><br>Une nouvelle lettre apparaît toute seule.', tiles: true, ans: ans, second: R.sec('Donner le mot à tous', 'g:reveal') };
+      if (S.ph === 'ans') return { now: '<b>Une équipe répond</b> · elle marque <b>' + pl(S.pts) + '</b> si elle a juste', judge: R.judge('✔ Juste +' + S.pts, '✘ Faux'), ans: ans, second: R.sec('Donner le mot à tous', 'g:reveal') };
+      return { now: '<b>Le mot est affiché.</b>', main: R.main('Mot suivant', '', 'g:next'), ans: ans };
     },
     view: function (S) {
       return { ph: S.ph, th: S.words[S.i] && S.words[S.i][0], letters: S.letters ? S.letters.map(function (l, i) { return S.show[i] ? l : ''; }) : [], hid: S.show ? SALLE._games[5].hidden(S) : 0, tm: S.tm, order: S.ph === 'end' ? scoreRank(S).map(function (t) { return t.bz; }) : null };
@@ -497,21 +489,15 @@
       return false;
     },
     admin: function (S) {
-      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
-      var it = S.items[S.i];
-      var h = '<div class="sl-q">' + esc(it.q) + '</div><div class="sl-ans"><b>Réponse : ' + esc(fmtN(it.a)) + '</b> ' + esc(it.u) + (it.n ? '<br><span class="mut small">' + esc(it.n) + '</span>' : '') + '</div>';
+      var R = U.rc, it = S.items[S.i];
+      var ans = R.ans('', '<b>' + esc(fmtN(it.a)) + '</b> ' + esc(it.u) + (it.n ? '<br><span class="mut small">' + esc(it.n) + '</span>' : ''));
       if (S.ph === 'ask') {
-        h += '<p class="mut">Chaque équipe buzze quand elle a son chiffre. Note ici le chiffre de chaque équipe, puis révèle.</p>';
-        S.teams.forEach(function (t) {
-          h += '<div class="sl-trow">' + U.dot(t.bz) + '<span style="min-width:90px">' + esc(t.name) + '</span><span class="mut small">' + (t.rdy ? 'prête' : 'pas prête') + '</span><input type="text" inputmode="decimal" autocomplete="off" data-g="guess:' + t.bz + '" value="' + (S.guess[t.bz] == null ? '' : S.guess[t.bz]) + '" placeholder="Son chiffre"></div>';
-        });
-        h += '<div class="sl-bar">' + btn('Révéler la réponse', 'g:reveal', 'pri big') + '</div>';
+        var rows = '<div class="rc-lab">Le chiffre de chaque équipe (écris-le ici)</div>' + S.teams.map(function (t) {
+          return '<div class="rc-g" style="--tc:' + U.BZC[t.bz].hex + '"><i></i><span>' + esc(t.name) + '<small>' + (t.rdy ? ' · prête' : ' · pas prête') + '</small></span><input type="text" inputmode="decimal" autocomplete="off" data-g="guess:' + t.bz + '" value="' + (S.guess[t.bz] == null ? '' : S.guess[t.bz]) + '" placeholder="Son chiffre"></div>';
+        }).join('');
+        return { now: '« ' + esc(it.q) + ' »<br><b>Chaque équipe buzze quand elle a son chiffre.</b>', extra: rows, extraFirst: true, main: R.main('Révéler la réponse', 'quand toutes les équipes ont donné leur chiffre', 'g:reveal'), ans: ans };
       }
-      if (S.ph === 'rev') {
-        h += '<ol>' + (S.res || []).map(function (r) { return '<li>' + esc(U.teamBz(r.bz).name) + ' : ' + esc(fmtN(r.g)) + ' (écart ' + esc(fmtN(r.d)) + ') → +' + r.p + '</li>'; }).join('') + '</ol>' +
-          '<div class="sl-bar">' + btn('Question suivante', 'g:next', 'pri big') + '</div>';
-      }
-      return h;
+      return { now: '<b>Résultats à l\'écran</b><ol class="rc-rk">' + (S.res || []).map(function (r) { return '<li>' + U.dot(r.bz) + esc(U.teamBz(r.bz).name) + ' : ' + esc(fmtN(r.g)) + ' <span class="mut">(écart ' + esc(fmtN(r.d)) + ')</span> <b>+' + r.p + '</b></li>'; }).join('') + '</ol>', main: R.main('Question suivante', '', 'g:next'), ans: ans };
     },
     view: function (S) {
       var it = S.items[S.i] || {};
@@ -591,15 +577,14 @@
       return false;
     },
     admin: function (S) {
-      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
-      var it = S.items[S.i], h = '<div class="sl-q">' + esc(it.q) + '</div>';
-      h += '<div class="sl-ans"><b>Quelques réponses valables :</b> ' + esc(it.ex.join(', ')) + '</div>';
-      h += '<p class="mut">Enchère actuelle : <b>' + S.bid + '</b>' + (S.holder != null ? ' · ' + esc(U.teamBz(S.holder).name) : '') + '</p>';
-      if (S.ph === 'bid') h += '<p class="mut">Les équipes surenchérissent en buzzant. Quand plus personne ne surenchérit, lance la preuve.</p><div class="sl-bar">' + (S.holder != null ? btn('Plus de surenchère : prouve-le !', 'g:go', 'pri big') : '') + btn('Passer cette manche', 'g:skip', '') + '</div>';
-      if (S.ph === 'set') h += '<p><b>' + esc(U.teamBz(S.cand).name) + '</b> surenchérit. Combien annonce-t-elle ?</p><div class="sl-bar">' + btn('−', 'g:minus', 'big') + '<b style="font-size:34px;min-width:2em;text-align:center">' + S.val + '</b>' + btn('+', 'g:plus', 'big') + '</div><div class="sl-bar">' + btn('Valider l\'enchère', 'g:valid', 'pri big') + btn('Annuler', 'g:cancel', '') + '</div>';
-      if (S.ph === 'prove') h += '<p class="mut">À citer : <b>' + S.bid + '</b> · cités : <b>' + S.got + '</b> · <b data-cd="' + S.tm.end + '"></b> s</p><div class="sl-bar">' + btn('+1 cité', 'g:got', 'pri big') + btn('−1', 'g:lost', '') + btn('Raté', 'g:fail', 'bad') + '</div>';
-      if (S.ph === 'rev') h += '<p>' + (S.res === 'ok' ? 'Gagné : ' + pl(S.bid * (S.pm || 1)) + '.' : S.res === 'fail' ? 'Raté : les autres équipes marquent ' + pl(S.pm || 1) + '.' : 'Manche passée.') + '</p><div class="sl-bar">' + btn('Manche suivante', 'g:next', 'pri big') + '</div>';
-      return h;
+      var R = U.rc, it = S.items[S.i];
+      var ans = R.ans('Quelques réponses valables (que toi seul vois)', esc(it.ex.join(', ')));
+      var q = '« ' + esc(it.q) + ' »';
+      var hn = S.holder != null ? U.teamBz(S.holder).name : '';
+      if (S.ph === 'bid') return { now: q + '<br>Enchère actuelle : <b>' + S.bid + '</b>' + (hn ? ' · ' + esc(hn) : ' · personne pour l\'instant'), main: S.holder != null ? R.main('Plus de surenchère : prouve-le !', esc(hn) + ' doit citer ' + S.bid, 'g:go') : '', tiles: true, tilesLab: 'Une équipe surenchérit ? Touche sa couleur', ans: ans, second: R.sec('Passer cette manche', 'g:skip'), noRearm: true, nobanner: true };
+      if (S.ph === 'set') return { now: '<b>' + esc(U.teamBz(S.cand).name) + '</b> surenchérit.<br>Combien annonce-t-elle ?', extra: '<div class="rc-step">' + btn('−', 'g:minus', '') + '<b>' + S.val + '</b>' + btn('+', 'g:plus', '') + '</div>', extraFirst: true, main: R.main('Valider l\'enchère', 'elle s\'engage à en citer ' + S.val, 'g:valid'), second: R.sec('Annuler', 'g:cancel'), noRearm: true, nobanner: true };
+      if (S.ph === 'prove') return { now: '<b>' + esc(hn) + '</b> doit citer <b>' + S.bid + '</b> réponses · déjà citées : <b>' + S.got + '</b> · <b data-cd="' + S.tm.end + '"></b> s', main: R.main('+1 cité', S.got + ' sur ' + S.bid, 'g:got'), ans: ans, second: R.sec('Annuler 1 cité', 'g:lost') + R.sec('Raté', 'g:fail', 'bad'), noRearm: true, nobanner: true };
+      return { now: '<b>' + (S.res === 'ok' ? 'Gagné : ' + pl(S.bid * (S.pm || 1)) + '.' : S.res === 'fail' ? 'Raté : les autres équipes marquent ' + pl(S.pm || 1) + '.' : 'Manche passée.') + '</b>', main: R.main('Manche suivante', '', 'g:next'), ans: S.res !== 'ok' ? ans : '', noRearm: true, nobanner: true };
     },
     view: function (S) {
       var it = S.items[S.i] || {};
@@ -698,12 +683,10 @@
       return false;
     },
     admin: function (S) {
-      if (S.ph === 'end') return '<div class="sl-card"><b>Partie terminée.</b></div>';
-      var h = '';
-      if (S.ph === 'q') h += qBlock(S.q, true) + '<p class="mut">La bombe est chez <b>' + esc(U.teamBz(S.holder).name) + '</b>.</p>' + judge(S, '✔ Juste : elle peut passer', '✘ Faux : nouvelle question');
-      if (S.ph === 'pass') h += '<p><b>Juste !</b> ' + esc(U.teamBz(S.holder).name) + ' doit buzzer pour passer la bombe.</p><div class="sl-bar">' + btn('Passer la bombe', 'g:pass', 'pri big') + '</div>';
-      if (S.ph === 'boom') h += '<p><b>DRING !</b> −1 vie pour ' + esc(U.teamBz(S.holder).name) + '.</p><div class="sl-bar">' + btn('Continuer', 'g:cont', 'pri big') + '</div>';
-      return h;
+      var R = U.rc, hn = U.teamBz(S.holder).name;
+      if (S.ph === 'q') return { now: '<b>La bombe est chez ' + esc(hn) + '</b><br>« ' + esc(S.q.q) + ' »<br><span class="mut small">Juste : elle peut passer la bombe · Faux : nouvelle question</span>', judge: R.judge('✔ Juste', '✘ Faux'), nobanner: true, ans: R.ans('', '<b>' + esc(S.q.a) + '</b>' + (S.q.h ? '<br><span class="mut small">Indice : ' + esc(S.q.h) + '</span>' : '')), noRearm: true };
+      if (S.ph === 'pass') return { now: '<b>Juste !</b> ' + esc(hn) + ' doit buzzer pour passer la bombe.', main: R.main('Passer la bombe', 'ou elle appuie sur son buzzer', 'g:pass'), nobanner: true, noRearm: true };
+      return { now: '<b>DRING !</b> −1 vie pour ' + esc(hn) + '.', main: R.main('Continuer', '', 'g:cont'), nobanner: true, noRearm: true };
     },
     view: function (S) {
       return { ph: S.ph, q: S.ph === 'q' ? S.q.q : '', holder: S.holder, tm: S.tm, order: S.ph === 'end' ? SALLE._games[15].rank(S).map(function (t) { return t.bz; }) : null };
