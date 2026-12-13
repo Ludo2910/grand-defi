@@ -17,10 +17,17 @@
     { name: 'bleu', fem: 'bleue', plur: 'Les Bleus', hex: '#3B82F6', ink: '#FFFFFF' },
     { name: 'rouge', fem: 'rouge', plur: 'Les Rouges', hex: '#EF4444', ink: '#FFFFFF' }
   ];
+  // Les catégories de jeux (un jeu = une catégorie). L'ordre ici est l'ordre d'affichage.
   var FAMS = {
-    quiz: ['Quiz de rapidité', '#4f8cff'], soiree: ['Soirée entre amis', '#ff9f43'], reflex: ['Réflexes et lumières', '#2ecc71'],
-    coop: ['Coopératif', '#b36bff'], learn: ['Pour apprendre', '#1fc8b0']
+    reflexion: ['Réflexion', '#7a5cf0'], quiz: ['Culture et quiz', '#4f8cff'], reflex: ['Réflexes', '#2ecc71'],
+    soiree: ['Créativité et soirée', '#ff9f43'], coop: ['En équipe', '#d6489a'], learn: ['Apprendre', '#1fc8b0']
   };
+  var CATOF = { 3: 'reflexion', 5: 'reflexion', 6: 'reflexion', 7: 'reflexion', 20: 'reflexion', 22: 'reflexion',
+    1: 'quiz', 2: 'quiz', 4: 'quiz', 8: 'quiz', 26: 'quiz',
+    14: 'reflex', 15: 'reflex', 16: 'reflex', 17: 'reflex', 18: 'reflex', 19: 'reflex',
+    9: 'soiree', 10: 'soiree', 11: 'soiree', 12: 'soiree', 13: 'soiree',
+    21: 'coop', 23: 'coop', 24: 'learn', 25: 'learn', 27: 'learn' };
+  (root.SALLE_META || []).forEach(function (m) { if (CATOF[m.num]) m.fam = CATOF[m.num]; });
 
   var G = {};          // les jeux prêts : G[numéro] = définition
   var S = null;        // partie en cours (côté admin)
@@ -771,6 +778,7 @@
     '.sl-tile.k img{aspect-ratio:16/9;background:#0b1020}',
     '.sl-tile.k .tb{padding:12px 14px 14px;color:#fff;background:linear-gradient(var(--gc),var(--gc2))}.sl-tile.k .tb b{font-size:19px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}.sl-tile.k .tb span{color:rgba(255,255,255,.85);font-weight:600}',
     '.sl-tile.classic .tb b,.sl-tile.classic .tb span{color:#2a1e00;text-shadow:none}',
+    '.sl-cat{margin:24px 0 10px;font-size:20px;font-weight:900;display:flex;align-items:center;gap:10px}.sl-cat:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c)}',
     '.sl-sub{margin:26px 0 10px;color:var(--mut);font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}',
     '.sl-grid-s{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.sl-grid-s .sl-tile{border-radius:12px}.sl-grid-s .tb{padding:8px 10px}.sl-grid-s .tb b{font-size:14px}.sl-grid-s .tb span{font-size:11px}.sl-grid-s .sl-tile img{aspect-ratio:16/9;opacity:.75;filter:grayscale(.5)}',
     '.sl-hero{display:flex;gap:16px;align-items:center;margin:6px 0 4px;padding:12px;border-radius:20px;background:linear-gradient(135deg,var(--gc),var(--gc2));box-shadow:0 6px 0 rgba(0,0,0,.25);color:#fff}',
@@ -904,15 +912,19 @@
     h += '<div class="sl-fams">' + btn('Tous', 'fam:all', UI.fam === 'all' ? 'on' : '') + Object.keys(FAMS).map(function (k) { return btn(FAMS[k][0], 'fam:' + k, UI.fam === k ? 'on' : ''); }).join('') + '</div>';
     var shown = META().filter(function (m) { return m.num !== 1 && (UI.fam === 'all' || m.fam === UI.fam); });
     var rdy = shown.filter(function (m) { return !!G[m.num]; }), soon = shown.filter(function (m) { return !G[m.num]; });
-    h += '<div class="sl-grid sl-grid-k">';
-    if (space() === 'col' && (UI.fam === 'all' || UI.fam === 'quiz')) {
-      h += '<button type="button" class="sl-tile k classic" data-sl="classic" style="--gc:#ffd23f;--gc2:#b8860b"><img src="jeux/01.jpg" alt="" loading="lazy"><span class="tb"><b>Le Grand Défi</b><span>Plateau classique · 8 matières</span></span></button>';
+    var classicT = '<button type="button" class="sl-tile k classic" data-sl="classic" style="--gc:#ffd23f;--gc2:#b8860b"><img src="jeux/01.jpg" alt="" loading="lazy"><span class="tb"><b>Le Grand Défi</b><span>Plateau classique · 8 matières</span></span></button>';
+    var tileH = function (m) {
+      return '<button type="button" class="sl-tile k" data-sl="open:' + m.num + '" ' + accStyle(m.num) + '><img src="' + thumb(m.num) + '" alt="" loading="lazy"><span class="tb"><b>' + esc(m.titre) + '</b><span>' + esc(famLab(m)) + '</span></span></button>';
+    };
+    if (UI.fam === 'all') {
+      Object.keys(FAMS).forEach(function (k) {
+        var its = rdy.filter(function (m) { return m.fam === k; }), cl = space() === 'col' && k === 'quiz';
+        if (!its.length && !cl) return;
+        h += '<h3 class="sl-cat" style="--c:' + FAMS[k][1] + '">' + esc(FAMS[k][0]) + '</h3><div class="sl-grid sl-grid-k">' + (cl ? classicT : '') + its.map(tileH).join('') + '</div>';
+      });
+    } else {
+      h += '<div class="sl-grid sl-grid-k">' + (space() === 'col' && UI.fam === 'quiz' ? classicT : '') + rdy.map(tileH).join('') + '</div>';
     }
-    rdy.forEach(function (m) {
-      var a = accOf(m.num);
-      h += '<button type="button" class="sl-tile k" data-sl="open:' + m.num + '" ' + accStyle(m.num) + '><img src="' + thumb(m.num) + '" alt="" loading="lazy"><span class="tb"><b>' + esc(m.titre) + '</b><span>' + esc(famLab(m)) + '</span></span></button>';
-    });
-    h += '</div>';
     if (soon.length) {
       h += '<h3 class="sl-sub">Bientôt</h3><div class="sl-grid sl-grid-s">' + soon.map(function (m) {
         return '<button type="button" class="sl-tile soon" data-sl="open:' + m.num + '"><img src="jeux/' + String(m.num).padStart(2, '0') + '.jpg" alt="" loading="lazy"><span class="tb"><b>' + esc(m.titre) + '</b><span>' + esc(famLab(m)) + '</span></span></button>';
@@ -2022,7 +2034,7 @@
   }
 
   var api = {
-    html: html, soloHTML: soloHTML, screenHTML: screenHTML, screenAfter: screenAfter, mount: mount, running: running,
+    fams: FAMS, html: html, soloHTML: soloHTML, screenHTML: screenHTML, screenAfter: screenAfter, mount: mount, running: running,
     register: register, autoDef: autoDef, timing: timing, resume: resume, press: press,
     // outils pour les jeux
     u: {

@@ -603,6 +603,8 @@
       '.tv-cd{font:900 clamp(60px,14cqw,240px) Montserrat,Inter,sans-serif;color:#ffd23f;line-height:1;min-height:1em;margin-top:2cqh}.tv-cd.pop{animation:tvCd .9s ease-out both}@keyframes tvCd{from{transform:scale(1.7);opacity:0}25%{opacity:1}to{transform:scale(1)}}.tv-intro p.mn{font-weight:900;color:#ffd23f;letter-spacing:.08em;text-transform:uppercase}',
       '.tv-pq{display:flex;align-items:center;gap:2.4cqw;text-align:left}.tv-pq .tv-qr{width:15cqw;flex:none;padding:1cqw;border-radius:1.4cqw}.tv-pq .tv-code{align-items:flex-start;text-align:left}',
       '.tv-pause{position:absolute;inset:0;z-index:30;background:rgba(6,10,40,.95);display:flex;align-items:center;justify-content:center;animation:tvSay .35s both}.tv-pbox{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2.4cqh;max-width:70cqw}.tv-pbox h2{font:900 clamp(40px,7cqw,120px) Montserrat,Inter,sans-serif;color:#ffd23f}.tv-pw{display:flex;flex-wrap:wrap;gap:2cqw;justify-content:center}.tv-pw div{display:flex;flex-direction:column;align-items:center;gap:.6cqh;opacity:.85;font:800 clamp(16px,2.2cqw,36px) Montserrat,Inter,sans-serif}.tv-pbox p{font:700 clamp(16px,2cqw,34px) Inter,sans-serif;color:#c4d0ff}',
+      '.tv-menu h2{font-size:clamp(18px,2.2cqw,38px);margin-bottom:1.2cqh}.tv-cats{display:flex;flex-wrap:nowrap;gap:.9cqw;margin:0 0 1.8cqh}.tv-cats .tv-chip{padding:.6cqh 1.25cqw;font-size:clamp(11px,1.35cqw,24px);white-space:nowrap}.tv-tile.par .tb{padding:1.2cqh 2.4cqw!important}.tv-cats .tv-chip.on{background:var(--c,#ffd23f);border-color:var(--c,#ffd23f);color:#14204d}',
+      '.tv-cat{display:flex;align-items:center;gap:1cqw;margin:2.6cqh 0 1.2cqh;font:900 clamp(16px,2cqw,34px) Montserrat,Inter,sans-serif}.tv-cat:before{content:"";width:1.2cqw;height:1.2cqw;border-radius:50%;background:var(--c,#6b7bd6)}',
       '.tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19cqw,1fr));gap:1.6cqw}',
       '.tv-tile{border:0;border-radius:1.6cqw;background:var(--gc,#3a4694);color:#fff;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 .9cqh 0 rgba(0,0,0,.3);padding:0;display:flex;flex-direction:column}',
       '.tv-tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0b1020}.tv-tile .tb{padding:1.2cqh 1.2cqw 1.4cqh;display:block}',
@@ -697,7 +699,16 @@
       return '<button class="tv-tile' + (ok ? '' : ' soon') + '" style="--gc:' + a[0] + '" data-t="game" data-v="' + m.num + '"><img src="jeux/' + (sImg ? 's' : '') + pad + '.jpg" alt="" loading="lazy"><span class="tb"><b>' + esc(m.titre) + '</b><span>' + (ok ? esc(GAMES[m.num].tag || m.accroche) : 'Bientôt sur téléphone') + '</span></span></button>';
     };
     var par = '<button class="tv-tile par" data-t="par"><span class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/></svg><b>Parcours</b><span>Des jeux au hasard · les points s\'additionnent · un grand classement final</span></span></button>';
-    var inner = '<div class="tv-menu"><h2>Touche un jeu pour le lancer</h2><div class="tv-grid">' + par + rdy.map(tile).join('') + soon.map(tile).join('') + '</div></div>';
+    var FM = (root.SALLE && root.SALLE.fams) || {}, ck = Object.keys(FM), cat = T.menuCat && FM[T.menuCat] ? T.menuCat : 'all';
+    var chips = '<div class="tv-chips tv-cats"><button class="tv-chip' + (cat === 'all' ? ' on' : '') + '" data-t="cat" data-v="all">Tous</button>' + ck.map(function (k) { return '<button class="tv-chip' + (cat === k ? ' on' : '') + '" style="--c:' + FM[k][1] + '" data-t="cat" data-v="' + k + '">' + esc(FM[k][0]) + '</button>'; }).join('') + '</div>';
+    var body;
+    if (cat === 'all' && ck.length) {
+      body = '<div class="tv-grid">' + par + '</div>' + ck.map(function (k) {
+        var its = rdy.filter(function (m) { return m.fam === k; }); if (!its.length) return '';
+        return '<h3 class="tv-cat" style="--c:' + FM[k][1] + '">' + esc(FM[k][0]) + '</h3><div class="tv-grid">' + its.map(tile).join('') + '</div>';
+      }).join('') + (soon.length ? '<h3 class="tv-cat">Bientôt</h3><div class="tv-grid">' + soon.map(tile).join('') + '</div>' : '');
+    } else body = '<div class="tv-grid">' + par + rdy.filter(function (m) { return !ck.length || m.fam === cat; }).map(tile).join('') + '</div>';
+    var inner = '<div class="tv-menu"><h2>Touche un jeu pour le lancer</h2>' + chips + body + '</div>';
     chrome(inner, '<button class="tv-btn ghost" data-t="lobby">← Retour au salon</button><div class="tv-info">' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + ' connecté' + (online().length > 1 ? 's' : '') + '</div>');
   }
 
@@ -831,6 +842,7 @@
     if (T.paused) return;
     if (a === 'menu') { if (T.ph === 'lobby' && !online().length) return toastText('Attends qu\'un joueur se connecte'); toMenu(); }
     else if (a === 'lobby') toLobby();
+    else if (a === 'cat') { T.menuCat = v; render(); }
     else if (a === 'game') openSetup(+v);
     else if (a === 'launch') { if (!cfgOk(T.setup)) return; T.cfgNum = T.setup; startGame(T.setup); }
     else if (a === 'par') openPar();
