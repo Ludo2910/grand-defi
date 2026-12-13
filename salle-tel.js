@@ -699,14 +699,14 @@
       return '<button class="tv-tile' + (ok ? '' : ' soon') + '" style="--gc:' + a[0] + '" data-t="game" data-v="' + m.num + '"><img src="jeux/' + (sImg ? 's' : '') + pad + '.jpg" alt="" loading="lazy"><span class="tb"><b>' + esc(m.titre) + '</b><span>' + (ok ? esc(GAMES[m.num].tag || m.accroche) : 'Bientôt sur téléphone') + '</span></span></button>';
     };
     var par = '<button class="tv-tile par" data-t="par"><span class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/></svg><b>Parcours</b><span>Des jeux au hasard · les points s\'additionnent · un grand classement final</span></span></button>';
-    var FM = (root.SALLE && root.SALLE.fams) || {}, ck = Object.keys(FM), cat = T.menuCat && FM[T.menuCat] ? T.menuCat : 'all';
+    var FM = (root.SALLE && root.SALLE.fams) || {}, ck = Object.keys(FM).filter(function (k) { return rdy.some(function (m) { return m.fam === k; }); }), cat = T.menuCat && ck.indexOf(T.menuCat) >= 0 ? T.menuCat : 'all';
     var chips = '<div class="tv-chips tv-cats"><button class="tv-chip' + (cat === 'all' ? ' on' : '') + '" data-t="cat" data-v="all">Tous</button>' + ck.map(function (k) { return '<button class="tv-chip' + (cat === k ? ' on' : '') + '" style="--c:' + FM[k][1] + '" data-t="cat" data-v="' + k + '">' + esc(FM[k][0]) + '</button>'; }).join('') + '</div>';
     var body;
     if (cat === 'all' && ck.length) {
       body = '<div class="tv-grid">' + par + '</div>' + ck.map(function (k) {
         var its = rdy.filter(function (m) { return m.fam === k; }); if (!its.length) return '';
         return '<h3 class="tv-cat" style="--c:' + FM[k][1] + '">' + esc(FM[k][0]) + '</h3><div class="tv-grid">' + its.map(tile).join('') + '</div>';
-      }).join('') + (soon.length ? '<h3 class="tv-cat">Bientôt</h3><div class="tv-grid">' + soon.map(tile).join('') + '</div>' : '');
+      }).join('');
     } else body = '<div class="tv-grid">' + par + rdy.filter(function (m) { return !ck.length || m.fam === cat; }).map(tile).join('') + '</div>';
     var inner = '<div class="tv-menu"><h2>Touche un jeu pour le lancer</h2>' + chips + body + '</div>';
     chrome(inner, '<button class="tv-btn ghost" data-t="lobby">← Retour au salon</button><div class="tv-info">' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + ' connecté' + (online().length > 1 ? 's' : '') + '</div>');

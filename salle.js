@@ -925,11 +925,7 @@
     } else {
       h += '<div class="sl-grid sl-grid-k">' + (space() === 'col' && UI.fam === 'quiz' ? classicT : '') + rdy.map(tileH).join('') + '</div>';
     }
-    if (soon.length) {
-      h += '<h3 class="sl-sub">Bientôt</h3><div class="sl-grid sl-grid-s">' + soon.map(function (m) {
-        return '<button type="button" class="sl-tile soon" data-sl="open:' + m.num + '"><img src="jeux/' + String(m.num).padStart(2, '0') + '.jpg" alt="" loading="lazy"><span class="tb"><b>' + esc(m.titre) + '</b><span>' + esc(famLab(m)) + '</span></span></button>';
-      }).join('') + '</div>';
-    }
+    // un jeu qui n'est pas jouable dans ce mode n'est pas affiché
     var hist = lsGet(K('salle_hist')) || [];
     if (hist.length) {
       h += '<div class="sl-card"><b>Dernières parties</b><ul class="sl-hist">' + hist.slice(0, 5).map(function (x) {
