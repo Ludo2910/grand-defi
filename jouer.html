@@ -184,6 +184,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     if (st && st.pause && S.joined && S.step !== 'kicked') return shell('', '<div class="c"><div class="me">' + me(120) + '</div><h1>Pause</h1><p class="sub">' + (!st.pause.length ? 'La partie est en pause…<br>Ça reprend dès que l\'animateur relance.' : (st.pause.indexOf(S.name) >= 0 ? 'Tu es déconnecté, la partie t\'attend…' : 'On attend ' + st.pause.map(esc).join(', ') + '…') + '<br>Ça reprend dès que tout le monde est revenu.') + '</p></div>');
     if (S.step === 'kicked') return shell('', '<div class="c"><h1>Tu as été retiré de la partie</h1><p class="sub">Demande à l\'animateur si c\'est une erreur.</p><button class="go" data-a="again">Rejoindre à nouveau</button></div>');
     if (!S.joined || !st) {
+      if (S.step === 'choose') return shell('', '<div class="c"><div class="me">' + me(170) + '</div><div class="nm">' + esc(S.name) + '</div><p class="sub">Salon ' + esc(S.code) + '</p></div><button class="go" data-a="keep">Continuer en tant que ' + esc(S.name) + '</button><button class="go ghost" data-a="fresh" style="margin-top:10px">Nouveau profil</button>');
       if (S.step === 'code' && !S.code) return shell('', '<div class="c"><h1>Rejoindre une partie</h1><p class="sub">Tape le code affiché sur l\'écran</p><input class="inp" id="code" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><div class="err">' + esc(S.err) + '</div></div><button class="go" data-a="code">Suivant →</button>');
       if (S.step === 'code' || S.step === 'name') { S.step = 'name'; return shell('', '<div class="c"><h1>Bienvenue !</h1><p class="sub">Comment tu t\'appelles ?</p><input class="inp" id="name" maxlength="14" placeholder="Ton prénom" autocomplete="off" value="' + esc(S.name) + '"></div><button class="go" data-a="name">Suivant →</button>'); }
       if (S.step === 'mascot') {
@@ -288,6 +289,8 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     else if (a === 'txt') { var t = $('#txt'); var val = t ? t.value.trim() : ''; if (!val) return; S.txt = val; vib(20); send({ t: 'ans', qi: S.qi, v: val, k: S.st && S.st.k }); S.ack = { locked: true, qi: S.qi, wait: 1 }; render(); }
     else if (a === 'key') { if (S.ack && S.ack.locked) return; if (v === '⌫') S.num = S.num.slice(0, -1); else if (v === ',') { if (S.num && S.num.indexOf(',') < 0) S.num += ','; } else if (S.num.length < 12) S.num += v; vib(8); render(); }
     else if (a === 'num') { if (!S.num) return; vib(30); send({ t: 'ans', qi: S.qi, v: S.num }); S.ack = { locked: true, qi: S.qi }; render(); }
+    else if (a === 'keep') { try { sessionStorage.setItem('gdj_ok_' + S.code, '1'); } catch (e2) { /* ignoré */ } S.step = 'join'; render(); connect(); }
+    else if (a === 'fresh') { try { sessionStorage.setItem('gdj_ok_' + S.code, '1'); } catch (e2) { /* ignoré */ } P = { pid: 'p' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3) }; S.name = ''; S.mk = ''; S.step = 'name'; render(); }
     else if (a === 'again') { S.code = ''; S.step = 'code'; S.joined = false; S.st = null; S.err = ''; render(); }
   });
   document.addEventListener('pointerdown', function (e) {
@@ -325,7 +328,9 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.bus && S.joined) { send({ t: 'ping' }); } });
 
   // ---- départ ------------------------------------------------------------------------------------------------------
-  if (S.code && S.name && S.mk && qs.get('c')) { S.step = 'join'; render(); connect(); }
+  var okSess = false; try { okSess = !!sessionStorage.getItem('gdj_ok_' + S.code); } catch (e) { /* ignoré */ }
+  if (S.code && S.name && S.mk && qs.get('c') && !qs.get('pid') && !okSess) { S.step = 'choose'; render(); }
+  else if (S.code && S.name && S.mk && qs.get('c')) { S.step = 'join'; render(); connect(); }
   else if (S.code && qs.get('c')) { S.step = 'name'; render(); }
   else { S.step = 'code'; render(); }
 })();
