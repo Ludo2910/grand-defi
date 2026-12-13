@@ -72,7 +72,7 @@
       },
       ack: function (p) { var q = q0(p); return q.found ? { ok: true, pts: q.found.pts, locked: 1 } : { locked: 0 }; },
       tick: function (t) {
-        if (o.step) o.step(t);
+        if (o.step && o.step(t) === 'end') return;
         endStd(t, function (p) { return p.q && p.q.found; });
       },
       live: function (t) { if (o.live) o.live(t); updFound(); },
@@ -151,7 +151,7 @@
       letters.forEach(function (ch, i) { if (/[A-Za-zÀ-ÿ0-9]/.test(ch)) idx.push(i); });
       idx = U.shuffle(idx);
       var show = letters.map(function () { return false; }); show[idx[0]] = true;
-      var ms = gap * idx.length + 6000;
+      var ms = gap * Math.max(1, idx.length - 1) + 300;
       var m = { q: it[0], hint: '', lab: 'Mot ' + (T().qi + 1) + ' / ' + T().n };
       T().gst5 = { letters: letters, idx: idx, show: show, gap: gap, shown: 1, cnt: idx.length };
       var c = { letters: letters, show: show };
@@ -171,6 +171,8 @@
         g.shown = want;
         T_.qmsg.hint = g.letters.map(function (ch, i) { return /[A-Za-zÀ-ÿ0-9]/.test(ch) ? (g.show[i] ? ch : '_') : ch; }).join(' ');
         A.broadcast(); A.rerender(); A.sfx('tick');
+        // plus aucune lettre à découvrir : la manche s'arrête tout de suite (personne ne marque s'il n'a pas trouvé)
+        if (g.shown >= g.cnt) { A.reveal(); return 'end'; }
       }
     },
     reveal: function (it) { return { ans: it[1], sub: it[0] }; }

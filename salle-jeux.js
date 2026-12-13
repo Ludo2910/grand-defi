@@ -388,7 +388,7 @@
     unbuzz: function (S) { S.buzz = null; S.ph = 'run'; S.tm.next = now() + Math.max(S.rem, 2000); U.hub.open(); },
     tick: function (S, n) {
       if (S.ph === 'run' && n >= S.tm.next) {
-        if (S.ord.length) SALLE._games[5].reveal(S);
+        if (S.ord.length) { SALLE._games[5].reveal(S); if (!S.ord.length) { S.ph = 'rev'; U.fx('bad'); } }
         else { S.ph = 'rev'; U.fx('bad'); }
         return true;
       }
@@ -399,7 +399,7 @@
       if (a === 'ok' && S.ph === 'ans' && t) { U.add(t, S.pts); S.show = S.show.map(function () { return true; }); S.ph = 'rev'; U.fx('good'); return true; }
       if (a === 'ko' && S.ph === 'ans' && t) {
         S.lock[t.bz] = 1; S.buzz = null; S.ph = 'run'; U.fx('bad'); S.tm.next = now() + Math.max(S.rem, 2000);
-        if (S.teams.every(function (x) { return U.locked(x); })) { if (S.ord.length) g.reveal(S); else S.ph = 'rev'; } else U.hub.open();
+        if (S.teams.every(function (x) { return U.locked(x); })) { if (S.ord.length) { g.reveal(S); if (!S.ord.length) { S.ph = 'rev'; U.fx('bad'); } } else S.ph = 'rev'; } else U.hub.open();
         return true;
       }
       if (a === 'reveal' && (S.ph === 'run' || S.ph === 'ans')) { S.buzz = null; S.show = S.show.map(function () { return true; }); S.ph = 'rev'; return true; }
