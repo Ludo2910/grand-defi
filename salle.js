@@ -89,6 +89,9 @@
     else if (kind === 'tick') { note(1000, 0, 0.05, 'square', 0.1); }
     else if (kind === 'boom') { for (var i = 0; i < 6; i++) note(110 - i * 12, i * 0.05, 0.4, 'sawtooth', 0.3); }
     else if (kind === 'win') { [523, 659, 784, 1047].forEach(function (f, i) { note(f, i * 0.16, 0.3, 'triangle', 0.3); }); }
+    else if (kind === 'beep') { note(698, 0, 0.14, 'square', 0.16); }
+    else if (kind === 'beep2') { note(1568, 0, 0.08, 'square', 0.13); }
+    else if (kind === 'go') { note(1047, 0, 0.12, 'square', 0.2); note(1568, 0.1, 0.4, 'square', 0.2); }
     else if (kind === 'next') { note(587, 0, 0.09, 'sine', 0.16); note(784, 0.08, 0.12, 'sine', 0.16); }
   }
   if (hasDom) {
@@ -123,7 +126,7 @@
     S = {
       num: num, id: 'p' + Date.now().toString(36), ph: 'setup', cfg: setup.opts || {}, teams: setup.teams.map(function (t) {
         return { bz: t.bz, name: t.name, sc: 0, out: 0, m: (t.m || []).slice(), mm: (t.mm || []).slice() };
-      }), space: space(), roster: (setup.roster || []).slice(), lock: {}, buzz: null, tm: {}, fx: null, start: Date.now(), est: setup.est || null
+      }), space: space(), roster: (setup.roster || []).slice(), lock: {}, buzz: null, tm: {}, fx: null, start: Date.now(), est: setup.est || null, par: setup.par ? 1 : 0
     };
     if (S.cfg.anim === 'auto' && g.auto && g.auto.fix) g.auto.fix(S);
     g.init(S);
@@ -135,6 +138,7 @@
   function endGame() {
     var g = S && G[S.num];
     if (g && S.ph !== 'end') S.ph = 'end';
+    if (S && S.par) { PAR = null; lsSet('salle_par', null); }
     S = null; stopTick(); hub.hook(false); hub.open();
     lsSet('salle', null);
     if (A().publish) A().publish({ on: 0 });
@@ -148,7 +152,7 @@
     var g = G[S.num];
     var pn = []; players().forEach(function (p) { if ((S.roster || []).indexOf(p.id) >= 0) pn.push(p.nom); });
     h.unshift({ at: Date.now(), num: S.num, rk: rk.map(function (t) { return [t.name, g && g.noScore ? null : t.sc]; }), pl: pn });
-    lsSet(K('salle_hist'), h.slice(0, 30));
+    lsSet(K('salle_hist'), h.slice(0, 300));
     // Journal des joueurs : une ligne par joueur et par partie (pour les statistiques).
     var lg = logGet(), nT = rk.length, dur = S.start ? Math.round((Date.now() - S.start) / 1000) : 0, seenP = {};
     var rkn = [];
@@ -187,10 +191,11 @@
     S = s; hub.hook(true); startTick();
   }
 
-  function subOf() { var g = G[S.num]; return g.sub ? g.sub(S) : (S.sub || ''); }
+  function subOf() { var g = G[S.num], b = g.sub ? g.sub(S) : (S.sub || ''); return S.par && S.num !== 'P' && PAR ? 'Manche ' + (PAR.m + 1) + '/' + PAR.N + ' · ' + b : b; }
 
   // Avancement de la partie (0 → 1) pour la musique : elle monte en intensité jusqu'à la fin.
   function musOf() {
+    if (S.num === 'P') return { m: S.ph === 'end' ? 'end' : 'lobby', l: S.ph === 'end' ? 0.7 : 0.3, h: 0 };
     if (S.ph === 'end') return { m: 'end', l: 0.7, h: 0 };
     if (S.ph === 'setup') return { m: 'lobby', l: 0.1, h: 0 };
     var n = 0, i = 0, hot = 0, nt = S.teams.length;
@@ -308,7 +313,7 @@
     if (!S) return;
     try { noteCheck(); } catch (e) { /* ignoré */ }
     if (S.ph === 'end') S.buzz = null;
-    if (S.ph === 'end' && !S.recd) { S.recd = 1; remember(); }
+    if (S.ph === 'end' && !S.recd) { S.recd = 1; if (!S.par) remember(); }
     save();
     if (A().publish) A().publish(view());
     refresh();
@@ -729,7 +734,12 @@
     '.pl-mp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.pl-mp button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:16px;border:3px solid var(--line);background:var(--surf);color:var(--ink);font-weight:700;min-height:0}.pl-mp button.on{border-color:var(--acc);background:var(--soft);box-shadow:0 0 0 3px var(--acc)}.pl-mp span{font-size:13px}',
     '.pl-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0}.pl-tiles div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}.pl-tiles b{display:block;font-size:26px}.pl-tiles span{color:var(--mut);font-size:13px}',
     '.pl-tab .r{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,.8fr);gap:8px;padding:9px 0;border-top:1px solid var(--line);align-items:center}.pl-tab .r:first-child{border-top:0}.pl-tab .g{font-weight:800}.pl-tab i{color:var(--acc);font-style:normal}',
-    '@media(max-width:700px){.pl-tab .r{grid-template-columns:1fr;gap:2px}.pl-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.pl-mp{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+    '.sl-parbn{background:linear-gradient(135deg,#ff7a45,#d12f7a 55%,#5b3cc4)!important;color:#fff!important;margin-top:0!important}.sl-parbn span{color:rgba(255,255,255,.88)!important}.sl-par .sl-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sl-parlist{margin:6px 0 0;padding-left:20px}.sl-parban{border-left:5px solid #d12f7a}',
+    '.hs-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.hs-chip{border:1px solid var(--line);background:var(--surf);border-radius:99px;padding:8px 16px;font-weight:700;cursor:pointer;min-height:0;height:auto}.hs-chip.on{background:var(--acc);border-color:var(--acc);color:#fff}',
+    '.hs-st{margin-top:8px;overflow:auto}.hs-h,.hs-r{display:grid;grid-template-columns:44px minmax(90px,1.4fr) .7fr 1fr .7fr minmax(100px,1.3fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.hs-h{font-size:12px;color:var(--mut);font-weight:700;border-top:0}.hs-m svg{width:34px;height:34px}.hs-m i{font-style:normal;color:var(--mut);font-weight:800}.hs-r small{color:var(--mut)}.hs-f{color:var(--mut);font-size:14px}',
+    '.hs-g{border-top:1px solid var(--line);padding:12px 0}.hs-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.hs-badge{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--line);color:var(--ink)}.hs-badge.tel{background:#d9e8ff;color:#12408f}.hs-badge.par{background:#ffe6b8;color:#7a4b00}',
+    '.hs-rk{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-weight:600}.hs-rk .w{color:var(--acc);font-weight:800}.hs-rk small{color:var(--mut);font-weight:600}',
+    '@media(max-width:700px){.hs-h{display:none}.hs-r{grid-template-columns:40px 1fr 1fr;row-gap:2px}.hs-f{grid-column:2/4}.pl-tab .r{grid-template-columns:1fr;gap:2px}.pl-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.pl-mp{grid-template-columns:repeat(3,minmax(0,1fr))}}',
     '.pl-rk{padding:2px 8px;border-radius:99px;background:var(--soft)}.pl-rk.w{background:var(--acc);color:var(--on)}',
     '.sl-mrow{display:inline-flex;align-items:center;gap:4px;margin-left:6px;vertical-align:middle;flex-wrap:wrap}.sl-mrow svg{flex:none}',
     '.sl-who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.sl-who button{min-height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:6px}.sl-who button.on{border-color:var(--acc);background:var(--soft);color:var(--acc)}',
@@ -886,7 +896,8 @@
       var m = meta(S.num) || {};
       h += '<div class="sl-card"><b>Une partie est en cours : ' + esc(m.titre || '') + '</b><div class="sl-bar">' + btn('Reprendre', 'resume', 'pri big') + btn('Abandonner', 'quit', 'big') + '</div></div>';
     }
-    h += '<button type="button" class="sl-telbn" data-sl="tel"><b>Jouer avec les téléphones</b><span>Chacun sur son téléphone, scan du QR code</span></button>';
+    h += '<button type="button" class="sl-telbn" data-sl="tel"><b>Mode télécommande</b><span>Chaque téléphone devient une télécommande, scan du QR code</span></button>';
+    h += '<button type="button" class="sl-telbn sl-parbn" data-sl="parhub"><b>Parcours · des jeux au hasard</b><span>Plusieurs jeux à la suite, les points s\'additionnent, grand classement final</span></button>';
     h += '<div class="sl-fams">' + btn('Tous', 'fam:all', UI.fam === 'all' ? 'on' : '') + Object.keys(FAMS).map(function (k) { return btn(FAMS[k][0], 'fam:' + k, UI.fam === k ? 'on' : ''); }).join('') + '</div>';
     var shown = META().filter(function (m) { return m.num !== 1 && (UI.fam === 'all' || m.fam === UI.fam); });
     var rdy = shown.filter(function (m) { return !!G[m.num]; }), soon = shown.filter(function (m) { return !G[m.num]; });
@@ -907,8 +918,7 @@
     var hist = lsGet(K('salle_hist')) || [];
     if (hist.length) {
       h += '<div class="sl-card"><b>Dernières parties</b><ul class="sl-hist">' + hist.slice(0, 5).map(function (x) {
-        var m = meta(x.num) || {};
-        return '<li>' + esc(new Date(x.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) + ' · ' + esc(m.titre || '') + ' : ' + x.rk.map(function (r, i) { return (i + 1) + '. ' + esc(r[0]) + (r[1] == null ? '' : ' (' + r[1] + ')'); }).join(', ') + '</li>';
+        return '<li>' + esc(new Date(x.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) + ' · ' + esc(gameName(x.num)) + ' : ' + x.rk.map(function (r, i) { return (i + 1) + '. ' + esc(r[0]) + (r[1] == null ? '' : ' (' + r[1] + ')'); }).join(', ') + '</li>';
       }).join('') + '</ul></div>';
     }
     return h + '</div>';
@@ -1193,7 +1203,7 @@
     st.push({ id: 'joueurs', t: 'Qui joue ?', html: function () { return playersCard(num); }, sum: function () { var n = rosterSel(u).length; return n ? n + ' joueur' + (n > 1 ? 's' : '') : 'Personne de choisi'; } });
     st.push({ id: 'equipes', t: 'Les équipes', html: function () { return secEquipes(num); }, sum: function () { return u.nb + ' équipes : ' + u.teams.slice(0, u.nb).map(function (t) { return esc(t.name); }).join(', '); } });
     if (rosterSel(u).length) st.push({ id: 'repart', t: 'Qui dans quelle équipe ?', html: function () { return secRepart(num); }, sum: function () { var k = 0; rosterSel(u).forEach(function (p) { if ((u.assign || {})[p.id] != null) k++; }); return k + ' joueur' + (k > 1 ? 's' : '') + ' placé' + (k > 1 ? 's' : ''); } });
-    if (g.tm) st.push({ id: 'duree', t: 'Combien de temps veux-tu jouer ?', html: function () { return secDuree(num); }, lab: 'Durée', sum: function () {
+    if (g.tm && !UI.parRun) st.push({ id: 'duree', t: 'Combien de temps veux-tu jouer ?', html: function () { return secDuree(num); }, lab: 'Durée', sum: function () {
       if (!u.dur) return 'Libre : tu choisis toi-même le nombre de questions';
       var p = planFor(num, u); return p ? fmtDur(u.dur * 60) + ' · ' + esc(p.sum) + ' (environ ' + fmtDur(p.est) + ')' + (planNote(p) ? '<br><span class="mut small">' + esc(planNote(p)) + '</span>' : '') : fmtDur(u.dur * 60);
     } });
@@ -1215,6 +1225,12 @@
     return st;
   }
   function setupHTML(num) {
+    var h0 = setupHTML0(num);
+    if (!UI.parRun) return h0;
+    var pr = UI.parRun, i0 = h0.indexOf('>') + 1;
+    return h0.slice(0, i0) + '<div class="sl-card sl-parban"><b>Parcours · ' + pr.N + ' manches de ' + pr.dur + ' min environ</b><p class="mut small" style="margin:4px 0 0">' + pr.seq.map(function (n) { return esc(gameName(n)); }).join(' → ') + '<br>Tu prépares ici les équipes et le premier jeu ; les autres jeux reprennent leurs derniers réglages.</p></div>' + h0.slice(i0);
+  }
+  function setupHTML0(num) {
     var g = G[num], u = UI.setup;
     if (root.__NOWIZ) {
       var f = '<div class="sl sl-prep" ' + accStyle(num) + '><div class="sl-bar">' + btn('← Tous les jeux', 'back', '') + '</div>' + heroHTML(num) + playersCard(num) + secEquipes(num) + secRepart(num);
@@ -1239,7 +1255,7 @@
   // Ce que voit le téléphone ou l'ordinateur posé sur la table en mode sans admin : jamais la réponse avant l'heure.
   function autoPad(g) {
     var h = '<div class="sl-card"><b>L\'admin joue</b><p class="mut small" style="margin:4px 0 0">Tu pilotes sans voir les réponses. Chaque équipe appuie sur son buzzer (ou sa touche 1 à 5, ou son bouton plus bas).</p></div>';
-    if (S.ph === 'end') return h + '<div class="sl-card"><b>Partie terminée.</b></div>';
+    if (S.ph === 'end') return h + '<div class="sl-card"><b>Partie terminée.</b></div>' + (S.par && S.num !== 'P' ? '<div class="sl-bar">' + btn(PAR && PAR.m + 1 >= PAR.N ? 'Voir le classement final' : 'Manche suivante', 'parnext', 'pri big') + '</div>' : '');
     if (S.sj) {
       var c = BZC[S.sj.bz];
       if (S.sj.st === 'say') h += '<div class="sl-card"><b>' + esc(teamBz(S.sj.bz).name) + ' répond…</b><div class="sl-bar">' + btn('J\'ai répondu : voir la réponse', 'sj:say', 'pri big') + '</div></div>';
@@ -1287,6 +1303,7 @@
     if (S.ph === 'end') {
       var rk = g.rank ? g.rank(S) : [];
       h += rc.now('<b>Partie terminée</b>' + (rk.length ? '<ol class="rc-rk">' + rk.map(function (t) { return '<li>' + dot(t.bz) + esc(t.name) + ' <b>' + (t.sc || 0) + '</b></li>'; }).join('') + '</ol>' : ''));
+      if (S.par && S.num !== 'P') return h + rc.main(PAR && PAR.m + 1 >= PAR.N ? 'Voir le classement final' : 'Manche suivante', 'les points de la manche s\'ajoutent au parcours', 'parnext') + '</div>';
       return h + rc.main('Retour aux jeux', '', 'quit2') + '</div>';
     }
     if (auto) return h + autoPad(g) + scoresRC() + '</div>';
@@ -1304,7 +1321,7 @@
     if (!o.extraFirst && o.extra) h += o.extra;
     if (o.ans) h += o.ans;
     if (o.second || (S.buzz && !o.noRearm)) h += '<div class="rc-secs">' + (o.second || '') + (S.buzz && !o.noRearm ? rc.sec('Annuler ce buzz', 'rearm') : '') + '</div>';
-    h += scoresRC();
+    if (S.num !== 'P') h += scoresRC();
     if (S.est && S.est.est) { var el = (Date.now() - S.start) / 1000; h += '<p class="mut small sl-clock" style="margin:10px 0 0">⏱ ' + fmtDur(Math.max(60, el)) + ' écoulées sur environ ' + fmtDur(S.est.est) + ' prévues</p>'; }
     if (S.cycled) h += '<p class="mut small" style="margin:8px 0 0">Tout le contenu de ce choix a déjà été joué : la mémoire a été remise à zéro, des éléments peuvent revenir.</p>';
     return h + '</div>';
@@ -1408,7 +1425,7 @@
     var on = !!el && (isProj() || isSolo()) && lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0;
     if (!on) { M.apply({ on: false }); return; }
     var p = (el.getAttribute('data-mus') || '').split('|');
-    M.apply({ on: true, game: +p[0], mode: p[1], level: +p[2], hot: p[3] === '1', vol: 0.55 * rg('vol') / 100 });
+    M.apply({ on: true, game: +p[0] || 0, mode: p[1], level: +p[2], hot: p[3] === '1', vol: 0.55 * rg('vol') / 100 });
   }
   // Appelé après chaque dessin de l'écran : son de l'événement, animations (seulement ce qui change), minuteries.
   function screenAfter() {
@@ -1467,7 +1484,7 @@
     var tb = document.querySelector('.sl-scr .sl-timer[data-bar]');
     if (tb) {
       var pp = tb.getAttribute('data-bar').split(','), left = Math.ceil((+pp[1] - t) / 1000);
-      if (left <= 3 && left >= 1 && left !== lastSec) snd('tick');
+      if (left <= 5 && left >= 1 && left !== lastSec) snd(left <= 3 ? 'beep2' : 'tick');
       lastSec = left;
     } else lastSec = null;
     document.querySelectorAll('[data-pulse]').forEach(function (e) {
@@ -1486,10 +1503,12 @@
     var p = name.split(':'), a = p[0];
     if (/^rg/.test(a) && rgActions(a, p, el)) { refresh(); return; }
     if (/^pl/.test(a) && a !== 'plus' && plActions(a, p, el)) { refresh(); return; }
+    if (/^hs/.test(a)) { if (a === 'hsf') { UI.hf = p[1]; UI.hmore = false; } else if (a === 'hsmore') UI.hmore = !UI.hmore; refresh(); return; }
+    if (/^par/.test(a) && parActions(a, p)) { refresh(); return; }
     if (a === 'fam') { UI.fam = p[1]; UI.pick = null; UI.info = null; }
     else if (a === 'space') { if (!S) { UI.space = p[1] === 'fam' ? 'fam' : 'col'; lsSet('salle_space', UI.space); UI.pick = null; UI.info = null; UI.setup = null; } }
     else if (a === 'open') { UI.info = +p[1]; UI.pick = null; }
-    else if (a === 'back') { UI.info = null; UI.pick = null; UI.setup = null; }
+    else if (a === 'back') { UI.info = null; UI.pick = null; UI.setup = null; UI.parRun = null; UI.par = null; }
     else if (a === 'vote') { var v = lsGet('salle_votes') || {}; v[p[1]] = !v[p[1]]; lsSet('salle_votes', v); }
     else if (a === 'setup') { UI.pick = +p[1]; UI.info = null; UI.setup = defaultSetup(+p[1]); UI.step = 0; UI.anim = 'f'; UI.bzt = {}; }
     else if (a === 'wnext') { var wst = wizSteps(UI.pick); if (wizCheck(UI.pick, wst[UI.step || 0].id)) { if (root.toast) root.toast('Corrige d\'abord ce qui est indiqué en rouge.'); return; } UI.step = (UI.step || 0) + 1; UI.anim = 'f'; }
@@ -1505,14 +1524,15 @@
     else if (a === 'tcol') { setTeamColor(+p[1], +p[2]); }
     else if (a === 'opt') { UI.setup.opts[p[1]] = el.getAttribute('data-v'); }
     else if (a === 'start') {
-      var u = UI.setup;
+      var u = UI.setup, pr = UI.parRun;
       if (!root.__NOWIZ) { var wb = wizFirstBad(+p[1], wizSteps(+p[1]).slice(0, -1)); if (wb) { UI.step = wb.i; UI.anim = 'b'; refresh(); return; } }
       var plan = (!root.__NOWIZ && u.dur) ? applyPlan(+p[1], u) : null;
-      var last = lsGet(K('salle_setup')) || { opts: {} }; last.dur = u.dur || 0;
+      var last = lsGet(K('salle_setup')) || { opts: {} }; if (!pr) last.dur = u.dur || 0;
       last.cols = u.teams.map(function (t) { return t.bz; }); last.nb = u.nb; last.roster = (u.roster || []).slice(); last.assign = JSON.parse(JSON.stringify(u.assign || {})); last.opts = last.opts || {}; last.opts[+p[1]] = u.opts; lsSet(K('salle_setup'), last);
-      UI.pick = null; UI.info = null;
+      UI.pick = null; UI.info = null; UI.parRun = null;
       unlock();
-      startGame(+p[1], { teams: u.teams.slice(0, u.nb).map(function (t, ix) { return { bz: t.bz, name: (t.name || '').trim() || BZC[t.bz].plur, m: membersOf(u, ix).map(function (x) { return x.nom; }), mm: membersOf(u, ix).map(function (x) { return { id: x.id, n: x.nom, k: pmasc(x) }; }) }; }), opts: u.opts, roster: rosterIds(), est: plan ? { raw: plan.raw, est: plan.est, dur: u.dur, sum: plan.sum } : null });
+      startGame(+p[1], { par: !!pr, teams: u.teams.slice(0, u.nb).map(function (t, ix) { return { bz: t.bz, name: (t.name || '').trim() || BZC[t.bz].plur, m: membersOf(u, ix).map(function (x) { return x.nom; }), mm: membersOf(u, ix).map(function (x) { return { id: x.id, n: x.nom, k: pmasc(x) }; }) }; }), opts: u.opts, roster: rosterIds(), est: plan ? { raw: plan.raw, est: plan.est, dur: u.dur, sum: plan.sum } : null });
+      if (pr) parBegin(pr);
       return;
     }
     else if (a === 'sj' && S) { autoSj(p[1]); commit(); return; }
@@ -1589,9 +1609,183 @@
 
   // ---- onglet « Joueurs » : profils, mascottes et statistiques -----------------------------------------------------
   var DJ = { 8: 'Course au podium', 26: 'Jeux éclair', 2: 'Indices qui tombent', 5: 'Mot mystère', 7: 'Estimation', 6: 'Enchères', 15: 'Patate chaude' };
-  function gameName(n) { var m = meta(n); return m ? m.titre : (DJ[n] || 'Jeu ' + n); }
+  function gameName(n) { if (n === 'P') return 'Parcours'; var m = meta(+n); return m ? m.titre : (DJ[n] || 'Jeu ' + n); }
   function fmtWhen(at) { var d = new Date(at); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h '); }
   function ordn(r) { return r === 1 ? '1er' : r + 'e'; }
+
+  // ---- historique et statistiques de toutes les parties (équipes, téléphones, parcours) --------------------------
+  var nrm = function (t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  // Enregistre une partie jouée hors du moteur d'équipes (téléphones, parcours). rows : [{ nom, sc, rk, mk }]
+  function recordExt(o) {
+    var h = lsGet(K('salle_hist')) || [], now = Date.now(), n = o.rows.length;
+    h.unshift({ at: now, num: o.num, mode: o.mode, sub: o.sub || null, dur: o.dur || 0, rk: o.rows.map(function (r) { return [r.nom, r.sc]; }), pl: [] });
+    lsSet(K('salle_hist'), h.slice(0, 300));
+    var lg = logGet(), reg = players();
+    o.rows.forEach(function (r) {
+      var rp = reg.filter(function (p) { return nrm(p.nom) === nrm(r.nom); })[0];
+      lg.push({ at: now, num: o.num, dur: o.dur || 0, pid: rp ? rp.id : 't:' + nrm(r.nom), nom: r.nom, team: null, rk: r.rk, n: n, sc: r.sc, mode: o.mode, mk: r.mk || null });
+    });
+    lsSet(K('salle_log'), lg.slice(-3000));
+  }
+  var MODES = { eq: 'Équipes', tel: 'Télécommande', par: 'Parcours' };
+  function histHTML() {
+    css();
+    var f = UI.hf || 'all', H = (lsGet(K('salle_hist')) || []).filter(function (x) { return f === 'all' || (x.mode || 'eq') === f; });
+    var L = logGet().filter(function (e) { return f === 'all' || (e.mode || 'eq') === f; });
+    var h = '<div class="sl pl"><h2>Historique des jeux</h2><p class="mut" style="margin:0 0 8px">Toutes les parties de la salle de jeux : en équipes avec les buzzers, en mode télécommande, en parcours.</p>';
+    h += '<div class="hs-chips">' + [['all', 'Toutes']].concat(Object.keys(MODES).map(function (k) { return [k, MODES[k]]; })).map(function (c) { return '<button type="button" class="hs-chip' + (f === c[0] ? ' on' : '') + '" data-sl="hsf:' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>';
+    if (!H.length && !L.length) return h + '<div class="sl-card"><b>Aucune partie pour l\'instant.</b><p class="mut small" style="margin:6px 0 0">Joue une partie : elle apparaîtra ici avec le classement, et les statistiques de chaque joueur se rempliront toutes seules.</p></div></div>';
+    var sec = 0; L.forEach(function (e) { sec += e.dur || 0; });
+    var pk = {}; L.forEach(function (e) { pk[e.pid] = 1; });
+    h += '<div class="pl-tiles"><div><b>' + H.length + '</b><span>Parties</span></div><div><b>' + Object.keys(pk).length + '</b><span>Joueurs</span></div><div><b>' + (sec >= 3600 ? Math.floor(sec / 3600) + ' h ' + String(Math.round(sec % 3600 / 60)).padStart(2, '0') : Math.round(sec / 60) + ' min') + '</b><span>De jeu</span></div></div>';
+    // statistiques par joueur
+    var by = {};
+    L.forEach(function (e) {
+      var s0 = by[e.pid] = by[e.pid] || { nom: e.nom, mk: e.mk, n: 0, win: 0, pod: 0, pts: 0, g: {}, at: 0 };
+      if (e.at >= s0.at) { s0.at = e.at; s0.nom = e.nom; if (e.mk) s0.mk = e.mk; }
+      s0.n++; if (e.rk === 1 && e.n >= 2) s0.win++; if (e.rk && e.rk <= 3 && e.n >= 3) s0.pod++; if (e.sc != null) s0.pts += e.sc;
+      s0.g[e.num] = (s0.g[e.num] || 0) + 1;
+    });
+    var P = Object.keys(by).map(function (k) { by[k].pid = k; return by[k]; }).sort(function (a, b) { return b.win - a.win || b.n - a.n || a.nom.localeCompare(b.nom, 'fr'); });
+    if (P.length) {
+      h += '<div class="sl-card"><b>Statistiques des joueurs</b><div class="hs-st"><div class="hs-h"><span></span><span>Joueur</span><span>Parties</span><span>Victoires</span><span>Podiums</span><span>Jeu préféré</span></div>' + P.slice(0, 40).map(function (p, i) {
+        var rp = pById(p.pid), mk = rp ? pmasc(rp) : p.mk, fav = Object.keys(p.g).sort(function (a, b) { return p.g[b] - p.g[a]; })[0];
+        return '<div class="hs-r"><span class="hs-m">' + (mk ? mq(mk, 34) : '<i>' + (i + 1) + '</i>') + '</span><span class="hs-n"><b>' + esc(p.nom) + '</b></span><span>' + p.n + '</span><span>' + p.win + (p.n ? ' <small>(' + Math.round(p.win * 100 / p.n) + ' %)</small>' : '') + '</span><span>' + p.pod + '</span><span class="hs-f">' + esc(gameName(fav)) + '</span></div>';
+      }).join('') + '</div></div>';
+    }
+    // liste des parties
+    var shown = UI.hmore ? H : H.slice(0, 15);
+    h += '<div class="sl-card"><b>Parties jouées</b>' + shown.map(function (x) {
+      var md = x.mode || 'eq', rk = x.rk || [], top = rk.slice(0, 6);
+      return '<div class="hs-g"><div class="hs-top"><b>' + esc(gameName(x.num)) + '</b><span class="hs-badge ' + md + '">' + MODES[md] + '</span><span class="mut small">' + esc(fmtWhen(x.at)) + (x.dur ? ' · ' + Math.max(1, Math.round(x.dur / 60)) + ' min' : '') + '</span></div>' +
+        (x.sub && x.sub.length ? '<div class="mut small">Manches : ' + x.sub.map(function (n) { return esc(gameName(n)); }).join(' · ') + '</div>' : '') +
+        '<div class="hs-rk">' + top.map(function (r, i) { return '<span class="' + (i === 0 ? 'w' : '') + '">' + (i + 1) + '. ' + esc(r[0]) + (r[1] == null ? '' : ' <small>' + r[1] + '</small>') + '</span>'; }).join('') + (rk.length > 6 ? '<span class="mut">+ ' + (rk.length - 6) + '</span>' : '') + '</div></div>';
+    }).join('') + (H.length > 15 ? '<div class="sl-bar">' + btn(UI.hmore ? 'Voir moins' : 'Voir les ' + H.length + ' parties', 'hsmore', '') + '</div>' : '') + '</div>';
+    return h + '</div>';
+  }
+
+  // ---- Parcours (équipes, buzzers ou écran seul) : plusieurs jeux tirés au hasard, les points s'additionnent -----------------------
+  // Chaque manche donne des points selon le rang (10, 7, 5, 3, 2, 1) : les jeux n'ont pas tous la même échelle de score.
+  var PAR = lsGet('salle_par') || null;
+  var PAR_PTS = [10, 7, 5, 3, 2, 1];
+  function parGames() { return Object.keys(G).filter(function (k) { return k !== 'P' && G[k]; }).map(Number).sort(function (a, b) { return a - b; }); }
+  function parCfgGet() {
+    var sv = lsGet(K('salle_parcfg')) || {}, all = parGames(), sel = (sv.sel || all).filter(function (n) { return G[n]; });
+    return { sel: sel.length ? sel : all, N: [3, 5, 7].indexOf(+sv.N) >= 0 ? +sv.N : 5, dur: [3, 5, 8].indexOf(+sv.dur) >= 0 ? +sv.dur : 5 };
+  }
+  function parSeq(sel, N) {
+    var seq = [], bag = [];
+    while (seq.length < N) {
+      if (!bag.length) { bag = shuffle(sel.slice()); if (seq.length && bag.length > 1 && bag[0] === seq[seq.length - 1]) bag.push(bag.shift()); }
+      seq.push(bag.shift());
+    }
+    return seq;
+  }
+  function parPageHTML() {
+    var c = UI.par, all = parGames();
+    var h = '<div class="sl sl-par"><div class="sl-bar">' + btn('← Tous les jeux', 'back', '') + '</div><h2>Parcours</h2><p class="mut" style="margin:0 0 10px">Des jeux tirés au hasard, l\'un après l\'autre. Chaque manche rapporte des points selon le rang, et un grand classement final désigne le vainqueur du parcours.</p>';
+    h += '<div class="sl-card"><b>Les jeux dans le tirage</b><div class="sl-chips">' + all.map(function (n) { return btn(gameName(n), 'parg:' + n, c.sel.indexOf(n) >= 0 ? 'on' : ''); }).join('') + '</div></div>';
+    h += '<div class="sl-card"><b>Nombre de manches</b><div class="sl-chips">' + [3, 5, 7].map(function (n) { return btn(n + ' manches', 'parn:' + n, c.N === n ? 'on' : ''); }).join('') + '</div></div>';
+    h += '<div class="sl-card"><b>Durée d\'une manche</b><div class="sl-chips">' + [3, 5, 8].map(function (n) { return btn(n + ' min', 'pard:' + n, c.dur === n ? 'on' : ''); }).join('') + '</div><p class="mut small" style="margin:8px 0 0">Le logiciel règle le nombre de questions de chaque jeu pour tenir dans ce temps.</p></div>';
+    return h + '<div class="sl-bar">' + btn('Choisir les équipes et lancer ▶', 'pargo', 'pri big') + '</div></div>';
+  }
+  function parActions(a, p) {
+    if (a === 'parhub') { UI.par = parCfgGet(); UI.info = null; UI.pick = null; return true; }
+    if (!S && UI.par && /^par[gnd]$/.test(a)) {
+      var c = UI.par;
+      if (a === 'parg') { var n = +p[1], i = c.sel.indexOf(n); if (i >= 0) { if (c.sel.length > 1) c.sel.splice(i, 1); } else c.sel.push(n); }
+      else if (a === 'parn') c.N = +p[1];
+      else c.dur = +p[1];
+      lsSet(K('salle_parcfg'), c);
+      return true;
+    }
+    if (a === 'pargo' && UI.par) {
+      var c2 = UI.par, seq = parSeq(c2.sel, c2.N);
+      UI.parRun = { sel: c2.sel.slice(), N: c2.N, dur: c2.dur, seq: seq };
+      UI.par = null; UI.pick = seq[0]; UI.info = null; UI.setup = defaultSetup(seq[0]); UI.setup.dur = c2.dur; UI.step = 0; UI.anim = 'f'; UI.bzt = {};
+      return true;
+    }
+    if (a === 'parnext' && S && S.par && S.ph === 'end' && S.num !== 'P') { parNext(); return true; }
+    return false;
+  }
+  // La partie du premier jeu vient de démarrer avec les équipes choisies : on mémorise ce qu'il faut pour les manches suivantes.
+  function parBegin(pr) {
+    PAR = { sel: pr.sel, N: pr.N, dur: pr.dur, seq: pr.seq, m: 0, tot: {}, rows: [], t0: Date.now(), anim: S.cfg.anim || null,
+      teams: S.teams.map(function (t) { return { bz: t.bz, name: t.name, m: (t.m || []).slice(), mm: (t.mm || []).slice() }; }), roster: (S.roster || []).slice() };
+    PAR.teams.forEach(function (t) { PAR.tot[t.bz] = 0; });
+    lsSet('salle_par', PAR);
+    refresh();
+  }
+  function parLaunch() {
+    var num = PAR.seq[PAR.m], d = defaultSetup(num);
+    d.nb = PAR.teams.length; d.dur = PAR.dur;
+    if (PAR.anim && d.opts.anim != null) d.opts.anim = PAR.anim;
+    var plan = applyPlan(num, d);
+    startGame(num, { par: true, teams: PAR.teams.map(function (t) { return { bz: t.bz, name: t.name, m: t.m.slice(), mm: t.mm.slice() }; }), opts: d.opts, roster: PAR.roster.slice(), est: plan ? { raw: plan.raw, est: plan.est, dur: d.dur, sum: plan.sum } : null });
+  }
+  // La manche est finie : points selon le rang, puis écran de classement (ou classement final).
+  function parNext() {
+    var g = G[S.num], rk = ranking(), gain = {}, rkn = [];
+    rk.forEach(function (t, i) { rkn[i] = i > 0 && !g.noScore && (t.sc || 0) === (rk[i - 1].sc || 0) ? rkn[i - 1] : i + 1; });
+    rk.forEach(function (t, i) { var pts = PAR_PTS[rkn[i] - 1] || 1; gain[t.bz] = pts; PAR.tot[t.bz] = (PAR.tot[t.bz] || 0) + pts; });
+    PAR.rows.push({ num: S.num, gain: gain });
+    PAR.m++;
+    lsSet('salle_par', PAR);
+    var fin = PAR.m >= PAR.N;
+    S = { num: 'P', id: 'p' + Date.now().toString(36), ph: fin ? 'end' : 'inter', cfg: {}, par: 1, nskip: 1, space: space(), roster: PAR.roster.slice(), lock: {}, buzz: null, tm: {}, fx: null, start: Date.now(), est: null,
+      teams: PAR.teams.map(function (t) { return { bz: t.bz, name: t.name, sc: PAR.tot[t.bz] || 0, out: 0, m: t.m.slice(), mm: t.mm.slice() }; }) };
+    if (fin) { S.recd = 1; S.fx = { id: Date.now().toString(36), k: 'win' }; parRecord(); }
+    hub.hook(true);
+    commit();
+  }
+  function parRecord() {
+    var nowT = Date.now(), dur = Math.round((nowT - PAR.t0) / 1000), rows = PAR.teams.slice().sort(function (a, b) { return (PAR.tot[b.bz] || 0) - (PAR.tot[a.bz] || 0); });
+    var h = lsGet(K('salle_hist')) || [];
+    h.unshift({ at: nowT, num: 'P', mode: 'par', sub: PAR.seq.slice(), dur: dur, rk: rows.map(function (t) { return [t.name, PAR.tot[t.bz] || 0]; }), pl: [] });
+    lsSet(K('salle_hist'), h.slice(0, 300));
+    var lg = logGet(), rkn = [];
+    rows.forEach(function (t, i) { rkn[i] = i > 0 && (PAR.tot[t.bz] || 0) === (PAR.tot[rows[i - 1].bz] || 0) ? rkn[i - 1] : i + 1; });
+    rows.forEach(function (t, i) { (t.mm || []).forEach(function (m) { lg.push({ at: nowT, num: 'P', dur: dur, pid: m.id, nom: m.n, team: t.name, rk: rkn[i], n: rows.length, sc: PAR.tot[t.bz] || 0, mode: 'par' }); }); });
+    lsSet(K('salle_log'), lg.slice(-3000));
+  }
+  function parRows() {
+    var last = PAR && PAR.rows.length ? PAR.rows[PAR.rows.length - 1] : { gain: {} };
+    return PAR ? PAR.teams.slice().sort(function (a, b) { return (PAR.tot[b.bz] || 0) - (PAR.tot[a.bz] || 0); }).map(function (t) { return { bz: t.bz, n: t.name, tot: PAR.tot[t.bz] || 0, gain: last.gain[t.bz] || 0 }; }) : [];
+  }
+  register('P', {
+    title: 'Parcours', min: 2, max: 5, opts: [],
+    init: function () { /* l'état est fabriqué par parNext() */ },
+    sub: function (S2) { return S2.ph === 'end' ? 'Classement final' : (PAR ? 'Manche ' + PAR.m + ' / ' + PAR.N + ' terminée' : ''); },
+    act: function (S2, a) { if (a === 'next' && S2.ph === 'inter' && PAR) { parLaunch(); return false; } return false; },
+    admin: function (S2) {
+      var nx = PAR ? gameName(PAR.seq[PAR.m]) : '';
+      return { now: '<b>Classement du parcours à l\'écran</b><br>Prochain jeu : ' + esc(nx), main: rc.main('Manche suivante', esc(nx), 'g:next') };
+    },
+    view: function (S2) { var nx = PAR && PAR.seq[PAR.m]; return { ph: S2.ph, m: PAR ? PAR.m : 0, N: PAR ? PAR.N : 0, next: nx != null ? gameName(nx) : '', last: PAR && PAR.rows.length ? gameName(PAR.rows[PAR.rows.length - 1].num) : '', rows: parRows(), order: parRows().map(function (r) { return r.bz; }) }; },
+    screen: function (v) {
+      var s = v.st, h;
+      if (s.ph === 'end') {
+        var cols = ['#ffd23f', '#cfd6e6', '#d9965b'], hs = ['30vh', '22vh', '16vh'], by = {};
+        s.rows.forEach(function (r) { by[r.bz] = r; });
+        var w0 = s.rows[0], pl0 = /^(Les|Des) /.test(w0.n);
+        h = '<div class="sl-ba">Parcours terminé</div><div class="sl-bs">' + esc(w0.n) + (pl0 ? ' remportent' : ' remporte') + ' le parcours avec ' + w0.tot + ' points !</div><div class="sl-podium">';
+        [1, 0, 2].forEach(function (i) {
+          var r = s.rows[i]; if (!r) return;
+          var c = BZC[r.bz];
+          h += '<div class="p" style="--tc:' + c.hex + '"><div class="pn" style="color:' + c.hex + '">' + esc(r.n) + '</div><div class="b" style="height:' + hs[i] + ';background:' + cols[i] + ';color:#0b1020">' + (i + 1) + '</div></div>';
+        });
+        h += '</div>' + s.rows.slice(3).map(function (r, i) { return '<div class="sl-bs">' + (i + 4) + 'ᵉ · ' + esc(r.n) + ' (' + r.tot + ')</div>'; }).join('');
+        return h;
+      }
+      h = '<div class="sl-ba">Classement du parcours</div><div class="sl-bs">Après ' + esc(s.last) + ' · ' + esc(s.rows[0].n) + (/^(Les|Des) /.test(s.rows[0].n) ? ' mènent' : ' mène') + ' avec ' + s.rows[0].tot + ' points</div><div class="sl-res">';
+      s.rows.forEach(function (r, i) {
+        var c = BZC[r.bz];
+        h += '<div class="r' + (i === 0 ? ' win' : '') + '" style="--tc:' + c.hex + ';--ink2:' + c.ink + '"><b>' + (i + 1) + '. ' + esc(r.n) + '</b><span>' + r.tot + ' pts</span><em>+' + r.gain + '</em></div>';
+      });
+      return h + '</div><div class="sl-bs">Prochain jeu : <b>' + esc(s.next) + '</b></div>';
+    },
+    rank: function (S2) { return S2.teams.slice().sort(function (a, b) { return (b.sc || 0) - (a.sc || 0); }); }
+  });
   function playersHTML() {
     css();
     var f = UI.pf, sel = UI.pl;
@@ -1757,6 +1951,7 @@
     css();
     if (S || !(UI.pick != null && UI.setup)) connHook(false);
     if (S) return adminHTML();
+    if (UI.par && !(UI.pick != null && UI.setup)) return parPageHTML();
     if (UI.pick != null && UI.setup) return setupHTML(UI.pick);
     if (UI.info != null) return infoHTML(UI.info);
     return hubHTML();
@@ -1796,11 +1991,11 @@
     // outils pour les jeux
     u: {
       esc: esc, now: now, rnd: rnd, pick: pick, shuffle: shuffle, norm: norm, btn: btn, dot: dot, rc: rc, mmss: mmss, fx: fx, snd: snd, hub: hub, grab: grab,
-      alive: alive, teamBz: teamBz, locked: locked, add: add, drawQ: drawQ, distract: distract, defOpts: function (num) { return defaultSetup(num).opts; }, musicOpts: function () { var ok = lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0; return { ok: ok, vol: ok ? 0.55 * rg('vol') / 100 : 0 }; }, space: space, capacityQ: capacityQ, drawN: drawN, drawProg: drawProg, isProg: isProg, progCls: progCls, pmul: pmul, progPlan: progPlan, capacityList: capacityList, seenMark: function (id) { if (S) seenMark(S.num, id); }, timerBar: timerBar, cd: cd, BZC: BZC, MATS: MATS, commit: function () { commit(); },
+      record: recordExt, alive: alive, teamBz: teamBz, locked: locked, add: add, drawQ: drawQ, distract: distract, defOpts: function (num) { return defaultSetup(num).opts; }, musicOpts: function () { var ok = lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0; return { ok: ok, vol: ok ? 0.55 * rg('vol') / 100 : 0 }; }, space: space, capacityQ: capacityQ, drawN: drawN, drawProg: drawProg, isProg: isProg, progCls: progCls, pmul: pmul, progPlan: progPlan, capacityList: capacityList, seenMark: function (id) { if (S) seenMark(S.num, id); }, timerBar: timerBar, cd: cd, BZC: BZC, MATS: MATS, commit: function () { commit(); },
       remember: remember, ranking: ranking, data: function () { return root.SALLE_DATA || {}; }
     },
     // pour les tests
-    settingsHTML: settingsHTML, playersHTML: playersHTML, mascHTML: mq, rg: rg, _state: function () { return S; }, _ui: UI, _games: G
+    histHTML: histHTML, record: recordExt, settingsHTML: settingsHTML, playersHTML: playersHTML, mascHTML: mq, rg: rg, _state: function () { return S; }, _ui: UI, _games: G
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.SALLE = api;

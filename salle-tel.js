@@ -218,7 +218,7 @@
         T.order.push(m.pid);
         toast(p);
         sfx('join');
-      } else { p.on = 1; p.last = now(); p.bye = 0; }
+      } else { p.on = 1; p.last = now(); p.bye = 0; p.skip = 0; }
       send({ t: 'joined', pid: p.pid, name: p.name, mk: p.mk });
       send(stMsg());
       if (T.ph === 'q' && p.ans) send(ackOf(p));
@@ -227,9 +227,9 @@
       return;
     }
     if (!p) return;
-    p.last = now(); p.on = 1; p.bye = 0;
+    p.last = now(); p.on = 1; p.bye = 0; p.skip = 0;
     if (m.t === 'bye') { p.on = 0; p.bye = 1; if (T.ph === 'lobby') renderLobby(); return; }
-    if (m.t === 'ans' && T.ph === 'q' && m.qi === T.qi) {
+    if (m.t === 'ans' && T.ph === 'q' && !T.paused && m.qi === T.qi) {
       var r = T.def.answer(p, m.v, m);
       if (r) { r.t = 'ack'; r.pid = p.pid; r.qi = T.qi; send(r); updateCount(); }
     }
@@ -244,13 +244,14 @@
   // Messages vers les téléphones
   // ---------------------------------------------------------------------------------------------------------------
   function stMsg() {
-    var o = { t: 'st', ph: T.ph === 'menu2' ? 'menu' : T.ph, n: plist().length, N: plist().length };
-    if (T.ph === 'intro') { o.g = T.g; o.title = T.def.title; }
+    var o = { t: 'st', ph: T.ph === 'menu2' || T.ph === 'par2' ? 'menu' : T.ph, n: plist().length, N: plist().length, pause: T.paused ? pausedNames() : null };
+    if (T.ph === 'intro') { o.g = T.g; o.title = T.def.title; o.par = T.par ? { m: T.par.m + 1, N: T.par.N } : null; }
     if (T.ph === 'q') {
       var rem = Math.max(0, T.qEnd - now());
-      o = Object.assign(o, T.qmsg, { g: T.g, qi: T.qi, n: T.n, rem: rem, T: T.T, k: T.k });
+      o = Object.assign(o, T.qmsg, { g: T.g, qi: T.qi, n: T.n, rem: rem, T: T.T, k: T.k, par: T.par ? { m: T.par.m + 1, N: T.par.N } : null });
     }
     if (T.ph === 'rev') o = Object.assign(o, T.rmsg, { g: T.g, qi: T.qi, n: T.n });
+    if (T.ph === 'mid') o = Object.assign(o, T.mmsg);
     if (T.ph === 'end') o = Object.assign(o, T.emsg);
     return o;
   }
@@ -259,14 +260,19 @@
   // ---------------------------------------------------------------------------------------------------------------
   // Déroulement
   // ---------------------------------------------------------------------------------------------------------------
-  function startGame(num) {
+  function startGame(num, par) {
     var def = GAMES[num];
     if (!def) { toastText('Ce jeu arrive bientôt sur téléphone'); return; }
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
-    if (!T.cfg || T.cfgNum !== num) { T.cfg = T.cfg && T.setup === num ? T.cfg : defCfg(num); }
+    if (!par) T.par = null;
+    if (par) { T.cfg = defCfg(num); T.cfg[T.cfg.n != null ? 'n' : 'nb'] = String(T.par.per); }
+    else if (!T.cfg || T.cfgNum !== num) { T.cfg = T.cfg && T.setup === num ? T.cfg : defCfg(num); }
+    if (!par || T.par.m === 0) { T.t0 = now(); T.recorded = 0; }
     T.cfgNum = num; T.g = num; T.def = def; T.n = +(T.cfg.n || T.cfg.nb) || def.n; T.gap = (+T.cfg.gap || 9) * 1000; T.qi = -1; T.used = {}; T.items = null; T.cls = null;
-    plist().forEach(function (p) { p.score = 0; p.streak = 0; p.res = null; p.ans = null; p.prev = 0; });
+    if (par && T.par.m > 0) ranked();
+    plist().forEach(function (p) { if (!par) p.score = 0; p.rkS = p.rk || 0; p.mstart = p.score; p.streak = 0; p.res = null; p.ans = null; p.prev = p.score; });
     def.prep();
+    T.say = ''; T.cb = 0;
     T.ph = 'intro'; T.introEnd = now() + 3200;
     music('lobby', 0.2);
     broadcast(); render();
@@ -277,59 +283,219 @@
     var def = T.def, m = def.ask();
     if (!m) { T.n = T.qi; return finish(); }   // plus de questions disponibles
     plist().forEach(function (p) { p.ans = null; p.found = null; p.lockK = null; p.tries = 0; p.res = null; p.prev = p.score; });
-    T.qmsg = m; T.qStart = now(); T.ph = 'q'; T.allAt = 0;
+    T.qmsg = m; T.qStart = now(); T.ph = 'q'; T.allAt = 0; T.cs = 0; T.say = '';
     music('play', T.n > 1 ? T.qi / (T.n - 1) * 0.8 + 0.1 : 0.5);
     broadcast(); render();
   }
   function reveal() {
     if (T.ph !== 'q') return;
     var info = T.def.score(), res = {};
+    var rk0 = { m: {}, lead: null };
+    ranked().forEach(function (p, i) { rk0.m[p.pid] = p.rk; if (i === 0 && p.score > 0) rk0.lead = p.pid; });
     plist().forEach(function (p) { p.score += (p.res && p.res.pts) || 0; });
     var rk = ranked();
     rk.forEach(function (p) { var r = p.res || { ok: null, pts: 0 }; res[p.pid] = { ok: r.ok, pts: r.pts || 0, tot: p.score, rk: p.rk, st: r.st || 0 }; });
-    T.rmsg = Object.assign({ ph: 'rev', kind: T.def.kind, res: res }, info);
+    T.say = phraseRev(rk0, rk);
+    T.rmsg = Object.assign({ ph: 'rev', kind: T.def.kind, res: res, say: T.say }, info);
     T.rinfo = info; T.ph = 'rev';
-    music('play', T.qi / Math.max(1, T.n - 1) * 0.8 + 0.1);
+    music('play', T.qi / Math.max(1, T.n - 1) * 0.8 + 0.1, 0);
     sfx('rev');
     broadcast(); render();
   }
   function finish() {
     var rk = ranked(), res = {};
+    if (T.par && T.par.m + 1 < T.par.N) return toMid(rk);
     rk.forEach(function (p) { res[p.pid] = { rk: p.rk, tot: p.score }; });
-    T.emsg = { ph: 'end', res: res, N: rk.length };
+    T.say = phraseEnd(rk);
+    T.emsg = { ph: 'end', res: res, N: rk.length, par: T.par ? 1 : 0, say: T.say };
     T.ph = 'end';
-    music('end', 0.7);
+    record(rk);
+    music('end', 0.7, 0); sfx('win');
     broadcast(); render();
   }
-  function toLobby() { T.ph = 'lobby'; T.g = null; music('lobby', 0.1); broadcast(); render(); }
-  function toMenu() { T.ph = 'menu'; T.setup = null; music('lobby', 0.1); broadcast(); render(); }
+  // Une ligne dans l'historique de la salle (onglet « Historique des jeux ») + statistiques des joueurs.
+  function record(rk) {
+    if (T.recorded || !U.record) return;
+    T.recorded = 1;
+    var rows = rk.filter(function (p) { return p.on || p.score > 0; }).map(function (p) { return { nom: p.name, sc: p.score, rk: p.rk, mk: p.mk }; });
+    if (!rows.length) return;
+    try { U.record({ num: T.par ? 'P' : T.g, mode: T.par ? 'par' : 'tel', rows: rows, dur: Math.round((now() - (T.t0 || now())) / 1000), sub: T.par ? T.par.seq.slice() : null }); } catch (e) { /* ignoré */ }
+  }
+  // ---- le Parcours : plusieurs jeux tirés au hasard, les points s'additionnent, classement final -----------------------
+  var PAR_SAVE = 'gd_tel_par';
+  function parDefault() {
+    var d = { sel: Object.keys(GAMES).map(Number), N: 5, per: 5 };
+    try { var sv = JSON.parse(localStorage.getItem(PAR_SAVE)); if (sv) { if (Array.isArray(sv.sel)) { var ok = sv.sel.filter(function (n) { return GAMES[n]; }); if (ok.length) d.sel = ok; } if ([3, 5, 7, 10].indexOf(+sv.N) >= 0) d.N = +sv.N; if ([3, 5, 8].indexOf(+sv.per) >= 0) d.per = +sv.per; } } catch (e) { /* ignoré */ }
+    return d;
+  }
+  function openPar() {
+    if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
+    T.parCfg = parDefault(); T.ph = 'par2'; render(); broadcast();
+  }
+  function parSet(k, v) {
+    var c = T.parCfg;
+    if (k === 'g') { var n = +v, i = c.sel.indexOf(n); if (i >= 0) { if (c.sel.length > 1) c.sel.splice(i, 1); } else c.sel.push(n); }
+    else c[k] = +v;
+    try { localStorage.setItem(PAR_SAVE, JSON.stringify(c)); } catch (e) { /* ignoré */ }
+    renderParSetup();
+  }
+  function parSeq(sel, N) {
+    var seq = [], bag = [];
+    while (seq.length < N) {
+      if (!bag.length) { bag = U.shuffle(sel.slice()); if (seq.length && bag.length > 1 && bag[0] === seq[seq.length - 1]) bag.push(bag.shift()); }
+      seq.push(bag.shift());
+    }
+    return seq;
+  }
+  function startPar() {
+    var c = T.parCfg || parDefault();
+    if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
+    T.parCfg = c;
+    T.par = { sel: c.sel.slice(), N: c.N, per: c.per, seq: parSeq(c.sel, c.N), m: 0 };
+    plist().forEach(function (p) { p.score = 0; p.rk = 0; });
+    startGame(T.par.seq[0], true);
+  }
+  function toMid(rk) {
+    var P = T.par, res = {}, next = P.seq[P.m + 1];
+    var mr = plist().slice().sort(function (a, b) { return (b.score - b.mstart) - (a.score - a.mstart) || a.joined - b.joined; });
+    mr.forEach(function (p, i) { p.mrk = i + 1; });
+    rk.forEach(function (p) { res[p.pid] = { rk: p.rk, tot: p.score, gain: p.score - p.mstart, mrk: p.mrk }; });
+    T.say = phraseMid(rk, mr);
+    T.mmsg = { ph: 'mid', m: P.m + 1, N: P.N, next: GAMES[next].title, res: res, say: T.say };
+    T.ph = 'mid';
+    music('lobby', 0.3, 0); sfx('next');
+    broadcast(); render();
+  }
+
+  // ---- pause : si un joueur se déconnecte, tout s'arrête jusqu'à son retour (ou jusqu'à ce que l'animateur continue sans lui) ----
+  function pausedNames() {
+    return Object.keys(T.players).map(function (k) { return T.players[k]; }).filter(function (p) { return !p.on && !p.skip; }).map(function (p) { return p.name; });
+  }
+  function pauseGame(gone) {
+    T.paused = { at: now(), ids: gone.map(function (p) { return p.pid; }).join() };
+    music('lobby', 0.05, 0); sfx('bad');
+    broadcast(); showPause();
+  }
+  function resumeGame() {
+    var dt = now() - T.paused.at;
+    ['introEnd', 'qEnd', 'qStart', 'clueEnd'].forEach(function (k) { if (T[k]) T[k] += dt; });
+    plist().forEach(function (p) { if (p.ans && p.ans.t) p.ans.t += dt; if (p.found && p.found.t) p.found.t += dt; });
+    T.allAt = 0; T.cs = 0; T.paused = null;
+    if (T.ph === 'q') music('play', T.n > 1 ? T.qi / (T.n - 1) * 0.8 + 0.1 : 0.5, 0); else if (T.ph === 'rev') music('play', T.qi / Math.max(1, T.n - 1) * 0.8 + 0.1, 0); else music('lobby', T.ph === 'mid' ? 0.3 : 0.2, 0);
+    sfx('go'); broadcast(); render();
+  }
+  function showPause() {
+    if (!el || !T || !T.paused) return;
+    var old = el.querySelector('.tv-pause'); if (old) old.remove();
+    var who = plist().filter(function (p) { return !p.on && !p.skip; });
+    var d = document.createElement('div'); d.className = 'tv-pause';
+    d.innerHTML = '<div class="tv-pbox"><h2>Pause</h2><div class="tv-pw">' + who.map(function (p) { return '<div>' + mask(p.mk, 84) + '<b>' + esc(p.name) + '</b></div>'; }).join('') + '</div><p>' + (who.length > 1 ? 'Ces joueurs sont déconnectés.' : 'Ce joueur est déconnecté.') + '<br>La partie reprend toute seule dès qu\'' + (who.length > 1 ? 'ils reviennent' : 'il revient') + '.</p><button class="tv-btn ghost" data-t="skip">Continuer sans ' + (who.length > 1 ? 'eux' : 'lui') + '</button></div>';
+    el.appendChild(d);
+  }
+  function nextManche() { T.par.m++; startGame(T.par.seq[T.par.m], true); }
+
+  // ---- les petites phrases de l'animateur ------------------------------------------------------------------------------
+  var pick1 = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  function phraseRev(r0, rk) {
+    var n = rk.length, kind = T.def.kind, c = [], lead = rk[0], i;
+    if (!n) return '';
+    var add = function (pr, cat, txt) { c.push({ pr: pr, cat: cat, t: txt }); };
+    if (n > 1 && r0.lead && lead.pid !== r0.lead && lead.score > 0) add(9, 'lead', pick1([lead.name + ' prend la tête !', lead.name + ' passe devant tout le monde !', 'Changement en tête : ' + lead.name + ' est premier !']));
+    if (n > 1 && rk[1].score === lead.score && lead.score > 0) add(7, 'tie', 'Égalité en tête entre ' + lead.name + ' et ' + rk[1].name + ' !');
+    var hot = rk.filter(function (p) { return p.streak >= 3; }).sort(function (a, b) { return b.streak - a.streak; })[0];
+    if (hot) add(8, 'hot', pick1([hot.name + ' est en feu : ' + hot.streak + ' bonnes réponses d\'affilée !', hot.streak + ' d\'affilée pour ' + hot.name + ' !', hot.name + ' ne s\'arrête plus !']));
+    var best = null;
+    rk.forEach(function (p) { var k = (r0.m[p.pid] || p.rk) - p.rk; if (k >= 2 && p.res && p.res.ok && (!best || k > best.k)) best = { p: p, k: k }; });
+    if (best) add(7, 'up', best.p.name + ' remonte de ' + best.k + ' places !');
+    if (n > 1 && kind === 'qcm') {
+      var ok = rk.filter(function (p) { return p.res && p.res.ok === 1 && p.ans; }).sort(function (a, b) { return a.ans.t - b.ans.t; });
+      if (ok.length >= 2) add(6, 'fast', pick1([ok[0].name + ' a répondu le plus vite !', ok[0].name + ' dégaine en premier !']));
+      if (ok.length === n) add(4, 'all', pick1(['Tout le monde a trouvé !', 'Sans faute pour toute la salle !']));
+    }
+    if (kind === 'txt') {
+      var fs = rk.filter(function (p) { return p.found; }).sort(function (a, b) { return a.found.k - b.found.k || a.found.t - b.found.t; });
+      if (fs.length && fs[0].found.k <= 2) add(7, 'quick', fs[0].name + ' a deviné dès le ' + (fs[0].found.k === 1 ? 'premier' : 'deuxième') + ' indice !');
+      if (!fs.length) add(6, 'none', 'Personne n\'a trouvé celle-là !');
+    }
+    if (kind === 'qcm' && n > 1 && !rk.some(function (p) { return p.res && p.res.ok === 1; })) add(6, 'none', pick1(['Personne n\'a trouvé, quelle question !', 'Aucun point cette fois : elle était difficile !']));
+    if (kind === 'num' && n > 1) { var nr = rk.filter(function (p) { return p.res && p.res.pts > 0; }).sort(function (a, b) { return b.res.pts - a.res.pts; })[0]; if (nr) add(5, 'near', nr.name + ' est le plus proche !'); }
+    if (n > 1 && T.qi >= 1 && lead.score - rk[1].score > 0 && lead.score - rk[1].score <= 100) add(5, 'duel', 'Duel serré entre ' + lead.name + ' et ' + rk[1].name + ' : ' + (lead.score - rk[1].score) + ' points d\'écart !');
+    if (n >= 3 && T.qi >= 1) { var last = rk[n - 1]; if (last.res && last.res.ok !== 1) add(3, 'last', pick1(['Courage ' + last.name + ', tout peut encore changer !', last.name + ' garde espoir, ça se joue vite !'])); }
+    if (!c.length) return '';
+    c.sort(function (a, b) { return b.pr - a.pr; });
+    var ch = c[0];
+    if (ch.cat === T.lastCat) { if (c.length > 1) ch = c[1]; else if (ch.pr < 8) return ''; }
+    if (ch.pr < 7 && Math.random() < 0.35) return '';
+    T.lastCat = ch.cat;
+    return ch.t;
+  }
+  function phraseMid(rk, mr) {
+    var out = [], w = mr[0], lead = rk[0];
+    if (w && w.score - w.mstart > 0) out.push(pick1([w.name + ' remporte la manche !', 'Belle manche de ' + w.name + ' !']));
+    var best = null;
+    rk.forEach(function (p) { var k = (p.rkS || p.rk) - p.rk; if (k >= 2 && (!best || k > best.k)) best = { p: p, k: k }; });
+    if (best) out.push(best.p.name + ' remonte de ' + best.k + ' places au général !');
+    else if (rk.length > 1 && lead.score > 0) out.push(lead.name + ' mène avec ' + lead.score + ' points.');
+    return out.join(' ');
+  }
+  function phraseEnd(rk) {
+    var n = rk.length, w = rk[0]; if (!w) return '';
+    var what = T.par ? 'le parcours' : 'la partie';
+    if (n === 1) return 'Bravo ' + w.name + ' : ' + w.score + ' points !';
+    var gap = w.score - rk[1].score, t = w.name + ' remporte ' + what + ' avec ' + w.score + ' points !';
+    if (gap <= 100) t += ' Quel suspense : seulement ' + gap + ' point' + (gap > 1 ? 's' : '') + ' d\'écart !';
+    else if (gap >= 1500) t += ' Une victoire écrasante !';
+    else if (n >= 3) t += ' Bravo aussi à ' + rk[1].name + ' et ' + rk[2].name + ' !';
+    return t;
+  }
+  function toLobby() { T.ph = 'lobby'; T.g = null; T.par = null; music('lobby', 0.1, 0); broadcast(); render(); }
+  function toMenu() { T.ph = 'menu'; T.setup = null; T.par = null; music('lobby', 0.1, 0); broadcast(); render(); }
 
   function primary() {
-    if (!T) return;
+    if (!T || T.paused) return;
     if (T.ph === 'menu2') { T.cfgNum = T.setup; startGame(T.setup); }
     else if (T.ph === 'lobby') { if (online().length) toMenu(); else toastText('Attends qu\'un joueur se connecte'); }
+    else if (T.ph === 'par2') startPar();
+    else if (T.ph === 'mid') nextManche();
     else if (T.ph === 'q') reveal();
     else if (T.ph === 'rev') nextQuestion();
-    else if (T.ph === 'end') startGame(T.g);
+    else if (T.ph === 'end') { if (T.par) startPar(); else startGame(T.g); }
   }
 
   function tick() {
     if (!T) return;
     var t = now(), changed = false;
-    plist().forEach(function (p) { var on = !p.bye && t - p.last < 24000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
-    if (T.ph === 'intro' && t >= T.introEnd) { nextQuestion(); return; }
+    plist().forEach(function (p) { var on = !p.bye && t - p.last < 14000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
+    var gone = /^(intro|q|rev|mid)$/.test(T.ph) ? plist().filter(function (p) { return !p.on && !p.skip; }) : [];
+    if (T.paused) {
+      if (!gone.length) { resumeGame(); return; }
+      var ids = gone.map(function (p) { return p.pid; }).join();
+      if (ids !== T.paused.ids) { T.paused.ids = ids; broadcast(); showPause(); }
+      return;
+    }
+    if (gone.length) { pauseGame(gone); return; }
+    if (T.ph === 'intro') {
+      var ir = Math.ceil((T.introEnd - t) / 1000);
+      if (ir >= 1 && ir <= 3 && ir !== T.cb) { T.cb = ir; sfx('beep'); updateIntro(ir); }
+      if (t >= T.introEnd) { sfx('go'); nextQuestion(); return; }
+    }
     if (T.ph === 'q') {
       var def = T.def;
       if (def.kind === 'txt') {
         if (def.allDone()) { if (!T.allAt) T.allAt = t; if (t - T.allAt > 900) return reveal(); }
         else if (t >= T.clueEnd) {
-          if (T.k < 5) { T.k++; T.clueEnd = t + T.gap; T.qEnd = T.clueEnd; T.T = T.gap; plist().forEach(function (p) { p.lockK = null; }); T.qmsg.k = T.k; broadcast(); renderQ(); sfx('tick'); }
+          if (T.k < 5) { T.k++; T.cs = 0; T.clueEnd = t + T.gap; T.qEnd = T.clueEnd; T.T = T.gap; plist().forEach(function (p) { p.lockK = null; }); T.qmsg.k = T.k; broadcast(); renderQ(); sfx('tick'); }
           else return reveal();
         }
       } else {
         var o = online(), done = o.length > 0 && o.every(function (p) { return p.ans; });
         if (done) { if (!T.allAt) T.allAt = t; if (t - T.allAt > 900) return reveal(); } else T.allAt = 0;
         if (t >= T.qEnd) return reveal();
+      }
+      var rs = Math.ceil((T.qEnd - t) / 1000);
+      if (rs >= 1 && rs <= 5 && rs !== T.cs && T.ph === 'q') {
+        T.cs = rs; sfx(rs <= 3 ? 'beep2' : 'tick');
+        if (rs === 5 && def.kind !== 'txt') music('play', T.qi / Math.max(1, T.n - 1) * 0.8 + 0.1, 1);
       }
       updateTimer(); updateCount();
     }
@@ -381,6 +547,11 @@
       '.tv-sel{width:100%;max-width:40cqw;background:#fff;color:#14204d;border:0;border-radius:1.4cqw;padding:1.2cqh 1.4cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif}',
       // menu
       '.tv-menu{flex:1;min-height:0;overflow:auto;padding:1cqh 0 2cqh}.tv-menu h2{font:900 clamp(22px,3cqw,50px) Montserrat,Inter,sans-serif;margin-bottom:2cqh}',
+      '.tv-tile.par{grid-column:1/-1;background:linear-gradient(115deg,#ff7a45,#d12f7a 55%,#5b3cc4);flex-direction:row;align-items:center}.tv-tile.par .tb{display:flex;align-items:center;gap:2cqw;padding:2cqh 2.4cqw;width:100%}.tv-tile.par svg{width:6cqw;height:6cqw;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tv-tile.par b{font-size:clamp(20px,3cqw,50px)}.tv-tile.par span span{display:block;font-size:clamp(13px,1.6cqw,26px)}',
+      '.tv-sh.par{background:linear-gradient(115deg,#ff7a45,#d12f7a 55%,#5b3cc4);border-radius:1.6cqw;padding:2cqh 1.4cqw;box-shadow:0 .9cqh 0 rgba(0,0,0,.3)}.tv-sh.par svg{width:9cqw;height:9cqw;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin:3cqh auto 1cqh;display:block}',
+      '.tv-say{flex:1;max-width:62cqw;background:#ffd23f;color:#14204d;border-radius:2cqw;padding:1.2cqh 2cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif;animation:tvSay .5s cubic-bezier(.2,1.4,.4,1) both;position:relative}.tv-say.big{flex:none;margin:1cqh 0;font-size:clamp(17px,2.4cqw,40px);text-align:center}@keyframes tvSay{from{transform:translateY(2cqh) scale(.9);opacity:0}to{transform:none;opacity:1}}',
+      '.tv-cd{font:900 clamp(60px,14cqw,240px) Montserrat,Inter,sans-serif;color:#ffd23f;line-height:1;min-height:1em;margin-top:2cqh}.tv-cd.pop{animation:tvCd .9s ease-out both}@keyframes tvCd{from{transform:scale(1.7);opacity:0}25%{opacity:1}to{transform:scale(1)}}.tv-intro p.mn{font-weight:900;color:#ffd23f;letter-spacing:.08em;text-transform:uppercase}',
+      '.tv-pause{position:absolute;inset:0;z-index:30;background:rgba(6,10,40,.95);display:flex;align-items:center;justify-content:center;animation:tvSay .35s both}.tv-pbox{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2.4cqh;max-width:70cqw}.tv-pbox h2{font:900 clamp(40px,7cqw,120px) Montserrat,Inter,sans-serif;color:#ffd23f}.tv-pw{display:flex;flex-wrap:wrap;gap:2cqw;justify-content:center}.tv-pw div{display:flex;flex-direction:column;align-items:center;gap:.6cqh;opacity:.85;font:800 clamp(16px,2.2cqw,36px) Montserrat,Inter,sans-serif}.tv-pbox p{font:700 clamp(16px,2cqw,34px) Inter,sans-serif;color:#c4d0ff}',
       '.tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19cqw,1fr));gap:1.6cqw}',
       '.tv-tile{border:0;border-radius:1.6cqw;background:var(--gc,#3a4694);color:#fff;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 .9cqh 0 rgba(0,0,0,.3);padding:0;display:flex;flex-direction:column}',
       '.tv-tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0b1020}.tv-tile .tb{padding:1.2cqh 1.2cqw 1.4cqh;display:block}',
@@ -445,7 +616,8 @@
   function render() {
     if (!T) return;
     css();
-    ({ lobby: renderLobby, menu: renderMenu, menu2: renderSetup, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd }[T.ph] || renderLobby)();
+    if (T.paused) setTimeout(showPause, 0);
+    ({ lobby: renderLobby, menu: renderMenu, menu2: renderSetup, par2: renderParSetup, mid: renderMid, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd }[T.ph] || renderLobby)();
   }
   function renderLobby() {
     var ps = plist(), n = online().length;
@@ -460,16 +632,34 @@
     var rdy = meta.filter(function (m) { return GAMES[m.num]; }), soon = meta.filter(function (m) { return !GAMES[m.num]; });
     var tile = function (m) {
       var ok = !!GAMES[m.num], pad = String(m.num).padStart(2, '0'), a = acc[m.num] || ['#6b7bd6', '#3a4694'];
-      return '<button class="tv-tile' + (ok ? '' : ' soon') + '" style="--gc:' + a[0] + '" data-t="game" data-v="' + m.num + '"><img src="jeux/' + (acc[m.num] ? 's' : '') + pad + '.jpg" alt="" loading="lazy"><span class="tb"><b>' + esc(m.titre) + '</b><span>' + (ok ? esc(m.accroche) : 'Bientôt sur téléphone') + '</span></span></button>';
+      return '<button class="tv-tile' + (ok ? '' : ' soon') + '" style="--gc:' + a[0] + '" data-t="game" data-v="' + m.num + '"><img src="jeux/' + (acc[m.num] ? 's' : '') + pad + '.jpg" alt="" loading="lazy"><span class="tb"><b>' + esc(m.titre) + '</b><span>' + (ok ? esc(GAMES[m.num].tag || m.accroche) : 'Bientôt sur téléphone') + '</span></span></button>';
     };
-    var inner = '<div class="tv-menu"><h2>Touche un jeu pour le lancer</h2><div class="tv-grid">' + rdy.map(tile).join('') + soon.map(tile).join('') + '</div></div>';
+    var par = '<button class="tv-tile par" data-t="par"><span class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/></svg><b>Parcours</b><span>Des jeux au hasard · les points s\'additionnent · un grand classement final</span></span></button>';
+    var inner = '<div class="tv-menu"><h2>Touche un jeu pour le lancer</h2><div class="tv-grid">' + par + rdy.map(tile).join('') + soon.map(tile).join('') + '</div></div>';
     chrome(inner, '<button class="tv-btn ghost" data-t="lobby">← Retour au salon</button><div class="tv-info">' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + ' connecté' + (online().length > 1 ? 's' : '') + '</div>');
   }
+
+  function renderParSetup() {
+    var c = T.parCfg, ids = Object.keys(GAMES).map(Number);
+    var gch = ids.map(function (n) { return '<button class="tv-chip' + (c.sel.indexOf(n) >= 0 ? ' on' : '') + '" data-t="pset" data-k="g" data-v="' + n + '">' + esc(GAMES[n].title) + '</button>'; }).join('');
+    var ch = function (k, arr, lab) { return '<div class="tv-opt"><div class="tv-ol">' + lab + '</div><div class="tv-chips">' + arr.map(function (x) { return '<button class="tv-chip' + (c[k] === x ? ' on' : '') + '" data-t="pset" data-k="' + k + '" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div></div>'; };
+    var inner = '<div class="tv-setup"><div class="tv-sh par"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/></svg><div><h2>Parcours</h2><p>Des jeux tirés au hasard, un seul classement</p></div></div><div class="tv-opts">' +
+      '<div class="tv-opt"><div class="tv-ol">Les jeux dans le tirage</div><div class="tv-chips">' + gch + '</div></div>' + ch('N', [3, 5, 7, 10], 'Nombre de manches') + ch('per', [3, 5, 8], 'Questions par manche') + '</div></div>';
+    chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn" data-t="plaunch">Lancer le parcours ▶</button>');
+  }
+  function renderMid() {
+    var P = T.par, rk = ranked(), mr = plist().slice().sort(function (a, b) { return a.mrk - b.mrk; });
+    var left = mr.slice(0, 6).map(function (p) { var g = p.score - p.mstart; return '<div class="tv-row"><i>' + p.mrk + '</i>' + mask(p.mk, 44) + '<span>' + esc(p.name) + '</span><b>+' + g + '</b></div>'; }).join('');
+    var inner = '<div class="tv-q"><div class="tv-meta"><span>Manche ' + (P.m + 1) + ' / ' + P.N + ' terminée</span><span>Ensuite : ' + esc(GAMES[P.seq[P.m + 1]].title) + '</span></div><div class="tv-rv"><div class="tv-board"><h3>' + esc(GAMES[P.seq[P.m]].title) + ' · la manche</h3>' + left + '</div>' + boardHTML(false).replace('>Classement<', '>Classement général<') + '</div></div>';
+    chrome(inner, sayHTML() + '<button class="tv-btn" data-t="next">Manche suivante ▶</button>');
+  }
+  function sayHTML() { return T.say ? '<div class="tv-say" key="' + Math.random().toString(36).slice(2, 6) + '">' + esc(T.say) + '</div>' : '<div class="tv-info"></div>'; }
+  function updateIntro(n) { var c = el && el.querySelector('#tvCd'); if (c) { c.textContent = n; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } }
   function renderIntro() {
-    chrome('<div class="tv-intro"><p>Prépare-toi !</p><h1>' + esc(T.def.title) + '</h1><p>' + T.n + (T.def.kind === 'txt' ? ' énigmes' : ' questions') + ' · réponds sur ton téléphone</p></div>', '<div></div>');
+    chrome('<div class="tv-intro">' + (T.par ? '<p class="mn">Manche ' + (T.par.m + 1) + ' / ' + T.par.N + '</p>' : '<p>Prépare-toi !</p>') + '<h1>' + esc(T.def.title) + '</h1><p>' + T.n + (T.def.kind === 'txt' ? ' énigmes' : ' questions') + ' · réponds sur ton téléphone</p><div class="tv-cd" id="tvCd"></div></div>', '<div></div>');
   }
   function timerHTML() { return '<div class="tv-tb"><i id="tvTb"></i></div>'; }
-  function metaRow() { return '<div class="tv-meta"><span>' + esc(T.def.title) + '</span><span>' + (T.def.kind === 'txt' ? 'Énigme ' : 'Question ') + (T.qi + 1) + ' / ' + T.n + '</span><span id="tvCnt"' + (T.ph === 'q' ? '' : ' hidden') + '></span></div>'; }
+  function metaRow() { return '<div class="tv-meta"><span>' + (T.par ? 'Manche ' + (T.par.m + 1) + '/' + T.par.N + ' · ' : '') + esc(T.def.title) + '</span><span>' + (T.def.kind === 'txt' ? 'Énigme ' : 'Question ') + (T.qi + 1) + ' / ' + T.n + '</span><span id="tvCnt"' + (T.ph === 'q' ? '' : ' hidden') + '></span></div>'; }
   function renderQ() {
     var d = T.def, m = T.qmsg, inner;
     if (d.kind === 'qcm') {
@@ -524,7 +714,7 @@
     }
     var inner = '<div class="tv-q">' + metaRow() + '<div class="tv-rv">' + left + boardHTML(true) + '</div></div>';
     var last = T.qi + 1 >= T.n;
-    chrome(inner, '<div class="tv-info"></div><button class="tv-btn" data-t="next">' + (last ? 'Voir le podium ▶' : 'Suivant ▶') + '</button>');
+    chrome(inner, sayHTML() + '<button class="tv-btn" data-t="next">' + (last ? (T.par && T.par.m + 1 < T.par.N ? 'Fin de la manche ▶' : 'Voir le podium ▶') : 'Suivant ▶') + '</button>');
     var c = el.querySelector('#tvCnt'); if (c) c.textContent = '';
   }
   function renderEnd() {
@@ -532,7 +722,7 @@
     var conf = ''; for (var i = 0; i < 26; i++) conf += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + ['#ffd23f', '#ff5d6c', '#3b82f6', '#3ddc84', '#fff'][i % 5] + ';animation-duration:' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:-' + (Math.random() * 5).toFixed(1) + 's"></i>';
     var pod = seq.map(function (k) { var p = top[k]; if (!p) return ''; return '<div class="tv-pc" style="animation-delay:' + (k === 0 ? .9 : k === 1 ? .3 : .6) + 's">' + mask(p.mk, 118) + '<div class="nm">' + esc(p.name) + '</div><div class="pt">' + p.score + ' pts</div><div class="col" style="height:' + hs[k] + ';background:' + cl[k] + '">' + (k + 1) + '</div></div>'; }).join('');
     var rest = rk.slice(3, 11).map(function (p) { return '<div class="tv-p"><b style="color:#ffd23f">' + p.rk + '</b>' + mask(p.mk, 36) + '<span>' + esc(p.name) + '</span></div>'; }).join('');
-    var inner = '<div class="tv-end"><h2>' + esc(T.def.title) + ' · Le podium</h2><div class="tv-pod">' + pod + '</div><div class="tv-rest">' + rest + '</div></div><div class="tv-conf">' + conf + '</div>';
+    var inner = '<div class="tv-end"><h2>' + (T.par ? 'Parcours · Le podium' : esc(T.def.title) + ' · Le podium') + '</h2>' + (T.say ? '<div class="tv-say big">' + esc(T.say) + '</div>' : '') + '<div class="tv-pod">' + pod + '</div><div class="tv-rest">' + rest + '</div></div><div class="tv-conf">' + conf + '</div>';
     chrome(inner, '<button class="tv-btn ghost" data-t="lobby">Salon</button><div style="display:flex;gap:1.6cqw"><button class="tv-btn ghost" data-t="menu">Autre jeu</button><button class="tv-btn" data-t="next">Rejouer ▶</button></div>');
   }
 
@@ -552,11 +742,11 @@
   }
 
   // ---- sons et musique -------------------------------------------------------------------------------------------
-  function sfx(k) { try { if (U.snd) U.snd(k === 'join' ? 'buzz' : k === 'rev' ? 'ding' : 'tick'); } catch (e) { /* ignoré */ } }
-  function music(mode, level) {
+  function sfx(k) { try { if (U.snd) U.snd(k === 'join' ? 'buzz' : k === 'rev' ? 'ding' : k); } catch (e) { /* ignoré */ } }
+  function music(mode, level, hot) {
     var Mu = root.SALLE_MUSIC; if (!Mu) return;
     var o = U.musicOpts();
-    try { Mu.apply({ on: o.ok && !!T, game: T && T.g ? T.g : 26, mode: mode, level: level, hot: 0, vol: o.vol }); } catch (e) { /* ignoré */ }
+    try { Mu.apply({ on: o.ok && !!T, game: T && T.g && /^(intro|q|rev|end)$/.test(T.ph) ? T.g : 0, mode: mode, level: level, hot: hot ? 1 : 0, vol: o.vol }); } catch (e) { /* ignoré */ }
   }
 
   // ---- clics et clavier --------------------------------------------------------------------------------------------
@@ -565,10 +755,15 @@
     var a = b.getAttribute('data-t'), v = b.getAttribute('data-v');
     if (a === 'quit') { if (T.askQuit) return close(); T.askQuit = 1; setTimeout(function () { if (T) { T.askQuit = 0; render(); } }, 3500); render(); return; }
     T.askQuit = 0;
+    if (a === 'skip') { plist().forEach(function (p) { if (!p.on) p.skip = 1; }); if (T.paused) resumeGame(); return; }
+    if (T.paused) return;
     if (a === 'menu') { if (T.ph === 'lobby' && !online().length) return toastText('Attends qu\'un joueur se connecte'); toMenu(); }
     else if (a === 'lobby') toLobby();
     else if (a === 'game') openSetup(+v);
     else if (a === 'launch') { T.cfgNum = T.setup; startGame(T.setup); }
+    else if (a === 'par') openPar();
+    else if (a === 'pset') parSet(b.getAttribute('data-k'), v);
+    else if (a === 'plaunch') startPar();
     else if (a === 'opt') setOpt(b.getAttribute('data-k'), v);
     else if (a === 'next') { if (T.ph === 'q') reveal(); else primary(); }
     else if (a === 'kick') {

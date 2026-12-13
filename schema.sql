@@ -43,4 +43,5 @@ create table if not exists public.defi_recovery (
 );
 alter table public.defi_recovery enable row level security;
 revoke all on public.defi_recovery from anon, authenticated;
+grant select, insert, update, delete on public.defi_recovery to service_role;
 create index if not exists defi_recovery_created_idx on public.defi_recovery(created_at desc);

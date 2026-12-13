@@ -37,6 +37,19 @@ button:hover:not(:disabled){border-color:color-mix(in srgb,var(--acc) 45%,var(--
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);width:100%}
+.lgrem{display:flex;align-items:center;gap:12px;margin-top:12px;min-height:44px;cursor:pointer;font-size:16px;position:relative;user-select:none}
+.lgrem input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;pointer-events:none}
+.lgbox{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--surf);display:flex;align-items:center;justify-content:center;color:#1a1a1a}
+.lgbox svg{width:16px;height:16px;opacity:0}
+.lgrem input:checked+.lgbox{background:#ffd23f;border-color:#ffd23f}
+.lgrem input:checked+.lgbox svg{opacity:1}
+.lgrem input:focus-visible+.lgbox{outline:2px solid #ffe14d;outline-offset:2px}
+.pwwrap{position:relative;display:block}
+.pwwrap>input{padding-right:48px}
+.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--mut,#9aa3c7);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pweye:hover,.pweye[aria-pressed=true]{color:var(--ink,#fff)}
+.pweye:focus-visible{outline:2px solid #ffe14d;outline-offset:-2px}
+.pweye svg{width:22px;height:22px;display:block}
 textarea{min-height:110px;resize:vertical}
 label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 .pri,.blu{background:var(--acc);color:var(--on);border-color:var(--acc)}
@@ -67,7 +80,7 @@ nav button:hover:not(.on){background:var(--card);color:var(--ink)}
 .sync{font-size:12px;color:var(--mut);padding:0 8px;margin-top:auto}
 .mtop{display:none}
 .acct{display:flex;flex-direction:column;gap:6px;padding:0 8px}.acct button{min-height:36px;font-size:13px}
-.login{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}.login[hidden],#cdBox[hidden],#qBox[hidden]{display:none!important}
+.login{position:fixed;inset:0;z-index:1500;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}.login[hidden],#cdBox[hidden],#qBox[hidden]{display:none!important}
 .lglinks{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}.lglink{background:none;border:0;color:var(--acc);font-weight:700;font-size:15px;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:0;height:auto;box-shadow:none}.fgq{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:700;margin-top:12px}
 #login{overflow:auto}#login .lgcard{margin:auto}
 .lgcard{width:100%;max-width:400px;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:28px}
@@ -675,6 +688,7 @@ body[data-esp=fam] #nav [data-v=jouer],body[data-esp=fam] #nav [data-v=eleves],b
       <button data-v="jouer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Grand Défi</span></button>
       <button data-v="eleves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg><span>Élèves</span></button>
       <button data-v="histo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Historique</span></button>
+      <button data-v="hsalle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Historique des jeux</span></button>
       <button data-v="questions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Questions</span></button>
       <button data-v="buzzers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19h14"/><path d="M6.5 19a5.5 5.5 0 0 1 11 0"/><path d="M12 5v3M5.6 8.2l2 2M18.4 8.2l-2 2"/></svg><span>Buzzers</span></button>
       <button data-v="joueurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.6-3.6 3.1-5.4 6.2-5.4s5.6 1.8 6.2 5.4"/><circle cx="17.5" cy="9" r="2.6"/><path d="M17 14.6c2.4.1 4 1.5 4.4 4"/></svg><span>Joueurs</span></button>
@@ -692,6 +706,7 @@ body[data-esp=fam] #nav [data-v=jouer],body[data-esp=fam] #nav [data-v=eleves],b
 <div class="login" id="login" hidden><form class="lgcard" id="lgForm"><div class="brand" style="padding:0;font-size:24px">Le Grand <span>Défi</span></div><p class="mut small" style="margin:6px 0 18px">Entre ton identifiant et ton mot de passe pour retrouver tes élèves et tes parties. Sans eux, rien n'est affiché.</p>
 <label class="f" for="lgId">Identifiant</label><input id="lgId" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" required style="font-size:18px">
 <label class="f" for="lgCode" style="margin-top:10px">Mot de passe</label><input id="lgCode" type="password" autocomplete="current-password" minlength="6" required style="font-size:20px;letter-spacing:.1em">
+<label class="lgrem" for="lgRem"><input type="checkbox" id="lgRem"><span class="lgbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Retenir mes informations</span></label>
 <p class="small" id="lgMsg" role="status" style="min-height:1.5em;color:var(--bad)"></p>
 <button class="pri" type="submit" style="width:100%">Entrer</button>
 <div class="lglinks"><button type="button" class="lglink" id="lgToSu">Créer un compte</button><button type="button" class="lglink" id="lgToFg">Mot de passe oublié ?</button></div>
@@ -761,7 +776,7 @@ body[data-esp=fam] #nav [data-v=jouer],body[data-esp=fam] #nav [data-v=eleves],b
   <div class="hcards three">
     <button class="hcard" data-mode="regie"><svg viewBox="0 0 48 48"><rect x="14" y="4" width="20" height="40" rx="4"/><line x1="21" y1="38" x2="27" y2="38"/></svg><b>Admin</b><span>Je prépare et je pilote la partie, en général depuis mon téléphone. Je vois les réponses, les indices et le raisonnement. Code d'accès demandé.</span><em class="hrec" data-for="tel">Sur ton téléphone</em></button>
     <button class="hcard" data-mode="ecran"><svg viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="27" rx="3"/><line x1="18" y1="41" x2="30" y2="41"/><line x1="24" y1="34" x2="24" y2="41"/></svg><b>Joueurs</b><span>L'écran projeté pour les élèves. Il affiche un code de session à taper sur le téléphone de l'admin. Aucun code d'accès.</span><em class="hrec" data-for="pc">Sur l'ordinateur de la salle</em></button>
-    <button class="hcard" data-mode="tel"><svg viewBox="0 0 48 48"><rect x="3" y="9" width="30" height="21" rx="3"/><line x1="12" y1="36" x2="24" y2="36"/><rect x="31" y="17" width="14" height="26" rx="3"/><line x1="36" y1="39" x2="40" y2="39"/></svg><b>Jeu avec les téléphones</b><span>Chacun joue sur son téléphone, façon Kahoot. L'écran affiche un QR code, les élèves se connectent, puis je choisis le jeu.</span><em class="hrec" data-for="pc">Sur l'ordinateur de la salle</em></button>
+    <button class="hcard" data-mode="tel"><svg viewBox="0 0 48 48"><rect x="3" y="9" width="30" height="21" rx="3"/><line x1="12" y1="36" x2="24" y2="36"/><rect x="31" y="17" width="14" height="26" rx="3"/><line x1="36" y1="39" x2="40" y2="39"/></svg><b>Mode télécommande</b><span>Chaque téléphone devient une télécommande, façon Kahoot. L'écran affiche un QR code, les élèves se connectent, puis je choisis le jeu. Si quelqu'un se déconnecte, tout se met en pause.</span><em class="hrec" data-for="pc">Sur l'ordinateur de la salle</em></button>
   </div>
   <button class="link" data-mode="solo" id="hSolo">Pas de téléphone ? Tout faire sur un seul ordinateur</button>
   <div class="instbox" id="instBox" hidden><button class="pri" id="instBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Installer l'application</button><p class="small" id="instHelp" hidden></p></div>
@@ -918,7 +933,7 @@ applySkin();
 /* ---------- navigation ---------- */
 const ESP=()=>lsGet('espace')==='fam'?'fam':'col';
 let V=ESP()==='fam'?'salle':'jouer';
-function espFix(){const c=ESP()==='col';document.body.dataset.esp=c?'col':'fam';const ok=c?['jouer','resultat','eleves','bilan','histo','questions','buzzers','joueurs','reglages']:['salle','buzzers','joueurs','reglages'];if(!ok.includes(V))V=c?'jouer':'salle';document.querySelectorAll('#espBox button').forEach(b=>b.classList.toggle('on',b.dataset.esp===ESP()))}
+function espFix(){const c=ESP()==='col';document.body.dataset.esp=c?'col':'fam';const ok=c?['jouer','resultat','eleves','bilan','histo','hsalle','questions','buzzers','joueurs','reglages']:['salle','hsalle','buzzers','joueurs','reglages'];if(!ok.includes(V))V=c?'jouer':'salle';document.querySelectorAll('#espBox button').forEach(b=>b.classList.toggle('on',b.dataset.esp===ESP()))}
 function backCtx(){
   if(PROJ)return null;
   const sh=$('sheet');if(sh&&!sh.hidden)return closeSheet;
@@ -961,6 +976,7 @@ function render(){
   else if(V==='histo')m.innerHTML=histoHTML();
   else if(V==='salle'){m.innerHTML=window.SALLE?SALLE.html():'<p class="mut">La salle de jeux n\'est pas disponible.</p>';if(window.SALLE)SALLE.mount(m)}
   else if(V==='joueurs'){m.innerHTML=window.SALLE?SALLE.playersHTML():'';if(window.SALLE)SALLE.mount(m)}
+  else if(V==='hsalle'){m.innerHTML=window.SALLE?SALLE.histHTML():'';if(window.SALLE)SALLE.mount(m)}
   else if(V==='reglages'){m.innerHTML=window.SALLE?SALLE.settingsHTML():'<p class="mut">Réglages indisponibles.</p>';if(window.SALLE)SALLE.mount(m)}
   else if(V==='buzzers'){m.innerHTML=window.BZ?BZ.html():'<p class="mut">Les buzzers ne sont pas disponibles.</p>';if(window.BZ)BZ.mount(m)}
   else m.innerHTML=questionsHTML();
@@ -2351,13 +2367,21 @@ async function loadRemote(){
   if(!$('ov').classList.contains('on'))render();
 }
 function lgView(v){['lgForm','suForm','fgForm','mfaForm'].forEach(id=>{const e=$(id);if(e)e.hidden=id!==v})}
-function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').style.color='';$('lgMsg').textContent=msg||'';if(on){const i=$('lgId');if(i&&!i.value)i.value=lsGet('lastid')||'';setTimeout(()=>(i&&!i.value?i:$('lgCode')).focus(),50)}}
+const REMK='grand-defi-rem';
+function remGet(){try{const r=JSON.parse(localStorage.getItem(REMK)||'null');return r&&r.i&&r.p?r:null}catch(e){return null}}
+function remClear(){try{localStorage.removeItem(REMK)}catch(e){}}
+function remFill(){const r=remGet(),c=$('lgRem');if(!c)return;if(r){c.checked=true;const i=$('lgId'),p=$('lgCode');if(i&&(!i.value||i.value.trim().toLowerCase()===r.i))i.value=r.i;if(p&&!p.value&&i&&i.value.trim().toLowerCase()===r.i)p.value=r.p}}
+function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').style.color='';$('lgMsg').textContent=msg||'';if(on){const i=$('lgId');if(i&&!i.value)i.value=lsGet('lastid')||'';remFill();setTimeout(()=>(i&&!i.value?i:$('lgCode')).focus(),50)}}
 /* l'identifiant tapé devient l'adresse du compte : « ludo » → ludo@(domaine du compte) ; une vraie adresse e-mail est acceptée telle quelle */
 function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return'';if(id.includes('@'))return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)?id:'';if(!/^[a-z0-9._-]{2,40}$/.test(id))return'';const dom=String((C&&C.email)||'').split('@')[1]||'';return dom?id+'@'+dom:''}
 (async()=>{
   const C=window.DEFI_CONFIG||{};
-  if(!window.supabase||!C.url||C.url==='A_REMPLIR'||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){setSync('local');showLogin(false);maybeResume();return}
+  /* connexion demandée à chaque ouverture, même en local (localhost ou fichier). Seuls les tests automatiques (window.__NOAUTH) et un projet sans réglage Supabase y échappent. */
+  if(window.__NOAUTH===true||!C.url||C.url==='A_REMPLIR'){setSync('local');showLogin(false);maybeResume();return}
+  if(!window.supabase){if(PROJ){showLogin(false);return}showLogin(true,'Pas de connexion Internet : impossible de se connecter. Vérifie ton réseau puis recharge la page.');$('lgForm').querySelectorAll('input,button').forEach(e=>{e.disabled=true});return}
   try{localStorage.removeItem('grand-defi-auth')}catch(e){}
+  /* un rechargement de la page (F5) redemande la connexion ; passer à l'écran projeté et revenir, non */
+  try{const nv=performance.getEntriesByType('navigation')[0];if(!PROJ&&nv&&nv.type==='reload')sessionStorage.removeItem('grand-defi-auth')}catch(e){}
   sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth',storage:window.sessionStorage}});
   if(PROJ){CUR=null;SCR.salle=null;showLogin(false);startProj();render();return}
   const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;lgView('lgForm');showLogin(false);loadRemote().then(()=>{flushPend();startLive();liveChanged();maybeResume()})};
@@ -2441,8 +2465,8 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
     const lk=lsGet('lock')||{n:0,t:0};if(Date.now()<lk.t){showLogin(true,'Trop d\'essais. Réessaie dans '+Math.ceil((lk.t-Date.now())/1000)+' secondes.');return}
     $('lgMsg').textContent='Vérification…';
     const r=await sb.auth.signInWithPassword({email:mail,password:code});
-    if(r.error){const n=lk.n+1;lsSet('lock',{n,t:n>=5?Date.now()+Math.min(600,30*2**(n-5))*1000:0});showLogin(true,/Invalid login/i.test(r.error.message)?'Identifiant ou mot de passe incorrect.'+(n>=5?' Trop d\'essais : attends un peu avant de réessayer.':''):/rate|too many/i.test(r.error.message)?'Trop d\'essais. Attends quelques minutes.':'Connexion impossible pour le moment. Vérifie ta connexion Internet.')}
-    else{lsSet('lock',null);lsSet('lastid',$('lgId').value.trim().toLowerCase());$('lgCode').value=''}
+    if(r.error){if(/Invalid login/i.test(r.error.message||''))remClear();const n=lk.n+1;lsSet('lock',{n,t:n>=5?Date.now()+Math.min(600,30*2**(n-5))*1000:0});showLogin(true,/Invalid login/i.test(r.error.message)?'Identifiant ou mot de passe incorrect.'+(n>=5?' Trop d\'essais : attends un peu avant de réessayer.':''):/rate|too many/i.test(r.error.message)?'Trop d\'essais. Attends quelques minutes.':'Connexion impossible pour le moment. Vérifie ta connexion Internet.')}
+    else{lsSet('lock',null);const lid=$('lgId').value.trim().toLowerCase();lsSet('lastid',lid);if($('lgRem').checked){try{localStorage.setItem(REMK,JSON.stringify({i:lid,p:code}))}catch(e){}}else remClear();$('lgCode').value=''}
   });
   const openCd=()=>{$('cdBox').hidden=false;$('cdMsg').textContent='';$('cdNew').value='';$('cdNew2').value='';$('cdNew').focus()};
   $('cdOpen').addEventListener('click',openCd);
@@ -2502,6 +2526,24 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
 })();
 
 }
+</script>
+<script>
+(function(){
+  var OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var SHUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.7 10.7 0 0 1 12 19C5.5 19 1.5 12 1.5 12a19 19 0 0 1 4.6-5.4M9.9 5.2A10 10 0 0 1 12 5c6.5 0 10.5 7 10.5 7a19 19 0 0 1-2.3 3.3M14.1 14.1A3 3 0 1 1 9.9 9.9"/><path d="M2 2l20 20"/></svg>';
+  function add(inp){
+    if(inp.dataset.eye)return; inp.dataset.eye='1';
+    var w=document.createElement('span'); w.className='pwwrap';
+    inp.parentNode.insertBefore(w,inp); w.appendChild(inp);
+    var b=document.createElement('button'); b.type='button'; b.className='pweye';
+    function paint(){var v=inp.type==='text';b.innerHTML=v?SHUT:OPEN;b.setAttribute('aria-pressed',v?'true':'false');b.setAttribute('aria-label',v?'Cacher le mot de passe':'Afficher le mot de passe');b.title=b.getAttribute('aria-label');}
+    b.addEventListener('mousedown',function(e){e.preventDefault()});
+    b.addEventListener('click',function(){inp.type=inp.type==='password'?'text':'password';paint();try{inp.focus({preventScroll:true})}catch(_){}});
+    paint(); w.appendChild(b);
+  }
+  function run(){Array.prototype.forEach.call(document.querySelectorAll('input[type=password]'),add)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+})();
 </script>
 </body>
 </html>
