@@ -61,6 +61,23 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 .pad button{background:rgba(255,255,255,.16);border:0;border-radius:14px;color:#fff;font:900 24px M}
 .pad button:active{background:rgba(255,255,255,.34)}
 .off{position:fixed;left:0;right:0;top:0;background:#ff3d71;color:#fff;font:800 14px M;text-align:center;padding:8px;z-index:9}
+.hint{margin-top:12px;text-align:center;font:900 clamp(24px,8vw,34px) M;letter-spacing:.12em;word-break:break-all;flex:none;color:#ffd23f}
+.ch.many{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(64px,1fr);overflow:auto;align-content:start}
+.ch.many button{min-height:64px}
+.cl2{margin-top:10px;flex:none;max-height:30%;overflow:auto}
+.tapw{flex:1;display:flex;flex-direction:column;min-height:0}
+.tapbtn{flex:1;margin:14px 0 4px;border:0;border-radius:36px;color:#fff;font:900 clamp(32px,11vw,52px) M;box-shadow:0 10px 0 rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;padding:10px;touch-action:none}
+.tapbtn:active,.tapbtn.dn{transform:translateY(8px);box-shadow:0 2px 0 rgba(0,0,0,.32)}
+.tapbtn.red{background:#e8505b}.tapbtn.green{background:#22a861}.tapbtn.gray{background:#5a6491;box-shadow:0 10px 0 rgba(0,0,0,.2)}.tapbtn.gold{background:#e5a300}.tapbtn.blue{background:#3b82f6}
+.tapbtn[disabled]{opacity:.55}
+.padg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;min-height:0}
+.padg button{border:0;border-radius:26px;box-shadow:0 8px 0 rgba(0,0,0,.3);touch-action:none}
+.padg button:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.padg[data-off] button{opacity:.35}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:10px;flex:none}.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:#ffd23f}
+.secret{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.secret .w{background:#fff;color:#14204d;border-radius:24px;padding:22px 18px;font:900 clamp(30px,10vw,44px)/1.1 M;max-width:100%;word-break:break-word}
+.secret .t{font:800 17px M;color:#c4d0ff}.secret .l{background:rgba(0,0,0,.25);border-radius:14px;padding:9px 14px;font:700 15px I}
 .small{font:600 14px I;color:#c4d0ff;margin-top:8px}
 .err{color:#ffd0d6;font:700 15px I;margin-top:10px;min-height:20px;text-align:center}
 @media (max-height:600px){.me svg{width:110px}.qq{margin-top:8px;padding:10px}.go{min-height:54px}}
@@ -82,7 +99,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   var shape = function (i) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + SH[i % 4] + '</svg>'; };
   var P = qs.get('pid') ? { pid: qs.get('pid') } : (ls.get('gdj_me') || {});
   if (!P.pid) { P.pid = 'p' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); }
-  var S = { code: TELBUS.cleanCode(qs.get('c') || ''), step: 'code', name: P.name || '', mk: P.mk || '', st: null, joined: false, ack: null, bus: null, t0: 0, rem: 0, T: 1, qi: -1, txt: '', num: '', err: '', hostSeen: 0, offline: false, pick: null, sentAt: 0 };
+  var S = { code: TELBUS.cleanCode(qs.get('c') || ''), step: 'code', name: P.name || '', mk: P.mk || '', st: null, joined: false, ack: null, bus: null, t0: 0, rem: 0, T: 1, qi: -1, txt: '', num: '', err: '', hostSeen: 0, offline: false, pick: null, sentAt: 0, priv: null, cnt: 0, seq: [] };
   var MASC = (window.SALLE_MASC && SALLE_MASC.list) || [];
 
   function save() { if (qs.get('pid')) return; ls.set('gdj_me', { pid: P.pid, name: S.name, mk: S.mk }); }
@@ -111,19 +128,25 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
       S.hostSeen = Date.now(); S.offline = false; S.err = '';
       var old = S.st; S.st = m;
       if (m.ph === 'q') {
-        if (m.qi !== S.qi || (old && old.ph !== 'q')) { S.qi = m.qi; S.ack = null; S.txt = ''; S.num = ''; S.pick = null; }
+        if (m.qi !== S.qi || (old && old.ph !== 'q')) { S.qi = m.qi; S.ack = null; S.txt = ''; S.num = ''; S.pick = null; S.cnt = 0; S.seq = []; clearInterval(S.cntT); S.cntSent = 0; if (S.priv && S.priv.qi !== m.qi) S.priv = null; }
+        else if (old && old.ph === 'q' && m.kind === 'pads' && old.on !== m.on) { S.seq = []; }
         else if (old && old.k !== m.k) { if (S.ack && S.ack.ok === false) S.ack = null; S.txt = ''; }
         S.t0 = Date.now(); S.rem = m.rem; S.T = m.T || m.rem || 1;
       }
-      if (m.ph === 'lobby' || m.ph === 'menu') { S.qi = -1; }
+      if (m.ph === 'lobby' || m.ph === 'menu') { S.qi = -1; S.priv = null; }
       if (m.ph === 'intro' && !(m.par && m.par.m > 1)) S.tot = 0;
       if ((m.ph === 'rev' || m.ph === 'end' || m.ph === 'mid') && m.res && m.res[P.pid]) S.tot = m.res[P.pid].tot;
       if (m.ph === 'rev' || m.ph === 'end' || m.ph === 'mid') vib(m.ph === 'end' ? [40, 40, 80] : 40);
       render();
     } else if (m.t === 'joined' && m.pid === P.pid) {
       S.joined = true; S.name = m.name; if (m.mk) S.mk = m.mk; S.err = ''; save(); render();
+    } else if (m.t === 'priv' && m.pid === P.pid) {
+      S.priv = m.v; render();
     } else if (m.t === 'ack' && m.pid === P.pid) {
-      if (m.qi === S.qi || m.qi == null) { S.ack = m; render(); }
+      if (m.qi === S.qi || m.qi == null) {
+        S.ack = m; render();
+        if (m.ok === false && S.st && S.st.kind === 'word') setTimeout(function () { if (S.ack === m) { S.ack = null; render(); } }, m.wait || 1400);
+      }
     } else if (m.t === 'kick' && m.pid === P.pid) {
       S.joined = false; S.st = null; S.step = 'kicked'; clearInterval(helloTimer); if (S.bus) S.bus.close(); S.bus = null; render();
     }
@@ -161,8 +184,8 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     if (st.ph === 'rev') {
       var r = (st.res || {})[P.pid] || {}, cls = r.ok === 1 ? 'good' : r.ok === 0 ? 'bad' : 'none';
       h = '<div class="c"><div class="me">' + me(120) + '</div>';
-      h += '<div class="big">' + (r.ok === 1 ? 'Bonne réponse !' : r.ok === 0 ? (st.kind === 'num' ? 'Raté…' : 'Raté !') : 'Pas de réponse') + '</div>';
-      if (r.pts) h += '<div class="pts">+ ' + r.pts + '</div>';
+      h += '<div class="big">' + (r.msg ? esc(r.msg) : r.ok === 1 ? 'Bonne réponse !' : r.ok === 0 ? (st.kind === 'num' ? 'Raté…' : 'Raté !') : 'Pas de réponse') + '</div>';
+      if (r.pts) h += '<div class="pts">' + (r.pts < 0 ? '− ' + (-r.pts) : '+ ' + r.pts) + '</div>';
       if (r.ok !== 1 && st.ans) h += '<p class="sub">C\'était : <b>' + esc(st.ans) + '</b></p>';
       if (r.ok === 1 && r.st >= 2) h += '<p class="sub">' + r.st + ' bonnes réponses de suite !</p>';
       if (r.rk) h += '<div class="rk">' + r.rk + (r.rk === 1 ? 'er' : 'ᵉ') + ' sur ' + st.N + ' · ' + r.tot + ' pts</div>';
@@ -188,13 +211,36 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   }
 
   function renderQ(st) {
-    var head = '<div class="bar"><span>' + (st.par ? 'Manche ' + st.par.m + '/' + st.par.N + ' · ' : '') + 'Question ' + (st.qi + 1) + '/' + st.n + '</span><span>' + (S.tot || 0) + ' pts</span></div><div class="timer"><i></i></div>';
-    var a = S.ack, h;
-    if (st.kind === 'qcm') {
-      if (a && a.locked) {
+    var head = '<div class="bar"><span>' + (st.par ? 'Manche ' + st.par.m + '/' + st.par.N + ' · ' : '') + (st.lab ? esc(st.lab) : 'Question ' + (st.qi + 1) + '/' + st.n) + '</span><span>' + (S.tot || 0) + ' pts</span></div><div class="timer"><i></i></div>';
+    var a = S.ack, h, pv = S.priv && S.priv.qi === st.qi ? S.priv : null;
+    if (pv && pv.screen === 'secret') {
+      var okb = pv.btn && !(a && a.locked);
+      h = head + '<div class="secret"><div class="t">' + esc(pv.title || '') + '</div><div class="w">' + esc(pv.big || '') + '</div>' + (pv.lines || []).map(function (l) { return '<div class="l">' + esc(l) + '</div>'; }).join('') + (pv.note ? '<p class="small">' + esc(pv.note) + '</p>' : '') + (a && a.locked ? '<p class="small">C\'est noté, on attend les autres…</p>' : '') + '</div>' + (okb ? '<button class="go" data-a="secret">' + esc(pv.btn) + '</button>' : '');
+    } else if (st.kind === 'word') {
+      var wd = a && a.ok === true, wl = a && a.ok === false, ws = a && a.locked && a.ok == null;
+      h = head + (st.q ? '<div class="qq">' + esc(st.q) + '</div>' : '') + (st.img ? '<div class="sent" style="flex:none;padding:6px 0"><img src="' + esc(st.img) + '" alt="" style="max-width:100%;max-height:22vh;border-radius:14px"></div>' : '') + (st.clues ? '<div class="clues cl2">' + st.clues.map(function (c, i) { return '<div><b>' + (i + 1) + '</b>' + esc(c) + '</div>'; }).join('') + '</div>' : '') + (st.hint ? '<div class="hint">' + esc(st.hint) + '</div>' : '');
+      if (wd) h += '<div class="sent" style="flex:1"><div class="big">Trouvé !</div>' + (a.pts ? '<div class="pts" style="font-size:52px">+ ' + a.pts + '</div>' : '') + '<p class="sub">On attend les autres…</p></div>';
+      else if (ws) h += '<div class="sent"><div class="big">Réponse envoyée !</div><p class="sub">On attend les autres…</p></div>';
+      else {
+        h += (st.look ? '<div class="sent" style="flex:1"><div class="big" style="font-size:clamp(26px,8vw,36px)">' + esc(st.look) + '</div></div>' : '<div style="flex:1"></div>') + '<div class="msg">' + (wl ? (a.msg || 'Raté… retente dans un instant') : (st.ph2 || 'Ta réponse :')) + '</div>';
+        h += '<input class="inp" id="txt" style="margin-top:6px" maxlength="' + (st.max || 40) + '"' + (st.numeric ? ' inputmode="numeric"' : '') + ' placeholder="Écris ici" autocomplete="off" autocapitalize="off" value="' + esc(S.txt) + '"' + (wl ? ' disabled' : '') + '><button class="go" data-a="word"' + (wl ? ' disabled' : '') + '>Valider</button>';
+      }
+    } else if (st.kind === 'tap') {
+      var tk = a && a.locked && !st.multi;
+      var lab = tk ? (a.msg || 'C\'est noté !') : (st.btn || 'APPUIE');
+      h = head + '<div class="tapw">' + (st.big != null ? '<div class="secret" style="flex:none;padding-top:10px"><div class="w" style="font-size:clamp(34px,12vw,56px)">' + esc(st.big) + '</div>' + (st.sub ? '<div class="t">' + esc(st.sub) + '</div>' : '') + '</div>' : '') +
+        '<button class="tapbtn ' + (tk ? 'gray' : (st.c || 'red')) + '" data-p="tap"' + (st.on && !tk ? '' : ' data-off="1"') + (tk ? ' disabled' : '') + '>' + (st.multi && st.on ? '<span id="cnt">' + S.cnt + '</span>' : esc(lab)) + '</button></div>';
+    } else if (st.kind === 'pads') {
+      var done = a && a.locked, on = st.on && !done;
+      h = head + '<div class="msg" style="font-size:20px">' + (done ? 'Envoyé ! On attend les autres…' : on ? 'À toi : ' + S.seq.length + ' / ' + st.len : 'Regarde l\'écran…') + '</div><div class="dots">' + Array.apply(null, Array(st.len || 0)).map(function (_, i) { return '<i class="' + (i < S.seq.length ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="padg"' + (on ? '' : ' data-off="1"') + '>' + [0, 1, 2, 3].map(function (i) { return '<button class="k' + i + '" data-p="pad" data-v="' + i + '"></button>'; }).join('') + '</div>';
+    } else if (st.kind === 'qcm') {
+      var chs = pv && pv.ch ? pv.ch : st.ch;
+      if (st.needPriv && !(pv && pv.ch)) {
+        h = head + '<div class="sent"><div class="big">…</div><p class="sub">Chargement de ton vote</p></div>';
+      } else if (a && a.locked) {
         h = head + '<div class="sent"><div class="pick k' + (S.pick == null ? 0 : S.pick % 4) + '">' + shape(S.pick || 0) + '</div><div class="big">Réponse envoyée !</div><p class="sub">On attend les autres…</p></div>';
       } else {
-        h = head + '<div class="qq">' + esc(st.q) + '</div><div class="ch' + (st.ch.length === 2 ? ' two' : '') + '">' + st.ch.map(function (c, i) { return '<button class="k' + i + '" data-a="pick" data-v="' + i + '">' + shape(i) + esc(c) + '</button>'; }).join('') + '</div>';
+        h = head + (st.clues ? '<div class="clues cl2">' + st.clues.map(function (c, i) { return '<div><b>' + (i + 1) + '</b>' + esc(c) + '</div>'; }).join('') + '</div>' : '') + '<div class="qq">' + esc(st.q) + '</div>' + (st.img ? '<div class="sent" style="flex:none;padding:6px 0"><img src="' + esc(st.img) + '" alt="" style="max-width:100%;max-height:20vh;border-radius:14px"></div>' : '') + '<div class="ch' + (chs.length === 2 ? ' two' : '') + (chs.length > 4 ? ' many' : '') + '">' + chs.map(function (c, i) { return '<button class="k' + (i % 4) + '" data-a="pick" data-v="' + i + '">' + shape(i) + esc(c) + '</button>'; }).join('') + '</div>';
       }
     } else if (st.kind === 'txt') {
       var done = a && a.ok === true;
@@ -223,11 +269,32 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     else if (a === 'mk') { S.mk = v; vib(15); render(); }
     else if (a === 'mascot') { if (!S.mk) return; save(); S.step = 'join'; render(); connect(); }
     else if (a === 'pick') { if (S.ack && S.ack.locked) return; S.pick = +v; S.ack = { locked: true, qi: S.qi }; vib(30); send({ t: 'ans', qi: S.qi, v: +v }); render(); }
+    else if (a === 'word') { var tw = $('#txt'), vw = tw ? tw.value.trim() : ''; if (!vw) return; S.txt = vw; vib(20); send({ t: 'ans', qi: S.qi, v: vw }); S.ack = { locked: true, qi: S.qi, wait: 1 }; render(); }
+    else if (a === 'secret') { if (S.ack && S.ack.locked) return; vib(25); send({ t: 'ans', qi: S.qi, v: 1 }); S.ack = { locked: true, qi: S.qi }; render(); }
     else if (a === 'txt') { var t = $('#txt'); var val = t ? t.value.trim() : ''; if (!val) return; S.txt = val; vib(20); send({ t: 'ans', qi: S.qi, v: val, k: S.st && S.st.k }); S.ack = { locked: true, qi: S.qi, wait: 1 }; render(); }
     else if (a === 'key') { if (S.ack && S.ack.locked) return; if (v === '⌫') S.num = S.num.slice(0, -1); else if (v === ',') { if (S.num && S.num.indexOf(',') < 0) S.num += ','; } else if (S.num.length < 12) S.num += v; vib(8); render(); }
     else if (a === 'num') { if (!S.num) return; vib(30); send({ t: 'ans', qi: S.qi, v: S.num }); S.ack = { locked: true, qi: S.qi }; render(); }
     else if (a === 'again') { S.code = ''; S.step = 'code'; S.joined = false; S.st = null; S.err = ''; render(); }
   });
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('[data-p]'); if (!b || b.disabled || !S.st || S.st.ph !== 'q') return;
+    e.preventDefault();
+    var a = b.getAttribute('data-p'), st = S.st;
+    if (a === 'tap') {
+      if (b.hasAttribute('data-off') && !(st.early)) { return; }
+      if (S.ack && S.ack.locked && !st.multi) return;
+      vib(st.multi ? 8 : 40);
+      if (st.multi) {
+        S.cnt++; var c = $('#cnt'); if (c) c.textContent = S.cnt;
+        if (!S.cntT) S.cntT = setInterval(function () { if (S.cnt !== S.cntSent) { S.cntSent = S.cnt; send({ t: 'ans', qi: S.qi, v: S.cnt }); } if (!S.st || S.st.ph !== 'q') { clearInterval(S.cntT); S.cntT = 0; } }, 220);
+      } else { send({ t: 'ans', qi: S.qi, v: 1 }); S.ack = { locked: true, qi: S.qi, wait: 1 }; render(); }
+    } else if (a === 'pad') {
+      if (!st.on || (S.ack && S.ack.locked)) return;
+      var i = +b.getAttribute('data-v'); S.seq.push(i); vib(15);
+      if (S.seq.length >= st.len) { send({ t: 'ans', qi: S.qi, v: S.seq.slice() }); S.ack = { locked: true, qi: S.qi }; }
+      render();
+    }
+  }, { passive: false });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = $('.go:not([disabled])'); if (b && document.activeElement && document.activeElement.tagName === 'INPUT') b.click(); } });
   window.addEventListener('pagehide', function () { try { send({ t: 'bye' }); } catch (e) { /* ignoré */ } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.bus && S.joined) { send({ t: 'ping' }); } });

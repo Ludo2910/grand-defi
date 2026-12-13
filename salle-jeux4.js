@@ -426,4 +426,5 @@
     },
     rank: function (S) { return scoreRank(S); }
   });
+  SALLE.gen = SALLE.gen || {}; SALLE.gen.fam = cards13; SALLE.gen.tabou = TABOU; SALLE.gen.dess = DESS;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

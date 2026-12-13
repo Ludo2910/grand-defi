@@ -425,4 +425,5 @@
     est: function (c) { return (+c.n || 12) * (14 + 0.5 * (+c.sec || 12)) + 30; },
     sum: function (c) { return c.n + ' questions'; }
   });
+  SALLE.gen = SALLE.gen || {}; SALLE.gen.rev = cards24; SALLE.gen.rooms = ROOMS; SALLE.gen.cases = CASES; SALLE.gen.pairs = PAIRS;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

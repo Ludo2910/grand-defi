@@ -406,4 +406,5 @@
     rank: function (S) { return scoreRank(S); }
   });
   SALLE._gen27 = gen;
+  SALLE.gen = SALLE.gen || {}; SALLE.gen.img = IMG; SALLE.gen.tunes = TUNES; SALLE.gen.text = gen;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
