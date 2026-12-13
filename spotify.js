@@ -1,0 +1,287 @@
+// Le Grand Défi : connexion à Spotify Premium pour le Blind test (vraies musiques).
+// Tout se passe dans l'application, dans le navigateur de l'ordinateur de la salle : la connexion utilise le
+// protocole officiel « Authorization Code + PKCE » (aucun mot de passe, aucun secret, aucun serveur à nous).
+// Les jetons restent dans ce navigateur. La musique est lue par le lecteur web de Spotify (compte Premium).
+(function (root) {
+  'use strict';
+  if (typeof document === 'undefined') return;
+
+  var K = { cid: 'gd_spot_cid', tok: 'gd_spot_tok', pkce: 'gd_spot_pkce', pl: 'gd_spot_pl', tr: 'gd_spot_tr', use: 'gd_spot_use', me: 'gd_spot_me' };
+  var SCOPES = 'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative';
+  var AUTH = 'https://accounts.spotify.com/authorize', TOKEN = 'https://accounts.spotify.com/api/token', API = 'https://api.spotify.com/v1';
+
+  var ls = {
+    get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignoré */ } },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* ignoré */ } }
+  };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  var st = { msg: '', err: '', busy: '', pls: null, me: ls.get(K.me), player: null, dev: null, state: 'off', pend: null, cur: null, loading: false };
+
+  // ---- adresse de retour à déclarer chez Spotify ------------------------------------------------------------------
+  function redirectUri() {
+    var p = location.pathname.replace(/[^/]*$/, '');
+    return location.origin + (p || '/');
+  }
+  var clientId = function () { return String(ls.get(K.cid) || '').trim(); };
+  var tokens = function () { return ls.get(K.tok); };
+  var connected = function () { var t = tokens(); return !!(t && t.refresh); };
+
+  // ---- PKCE ----------------------------------------------------------------------------------------------------------
+  function rnd(n) {
+    var a = new Uint8Array(n), cs = '';
+    crypto.getRandomValues(a);
+    var al = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+    for (var i = 0; i < n; i++) cs += al[a[i] % al.length];
+    return cs;
+  }
+  function b64url(buf) {
+    var s = '', b = new Uint8Array(buf);
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function login() {
+    var cid = clientId();
+    if (!cid) { st.err = 'Colle d\'abord ton identifiant d\'application Spotify.'; draw(); return Promise.resolve(); }
+    var verifier = rnd(96), state = rnd(24);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (h) {
+      ls.set(K.pkce, { v: verifier, s: state, at: Date.now(), cid: cid, ru: redirectUri() });
+      var q = new URLSearchParams({ client_id: cid, response_type: 'code', redirect_uri: redirectUri(), scope: SCOPES, code_challenge_method: 'S256', code_challenge: b64url(h), state: state });
+      location.href = AUTH + '?' + q.toString();
+    }).catch(function () { st.err = 'Ce navigateur ne permet pas la connexion sécurisée à Spotify.'; draw(); });
+  }
+  function form(o) { return new URLSearchParams(o).toString(); }
+  function saveTok(j, old) {
+    var t = { access: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000, refresh: j.refresh_token || (old && old.refresh) || '' };
+    ls.set(K.tok, t); return t;
+  }
+  // retour de Spotify : ?code=…&state=…
+  function handleReturn() {
+    var q = new URLSearchParams(location.search), code = q.get('code'), state = q.get('state'), err = q.get('error');
+    if (!code && !err) return Promise.resolve();
+    var p = ls.get(K.pkce);
+    if (!state || !p || p.s !== state) return Promise.resolve();   // ce n'est pas notre retour
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignoré */ }
+    ls.del(K.pkce);
+    if (err) { st.err = 'Connexion à Spotify annulée.'; return Promise.resolve(); }
+    return fetch(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form({ client_id: p.cid, grant_type: 'authorization_code', code: code, redirect_uri: p.ru, code_verifier: p.v }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok) { st.err = 'Spotify a refusé la connexion (' + ((x.j && (x.j.error_description || x.j.error)) || 'erreur') + ').'; return; }
+        saveTok(x.j); st.msg = 'Spotify connecté.'; toast('Spotify connecté ✓');
+        return refreshInfo();
+      }).catch(function () { st.err = 'Impossible de joindre Spotify. Vérifie la connexion Internet.'; });
+  }
+  function token() {
+    var t = tokens(); if (!t) return Promise.reject(new Error('non connecté'));
+    if (t.access && t.exp - Date.now() > 60000) return Promise.resolve(t.access);
+    return fetch(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form({ client_id: clientId(), grant_type: 'refresh_token', refresh_token: t.refresh }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'refus'); return j; }); })
+      .then(function (j) { return saveTok(j, t).access; });
+  }
+  function api(path, opt) {
+    opt = opt || {};
+    return token().then(function (tk) {
+      return fetch(path.indexOf('http') === 0 ? path : API + path, { method: opt.method || 'GET', headers: Object.assign({ Authorization: 'Bearer ' + tk }, opt.body ? { 'Content-Type': 'application/json' } : {}), body: opt.body ? JSON.stringify(opt.body) : undefined })
+        .then(function (r) {
+          if (r.status === 204) return { ok: true, status: 204, j: null };
+          return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; });
+        });
+    });
+  }
+
+  // ---- profil, playlists, pistes ---------------------------------------------------------------------------------
+  function refreshInfo() {
+    return api('/me').then(function (x) {
+      if (!x.ok) { st.err = 'Spotify ne répond pas pour ton profil (' + x.status + ').'; return; }
+      st.me = { id: x.j.id, name: x.j.display_name || x.j.id, product: x.j.product };
+      ls.set(K.me, st.me);
+      return api('/me/playlists?limit=50');
+    }).then(function (x) {
+      if (x && x.ok) st.pls = (x.j.items || []).filter(function (p) { return p && (!st.me || (p.owner && p.owner.id === st.me.id) || p.collaborative); }).map(function (p) { return { id: p.id, name: p.name, n: ((p.items || p.tracks || {}).total) || 0 }; });
+    }).catch(function () { st.err = 'Impossible de joindre Spotify.'; });
+  }
+  function cleanTitle(t) {
+    return String(t || '').replace(/\s*[\(\[][^)\]]*[\)\]]\s*/g, ' ').replace(/\s+-\s+(remaster(ed)?|live|radio edit|single version|mono|stereo|version|edit|from|bonus|deluxe|\d{4}).*$/i, '').replace(/\s+/g, ' ').trim();
+  }
+  function loadTracks(plId, plName) {
+    st.loading = true; st.err = ''; draw();
+    var out = [];
+    var page = function (url, tried) {
+      return api(url).then(function (x) {
+        if (!x.ok && x.status === 404 && !tried && url.indexOf('/items') < 0) return page(url.replace('/tracks', '/items'), 1);
+        if (!x.ok) throw new Error('refus ' + x.status);
+        (x.j.items || []).forEach(function (e) {
+          var tr = e && (e.item || e.track); if (!tr || tr.type === 'episode' || tr.is_local || !tr.uri || !tr.name) return;
+          if ((tr.duration_ms || 0) < 45000) return;
+          out.push({ id: 'sp:' + tr.id, t: cleanTitle(tr.name) || tr.name, who: (tr.artists || []).map(function (a) { return a.name; }).slice(0, 2).join(', '), uri: tr.uri, d: tr.duration_ms });
+        });
+        if (x.j.next && out.length < 400) return page(x.j.next, 1);
+      });
+    };
+    return page('/playlists/' + encodeURIComponent(plId) + '/items?limit=100&additional_types=track')
+      .then(function () {
+        if (!out.length) { st.err = 'Cette playlist ne contient aucun morceau lisible (les fichiers locaux sont ignorés).'; return; }
+        ls.set(K.pl, { id: plId, name: plName }); ls.set(K.tr, out);
+        st.msg = out.length + ' morceaux prêts pour le Blind test.';
+      }).catch(function (e) { st.err = 'Impossible de lire cette playlist (' + (e && e.message || 'erreur') + '). Seules tes propres playlists sont lisibles.'; })
+      .then(function () { st.loading = false; draw(); });
+  }
+  var tracks = function () { return ls.get(K.tr) || []; };
+
+  // ---- lecteur Spotify (Web Playback SDK) ------------------------------------------------------------------------
+  function loadSdk() {
+    return new Promise(function (res, rej) {
+      if (root.Spotify && root.Spotify.Player) return res();
+      root.onSpotifyWebPlaybackSDKReady = function () { res(); };
+      var s = document.createElement('script'); s.src = 'https://sdk.scdn.co/spotify-player.js'; s.async = true; s.onerror = function () { rej(new Error('sdk')); };
+      document.head.appendChild(s);
+      setTimeout(function () { rej(new Error('délai')); }, 12000);
+    });
+  }
+  function initPlayer() {
+    if (st.player || st.state === 'starting') return Promise.resolve();
+    if (!connected()) return Promise.resolve();
+    st.state = 'starting'; draw();
+    return loadSdk().then(function () {
+      return new Promise(function (res) {
+        var P = new root.Spotify.Player({ name: 'Le Grand Défi', getOAuthToken: function (cb) { token().then(cb).catch(function () { cb(''); }); }, volume: 0.5 });
+        var done = false, fin = function (s, e) { if (done) return; done = true; st.state = s; if (e) st.err = e; draw(); res(); };
+        P.addListener('ready', function (d) { st.dev = d.device_id; st.player = P; fin('ready'); if (st.pend) { var p = st.pend; st.pend = null; spPlay(p.key, p.vol); } });
+        P.addListener('not_ready', function () { st.dev = null; st.state = 'starting'; draw(); });
+        P.addListener('initialization_error', function () { fin('error', 'Ce navigateur ne peut pas lire Spotify (protection de contenu absente).'); });
+        P.addListener('authentication_error', function () { fin('error', 'Spotify a refusé la connexion du lecteur. Reconnecte-toi.'); });
+        P.addListener('account_error', function () { fin('error', 'Le lecteur de Spotify demande un compte Premium (pas Lite/Mini).'); });
+        P.addListener('playback_error', function (e) { st.err = 'Lecture impossible : ' + ((e && e.message) || 'erreur'); draw(); });
+        st.player = P;
+        P.connect().then(function (ok) { if (ok === false) fin('error', 'Le lecteur Spotify n\'a pas pu démarrer.'); });
+        setTimeout(function () { if (!done) { st.player = null; fin('error', 'Le lecteur Spotify ne répond pas (essaie de te reconnecter, ou utilise les mélodies).'); } }, 9000);
+      });
+    }).catch(function () { st.player = null; st.state = 'error'; st.err = 'Impossible de charger le lecteur Spotify (Internet ?).'; draw(); });
+  }
+  var ready = function () { return st.state === 'ready' && !!st.dev; };
+
+  // ---- ce que le jeu utilise ---------------------------------------------------------------------------------------
+  function enabled() { return ls.get(K.use) === 1 && connected(); }
+  // liste de morceaux pour le Blind test, ou null (alors le jeu garde ses petites mélodies)
+  function tunes() {
+    if (!enabled()) return null;
+    var t = tracks(); if (t.length < 6) return null;
+    if (!ready()) { initPlayer(); return null; }
+    return t.map(function (x) { return { id: x.id, t: x.t, who: x.who, sp: 1, uri: x.uri, d: x.d }; });
+  }
+  var byId = function (id) { var a = tracks(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; };
+
+  function spPlay(key, vol) {
+    var id = String(key).split(',')[0], tr = byId(id);
+    if (!tr) return;
+    if (st.cur === key) return;
+    if (!ready()) { st.pend = { key: key, vol: vol }; return; }
+    st.cur = key;
+    var pos = Math.round(tr.d * (0.12 + Math.random() * 0.4));
+    try { st.player.setVolume(Math.max(0.2, Math.min(1, vol || 0.6))); } catch (e) { /* ignoré */ }
+    api('/me/player/play?device_id=' + encodeURIComponent(st.dev), { method: 'PUT', body: { uris: [tr.uri], position_ms: pos } }).then(function (x) {
+      if (x && !x.ok && x.status !== 204) { st.err = 'Spotify refuse de lancer le morceau (' + x.status + ').'; st.cur = null; }
+    }).catch(function () { st.cur = null; });
+  }
+  function spStop() {
+    st.pend = null;
+    if (!st.cur) return;
+    st.cur = null;
+    try { if (st.player) st.player.pause(); } catch (e) { /* ignoré */ }
+  }
+  // Le jeu parle toujours à « SALLE_MEL.sync » : on y branche Spotify pour les morceaux « sp: »
+  function wrapMel() {
+    var M = root.SALLE_MEL; if (!M || M.__spot) return;
+    var orig = M.sync; M.__spot = 1;
+    M.sync = function (key, t, vol) {
+      if (key && String(key).indexOf('sp:') === 0) { if (M.key) M.stop(); spPlay(key, vol); return; }
+      spStop();
+      return orig.call(M, key, t, vol);
+    };
+  }
+  // les navigateurs veulent un geste de l'utilisateur avant de laisser jouer du son
+  document.addEventListener('pointerdown', function () { if (st.player && st.player.activateElement) { try { st.player.activateElement(); } catch (e) { /* ignoré */ } } }, true);
+
+  // ---- encart dans les Réglages ----------------------------------------------------------------------------------
+  function toast(t) {
+    var d = document.createElement('div'); d.textContent = t;
+    d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1db954;color:#fff;font:800 16px system-ui;padding:12px 20px;border-radius:99px;z-index:99999;box-shadow:0 6px 20px rgba(0,0,0,.35)';
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3500);
+  }
+  var btn = function (a, l, cls, v) { return '<button type="button" class="spot-b ' + (cls || '') + '" data-spot="' + a + '"' + (v != null ? ' data-v="' + esc(v) + '"' : '') + '>' + l + '</button>'; };
+  function boxInner() {
+    var cid = clientId(), h = '<b class="rgt">Spotify · Blind test avec de vraies musiques</b>';
+    h += '<p class="spot-p">Utilise ton compte Spotify Premium : le Blind test joue des extraits de ta playlist, directement depuis ce navigateur.</p>';
+    var okHost = location.protocol === 'https:' || location.hostname === '127.0.0.1';
+    if (!okHost) h += '<p class="spot-e">Spotify n\'accepte la connexion que depuis une adresse https (ou 127.0.0.1). Ouvre l\'appli depuis son adresse en ligne.</p>';
+    if (!connected()) {
+      h += '<ol class="spot-ol"><li>Va sur <b>developer.spotify.com/dashboard</b> et crée une application (nom libre).</li>' +
+        '<li>Dans « Redirect URIs », ajoute exactement : <code class="spot-c">' + esc(redirectUri()) + '</code> ' + btn('copy', 'Copier') + '</li>' +
+        '<li>Coche « Web API » et « Web Playback SDK », puis enregistre.</li>' +
+        '<li>Copie le « Client ID » de ton application ici :</li></ol>';
+      h += '<div class="spot-row"><input class="spot-i" id="spotCid" placeholder="Client ID (32 caractères)" value="' + esc(cid) + '" autocomplete="off" spellcheck="false">' + btn('save', 'Enregistrer') + '</div>';
+      h += '<div class="spot-row">' + btn('login', 'Connecter Spotify', 'pri' + (cid ? '' : ' off')) + '</div>';
+    } else {
+      var me = st.me;
+      h += '<div class="spot-ok">Connecté' + (me ? ' : <b>' + esc(me.name) + '</b>' + (me.product === 'premium' ? ' · Premium ✓' : ' · <span class="spot-w">compte non Premium</span>') : '') + '</div>';
+      var sel = ls.get(K.pl), pls = st.pls;
+      if (pls && pls.length) {
+        h += '<div class="spot-row"><select class="spot-i" id="spotPl"><option value="">Choisis une playlist…</option>' + pls.map(function (p) { return '<option value="' + esc(p.id) + '"' + (sel && sel.id === p.id ? ' selected' : '') + '>' + esc(p.name) + (p.n ? ' (' + p.n + ')' : '') + '</option>'; }).join('') + '</select></div>';
+      } else if (pls) h += '<p class="spot-p">Aucune de tes playlists n\'est lisible. Crée une playlist à ton nom sur Spotify.</p>';
+      else h += '<p class="spot-p">Chargement de tes playlists…</p>';
+      var n = tracks().length;
+      if (sel && n) h += '<p class="spot-p"><b>' + esc(sel.name) + '</b> : ' + n + ' morceaux.</p>';
+      var use = ls.get(K.use) === 1;
+      h += '<div class="spot-row"><span>Blind test avec Spotify :</span>' + btn('use1', 'Oui', use ? 'on' : '') + btn('use0', 'Non (mélodies)', use ? '' : 'on') + '</div>';
+      var s = st.state === 'ready' ? '<span class="spot-g">Lecteur prêt ✓</span>' : st.state === 'starting' ? 'Lecteur en démarrage…' : st.state === 'error' ? '<span class="spot-w">Lecteur indisponible</span>' : 'Lecteur arrêté';
+      h += '<div class="spot-row"><span>' + s + '</span>' + btn('player', 'Démarrer le lecteur') + (n ? btn('test', '▶ Écouter un extrait') : '') + btn('logout', 'Déconnecter', 'ghost') + '</div>';
+    }
+    if (st.loading) h += '<p class="spot-p">Chargement de la playlist…</p>';
+    if (st.err) h += '<p class="spot-e">' + esc(st.err) + '</p>'; else if (st.msg) h += '<p class="spot-m">' + esc(st.msg) + '</p>';
+    return h;
+  }
+  function css() {
+    if (document.getElementById('spotCss')) return;
+    var s = document.createElement('style'); s.id = 'spotCss';
+    s.textContent = '.spot-p{margin:6px 0 10px;opacity:.85;font-size:14px;line-height:1.4}.spot-ol{margin:6px 0 10px 18px;font-size:14px;line-height:1.55}.spot-c{background:rgba(0,0,0,.28);padding:2px 7px;border-radius:6px;word-break:break-all;font-size:13px}' +
+      '.spot-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.spot-i{flex:1;min-width:200px;min-height:42px;border-radius:10px;border:2px solid var(--line,#3b4a8f);background:var(--surf,#14204d);color:var(--ink,#fff);padding:0 12px;font:600 15px system-ui}' +
+      '.spot-b{min-height:42px;padding:0 16px;border-radius:999px;font-weight:700;border:2px solid var(--line,#3b4a8f);background:var(--surf,#14204d);color:var(--ink,#fff);cursor:pointer}.spot-b.on{border-color:#1db954;color:#1db954}.spot-b.pri{background:#1db954;border-color:#1db954;color:#06210f}.spot-b.off{opacity:.4;pointer-events:none}.spot-b.ghost{opacity:.8}' +
+      '.spot-ok{font-size:15px;margin:6px 0}.spot-g{color:#1db954;font-weight:800}.spot-w{color:#ffb454;font-weight:800}.spot-e{color:#ff8a8a;font-weight:700;font-size:14px}.spot-m{color:#1db954;font-weight:700;font-size:14px}';
+    document.head.appendChild(s);
+  }
+  function boxHTML() {
+    css();
+    if (connected() && st.pls == null && !st.loadingInfo) { st.loadingInfo = true; refreshInfo().then(function () { st.loadingInfo = false; draw(); }); }
+    return '<div class="sl-card" data-spot-box>' + boxInner() + '</div>';
+  }
+  function draw() { var b = document.querySelector('[data-spot-box]'); if (b) b.innerHTML = boxInner(); }
+
+  function act(a, v, el) {
+    st.err = ''; st.msg = '';
+    if (a === 'save') { var i = document.getElementById('spotCid'); ls.set(K.cid, i ? i.value.trim() : ''); st.msg = 'Identifiant enregistré.'; draw(); }
+    else if (a === 'login') { var i2 = document.getElementById('spotCid'); if (i2 && i2.value.trim()) ls.set(K.cid, i2.value.trim()); login(); }
+    else if (a === 'copy') { try { navigator.clipboard.writeText(redirectUri()); st.msg = 'Adresse copiée.'; } catch (e) { st.msg = 'Sélectionne et copie l\'adresse à la main.'; } draw(); }
+    else if (a === 'logout') { try { if (st.player) st.player.disconnect(); } catch (e) { /* ignoré */ } st.player = null; st.dev = null; st.state = 'off'; st.pls = null; ls.del(K.tok); ls.del(K.use); ls.del(K.me); draw(); }
+    else if (a === 'use1') { ls.set(K.use, 1); initPlayer(); draw(); }
+    else if (a === 'use0') { ls.set(K.use, 0); spStop(); draw(); }
+    else if (a === 'player') { initPlayer(); try { if (st.player && st.player.activateElement) st.player.activateElement(); } catch (e) { /* ignoré */ } }
+    else if (a === 'test') {
+      var t = tracks(); if (!t.length) return;
+      var go = function () { var tr = t[Math.floor(Math.random() * t.length)]; st.cur = null; st.msg = 'Extrait : ' + tr.t + ' — ' + tr.who; draw(); spPlay(tr.id + ',test', 0.7); setTimeout(spStop, 9000); };
+      if (ready()) go(); else initPlayer().then(go);
+    }
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-spot]'); if (b) act(b.getAttribute('data-spot'), b.getAttribute('data-v'), b); });
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'spotPl' && e.target.value) { var o = e.target.options[e.target.selectedIndex]; loadTracks(e.target.value, o ? o.textContent.replace(/\s*\(\d+\)$/, '') : ''); }
+  });
+
+  // ---- démarrage ----------------------------------------------------------------------------------------------------
+  wrapMel();
+  document.addEventListener('DOMContentLoaded', wrapMel);
+  handleReturn().then(function () { if (enabled()) setTimeout(initPlayer, 1500); draw(); });
+
+  root.SPOT = { boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle };
+})(typeof window !== 'undefined' ? window : this);

@@ -1935,6 +1935,7 @@
       rgRow('Musique d\'ambiance', rgChips('music', YN, musv)) +
       rgRow('Petits commentaires à l\'écran', rgChips('notes', YN, lsGet('notes') !== false ? '1' : '0'), 'Une courte phrase de temps en temps : « les Bleus prennent la tête », une égalité, une élimination…') +
       rgRow('Vibration du téléphone', rgChips('vib', [[1, 'Oui'], [0, 'Non']], rg('vib'))) + '</div>';
+    if (root.SPOT && root.SPOT.boxHTML) h += root.SPOT.boxHTML();
     h += '<div class="sl-card"><b class="rgt">Buzzers et temps de réponse</b>' +
       rgRow('Blocage après avoir gagné la main', rgChips('cool', [[0, 'Aucun'], [5, '5 s'], [10, '10 s'], [15, '15 s'], [30, '30 s']], rg('cool')), 'Dans le mode essai : le temps avant qu\'une équipe puisse rebuzzer.') +
       rgRow('Temps pour répondre à voix haute', rgChips('say', [[0, 'Selon le jeu'], [5, '5 s'], [10, '10 s'], [15, '15 s'], [20, '20 s'], [30, '30 s']], rg('say')), 'Quand l\'admin joue : le temps laissé à l\'équipe qui a buzzé.') +
