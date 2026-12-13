@@ -67,7 +67,9 @@ nav button:hover:not(.on){background:var(--card);color:var(--ink)}
 .sync{font-size:12px;color:var(--mut);padding:0 8px;margin-top:auto}
 .mtop{display:none}
 .acct{display:flex;flex-direction:column;gap:6px;padding:0 8px}.acct button{min-height:36px;font-size:13px}
-.login{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}.login[hidden],#cdBox[hidden]{display:none!important}
+.login{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}.login[hidden],#cdBox[hidden],#qBox[hidden]{display:none!important}
+.lglinks{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}.lglink{background:none;border:0;color:var(--acc);font-weight:700;font-size:15px;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:0;height:auto;box-shadow:none}.fgq{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:700;margin-top:12px}
+#login{overflow:auto}#login .lgcard{margin:auto}
 .lgcard{width:100%;max-width:400px;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:28px}
 .mainw{padding:clamp(18px,3vw,36px);max-width:1440px;width:100%}
 /* partie */
@@ -692,11 +694,37 @@ body[data-esp=fam] #nav [data-v=jouer],body[data-esp=fam] #nav [data-v=eleves],b
 <label class="f" for="lgCode" style="margin-top:10px">Mot de passe</label><input id="lgCode" type="password" autocomplete="current-password" minlength="6" required style="font-size:20px;letter-spacing:.1em">
 <p class="small" id="lgMsg" role="status" style="min-height:1.5em;color:var(--bad)"></p>
 <button class="pri" type="submit" style="width:100%">Entrer</button>
-<p class="small mut" style="margin:14px 0 0">Le mot de passe est demandé une seule fois par appareil.</p></form>
+<div class="lglinks"><button type="button" class="lglink" id="lgToSu">Créer un compte</button><button type="button" class="lglink" id="lgToFg">Mot de passe oublié ?</button></div>
+<p class="small mut" style="margin:10px 0 0">Tu te connectes à chaque ouverture du logiciel.</p></form>
+<form class="lgcard" id="suForm" hidden><div class="brand" style="padding:0;font-size:24px">Le Grand <span>Défi</span></div><h2 style="margin:10px 0 4px">Créer un compte</h2><p class="mut small" style="margin:0 0 10px">Choisis un identifiant et un mot de passe. La question secrète te servira si tu oublies ton mot de passe.</p>
+<label class="f" for="suId">Identifiant</label><input id="suId" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" required style="font-size:18px">
+<label class="f" for="suPw" style="margin-top:10px">Mot de passe</label><input id="suPw" type="password" autocomplete="new-password" minlength="10" required style="font-size:18px">
+<p class="small mut" style="margin:4px 0 0">Au moins 10 caractères, avec des lettres et des chiffres (une petite phrase marche très bien).</p>
+<label class="f" for="suPw2" style="margin-top:10px">Retape le mot de passe</label><input id="suPw2" type="password" autocomplete="new-password" minlength="10" required style="font-size:18px">
+<label class="f" for="suQ" style="margin-top:10px">Question secrète</label><select id="suQ" required style="font-size:16px;width:100%"></select>
+<label class="f" for="suA" style="margin-top:10px">Ta réponse</label><input id="suA" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" required style="font-size:18px">
+<p class="small" id="suMsg" role="status" style="min-height:1.5em;color:var(--bad)"></p>
+<button class="pri" type="submit" style="width:100%">Créer mon compte</button>
+<div class="lglinks"><button type="button" class="lglink" data-back="1">J'ai déjà un compte</button></div></form>
+<form class="lgcard" id="fgForm" hidden><div class="brand" style="padding:0;font-size:24px">Le Grand <span>Défi</span></div><h2 style="margin:10px 0 4px">Mot de passe oublié</h2>
+<p class="mut small" style="margin:0 0 10px" id="fgHelp">Entre ton identifiant : on te pose la question secrète que tu as choisie à la création du compte.</p>
+<label class="f" for="fgId">Identifiant</label><input id="fgId" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" required style="font-size:18px">
+<div id="fgStep2" hidden><div class="fgq" id="fgQ"></div>
+<label class="f" for="fgA" style="margin-top:10px">Ta réponse</label><input id="fgA" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" style="font-size:18px">
+<label class="f" for="fgPw" style="margin-top:10px">Nouveau mot de passe</label><input id="fgPw" type="password" autocomplete="new-password" minlength="10" style="font-size:18px">
+<label class="f" for="fgPw2" style="margin-top:10px">Retape le nouveau mot de passe</label><input id="fgPw2" type="password" autocomplete="new-password" minlength="10" style="font-size:18px"></div>
+<p class="small" id="fgMsg" role="status" style="min-height:1.5em;color:var(--bad)"></p>
+<button class="pri" type="submit" style="width:100%" id="fgGo">Continuer</button>
+<div class="lglinks"><button type="button" class="lglink" data-back="1">Retour à la connexion</button></div></form>
 <form class="lgcard" id="mfaForm" hidden><div class="brand" style="padding:0;font-size:24px">Le Grand <span>Défi</span></div><h2 style="margin:10px 0 4px">Double vérification</h2><p class="mut small" style="margin:0 0 14px">Ouvre ton application d'authentification (Google Authenticator, Microsoft Authenticator…) et tape le code à 6 chiffres de « Le Grand Défi ».</p>
 <input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="font-size:28px;letter-spacing:.3em;text-align:center">
 <p class="small" id="mfaMsg" role="status" style="min-height:1.5em;color:var(--bad)"></p>
 <button class="pri" type="submit" style="width:100%">Valider</button><button class="ghost" type="button" id="mfaOut" style="width:100%;margin-top:8px">Annuler et se déconnecter</button></form></div>
+<div class="ov" id="qBox" hidden style="display:flex;align-items:center;justify-content:center"><form class="lgcard" id="qForm"><h2>Question secrète</h2><p class="small mut">Elle te permet de changer ton mot de passe si tu l'oublies. Choisis une réponse que toi seul connais.</p>
+<label class="f" for="qSel">Question</label><select id="qSel" style="font-size:16px;width:100%"></select>
+<label class="f" for="qAns" style="margin-top:10px">Ta réponse</label><input id="qAns" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" required style="font-size:18px">
+<p class="small" id="qMsg" role="status" style="min-height:1.5em"></p>
+<div class="row"><button class="pri" type="submit">Enregistrer</button><button class="ghost" type="button" id="qCancel">Annuler</button></div></form></div>
 <div class="ov" id="secBox" hidden><div class="lgcard sec" id="secIn"></div></div>
 <div class="ov" id="cdBox" hidden style="display:flex;align-items:center;justify-content:center"><form class="lgcard" id="cdForm"><h2>Changer le mot de passe</h2><p class="small mut">Au moins 10 caractères, avec des lettres et des chiffres (une petite phrase marche très bien). Le nouveau code sera demandé sur les autres appareils lors de leur prochaine connexion.</p>
 <label class="f" for="cdNew">Nouveau code</label><input id="cdNew" type="password" autocomplete="new-password" minlength="10" required>
@@ -2322,15 +2350,17 @@ async function loadRemote(){
   }catch(e){setSync('err')}
   if(!$('ov').classList.contains('on'))render();
 }
-function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').textContent=msg||'';if(on){const i=$('lgId');if(i&&!i.value)i.value=lsGet('lastid')||'';setTimeout(()=>(i&&!i.value?i:$('lgCode')).focus(),50)}}
+function lgView(v){['lgForm','suForm','fgForm','mfaForm'].forEach(id=>{const e=$(id);if(e)e.hidden=id!==v})}
+function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').style.color='';$('lgMsg').textContent=msg||'';if(on){const i=$('lgId');if(i&&!i.value)i.value=lsGet('lastid')||'';setTimeout(()=>(i&&!i.value?i:$('lgCode')).focus(),50)}}
 /* l'identifiant tapé devient l'adresse du compte : « ludo » → ludo@(domaine du compte) ; une vraie adresse e-mail est acceptée telle quelle */
 function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return'';if(id.includes('@'))return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)?id:'';if(!/^[a-z0-9._-]{2,40}$/.test(id))return'';const dom=String((C&&C.email)||'').split('@')[1]||'';return dom?id+'@'+dom:''}
 (async()=>{
   const C=window.DEFI_CONFIG||{};
   if(!window.supabase||!C.url||C.url==='A_REMPLIR'||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){setSync('local');showLogin(false);maybeResume();return}
-  sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth'}});
+  try{localStorage.removeItem('grand-defi-auth')}catch(e){}
+  sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth',storage:window.sessionStorage}});
   if(PROJ){CUR=null;SCR.salle=null;showLogin(false);startProj();render();return}
-  const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;$('mfaForm').hidden=true;$('lgForm').hidden=false;showLogin(false);loadRemote().then(()=>{flushPend();startLive();liveChanged();maybeResume()})};
+  const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;lgView('lgForm');showLogin(false);loadRemote().then(()=>{flushPend();startLive();liveChanged();maybeResume()})};
   let LOADED=false,GATING=false;
   const gate=async se=>{
     if(!se||GATING)return;GATING=true;
@@ -2351,6 +2381,61 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
     const {data:{session:s2}}=await sb.auth.getSession();proceed(s2);
   });
   $('mfaOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+
+  /* ---- comptes : création, mot de passe oublié par question secrète ---- */
+  const QS=['Quel était le nom de ton premier animal de compagnie ?','Dans quelle ville es-tu né(e) ?','Quel est le prénom de ta mère ?','Comment s\'appelait ta première école ?','Quel est ton plat préféré ?','Quel était ton surnom quand tu étais enfant ?','Quel est le prénom de ton meilleur ami d\'enfance ?','Quelle était la marque de ta première voiture ?','Dans quelle rue as-tu grandi ?','Quel est ton film préféré ?'];
+  const qHtml='<option value="">Choisis une question…</option>'+QS.map((q,i)=>`<option value="${i+1}">${q}</option>`).join('');
+  ['suQ','qSel'].forEach(id=>{$(id).innerHTML=qHtml});
+  const acct=async(body,tok)=>{try{const r=await fetch(C.url+'/functions/v1/defi-compte',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.anonKey,Authorization:'Bearer '+(tok||C.anonKey)},body:JSON.stringify(body)});const j=await r.json().catch(()=>null);return j||{ok:false,error:'Réponse inattendue du serveur.'}}catch(e){return{ok:false,error:'Pas de connexion Internet.'}}};
+  const pwWeak=p=>p.length<10?'Le mot de passe doit faire au moins 10 caractères.':(!/[a-zA-Z]/.test(p)||!/\d/.test(p))?'Le mot de passe doit contenir des lettres et des chiffres.':(/^(.)\1+$/.test(p)||/0123|1234|2345|3456|4567|5678|6789|azerty|qwerty|password|motdepasse|grand.?defi/i.test(p))?'Ce mot de passe est trop facile à deviner.':'';
+  const bad=(id,m)=>{$(id).style.color='var(--bad)';$(id).textContent=m};
+  $('lgToSu').addEventListener('click',()=>{lgView('suForm');$('suMsg').textContent='';setTimeout(()=>$('suId').focus(),50)});
+  $('lgToFg').addEventListener('click',()=>{lgView('fgForm');$('fgMsg').textContent='';$('fgStep2').hidden=true;$('fgGo').textContent='Continuer';$('fgId').disabled=false;$('fgId').value=$('lgId').value;setTimeout(()=>$('fgId').focus(),50)});
+  $('login').addEventListener('click',e=>{if(e.target.closest('[data-back]')){lgView('lgForm');showLogin(true,'')}});
+  $('suForm').addEventListener('submit',async e=>{
+    e.preventDefault();const id=$('suId').value.trim().toLowerCase(),pw=$('suPw').value,qid=+$('suQ').value,ans=$('suA').value.trim();
+    if(!/^[a-z0-9._-]{2,30}$/.test(id))return bad('suMsg','Identifiant : 2 à 30 caractères, lettres, chiffres, point ou tiret (pas d\'espace).');
+    const w=pwWeak(pw);if(w)return bad('suMsg',w);
+    if(pw!==$('suPw2').value)return bad('suMsg','Les deux mots de passe ne sont pas identiques.');
+    if(!qid)return bad('suMsg','Choisis une question secrète.');
+    if(ans.replace(/[^a-z0-9À-ſ]/gi,'').length<3)return bad('suMsg','Ta réponse est trop courte.');
+    const btn=e.submitter||$('suForm').querySelector('.pri');btn.disabled=true;$('suMsg').style.color='var(--mut)';$('suMsg').textContent='Création du compte…';
+    const r=await acct({action:'signup',login:id,password:pw,qid,answer:ans});
+    if(!r.ok){btn.disabled=false;return bad('suMsg',r.error||'Impossible de créer le compte pour le moment.')}
+    const mail=loginEmail(id,C),l=await sb.auth.signInWithPassword({email:mail,password:pw});
+    btn.disabled=false;
+    if(l.error){lgView('lgForm');$('lgId').value=id;showLogin(true,'');$('lgMsg').style.color='var(--ok,#1a9d5b)';$('lgMsg').textContent='Compte créé. Connecte-toi avec ton mot de passe.';return}
+    lsSet('lastid',id);$('suPw').value='';$('suPw2').value='';$('suA').value='';
+  });
+  $('fgForm').addEventListener('submit',async e=>{
+    e.preventDefault();const id=$('fgId').value.trim().toLowerCase(),btn=$('fgGo');
+    if(!id)return bad('fgMsg','Entre ton identifiant.');
+    if($('fgStep2').hidden){
+      btn.disabled=true;$('fgMsg').style.color='var(--mut)';$('fgMsg').textContent='Recherche…';
+      const r=await acct({action:'question',login:id});btn.disabled=false;
+      if(!r.ok)return bad('fgMsg',r.error||'Impossible pour le moment.');
+      $('fgQ').textContent=QS[(r.qid||1)-1]||QS[0];$('fgStep2').hidden=false;$('fgId').disabled=true;$('fgMsg').textContent='';btn.textContent='Changer mon mot de passe';$('fgHelp').textContent='Réponds à ta question secrète, puis choisis un nouveau mot de passe.';setTimeout(()=>$('fgA').focus(),50);return;
+    }
+    const pw=$('fgPw').value,a=$('fgA').value.trim();
+    if(!a)return bad('fgMsg','Entre ta réponse.');
+    const w=pwWeak(pw);if(w)return bad('fgMsg',w);
+    if(pw!==$('fgPw2').value)return bad('fgMsg','Les deux mots de passe ne sont pas identiques.');
+    btn.disabled=true;$('fgMsg').style.color='var(--mut)';$('fgMsg').textContent='Changement…';
+    const r=await acct({action:'reset',login:id,answer:a,password:pw});btn.disabled=false;
+    if(!r.ok)return bad('fgMsg',r.error||'Impossible pour le moment.');
+    ['fgA','fgPw','fgPw2'].forEach(k=>{$(k).value=''});$('fgId').disabled=false;$('fgHelp').textContent='Entre ton identifiant : on te pose la question secrète que tu as choisie à la création du compte.';
+    lgView('lgForm');$('lgId').value=id;$('lgCode').value='';showLogin(true,'');$('lgMsg').style.color='var(--ok,#1a9d5b)';$('lgMsg').textContent='Mot de passe changé. Connecte-toi avec le nouveau.';
+  });
+  const openQ=()=>{$('qBox').hidden=false;$('qMsg').textContent='';$('qAns').value='';$('qSel').value=''};
+  $('qCancel').addEventListener('click',()=>{$('qBox').hidden=true});
+  $('qForm').addEventListener('submit',async e=>{
+    e.preventDefault();const qid=+$('qSel').value,ans=$('qAns').value.trim();
+    if(!qid){$('qMsg').style.color='var(--bad)';$('qMsg').textContent='Choisis une question.';return}
+    $('qMsg').style.color='var(--mut)';$('qMsg').textContent='Enregistrement…';
+    const {data:{session:ss}}=await sb.auth.getSession();const r=await acct({action:'setq',qid,answer:ans},ss&&ss.access_token);
+    if(!r.ok){$('qMsg').style.color='var(--bad)';$('qMsg').textContent=r.error||'Impossible pour le moment.';return}
+    $('qBox').hidden=true;if($('secBox')&&!$('secBox').hidden)secRender();
+  });
   $('lgForm').addEventListener('submit',async e=>{
     e.preventDefault();const code=$('lgCode').value;const mail=loginEmail($('lgId').value,C);if(!mail){showLogin(true,'Entre ton identifiant (lettres, chiffres, point, tiret).');return}if(code.length<6){showLogin(true,'Le mot de passe fait au moins 6 caractères.');return}
     const lk=lsGet('lock')||{n:0,t:0};if(Date.now()<lk.t){showLogin(true,'Trop d\'essais. Réessaie dans '+Math.ceil((lk.t-Date.now())/1000)+' secondes.');return}
@@ -2381,6 +2466,7 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
     <div class="secrow"><div><b>Double vérification</b><p class="small mut">${on?'Activée : un code de ton application est demandé à chaque nouvelle connexion.':'Désactivée. Recommandé : même avec ton code d\'accès, personne ne peut entrer sans ton téléphone.'}</p></div><span class="secst ${on?'on':''}">${on?'Activée':'Désactivée'}</span></div>
     ${extra||(on?'<button class="ghost" id="secOff">Désactiver la double vérification</button>':'<button class="pri" id="secOn">Activer la double vérification</button>')}
     <div class="secrow"><div><b>Mot de passe</b><p class="small mut">Au moins 10 caractères, avec des lettres et des chiffres.</p></div><button id="secCode">Changer</button></div>
+    <div class="secrow"><div><b>Question secrète</b><p class="small mut">Sert à retrouver l'accès si tu oublies ton mot de passe.</p></div><button id="secQ">Définir</button></div>
     <div class="secrow"><div><b>Autres appareils</b><p class="small mut">Déconnecte tous les appareils sauf celui-ci (par exemple un ordinateur oublié connecté).</p></div><button id="secOthers">Déconnecter</button></div>
     <p class="small" id="secMsg" style="min-height:1.4em"></p>`;
   };
@@ -2390,6 +2476,7 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
     const b=e.target.closest('button');if(!b)return;
     if(b.id==='secClose'){$('secBox').hidden=true;return}
     if(b.id==='secCode'){$('secBox').hidden=true;openCd();return}
+    if(b.id==='secQ'){$('secBox').hidden=true;openQ();return}
     if(b.id==='secOthers'){const r=await sb.auth.signOut({scope:'others'});$('secMsg').textContent=r.error?'Impossible pour le moment.':'Les autres appareils sont déconnectés.';return}
     if(b.id==='secOn'){
       const f=await sb.auth.mfa.listFactors();for(const x of ((f.data&&f.data.all)||[]).filter(x=>x.status!=='verified'))await sb.auth.mfa.unenroll({factorId:x.id});

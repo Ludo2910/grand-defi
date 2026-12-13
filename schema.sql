@@ -28,3 +28,19 @@ drop policy if exists "defi_current_own" on public.defi_current;
 create policy "defi_current_own" on public.defi_current for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 -- Droits d'accès pour les comptes connectés (nécessaire sur les projets récents)
 grant select, insert, update, delete on public.defi_store, public.defi_games, public.defi_current to authenticated;
+
+-- Question secrète de récupération du mot de passe (fonction « defi-compte », dossier fonction-defi-compte/)
+-- Table fermée : aucune règle pour les clients, seule la fonction (clé de service) y accède.
+create table if not exists public.defi_recovery (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  login text not null unique,
+  qid int not null,
+  salt text not null,
+  hash text not null,
+  tries int not null default 0,
+  locked_until timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.defi_recovery enable row level security;
+revoke all on public.defi_recovery from anon, authenticated;
+create index if not exists defi_recovery_created_idx on public.defi_recovery(created_at desc);

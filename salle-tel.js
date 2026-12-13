@@ -32,11 +32,11 @@
   var GAMES = {
     26: {
       num: 26, title: 'Jeux éclair', tag: '4 choix, le plus rapide gagne', kind: 'qcm', acc: '#8a4ff0', n: 10, sec: 15,
-      prep: function () { T.cfg = U.defOpts(26); T.used = {}; },
+      prep: function () { T.used = {}; },
       ask: function () {
         var it = qcmItem();
         if (!it) return null;
-        T.cur = it; T.qEnd = now() + this.sec * 1000; T.T = this.sec * 1000;
+        var sc = (+T.cfg.sec || this.sec) * 1000; T.cur = it; T.qEnd = now() + sc; T.T = sc;
         return { kind: 'qcm', q: it.q, ch: it.ch, cat: it.cat };
       },
       answer: function (p, v) {
@@ -63,17 +63,16 @@
     2: {
       num: 2, title: 'Indices qui tombent', tag: 'Plus tôt tu trouves, plus tu gagnes', kind: 'txt', acc: '#f0883a', n: 6, gap: 9000,
       prep: function () {
-        T.cfg = U.defOpts(2);
-        var list = pickL(2, U.data().indices, T.cfg, this.n), id = function (x) { return x.r; };
-        if (U.isProg(T.cfg)) { var r = U.drawProg(2, list, this.n, id); T.items = r.items; T.cls = r.cls; }
-        else { T.items = U.drawN(2, list, this.n, id); T.cls = null; }
+        var list = pickL(2, U.data().indices, T.cfg, T.n), id = function (x) { return x.r; };
+        if (U.isProg(T.cfg)) { var r = U.drawProg(2, list, T.n, id); T.items = r.items; T.cls = r.cls; }
+        else { T.items = U.drawN(2, list, T.n, id); T.cls = null; }
       },
       ask: function () {
         var it = T.items[T.qi];
         if (!it) return null;
         var c = T.cls ? T.cls[T.qi] : 0;
         T.cur = { it: it, pm: c ? U.pmul(c) : 1, a: it.r };
-        T.k = 1; T.clueEnd = now() + this.gap; T.qEnd = T.clueEnd; T.T = this.gap;
+        T.k = 1; T.clueEnd = now() + T.gap; T.qEnd = T.clueEnd; T.T = T.gap;
         try { U.seenMark(it.r); } catch (e) { /* ignoré */ }
         return { kind: 'txt', cat: it.cat, clues: it.c, k: 1 };
       },
@@ -98,17 +97,17 @@
     7: {
       num: 7, title: 'Estimation', tag: 'Le plus proche gagne', kind: 'num', acc: '#33b5e5', n: 6, sec: 30,
       prep: function () {
-        T.cfg = U.defOpts(7);
-        var list = pickL(7, U.data().estim, T.cfg, this.n), id = function (x) { return x.q; };
-        if (U.isProg(T.cfg)) { var r = U.drawProg(7, list, this.n, id); T.items = r.items; T.cls = r.cls; }
-        else { T.items = U.drawN(7, list, this.n, id); T.cls = null; }
+        var list = pickL(7, U.data().estim, T.cfg, T.n), id = function (x) { return x.q; };
+        if (U.isProg(T.cfg)) { var r = U.drawProg(7, list, T.n, id); T.items = r.items; T.cls = r.cls; }
+        else { T.items = U.drawN(7, list, T.n, id); T.cls = null; }
       },
       ask: function () {
         var it = T.items[T.qi];
         if (!it) return null;
         var c = T.cls ? T.cls[T.qi] : 0;
+        var sc = (+T.cfg.sec || this.sec) * 1000;
         T.cur = { it: it, pm: c ? U.pmul(c) : 1, a: it.a };
-        T.qEnd = now() + this.sec * 1000; T.T = this.sec * 1000;
+        T.qEnd = now() + sc; T.T = sc;
         try { U.seenMark(it.q); } catch (e) { /* ignoré */ }
         return { kind: 'num', q: it.q, unit: it.u || '' };
       },
@@ -134,7 +133,64 @@
   };
 
   // ---------------------------------------------------------------------------------------------------------------
+  // Réglages avant le lancement (mêmes sujets, niveaux et difficultés que dans la salle de jeux)
+  // ---------------------------------------------------------------------------------------------------------------
+  var KEYS = { 26: ['mat', 'niv', 'diff', 'n', 'sec'], 2: ['th', 'diff', 'nb', 'gap'], 7: ['th', 'diff', 'nb', 'sec'] };
+  var sc = function (a) { return a.map(function (x) { return { v: String(x), l: x + ' s' }; }); };
+  var OWN = {
+    26: { n: { k: 'n', lab: 'Nombre de questions', choices: ['6', '10', '15'], def: '10' }, sec: { k: 'sec', lab: 'Temps pour répondre', choices: sc([10, 15, 20, 30]), def: '15' } },
+    2: { nb: { k: 'nb', lab: 'Nombre d\'énigmes', choices: ['4', '6', '8'], def: '6' }, gap: { k: 'gap', lab: 'Un nouvel indice toutes les', choices: sc([6, 9, 14]), def: '9' } },
+    7: { nb: { k: 'nb', lab: 'Nombre de questions', choices: ['4', '6', '8'], def: '6' }, sec: { k: 'sec', lab: 'Temps pour répondre', choices: sc([20, 30, 45]), def: '30' } }
+  };
+  var chV = function (c) { return String(typeof c === 'object' ? c.v : c); };
+  var chL = function (c) { return String(typeof c === 'object' ? c.l : c); };
+  function optDefs(num) {
+    var g = root.SALLE._games && root.SALLE._games[num], base = (g && g.opts) || [];
+    return (KEYS[num] || []).map(function (k) {
+      return (OWN[num] && OWN[num][k]) || base.filter(function (o) { return o.k === k; })[0];
+    }).filter(Boolean);
+  }
+  function cfgKey(num) { return 'gd_tel_cfg_' + num; }
+  function defCfg(num) {
+    var defs = optDefs(num), cfg = {}, d = {}, saved = {};
+    try { d = U.defOpts(num) || {}; } catch (e) { d = {}; }
+    try { saved = JSON.parse(localStorage.getItem(cfgKey(num))) || {}; } catch (e) { saved = {}; }
+    defs.forEach(function (o) {
+      var ok = function (v) { return v != null && o.choices.some(function (c) { return chV(c) === String(v); }); };
+      var own = OWN[num] && OWN[num][o.k];
+      cfg[o.k] = ok(saved[o.k]) ? String(saved[o.k]) : (!own && ok(d[o.k])) ? String(d[o.k]) : String(o.def);
+    });
+    return cfg;
+  }
+  function openSetup(num) {
+    if (!GAMES[num]) { toastText('Ce jeu arrive bientôt sur téléphone'); return; }
+    if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
+    T.setup = num; T.cfg = defCfg(num); T.ph = 'menu2'; render(); broadcast();
+  }
+  function setOpt(k, v) {
+    if (!T.cfg) return;
+    T.cfg[k] = String(v);
+    try { localStorage.setItem(cfgKey(T.setup), JSON.stringify(T.cfg)); } catch (e) { /* ignoré */ }
+    renderSetup();
+  }
+  function renderSetup() {
+    var num = T.setup, def = GAMES[num], meta = (root.SALLE_META || []).filter(function (m) { return m.num === num; })[0] || {};
+    var defs = optDefs(num).filter(function (o) { return o.k !== 'niv' || /^ecole/.test(T.cfg.mat || ''); });
+    var rows = defs.map(function (o) {
+      var cur = T.cfg[o.k], big = o.choices.length > 6;
+      var ctl = big ? '<select class="tv-sel" data-k="' + o.k + '">' + o.choices.map(function (c) { return '<option value="' + esc(chV(c)) + '"' + (chV(c) === cur ? ' selected' : '') + '>' + esc(chL(c)) + '</option>'; }).join('') + '</select>'
+        : '<div class="tv-chips">' + o.choices.map(function (c) { return '<button class="tv-chip' + (chV(c) === cur ? ' on' : '') + '" data-t="opt" data-k="' + o.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div>';
+      return '<div class="tv-opt"><div class="tv-ol">' + esc(o.lab) + '</div>' + ctl + '</div>';
+    }).join('');
+    var pad = String(num).padStart(2, '0');
+    var inner = '<div class="tv-setup"><div class="tv-sh"><img src="jeux/s' + pad + '.jpg" alt=""><div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + '</div></div>';
+    chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn" data-t="launch">Lancer ▶</button>');
+    el.querySelectorAll('.tv-sel').forEach(function (s) { s.onchange = function () { setOpt(s.getAttribute('data-k'), s.value); }; });
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
   // Joueurs
+  // ---------------------------------------------------------------------------------------------------------------
   // ---------------------------------------------------------------------------------------------------------------
   function plist() { return T.order.map(function (id) { return T.players[id]; }).filter(Boolean); }
   function online() { return plist().filter(function (p) { return p.on; }); }
@@ -188,7 +244,7 @@
   // Messages vers les téléphones
   // ---------------------------------------------------------------------------------------------------------------
   function stMsg() {
-    var o = { t: 'st', ph: T.ph, n: plist().length, N: plist().length };
+    var o = { t: 'st', ph: T.ph === 'menu2' ? 'menu' : T.ph, n: plist().length, N: plist().length };
     if (T.ph === 'intro') { o.g = T.g; o.title = T.def.title; }
     if (T.ph === 'q') {
       var rem = Math.max(0, T.qEnd - now());
@@ -207,7 +263,8 @@
     var def = GAMES[num];
     if (!def) { toastText('Ce jeu arrive bientôt sur téléphone'); return; }
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
-    T.g = num; T.def = def; T.n = def.n; T.qi = -1; T.used = {}; T.items = null; T.cls = null;
+    if (!T.cfg || T.cfgNum !== num) { T.cfg = T.cfg && T.setup === num ? T.cfg : defCfg(num); }
+    T.cfgNum = num; T.g = num; T.def = def; T.n = +(T.cfg.n || T.cfg.nb) || def.n; T.gap = (+T.cfg.gap || 9) * 1000; T.qi = -1; T.used = {}; T.items = null; T.cls = null;
     plist().forEach(function (p) { p.score = 0; p.streak = 0; p.res = null; p.ans = null; p.prev = 0; });
     def.prep();
     T.ph = 'intro'; T.introEnd = now() + 3200;
@@ -245,11 +302,12 @@
     broadcast(); render();
   }
   function toLobby() { T.ph = 'lobby'; T.g = null; music('lobby', 0.1); broadcast(); render(); }
-  function toMenu() { T.ph = 'menu'; music('lobby', 0.1); broadcast(); render(); }
+  function toMenu() { T.ph = 'menu'; T.setup = null; music('lobby', 0.1); broadcast(); render(); }
 
   function primary() {
     if (!T) return;
-    if (T.ph === 'lobby') { if (online().length) toMenu(); else toastText('Attends qu\'un joueur se connecte'); }
+    if (T.ph === 'menu2') { T.cfgNum = T.setup; startGame(T.setup); }
+    else if (T.ph === 'lobby') { if (online().length) toMenu(); else toastText('Attends qu\'un joueur se connecte'); }
     else if (T.ph === 'q') reveal();
     else if (T.ph === 'rev') nextQuestion();
     else if (T.ph === 'end') startGame(T.g);
@@ -265,7 +323,7 @@
       if (def.kind === 'txt') {
         if (def.allDone()) { if (!T.allAt) T.allAt = t; if (t - T.allAt > 900) return reveal(); }
         else if (t >= T.clueEnd) {
-          if (T.k < 5) { T.k++; T.clueEnd = t + def.gap; T.qEnd = T.clueEnd; T.T = def.gap; plist().forEach(function (p) { p.lockK = null; }); T.qmsg.k = T.k; broadcast(); renderQ(); sfx('tick'); }
+          if (T.k < 5) { T.k++; T.clueEnd = t + T.gap; T.qEnd = T.clueEnd; T.T = T.gap; plist().forEach(function (p) { p.lockK = null; }); T.qmsg.k = T.k; broadcast(); renderQ(); sfx('tick'); }
           else return reveal();
         }
       } else {
@@ -312,6 +370,15 @@
       '.tv-toast{display:flex;align-items:center;gap:1.2cqw;background:#0a1040;border:3px solid #ffd23f;border-radius:2cqw;padding:1cqh 2cqw 1cqh 1.2cqw;font:800 clamp(16px,2.2cqw,38px) Montserrat,Inter,sans-serif;animation:tvToast 4s ease-out both}',
       '.tv-toast b{color:#ffd23f}.tv-toast svg{width:4cqw;height:4cqw;min-width:34px}',
       '@keyframes tvToast{0%{opacity:0;transform:translateY(2cqh)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}',
+      '.tv-setup{flex:1;min-height:0;display:grid;grid-template-columns:30cqw 1fr;gap:3cqw;padding-top:1cqh;overflow:hidden}',
+      '.tv-sh{display:flex;flex-direction:column;gap:1.6cqh}.tv-sh img{width:100%;border-radius:1.6cqw;aspect-ratio:16/9;object-fit:cover;box-shadow:0 .9cqh 0 rgba(0,0,0,.3)}',
+      '.tv-sh h2{font:900 clamp(24px,3.4cqw,58px) Montserrat,Inter,sans-serif;line-height:1.05}.tv-sh p{font:700 clamp(14px,1.7cqw,28px) Inter,sans-serif;color:#c4d0ff;margin-top:.8cqh}',
+      '.tv-opts{display:flex;flex-direction:column;gap:2.2cqh;overflow:auto;padding-right:.6cqw;min-height:0}',
+      '.tv-ol{font:800 clamp(13px,1.5cqw,25px) Montserrat,Inter,sans-serif;color:#b9c6ff;margin-bottom:.9cqh}',
+      '.tv-chips{display:flex;flex-wrap:wrap;gap:1cqh 1cqw}',
+      '.tv-chip{border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:.9cqh 2cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif;cursor:pointer}',
+      '.tv-chip.on{background:#ffd23f;border-color:#ffd23f;color:#14204d}',
+      '.tv-sel{width:100%;max-width:40cqw;background:#fff;color:#14204d;border:0;border-radius:1.4cqw;padding:1.2cqh 1.4cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif}',
       // menu
       '.tv-menu{flex:1;min-height:0;overflow:auto;padding:1cqh 0 2cqh}.tv-menu h2{font:900 clamp(22px,3cqw,50px) Montserrat,Inter,sans-serif;margin-bottom:2cqh}',
       '.tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19cqw,1fr));gap:1.6cqw}',
@@ -378,7 +445,7 @@
   function render() {
     if (!T) return;
     css();
-    ({ lobby: renderLobby, menu: renderMenu, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd }[T.ph] || renderLobby)();
+    ({ lobby: renderLobby, menu: renderMenu, menu2: renderSetup, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd }[T.ph] || renderLobby)();
   }
   function renderLobby() {
     var ps = plist(), n = online().length;
@@ -414,7 +481,7 @@
     } else {
       inner = '<div class="tv-q">' + metaRow() + '<div class="tv-qbox" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,4.4cqw,80px)">' + esc(m.q) + '</div>' + (m.unit ? '<div class="tv-ans" style="color:#c4d0ff;font-size:clamp(18px,2.6cqw,44px)">Réponds en ' + esc(m.unit) + '</div>' : '') + timerHTML() + '</div>';
     }
-    chrome(inner, '<div class="tv-info">' + (d.kind === 'txt' ? 'Un nouvel indice tombe toutes les ' + (d.gap / 1000) + ' secondes' : 'Réponds sur ton téléphone') + '</div><button class="tv-btn ghost" data-t="next">Passer ▶</button>');
+    chrome(inner, '<div class="tv-info">' + (d.kind === 'txt' ? 'Un nouvel indice tombe toutes les ' + (T.gap / 1000) + ' secondes' : 'Réponds sur ton téléphone') + '</div><button class="tv-btn ghost" data-t="next">Passer ▶</button>');
     updateTimer(); updateCount(); updateFound();
   }
   function updateTimer() {
@@ -500,7 +567,9 @@
     T.askQuit = 0;
     if (a === 'menu') { if (T.ph === 'lobby' && !online().length) return toastText('Attends qu\'un joueur se connecte'); toMenu(); }
     else if (a === 'lobby') toLobby();
-    else if (a === 'game') startGame(+v);
+    else if (a === 'game') openSetup(+v);
+    else if (a === 'launch') { T.cfgNum = T.setup; startGame(T.setup); }
+    else if (a === 'opt') setOpt(b.getAttribute('data-k'), v);
     else if (a === 'next') { if (T.ph === 'q') reveal(); else primary(); }
     else if (a === 'kick') {
       var p = T.players[v]; if (!p || T.ph !== 'lobby') return;
