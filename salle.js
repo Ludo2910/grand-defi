@@ -553,6 +553,78 @@
     });
     return { total: total, left: left, live: live, sec: secPer };
   }
+
+  // ---- mode téléphones : fausses réponses plausibles pour les questions à 4 choix ------------------------------------
+  function distract(dq, cfg, n) {
+    n = n || 3;
+    var a = String(dq.a == null ? '' : dq.a).trim();
+    if (!a || a.length > 44) return null;
+    var na = norm(a), qn = norm(dq.q || '');
+    if (/^(oui|non)$/.test(na)) return [na === 'oui' ? 'Non' : 'Oui'];
+    if (/^(vrai|faux)$/.test(na)) return [na === 'vrai' ? 'Faux' : 'Vrai'];
+    var out = [], seen = {}; seen[na] = 1;
+    var push = function (x) { var k = norm(String(x)); if (!k || seen[k] || k === na) return false; seen[k] = 1; out.push(String(x)); return true; };
+    // réponses numériques : des valeurs voisines, écrites de la même façon
+    var m = a.match(/^(-?)(\d[\d\s.,]*\d|\d)(.*)$/);
+    if (m && !/[a-zA-Zéèêàùç]{4,}/.test(m[3] || '')) {
+      var raw = m[2], suf = m[3] || '', sign = m[1] ? -1 : 1, hasDec = /[.,]\d{1,2}$/.test(raw), sep = /\d[  ]\d{3}/.test(raw) ? ' ' : '';
+      var val = parseFloat(raw.replace(/[\s ]/g, '').replace(',', '.')) * sign;
+      var isYear = !suf.trim() && val >= 1000 && val <= 2100 && !hasDec;
+      var fmt = function (v) {
+        var d = hasDec ? (/\d,\d/.test(raw) ? 1 : 1) : 0, t = hasDec ? v.toFixed(raw.split(/[.,]/).pop().length).replace('.', /,/.test(raw) ? ',' : '.') : String(Math.round(Math.abs(v)));
+        if (!hasDec && sep) t = t.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+        return (v < 0 ? '-' : '') + t.replace(/^-/, '') + suf;
+      };
+      var cand = [];
+      if (isYear) { var st = [-3, 4, -10, 8, -20, 15, 25, -35, 50, -6, 12, 2, -2, 30]; st.forEach(function (d) { cand.push(val + d); }); }
+      else {
+        var mul = [0.5, 2, 0.75, 1.25, 1.5, 3, 0.25, 10, 0.1, 4, 0.9, 1.1, 5];
+        mul.forEach(function (f) { cand.push(val * f); });
+        [-2, -1, 1, 2, 3, -3, 5, -5, 10, -10].forEach(function (d) { cand.push(val + d); });
+      }
+      cand = shuffle(cand.filter(function (v) { return isFinite(v) && (val >= 0 ? v > 0 : true) && v !== val; }));
+      // les plus proches d'abord, pour que ça reste plausible
+      cand.sort(function (x, y) { return Math.abs(Math.log(Math.abs(x) + 1) - Math.log(Math.abs(val) + 1)) - Math.abs(Math.log(Math.abs(y) + 1) - Math.log(Math.abs(val) + 1)); });
+      for (var i = 0; i < cand.length && out.length < n; i++) {
+        var v = cand[i]; if (!hasDec) v = Math.round(v); if (v === val) continue;
+        if (!isYear && Math.abs(val) >= 20) { var mag = Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - 1); v = Math.round(v / mag) * mag; }
+        push(fmt(v));
+      }
+      return out.length >= Math.min(n, 3) ? out.slice(0, n) : null;
+    }
+    // réponses en mots : on pioche les réponses d'autres questions du même sujet qui lui ressemblent
+    var groups = groupsOf(cfg), g = groups.filter(function (x) { return x.label === dq.mat; })[0] || groups[0], pool = [];
+    var add = function (gr) { try { candOf(gr, cfg, ALL5).forEach(function (x) { if (x.a != null) pool.push({ a: String(x.a).trim(), q: String(x.q || '') }); }); } catch (e) { /* ignoré */ } };
+    if (g) add(g);
+    if (pool.length < 60) groups.forEach(function (x) { if (x !== g) add(x); });
+    var words = function (t) { return norm(t).replace(/[«»?!.,:;()"“”]/g, ' ').replace(/['’]/g, ' ').split(/\s+/).filter(Boolean); };
+    var qw = words(dq.q || '');
+    var sim = function (q2) {   // ressemblance des deux énoncés : mêmes premiers mots, mêmes derniers mots
+      var w = words(q2), lead = 0, trail = 0;
+      while (lead < 4 && lead < qw.length && lead < w.length && qw[lead] === w[lead]) lead++;
+      while (trail < 2 && trail < qw.length && trail < w.length && qw[qw.length - 1 - trail] === w[w.length - 1 - trail]) trail++;
+      return lead + trail;
+    };
+    var wc = function (t) { return t.split(/\s+/).length; };
+    var cap = /^[A-ZÀ-ÖÉÈ]/.test(a), art = (norm(a).match(/^(le|la|les|l|un|une) /) || [''])[0], isNum = function (t) { return /^-?\d/.test(t); };
+    var okShape = function (t) { return Math.abs(wc(t) - wc(a)) <= 2 && Math.abs(t.length - a.length) <= Math.max(12, a.length) && /^[A-ZÀ-ÖÉÈ]/.test(t) === cap && !isNum(t); };
+    var uniq = {};
+    pool = pool.filter(function (x) { var k = norm(x.a); if (!x.a || uniq[k] || x.a.length > 44) return false; uniq[k] = 1; var kn = k; return qn.indexOf(kn) < 0 && kn.indexOf(na) < 0 && na.indexOf(kn) < 0; });
+    pool.forEach(function (x) { x.s = sim(x.q); x.r = Math.random(); });
+    // 1) énoncés qui se ressemblent (« Qui a peint… », « Sur quel continent… ») et réponses de même forme ; 2) même forme seulement ; 3) n'importe quoi de court
+    var steps = [
+      function (x) { return x.s >= 3 && okShape(x.a); },
+      function (x) { return x.s >= 2 && okShape(x.a); },
+      function (x) { return x.s >= 3 && !isNum(x.a); },
+      function (x) { return okShape(x.a) && (norm(x.a).match(/^(le|la|les|l|un|une) /) || [''])[0] === art; },
+      function (x) { return okShape(x.a); }
+    ];
+    for (var ti = 0; ti < steps.length && out.length < n; ti++) {
+      var cands = pool.filter(function (x) { return !seen[norm(x.a)] && steps[ti](x); }).sort(function (p1, p2) { return (p2.s - p1.s) || (p1.r - p2.r); });
+      for (var j = 0; j < cands.length && out.length < n; j++) push(cands[j].a);
+    }
+    return out.length >= n ? out.slice(0, n) : null;
+  }
   // Tirage de n éléments d'une liste (énigmes, mots, estimations…) en privilégiant ceux jamais joués.
   function drawN(num, list, n, idOf) {
     var lvl = minLevel(list, idOf, num, n);
@@ -720,6 +792,7 @@
     '.sl-note{position:absolute;left:50%;top:2.2cqh;z-index:40;max-width:82cqw;display:flex;align-items:center;gap:1.2cqw;padding:1.1cqh 2.4cqw 1.1cqh 1.6cqw;border-radius:999px;background:rgba(8,12,38,.88);color:#fff;font-weight:800;font-size:clamp(18px,2.8cqw,54px);line-height:1.2;box-shadow:0 .6cqh 0 rgba(0,0,0,.28);pointer-events:none;opacity:0;transform:translate(-50%,-1.5cqh);animation:slNote 5.5s ease-out both}',
     '.sl-note i{flex:none;width:1.1cqw;height:3.4cqh;min-width:8px;border-radius:99px;background:var(--tc);box-shadow:0 0 0 2px rgba(255,255,255,.55)}',
     '@keyframes slNote{0%{opacity:0;transform:translate(-50%,-1.5cqh)}7%{opacity:1;transform:translate(-50%,0)}88%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-.6cqh)}}',
+    '.sl-telbn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:10px 0 4px;padding:16px 18px;border-radius:20px;border:0;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2a1e00;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.28)}.sl-telbn b{font-size:21px;font-weight:900}.sl-telbn span{font-weight:700;opacity:.8}',
     '.rc{display:flex;flex-direction:column;gap:14px}',
     '.rc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.rc-top b{font-size:19px}',
     '.rc-pill{display:inline-block;margin-left:10px;padding:5px 12px;border-radius:99px;background:var(--soft);color:var(--ink);font-weight:800;font-size:14px;vertical-align:middle}',
@@ -813,6 +886,7 @@
       var m = meta(S.num) || {};
       h += '<div class="sl-card"><b>Une partie est en cours : ' + esc(m.titre || '') + '</b><div class="sl-bar">' + btn('Reprendre', 'resume', 'pri big') + btn('Abandonner', 'quit', 'big') + '</div></div>';
     }
+    h += '<button type="button" class="sl-telbn" data-sl="tel"><b>Jouer avec les téléphones</b><span>Chacun sur son téléphone, scan du QR code</span></button>';
     h += '<div class="sl-fams">' + btn('Tous', 'fam:all', UI.fam === 'all' ? 'on' : '') + Object.keys(FAMS).map(function (k) { return btn(FAMS[k][0], 'fam:' + k, UI.fam === k ? 'on' : ''); }).join('') + '</div>';
     var shown = META().filter(function (m) { return m.num !== 1 && (UI.fam === 'all' || m.fam === UI.fam); });
     var rdy = shown.filter(function (m) { return !!G[m.num]; }), soon = shown.filter(function (m) { return !G[m.num]; });
@@ -1472,6 +1546,7 @@
       delete psC[space() + id2]; try { root.localStorage.removeItem('gdefi_' + K('salle_ps_') + id2); } catch (e) { /* ignoré */ }
       UI.setup.roster = UI.setup.roster.filter(function (x) { return x !== id2; }); UI.pask = null;
     }
+    else if (a === 'tel') { if (root.SALLE_TEL) root.SALLE_TEL.open(); return; }
     else if (a === 'classic') { if (A().classic) A().classic(); return; }
     else if (a === 'resume') { UI.info = null; UI.pick = null; if (A().show) A().show(); return; }
     else if (a === 'quit') { if (rg('quit')) UI.ask = 'quit'; else { endGame(); return; } }
@@ -1721,7 +1796,7 @@
     // outils pour les jeux
     u: {
       esc: esc, now: now, rnd: rnd, pick: pick, shuffle: shuffle, norm: norm, btn: btn, dot: dot, rc: rc, mmss: mmss, fx: fx, snd: snd, hub: hub, grab: grab,
-      alive: alive, teamBz: teamBz, locked: locked, add: add, drawQ: drawQ, capacityQ: capacityQ, drawN: drawN, drawProg: drawProg, isProg: isProg, progCls: progCls, pmul: pmul, progPlan: progPlan, capacityList: capacityList, seenMark: function (id) { if (S) seenMark(S.num, id); }, timerBar: timerBar, cd: cd, BZC: BZC, MATS: MATS, commit: function () { commit(); },
+      alive: alive, teamBz: teamBz, locked: locked, add: add, drawQ: drawQ, distract: distract, defOpts: function (num) { return defaultSetup(num).opts; }, musicOpts: function () { var ok = lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0; return { ok: ok, vol: ok ? 0.55 * rg('vol') / 100 : 0 }; }, space: space, capacityQ: capacityQ, drawN: drawN, drawProg: drawProg, isProg: isProg, progCls: progCls, pmul: pmul, progPlan: progPlan, capacityList: capacityList, seenMark: function (id) { if (S) seenMark(S.num, id); }, timerBar: timerBar, cd: cd, BZC: BZC, MATS: MATS, commit: function () { commit(); },
       remember: remember, ranking: ranking, data: function () { return root.SALLE_DATA || {}; }
     },
     // pour les tests

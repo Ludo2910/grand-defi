@@ -1,0 +1,541 @@
+// Le Grand Défi · Salle de jeux : mode téléphones (chacun joue seul sur son téléphone, façon Kahoot).
+// Ce fichier est l'écran de l'animateur : salon avec QR code, choix du jeu, questions, résultats, podium.
+// Les téléphones ouvrent jouer.html (voir tel-bus.js pour la messagerie). Les bonnes réponses ne quittent jamais cet écran avant la révélation.
+(function (root) {
+  'use strict';
+  if (!root.SALLE || !root.TELBUS) return;
+  var U = root.SALLE.u, esc = U.esc, TB = root.TELBUS, MAX_PLAYERS = 40;
+  var T = null, el = null, timerId = 0, keyFn = null, cssDone = false;
+  var COL = ['#e8505b', '#3b82f6', '#e5a300', '#22a861'];
+  var SH = ['<circle cx="12" cy="12" r="9"/>', '<path d="M12 3 22 21H2z"/>', '<rect x="4" y="4" width="16" height="16" rx="1"/>', '<path d="M12 1 23 12 12 23 1 12z"/>'];
+  var shape = function (i) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + SH[i % 4] + '</svg>'; };
+  var now = function () { return Date.now(); };
+  var M = function () { return root.SALLE_FILTRE; };
+  var pickL = function (num, list, cfg, need) { return M() ? M().pick(num, list, cfg, need) : (list || []); };
+  var mask = function (id, size) { return root.SALLE_MASC && id ? root.SALLE_MASC.svg(id, size) : ''; };
+  var ord = function (n) { return n + (n === 1 ? 'er' : 'ᵉ'); };
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Les jeux disponibles sur téléphone
+  // ---------------------------------------------------------------------------------------------------------------
+  function qcmItem() {
+    for (var tries = 0; tries < 16; tries++) {
+      var c = U.isProg(T.cfg) ? U.progCls(T.qi, T.n) : 0, dq = U.drawQ(T.cfg, T.used, c);
+      if (!dq) return null;
+      var d = U.distract(dq, T.cfg, 3);
+      if (!d) continue;
+      var ch = U.shuffle([dq.a].concat(d));
+      return { q: dq.q, ch: ch, cor: ch.indexOf(dq.a), a: dq.a, x: dq.x, pm: c ? U.pmul(c) : 1, cat: dq.mat };
+    }
+    return null;
+  }
+  var GAMES = {
+    26: {
+      num: 26, title: 'Jeux éclair', tag: '4 choix, le plus rapide gagne', kind: 'qcm', acc: '#8a4ff0', n: 10, sec: 15,
+      prep: function () { T.cfg = U.defOpts(26); T.used = {}; },
+      ask: function () {
+        var it = qcmItem();
+        if (!it) return null;
+        T.cur = it; T.qEnd = now() + this.sec * 1000; T.T = this.sec * 1000;
+        return { kind: 'qcm', q: it.q, ch: it.ch, cat: it.cat };
+      },
+      answer: function (p, v) {
+        if (p.ans || typeof v !== 'number' || v < 0 || v >= T.cur.ch.length) return null;
+        p.ans = { v: v, t: now() };
+        return { locked: 1 };
+      },
+      score: function () {
+        var C = T.cur;
+        plist().forEach(function (p) {
+          if (!p.ans) { p.res = { ok: null, pts: 0 }; p.streak = 0; return; }
+          if (p.ans.v === C.cor) {
+            var e = Math.min(1, Math.max(0, (p.ans.t - T.qStart) / T.T));
+            p.streak++;
+            var base = Math.round((1000 - 500 * e) / 10) * 10 * C.pm, bonus = p.streak >= 2 ? Math.min(300, (p.streak - 1) * 100) : 0;
+            p.res = { ok: 1, pts: base + bonus, st: p.streak };
+          } else { p.streak = 0; p.res = { ok: 0, pts: 0 }; }
+        });
+        var cnt = [0, 0, 0, 0];
+        plist().forEach(function (p) { if (p.ans) cnt[p.ans.v]++; });
+        return { ans: C.a, cor: C.cor, cnt: cnt };
+      }
+    },
+    2: {
+      num: 2, title: 'Indices qui tombent', tag: 'Plus tôt tu trouves, plus tu gagnes', kind: 'txt', acc: '#f0883a', n: 6, gap: 9000,
+      prep: function () {
+        T.cfg = U.defOpts(2);
+        var list = pickL(2, U.data().indices, T.cfg, this.n), id = function (x) { return x.r; };
+        if (U.isProg(T.cfg)) { var r = U.drawProg(2, list, this.n, id); T.items = r.items; T.cls = r.cls; }
+        else { T.items = U.drawN(2, list, this.n, id); T.cls = null; }
+      },
+      ask: function () {
+        var it = T.items[T.qi];
+        if (!it) return null;
+        var c = T.cls ? T.cls[T.qi] : 0;
+        T.cur = { it: it, pm: c ? U.pmul(c) : 1, a: it.r };
+        T.k = 1; T.clueEnd = now() + this.gap; T.qEnd = T.clueEnd; T.T = this.gap;
+        try { U.seenMark(it.r); } catch (e) { /* ignoré */ }
+        return { kind: 'txt', cat: it.cat, clues: it.c, k: 1 };
+      },
+      answer: function (p, v, m) {
+        if (typeof v !== 'string' || p.found) return null;
+        if (p.lockK === T.k) return { locked: 1, ok: false };
+        var ok = TB.sameAnswer(v, [T.cur.it.r].concat(T.cur.it.ok || []));
+        if (ok) { var pts = (6 - T.k) * 200 * T.cur.pm; p.found = { k: T.k, pts: pts, t: now() }; p.ans = { v: v, t: now() }; return { ok: true, pts: pts, locked: 1 }; }
+        p.lockK = T.k; p.tries = (p.tries || 0) + 1;
+        return { ok: false };
+      },
+      allDone: function () { var o = online(); return o.length > 0 && o.every(function (p) { return p.found; }); },
+      score: function () {
+        var found = [];
+        plist().forEach(function (p) {
+          if (p.found) { p.res = { ok: 1, pts: p.found.pts, k: p.found.k }; found.push(p); } else p.res = { ok: p.tries ? 0 : null, pts: 0 };
+        });
+        found.sort(function (a, b) { return b.found.pts - a.found.pts || a.found.t - b.found.t; });
+        return { ans: T.cur.it.r, found: found.map(function (p) { return { pid: p.pid, k: p.found.k, pts: p.found.pts }; }) };
+      }
+    },
+    7: {
+      num: 7, title: 'Estimation', tag: 'Le plus proche gagne', kind: 'num', acc: '#33b5e5', n: 6, sec: 30,
+      prep: function () {
+        T.cfg = U.defOpts(7);
+        var list = pickL(7, U.data().estim, T.cfg, this.n), id = function (x) { return x.q; };
+        if (U.isProg(T.cfg)) { var r = U.drawProg(7, list, this.n, id); T.items = r.items; T.cls = r.cls; }
+        else { T.items = U.drawN(7, list, this.n, id); T.cls = null; }
+      },
+      ask: function () {
+        var it = T.items[T.qi];
+        if (!it) return null;
+        var c = T.cls ? T.cls[T.qi] : 0;
+        T.cur = { it: it, pm: c ? U.pmul(c) : 1, a: it.a };
+        T.qEnd = now() + this.sec * 1000; T.T = this.sec * 1000;
+        try { U.seenMark(it.q); } catch (e) { /* ignoré */ }
+        return { kind: 'num', q: it.q, unit: it.u || '' };
+      },
+      answer: function (p, v) {
+        var g = parseFloat(String(v).replace(',', '.').replace(/\s/g, ''));
+        if (p.ans || isNaN(g)) return null;
+        p.ans = { v: g, t: now() };
+        return { locked: 1 };
+      },
+      score: function () {
+        var a = T.cur.a, rows = plist().filter(function (p) { return p.ans; }).map(function (p) { return { p: p, g: p.ans.v, e: Math.abs(p.ans.v - a) / Math.max(Math.abs(a), 1e-9) }; });
+        rows.sort(function (x, y) { return x.e - y.e || x.p.ans.t - y.p.ans.t; });
+        var best = rows.length ? rows[0].e : 0;
+        plist().forEach(function (p) { p.res = { ok: null, pts: 0 }; });
+        rows.forEach(function (r) {
+          var pts = Math.round(1000 * Math.max(0, 1 - r.e / 0.5) / 10) * 10 + (r.e === best ? 200 : 0);
+          pts *= T.cur.pm;
+          r.p.res = { ok: pts > 0 ? 1 : 0, pts: pts, g: r.g };
+        });
+        return { ans: String(a).replace('.', ',') + (T.cur.it.u ? ' ' + T.cur.it.u : ''), unit: T.cur.it.u || '', near: rows.slice(0, 5).map(function (r) { return { pid: r.p.pid, g: r.g, pts: r.p.res.pts }; }), note: T.cur.it.n || '' };
+      }
+    }
+  };
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Joueurs
+  // ---------------------------------------------------------------------------------------------------------------
+  function plist() { return T.order.map(function (id) { return T.players[id]; }).filter(Boolean); }
+  function online() { return plist().filter(function (p) { return p.on; }); }
+  function ranked() {
+    var l = plist().slice().sort(function (a, b) { return b.score - a.score || a.joined - b.joined; });
+    l.forEach(function (p, i) { p.rk = i + 1; });
+    return l;
+  }
+  function cleanName(n) { return String(n || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); }
+  function uniqueName(n, pid) {
+    var base = n || 'Joueur', name = base, i = 2;
+    var taken = function (x) { return plist().some(function (p) { return p.pid !== pid && p.name.toLowerCase() === x.toLowerCase(); }); };
+    while (taken(name)) name = base + ' ' + (i++);
+    return name;
+  }
+  function validMk(id) { return root.SALLE_MASC && root.SALLE_MASC.list.some(function (m) { return m.id === id; }) ? id : (root.SALLE_MASC ? root.SALLE_MASC.list[0].id : ''); }
+
+  function onMsg(m) {
+    if (!T || !m || !m.t || !m.pid && m.t !== 'x') return;
+    var p = T.players[m.pid];
+    if (m.t === 'join') {
+      if (!p) {
+        if (T.order.length >= MAX_PLAYERS) return;
+        p = T.players[m.pid] = { pid: m.pid, name: uniqueName(cleanName(m.name), m.pid), mk: validMk(m.mk), score: 0, streak: 0, on: 1, last: now(), joined: now(), res: null, ans: null };
+        T.order.push(m.pid);
+        toast(p);
+        sfx('join');
+      } else { p.on = 1; p.last = now(); p.bye = 0; }
+      send({ t: 'joined', pid: p.pid, name: p.name, mk: p.mk });
+      send(stMsg());
+      if (T.ph === 'q' && p.ans) send(ackOf(p));
+      if (T.ph === 'lobby') renderLobby();
+      else updateCount();
+      return;
+    }
+    if (!p) return;
+    p.last = now(); p.on = 1; p.bye = 0;
+    if (m.t === 'bye') { p.on = 0; p.bye = 1; if (T.ph === 'lobby') renderLobby(); return; }
+    if (m.t === 'ans' && T.ph === 'q' && m.qi === T.qi) {
+      var r = T.def.answer(p, m.v, m);
+      if (r) { r.t = 'ack'; r.pid = p.pid; r.qi = T.qi; send(r); updateCount(); }
+    }
+  }
+  function ackOf(p) {
+    if (T.def.kind === 'txt') return { t: 'ack', pid: p.pid, qi: T.qi, ok: p.found ? true : (p.lockK === T.k ? false : undefined), pts: p.found ? p.found.pts : 0, locked: p.found ? 1 : 0 };
+    return { t: 'ack', pid: p.pid, qi: T.qi, locked: 1 };
+  }
+  function send(m) { if (T && T.bus) T.bus.send(m); }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Messages vers les téléphones
+  // ---------------------------------------------------------------------------------------------------------------
+  function stMsg() {
+    var o = { t: 'st', ph: T.ph, n: plist().length, N: plist().length };
+    if (T.ph === 'intro') { o.g = T.g; o.title = T.def.title; }
+    if (T.ph === 'q') {
+      var rem = Math.max(0, T.qEnd - now());
+      o = Object.assign(o, T.qmsg, { g: T.g, qi: T.qi, n: T.n, rem: rem, T: T.T, k: T.k });
+    }
+    if (T.ph === 'rev') o = Object.assign(o, T.rmsg, { g: T.g, qi: T.qi, n: T.n });
+    if (T.ph === 'end') o = Object.assign(o, T.emsg);
+    return o;
+  }
+  function broadcast() { send(stMsg()); }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Déroulement
+  // ---------------------------------------------------------------------------------------------------------------
+  function startGame(num) {
+    var def = GAMES[num];
+    if (!def) { toastText('Ce jeu arrive bientôt sur téléphone'); return; }
+    if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
+    T.g = num; T.def = def; T.n = def.n; T.qi = -1; T.used = {}; T.items = null; T.cls = null;
+    plist().forEach(function (p) { p.score = 0; p.streak = 0; p.res = null; p.ans = null; p.prev = 0; });
+    def.prep();
+    T.ph = 'intro'; T.introEnd = now() + 3200;
+    music('lobby', 0.2);
+    broadcast(); render();
+  }
+  function nextQuestion() {
+    T.qi++;
+    if (T.qi >= T.n) return finish();
+    var def = T.def, m = def.ask();
+    if (!m) { T.n = T.qi; return finish(); }   // plus de questions disponibles
+    plist().forEach(function (p) { p.ans = null; p.found = null; p.lockK = null; p.tries = 0; p.res = null; p.prev = p.score; });
+    T.qmsg = m; T.qStart = now(); T.ph = 'q'; T.allAt = 0;
+    music('play', T.n > 1 ? T.qi / (T.n - 1) * 0.8 + 0.1 : 0.5);
+    broadcast(); render();
+  }
+  function reveal() {
+    if (T.ph !== 'q') return;
+    var info = T.def.score(), res = {};
+    plist().forEach(function (p) { p.score += (p.res && p.res.pts) || 0; });
+    var rk = ranked();
+    rk.forEach(function (p) { var r = p.res || { ok: null, pts: 0 }; res[p.pid] = { ok: r.ok, pts: r.pts || 0, tot: p.score, rk: p.rk, st: r.st || 0 }; });
+    T.rmsg = Object.assign({ ph: 'rev', kind: T.def.kind, res: res }, info);
+    T.rinfo = info; T.ph = 'rev';
+    music('play', T.qi / Math.max(1, T.n - 1) * 0.8 + 0.1);
+    sfx('rev');
+    broadcast(); render();
+  }
+  function finish() {
+    var rk = ranked(), res = {};
+    rk.forEach(function (p) { res[p.pid] = { rk: p.rk, tot: p.score }; });
+    T.emsg = { ph: 'end', res: res, N: rk.length };
+    T.ph = 'end';
+    music('end', 0.7);
+    broadcast(); render();
+  }
+  function toLobby() { T.ph = 'lobby'; T.g = null; music('lobby', 0.1); broadcast(); render(); }
+  function toMenu() { T.ph = 'menu'; music('lobby', 0.1); broadcast(); render(); }
+
+  function primary() {
+    if (!T) return;
+    if (T.ph === 'lobby') { if (online().length) toMenu(); else toastText('Attends qu\'un joueur se connecte'); }
+    else if (T.ph === 'q') reveal();
+    else if (T.ph === 'rev') nextQuestion();
+    else if (T.ph === 'end') startGame(T.g);
+  }
+
+  function tick() {
+    if (!T) return;
+    var t = now(), changed = false;
+    plist().forEach(function (p) { var on = !p.bye && t - p.last < 24000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
+    if (T.ph === 'intro' && t >= T.introEnd) { nextQuestion(); return; }
+    if (T.ph === 'q') {
+      var def = T.def;
+      if (def.kind === 'txt') {
+        if (def.allDone()) { if (!T.allAt) T.allAt = t; if (t - T.allAt > 900) return reveal(); }
+        else if (t >= T.clueEnd) {
+          if (T.k < 5) { T.k++; T.clueEnd = t + def.gap; T.qEnd = T.clueEnd; T.T = def.gap; plist().forEach(function (p) { p.lockK = null; }); T.qmsg.k = T.k; broadcast(); renderQ(); sfx('tick'); }
+          else return reveal();
+        }
+      } else {
+        var o = online(), done = o.length > 0 && o.every(function (p) { return p.ans; });
+        if (done) { if (!T.allAt) T.allAt = t; if (t - T.allAt > 900) return reveal(); } else T.allAt = 0;
+        if (t >= T.qEnd) return reveal();
+      }
+      updateTimer(); updateCount();
+    }
+    if (changed) { if (T.ph === 'lobby') renderLobby(); else updateCount(); }
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Affichage
+  // ---------------------------------------------------------------------------------------------------------------
+  function css() {
+    if (cssDone) return; cssDone = true;
+    var s = document.createElement('style'); s.id = 'telCss';
+    s.textContent = [
+      '#telRoot{position:fixed;inset:0;z-index:9000;color:#fff;font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at 18% 8%,#2b3fb8,#101a63 58%,#0a1040);overflow:hidden;display:flex;flex-direction:column;container-type:size;user-select:none}',
+      '#telRoot *{box-sizing:border-box}',
+      '.tv-top{display:flex;align-items:center;justify-content:space-between;padding:1.6cqh 2.6cqw;gap:2cqw;flex:none}',
+      '.tv-brand{font:900 clamp(20px,2.6cqw,44px) Montserrat,Inter,sans-serif}.tv-brand span{color:#ffd23f}',
+      '.tv-tag{display:flex;align-items:center;gap:1cqw;font:800 clamp(14px,1.7cqw,28px) Montserrat,Inter,sans-serif}',
+      '.tv-tag b{background:rgba(255,255,255,.16);padding:.5cqh 1.4cqw;border-radius:99px}',
+      '.tv-x{border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:12px;padding:.8cqh 1.4cqw;font:700 clamp(13px,1.4cqw,22px) Inter,sans-serif;cursor:pointer}',
+      '.tv-main{flex:1;min-height:0;position:relative;padding:0 2.6cqw;display:flex;flex-direction:column}',
+      '.tv-bot{display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:1.6cqh 2.6cqw 2.2cqh;flex:none;min-height:11cqh}',
+      '.tv-btn{border:0;border-radius:99px;background:#ffd23f;color:#14204d;font:900 clamp(18px,2.4cqw,40px) Montserrat,Inter,sans-serif;padding:1.4cqh 3cqw;box-shadow:0 .8cqh 0 #b8901a;cursor:pointer}',
+      '.tv-btn:active{transform:translateY(.5cqh);box-shadow:0 .2cqh 0 #b8901a}.tv-btn[disabled]{opacity:.4}',
+      '.tv-btn.ghost{background:transparent;color:#fff;border:3px solid rgba(255,255,255,.45);box-shadow:none}',
+      '.tv-info{font:700 clamp(14px,1.8cqw,30px) Inter,sans-serif;color:#c4d0ff}',
+      '.tv-lobby{display:grid;grid-template-columns:34cqw 1fr;gap:3cqw;flex:1;min-height:0;align-items:start;padding-top:1cqh}',
+      '.tv-qr{background:#fff;border-radius:2.2cqw;padding:1.8cqw;box-shadow:0 1cqh 0 rgba(0,0,0,.3)}.tv-qr svg{display:block;width:100%;height:auto}',
+      '.tv-code{text-align:center;margin-top:1.6cqh}.tv-code small{display:block;font:700 clamp(12px,1.35cqw,22px) Inter,sans-serif;color:#b9c6ff}.tv-code b{display:block;font:900 clamp(40px,6.4cqw,108px) Montserrat,Inter,sans-serif;letter-spacing:.5cqw;color:#ffd23f;line-height:1.1}',
+      '.tv-who h2{font:800 clamp(18px,2.2cqw,38px) Montserrat,Inter,sans-serif;color:#b9c6ff;margin-bottom:2cqh}.tv-who h2 b{color:#fff;font-size:1.25em}',
+      '.tv-pl{display:flex;flex-wrap:wrap;gap:1.2cqh 1cqw;align-content:flex-start;max-height:62cqh;overflow:hidden}',
+      '.tv-p{display:flex;align-items:center;gap:.8cqw;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.22);border-radius:99px;padding:.5cqh 1.8cqw .5cqh .6cqw;font:800 clamp(14px,1.9cqw,32px) Montserrat,Inter,sans-serif;cursor:pointer;max-width:100%}',
+      '.tv-p svg{width:3.4cqw;height:3.4cqw;min-width:30px;min-height:30px;flex:none}.tv-p.off{opacity:.45}.tv-p span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.tv-p.new{background:#fff;color:#14204d;border-color:#ffd23f;animation:tvPop .5s ease-out}',
+      '@keyframes tvPop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}',
+      '.tv-empty{font:700 clamp(16px,2cqw,32px) Inter,sans-serif;color:#8ea0e0}',
+      '.tv-toasts{position:absolute;left:36.5cqw;bottom:2cqh;z-index:5;display:flex;flex-direction:column;gap:1cqh;pointer-events:none}',
+      '.tv-toast{display:flex;align-items:center;gap:1.2cqw;background:#0a1040;border:3px solid #ffd23f;border-radius:2cqw;padding:1cqh 2cqw 1cqh 1.2cqw;font:800 clamp(16px,2.2cqw,38px) Montserrat,Inter,sans-serif;animation:tvToast 4s ease-out both}',
+      '.tv-toast b{color:#ffd23f}.tv-toast svg{width:4cqw;height:4cqw;min-width:34px}',
+      '@keyframes tvToast{0%{opacity:0;transform:translateY(2cqh)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}',
+      // menu
+      '.tv-menu{flex:1;min-height:0;overflow:auto;padding:1cqh 0 2cqh}.tv-menu h2{font:900 clamp(22px,3cqw,50px) Montserrat,Inter,sans-serif;margin-bottom:2cqh}',
+      '.tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19cqw,1fr));gap:1.6cqw}',
+      '.tv-tile{border:0;border-radius:1.6cqw;background:var(--gc,#3a4694);color:#fff;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 .9cqh 0 rgba(0,0,0,.3);padding:0;display:flex;flex-direction:column}',
+      '.tv-tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0b1020}.tv-tile .tb{padding:1.2cqh 1.2cqw 1.4cqh;display:block}',
+      '.tv-tile b{display:block;font:900 clamp(15px,1.8cqw,30px) Montserrat,Inter,sans-serif}.tv-tile span{font:700 clamp(11px,1.2cqw,20px) Inter,sans-serif;opacity:.85}',
+      '.tv-tile.soon{opacity:.38;filter:grayscale(.6);box-shadow:none}.tv-tile:not(.soon):hover{transform:translateY(-.5cqh)}',
+      // question
+      '.tv-q{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.8cqh;padding-top:.6cqh}',
+      '.tv-meta{display:flex;align-items:center;justify-content:space-between;font:800 clamp(14px,1.8cqw,30px) Montserrat,Inter,sans-serif}.tv-meta span{background:rgba(255,255,255,.16);padding:.5cqh 1.5cqw;border-radius:99px}',
+      '.tv-qbox{background:#fff;color:#14204d;border-radius:2cqw;padding:2.4cqh 2.6cqw;text-align:center;font:800 clamp(22px,3.5cqw,64px)/1.2 Montserrat,Inter,sans-serif;box-shadow:0 .9cqh 0 rgba(0,0,0,.28);text-wrap:balance}',
+      '.tv-tb{height:1.6cqh;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;flex:none}.tv-tb i{display:block;height:100%;width:100%;background:#ffd23f;transform-origin:left}',
+      '.tv-chs{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw;align-content:stretch}.tv-chs.two{grid-template-columns:1fr}',
+      '.tv-ch{border-radius:1.8cqw;display:flex;align-items:center;gap:1.6cqw;padding:1cqh 2cqw;font:900 clamp(18px,2.9cqw,52px)/1.1 Montserrat,Inter,sans-serif;box-shadow:0 .8cqh 0 rgba(0,0,0,.28);position:relative;text-align:left;min-height:0}',
+      '.tv-ch svg{width:4cqw;height:4cqw;min-width:30px;fill:#fff;flex:none}.tv-ch.dim{opacity:.28}.tv-ch.cor{outline:.7cqw solid #fff;box-shadow:0 0 0 .7cqw rgba(255,255,255,.3),0 .8cqh 0 rgba(0,0,0,.28)}',
+      '.tv-ch em{margin-left:auto;font-style:normal;background:rgba(0,0,0,.28);border-radius:99px;padding:.3cqh 1.2cqw;font-size:.7em}',
+      '.k0{background:#e8505b}.k1{background:#3b82f6}.k2{background:#e5a300}.k3{background:#22a861}',
+      '.tv-rv{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:2.4cqw}.tv-rv .tv-chs{grid-template-columns:1fr;grid-auto-rows:1fr}.tv-rv .tv-ch{font-size:clamp(15px,2.2cqw,40px)}',
+      '.tv-board{background:rgba(0,0,0,.22);border-radius:2cqw;padding:2cqh 1.6cqw;display:flex;flex-direction:column;gap:1.1cqh;min-height:0;overflow:hidden}',
+      '.tv-board h3{font:800 clamp(14px,1.7cqw,28px) Montserrat,Inter,sans-serif;color:#b9c6ff;letter-spacing:.08em;text-transform:uppercase}',
+      '.tv-row{display:flex;align-items:center;gap:1cqw;background:rgba(255,255,255,.1);border-radius:99px;padding:.5cqh 1.6cqw .5cqh .6cqw;font:800 clamp(14px,2cqw,34px) Montserrat,Inter,sans-serif}',
+      '.tv-row i{font-style:normal;width:2.2cqw;min-width:22px;text-align:center;color:#ffd23f}.tv-row svg{width:3.4cqw;height:3.4cqw;min-width:28px;flex:none}.tv-row span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.tv-row b{color:#ffd23f}.tv-row small{font:800 .65em Inter,sans-serif;color:#7ee2a8;margin-right:.6cqw}.tv-row.me1{background:rgba(255,210,63,.25)}',
+      '.tv-ans{text-align:center;font:900 clamp(26px,5cqw,92px) Montserrat,Inter,sans-serif;color:#ffd23f;line-height:1.1;text-wrap:balance}.tv-ans small{display:block;font:700 clamp(13px,1.6cqw,26px) Inter,sans-serif;color:#c4d0ff;margin-top:.6cqh}',
+      // indices
+      '.tv-cl{display:flex;flex-direction:column;gap:1.2cqh;flex:1;min-height:0}.tv-cl div{background:#fff;color:#14204d;border-radius:1.6cqw;padding:1.1cqh 2cqw;font:800 clamp(16px,2.4cqw,44px)/1.2 Montserrat,Inter,sans-serif;display:flex;gap:1.4cqw;align-items:center;flex:1;min-height:0;animation:tvPop .45s ease-out}',
+      '.tv-cl div b{flex:none;width:3.4cqw;height:3.4cqw;min-width:30px;min-height:30px;border-radius:50%;background:#223aa8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8em}',
+      '.tv-cl div i{margin-left:auto;font-style:normal;color:#e8780a;font-size:.8em;white-space:nowrap}',
+      '.tv-cl div.no{background:rgba(255,255,255,.1);color:#8ea0e0;border:3px dashed rgba(255,255,255,.28);animation:none}.tv-cl div.no b{background:rgba(255,255,255,.2)}',
+      '.tv-found{display:flex;flex-wrap:wrap;gap:1cqh 1cqw;min-height:5cqh}.tv-found .tv-p{padding-right:1.4cqw}.tv-found .tv-p b{color:#e8780a;margin-left:.4cqw}',
+      // podium
+      '.tv-end{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:1cqh}.tv-end h2{font:900 clamp(28px,4.4cqw,76px) Montserrat,Inter,sans-serif}',
+      '.tv-pod{display:flex;align-items:flex-end;justify-content:center;gap:2cqw;flex:1;min-height:0;width:100%;padding-top:1cqh}',
+      '.tv-pc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:22cqw;animation:tvPop .7s ease-out both}',
+      '.tv-pc .nm{font:900 clamp(16px,2.6cqw,46px) Montserrat,Inter,sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.6cqh}',
+      '.tv-pc .pt{font:800 clamp(13px,1.8cqw,30px) Inter,sans-serif;color:#ffd23f;margin-bottom:.8cqh}',
+      '.tv-pc .col{width:100%;border-radius:1.4cqw 1.4cqw 0 0;display:flex;align-items:flex-start;justify-content:center;font:900 clamp(30px,5cqw,90px) Montserrat,Inter,sans-serif;color:#14204d;padding-top:1cqh}',
+      '.tv-rest{margin-top:1.4cqh;display:flex;flex-wrap:wrap;gap:1cqh 1cqw;justify-content:center;max-height:15cqh;overflow:hidden;flex:none}.tv-rest .tv-p{cursor:default;font-size:clamp(12px,1.5cqw,24px)}',
+      '.tv-intro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;text-align:center}.tv-intro h1{font:900 clamp(34px,7cqw,120px) Montserrat,Inter,sans-serif;animation:tvPop .6s ease-out}.tv-intro p{font:700 clamp(18px,2.4cqw,40px) Inter,sans-serif;color:#c4d0ff}',
+      '.tv-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}.tv-conf i{position:absolute;top:-4cqh;width:1cqw;height:1.6cqw;opacity:.9;animation:tvFall linear infinite}',
+      '@keyframes tvFall{to{transform:translateY(112cqh) rotate(540deg)}}',
+      '@media(prefers-reduced-motion:reduce){.tv-conf{display:none}.tv-toast,.tv-p.new,.tv-cl div,.tv-pc{animation:none!important}}'
+    ].join('');
+    document.head.appendChild(s);
+  }
+
+  var QRC = 0;
+  function qrSvg(url) {
+    try {
+      var q = root.qrcode(0, 'M'); q.addData(url); q.make();
+      var n = q.getModuleCount(), d = '';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z';
+      return '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path d="' + d + '" fill="#111"/></svg>';
+    } catch (e) { return '<div style="padding:3cqw;color:#222;font:800 3cqw Inter">QR indisponible</div>'; }
+  }
+  var shortUrl = function () { var u = TB.joinUrl(T.code).replace(/^https?:\/\//, '').replace(/\?.*$/, '').replace(/\.html$/, ''); return u; };
+
+  function chrome(inner, bottom, topExtra) {
+    el.innerHTML = '<div class="tv-top"><div class="tv-brand">Le Grand <span>Défi</span></div><div class="tv-tag">' + (topExtra || '') + '<b>Code ' + esc(T.code) + '</b><b>' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + '</b><button class="tv-x" data-t="quit">' + (T.askQuit ? 'Confirmer : quitter' : '✕ Quitter') + '</button></div></div>' +
+      '<div class="tv-main">' + inner + '<div class="tv-toasts" id="tvToasts"></div></div><div class="tv-bot">' + bottom + '</div>';
+  }
+  function pill(p, cls) { return '<div class="tv-p ' + (cls || '') + (p.on ? '' : ' off') + '" data-t="kick" data-v="' + esc(p.pid) + '">' + mask(p.mk, 52) + '<span>' + esc(p.name) + '</span></div>'; }
+
+  function render() {
+    if (!T) return;
+    css();
+    ({ lobby: renderLobby, menu: renderMenu, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd }[T.ph] || renderLobby)();
+  }
+  function renderLobby() {
+    var ps = plist(), n = online().length;
+    var inner = '<div class="tv-lobby"><div><div class="tv-qr">' + qrSvg(TB.joinUrl(T.code)) + '</div><div class="tv-code"><small>ou va sur ' + esc(shortUrl()) + ' et tape le code</small><b>' + esc(T.code) + '</b></div></div>' +
+      '<div class="tv-who"><h2>Scanne le QR code avec ton téléphone' + (ps.length ? ' · <b>' + n + ' joueur' + (n > 1 ? 's' : '') + '</b>' : '') + '</h2>' +
+      (ps.length ? '<div class="tv-pl">' + ps.map(function (p) { return pill(p, T.fresh && T.fresh[p.pid] ? 'new' : ''); }).join('') + '</div>' : '<div class="tv-empty">En attente des premiers joueurs…</div>') + '</div></div>';
+    chrome(inner, '<div class="tv-info">Touche un joueur pour le retirer</div><button class="tv-btn" data-t="menu"' + (n ? '' : ' disabled') + '>Choisir un jeu ▶</button>');
+    T.fresh = {};
+  }
+  function renderMenu() {
+    var meta = (root.SALLE_META || []), acc = { 8: ['#2f6fe4', '#1b3f9a'], 26: ['#8a4ff0', '#4b1fa8'], 2: ['#f0883a', '#a8501a'], 5: ['#ff6b57', '#b03a2e'], 7: ['#33b5e5', '#17789c'], 6: ['#c0304f', '#701a2e'], 15: ['#19b8a6', '#0e6f66'] };
+    var rdy = meta.filter(function (m) { return GAMES[m.num]; }), soon = meta.filter(function (m) { return !GAMES[m.num]; });
+    var tile = function (m) {
+      var ok = !!GAMES[m.num], pad = String(m.num).padStart(2, '0'), a = acc[m.num] || ['#6b7bd6', '#3a4694'];
+      return '<button class="tv-tile' + (ok ? '' : ' soon') + '" style="--gc:' + a[0] + '" data-t="game" data-v="' + m.num + '"><img src="jeux/' + (acc[m.num] ? 's' : '') + pad + '.jpg" alt="" loading="lazy"><span class="tb"><b>' + esc(m.titre) + '</b><span>' + (ok ? esc(m.accroche) : 'Bientôt sur téléphone') + '</span></span></button>';
+    };
+    var inner = '<div class="tv-menu"><h2>Touche un jeu pour le lancer</h2><div class="tv-grid">' + rdy.map(tile).join('') + soon.map(tile).join('') + '</div></div>';
+    chrome(inner, '<button class="tv-btn ghost" data-t="lobby">← Retour au salon</button><div class="tv-info">' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + ' connecté' + (online().length > 1 ? 's' : '') + '</div>');
+  }
+  function renderIntro() {
+    chrome('<div class="tv-intro"><p>Prépare-toi !</p><h1>' + esc(T.def.title) + '</h1><p>' + T.n + (T.def.kind === 'txt' ? ' énigmes' : ' questions') + ' · réponds sur ton téléphone</p></div>', '<div></div>');
+  }
+  function timerHTML() { return '<div class="tv-tb"><i id="tvTb"></i></div>'; }
+  function metaRow() { return '<div class="tv-meta"><span>' + esc(T.def.title) + '</span><span>' + (T.def.kind === 'txt' ? 'Énigme ' : 'Question ') + (T.qi + 1) + ' / ' + T.n + '</span><span id="tvCnt"' + (T.ph === 'q' ? '' : ' hidden') + '></span></div>'; }
+  function renderQ() {
+    var d = T.def, m = T.qmsg, inner;
+    if (d.kind === 'qcm') {
+      inner = '<div class="tv-q">' + metaRow() + '<div class="tv-qbox">' + esc(m.q) + '</div>' + timerHTML() + '<div class="tv-chs' + (m.ch.length === 2 ? ' two' : '') + '">' + m.ch.map(function (c, i) { return '<div class="tv-ch k' + i + '">' + shape(i) + esc(c) + '</div>'; }).join('') + '</div></div>';
+    } else if (d.kind === 'txt') {
+      inner = '<div class="tv-q">' + metaRow() + '<div class="tv-meta" style="justify-content:center"><span>' + esc(m.cat) + ' · une bonne réponse vaut ' + ((6 - T.k) * 200 * T.cur.pm) + ' points</span></div>' + timerHTML() + '<div class="tv-cl">' + [0, 1, 2, 3, 4].map(function (i) {
+        return i < T.k ? '<div><b>' + (i + 1) + '</b>' + esc(m.clues[i]) + '<i>' + ((5 - i) * 200 * T.cur.pm) + ' pts</i></div>' : '<div class="no"><b>' + (i + 1) + '</b>Indice à venir…<i style="color:#8ea0e0">' + ((5 - i) * 200 * T.cur.pm) + ' pts</i></div>';
+      }).join('') + '</div><div class="tv-found" id="tvFound"></div></div>';
+    } else {
+      inner = '<div class="tv-q">' + metaRow() + '<div class="tv-qbox" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,4.4cqw,80px)">' + esc(m.q) + '</div>' + (m.unit ? '<div class="tv-ans" style="color:#c4d0ff;font-size:clamp(18px,2.6cqw,44px)">Réponds en ' + esc(m.unit) + '</div>' : '') + timerHTML() + '</div>';
+    }
+    chrome(inner, '<div class="tv-info">' + (d.kind === 'txt' ? 'Un nouvel indice tombe toutes les ' + (d.gap / 1000) + ' secondes' : 'Réponds sur ton téléphone') + '</div><button class="tv-btn ghost" data-t="next">Passer ▶</button>');
+    updateTimer(); updateCount(); updateFound();
+  }
+  function updateTimer() {
+    var b = el && el.querySelector('#tvTb');
+    if (!b || T.ph !== 'q') return;
+    var f = Math.max(0, (T.qEnd - now()) / Math.max(1, T.T));
+    b.style.transform = 'scaleX(' + f.toFixed(3) + ')';
+    if (f < 0.25) b.style.background = '#ff5d6c';
+  }
+  function updateCount() {
+    var c = el && el.querySelector('#tvCnt');
+    if (c && T.ph === 'q') { var o = online(), a = o.filter(function (p) { return p.ans; }).length; c.textContent = a + ' / ' + o.length + ' ont répondu'; }
+    var cj = el && el.querySelector('.tv-tag b:nth-child(2)'); if (cj) { var n = online().length; cj.textContent = n + ' joueur' + (n > 1 ? 's' : ''); }
+    updateFound();
+  }
+  function updateFound() {
+    var f = el && el.querySelector('#tvFound');
+    if (!f || T.def.kind !== 'txt') return;
+    var l = plist().filter(function (p) { return p.found; }).sort(function (a, b) { return a.found.t - b.found.t; });
+    f.innerHTML = l.map(function (p) { return '<div class="tv-p">' + mask(p.mk, 40) + '<span>' + esc(p.name) + '</span><b>+' + p.found.pts + '</b></div>'; }).join('');
+  }
+  function boardHTML(withGain) {
+    var rk = ranked().slice(0, 5);
+    return '<div class="tv-board"><h3>Classement</h3>' + rk.map(function (p) {
+      var g = (p.res && p.res.pts) || 0;
+      return '<div class="tv-row"><i>' + p.rk + '</i>' + mask(p.mk, 44) + '<span>' + esc(p.name) + '</span>' + (withGain && g ? '<small>+' + g + '</small>' : '') + '<b>' + p.score + '</b></div>';
+    }).join('') + '</div>';
+  }
+  function renderRev() {
+    var d = T.def, r = T.rinfo, left;
+    if (d.kind === 'qcm') {
+      left = '<div class="tv-chs">' + T.qmsg.ch.map(function (c, i) { return '<div class="tv-ch k' + i + (i === r.cor ? ' cor' : ' dim') + '">' + shape(i) + esc(c) + '<em>' + r.cnt[i] + '</em></div>'; }).join('') + '</div>';
+      if (T.cur.x) left = '<div style="display:flex;flex-direction:column;gap:1.4cqh;min-height:0;flex:1">' + left + '<div class="tv-info" style="text-align:center">' + esc(T.cur.x) + '</div></div>';
+    } else if (d.kind === 'txt') {
+      var fnd = r.found.map(function (f) { var p = T.players[f.pid]; return p ? '<div class="tv-row"><i>' + f.k + '</i>' + mask(p.mk, 44) + '<span>' + esc(p.name) + '</span><b>+' + f.pts + '</b></div>' : ''; }).join('');
+      left = '<div style="display:flex;flex-direction:column;gap:1.6cqh;min-height:0"><div class="tv-ans">' + esc(r.ans) + '<small>' + esc(T.cur.it.cat) + '</small></div><div class="tv-board"><h3>Ont trouvé (indice n°)</h3>' + (fnd || '<div class="tv-info">Personne n\'a trouvé…</div>') + '</div></div>';
+    } else {
+      var nr = r.near.map(function (n, i) { var p = T.players[n.pid]; return p ? '<div class="tv-row"><i>' + (i + 1) + '</i>' + mask(p.mk, 44) + '<span>' + esc(p.name) + '</span><small>' + String(n.g).replace('.', ',') + '</small><b>+' + n.pts + '</b></div>' : ''; }).join('');
+      left = '<div style="display:flex;flex-direction:column;gap:1.6cqh;min-height:0"><div class="tv-ans">' + esc(r.ans) + (r.note ? '<small>' + esc(r.note) + '</small>' : '') + '</div><div class="tv-board"><h3>Les plus proches</h3>' + (nr || '<div class="tv-info">Personne n\'a répondu…</div>') + '</div></div>';
+    }
+    var inner = '<div class="tv-q">' + metaRow() + '<div class="tv-rv">' + left + boardHTML(true) + '</div></div>';
+    var last = T.qi + 1 >= T.n;
+    chrome(inner, '<div class="tv-info"></div><button class="tv-btn" data-t="next">' + (last ? 'Voir le podium ▶' : 'Suivant ▶') + '</button>');
+    var c = el.querySelector('#tvCnt'); if (c) c.textContent = '';
+  }
+  function renderEnd() {
+    var rk = ranked(), top = rk.slice(0, 3), seq = [1, 0, 2], hs = ['19cqh', '13cqh', '9cqh'], cl = ['#ffd23f', '#cfd6e6', '#d9965b'];
+    var conf = ''; for (var i = 0; i < 26; i++) conf += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + ['#ffd23f', '#ff5d6c', '#3b82f6', '#3ddc84', '#fff'][i % 5] + ';animation-duration:' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:-' + (Math.random() * 5).toFixed(1) + 's"></i>';
+    var pod = seq.map(function (k) { var p = top[k]; if (!p) return ''; return '<div class="tv-pc" style="animation-delay:' + (k === 0 ? .9 : k === 1 ? .3 : .6) + 's">' + mask(p.mk, 118) + '<div class="nm">' + esc(p.name) + '</div><div class="pt">' + p.score + ' pts</div><div class="col" style="height:' + hs[k] + ';background:' + cl[k] + '">' + (k + 1) + '</div></div>'; }).join('');
+    var rest = rk.slice(3, 11).map(function (p) { return '<div class="tv-p"><b style="color:#ffd23f">' + p.rk + '</b>' + mask(p.mk, 36) + '<span>' + esc(p.name) + '</span></div>'; }).join('');
+    var inner = '<div class="tv-end"><h2>' + esc(T.def.title) + ' · Le podium</h2><div class="tv-pod">' + pod + '</div><div class="tv-rest">' + rest + '</div></div><div class="tv-conf">' + conf + '</div>';
+    chrome(inner, '<button class="tv-btn ghost" data-t="lobby">Salon</button><div style="display:flex;gap:1.6cqw"><button class="tv-btn ghost" data-t="menu">Autre jeu</button><button class="tv-btn" data-t="next">Rejouer ▶</button></div>');
+  }
+
+  // ---- bulles « X a rejoint la session » -------------------------------------------------------------------------
+  function toast(p) {
+    T.fresh = T.fresh || {}; T.fresh[p.pid] = 1;
+    var box = el && el.querySelector('#tvToasts');
+    if (!box) return;
+    var d = document.createElement('div'); d.className = 'tv-toast'; d.innerHTML = mask(p.mk, 60) + '<span><b>' + esc(p.name) + '</b> a rejoint la session</span>';
+    box.appendChild(d); while (box.children.length > 3) box.removeChild(box.firstChild);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 4100);
+  }
+  function toastText(t) {
+    var box = el && el.querySelector('#tvToasts'); if (!box) return;
+    var d = document.createElement('div'); d.className = 'tv-toast'; d.innerHTML = '<span>' + esc(t) + '</span>'; box.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 3200);
+  }
+
+  // ---- sons et musique -------------------------------------------------------------------------------------------
+  function sfx(k) { try { if (U.snd) U.snd(k === 'join' ? 'buzz' : k === 'rev' ? 'ding' : 'tick'); } catch (e) { /* ignoré */ } }
+  function music(mode, level) {
+    var Mu = root.SALLE_MUSIC; if (!Mu) return;
+    var o = U.musicOpts();
+    try { Mu.apply({ on: o.ok && !!T, game: T && T.g ? T.g : 26, mode: mode, level: level, hot: 0, vol: o.vol }); } catch (e) { /* ignoré */ }
+  }
+
+  // ---- clics et clavier --------------------------------------------------------------------------------------------
+  function onClick(e) {
+    var b = e.target.closest('[data-t]'); if (!b || !T) return;
+    var a = b.getAttribute('data-t'), v = b.getAttribute('data-v');
+    if (a === 'quit') { if (T.askQuit) return close(); T.askQuit = 1; setTimeout(function () { if (T) { T.askQuit = 0; render(); } }, 3500); render(); return; }
+    T.askQuit = 0;
+    if (a === 'menu') { if (T.ph === 'lobby' && !online().length) return toastText('Attends qu\'un joueur se connecte'); toMenu(); }
+    else if (a === 'lobby') toLobby();
+    else if (a === 'game') startGame(+v);
+    else if (a === 'next') { if (T.ph === 'q') reveal(); else primary(); }
+    else if (a === 'kick') {
+      var p = T.players[v]; if (!p || T.ph !== 'lobby') return;
+      delete T.players[v]; T.order = T.order.filter(function (x) { return x !== v; }); send({ t: 'kick', pid: v }); renderLobby();
+    }
+  }
+
+  // ---- ouverture et fermeture --------------------------------------------------------------------------------------
+  function open() {
+    if (T) return;
+    css();
+    el = document.createElement('div'); el.id = 'telRoot'; document.body.appendChild(el);
+    var code = TB.newCode();
+    T = { code: code, players: {}, order: [], ph: 'lobby', g: null, fresh: {} };
+    T.bus = TB.open(code, onMsg, function (s) { if (s === 'ok' && T) { send(stMsg()); } if (T && s === 'off') toastText('Connexion perdue…'); });
+    el.addEventListener('click', onClick);
+    keyFn = function (e) {
+      if (!T) return;
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); primary(); }
+      else if (e.key === 'Escape') { T.askQuit ? close() : (T.askQuit = 1, render()); }
+    };
+    document.addEventListener('keydown', keyFn);
+    timerId = setInterval(tick, 250);
+    music('lobby', 0.1);
+    render();
+  }
+  function close() {
+    if (!T) return;
+    try { send({ t: 'st', ph: 'closed' }); } catch (e) { /* ignoré */ }
+    clearInterval(timerId); document.removeEventListener('keydown', keyFn);
+    try { T.bus.close(); } catch (e) { /* ignoré */ }
+    var Mu = root.SALLE_MUSIC; if (Mu) { try { Mu.apply({ on: false }); } catch (e) { /* ignoré */ } }
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    el = null; T = null;
+  }
+
+  root.SALLE_TEL = { open: open, close: close, active: function () { return !!T; }, _state: function () { return T; }, _games: GAMES };
+})(typeof window !== 'undefined' ? window : this);
