@@ -198,6 +198,7 @@
     if (S.num === 'P') return { m: S.ph === 'end' ? 'end' : 'lobby', l: S.ph === 'end' ? 0.7 : 0.3, h: 0 };
     if (S.ph === 'end') return { m: 'end', l: 0.7, h: 0 };
     if (S.ph === 'setup') return { m: 'lobby', l: 0.1, h: 0 };
+    if (S.num === 18) return S.ph === 'play' ? { m: 'play', l: 0.55, h: 1 } : { m: 'off', l: 0, h: 0 };
     var n = 0, i = 0, hot = 0, nt = S.teams.length;
     if (S.num === 26) { n = +S.cfg.n || 12; i = S.qn || 0; }
     else if (S.num === 8) { n = (nt > 2 ? (nt - 2) * (+S.cfg.qm || 4) : 0) + 5; i = S.qtot || 0; if (S.duel) { i = n; hot = 1; } }
@@ -1423,8 +1424,8 @@
   function musicSync(el) {
     var M = root.SALLE_MUSIC; if (!M) return;
     var on = !!el && (isProj() || isSolo()) && lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0;
-    if (!on) { M.apply({ on: false }); return; }
-    var p = (el.getAttribute('data-mus') || '').split('|');
+    var p = el ? (el.getAttribute('data-mus') || '').split('|') : [];
+    if (!on || p[1] === 'off') { M.apply({ on: false }); return; }
     M.apply({ on: true, game: +p[0] || 0, mode: p[1], level: +p[2], hot: p[3] === '1', vol: 0.55 * rg('vol') / 100 });
   }
   // Appelé après chaque dessin de l'écran : son de l'événement, animations (seulement ce qui change), minuteries.
@@ -1487,6 +1488,14 @@
       if (left <= 5 && left >= 1 && left !== lastSec) snd(left <= 3 ? 'beep2' : 'tick');
       lastSec = left;
     } else lastSec = null;
+    document.querySelectorAll('[data-up]').forEach(function (e) {
+      var p = e.getAttribute('data-up').split(','), v = Math.max(0, Math.floor((t - +p[0]) / +p[1])), sv = String(v);
+      if (e.textContent !== sv) e.textContent = sv;
+    });
+    document.querySelectorAll('[data-lit]').forEach(function (e) {
+      var p = e.getAttribute('data-lit').split(','), k = Math.max(0, Math.floor((t - +p[0]) / +p[1]));
+      Array.prototype.forEach.call(e.children, function (c, i) { c.classList.toggle('on', i < k); });
+    });
     document.querySelectorAll('[data-pulse]').forEach(function (e) {
       var end = +e.getAttribute('data-pulse'), left = Math.max(0, end - t) / 1000;
       e.style.animationDuration = Math.max(0.12, Math.min(1, left / 25)).toFixed(2) + 's';
