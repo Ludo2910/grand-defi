@@ -136,7 +136,7 @@
       }).catch(function (e) { st.err = 'Impossible de lire cette playlist (' + (e && e.message || 'erreur') + '). Seules tes propres playlists sont lisibles.'; })
       .then(function () { st.loading = false; draw(); });
   }
-  var mode = function () { return ls.get(K.mode) === 'st' ? 'st' : 'pl'; };
+  var mode = function () { return ls.get(K.mode) === 'pl' ? 'pl' : 'st'; };
   var tracks = function () { return ls.get(mode() === 'st' ? K.tr2 : K.tr) || []; };
 
   // ---- morceaux par style de musique et par période de dix ans (recherche Spotify) ---------------------------------
@@ -206,6 +206,11 @@
       draw();
     }).catch(function () { if (seq !== buildSeq) return; st.loading = false; st.err = 'Impossible de joindre Spotify.'; draw(); });
   }
+  // premier chargement automatique : tous les styles et toutes les années, sans rien avoir à choisir
+  function autoBuild() {
+    if (!connected() || mode() !== 'st' || st.loading || (ls.get(K.tr2) || []).length >= 6 || Date.now() - (st.autoAt || 0) < 60000) return;
+    st.autoAt = Date.now(); planBuild(300);
+  }
   function planBuild(ms) { clearTimeout(st.bt); st.bt = setTimeout(buildPool, ms); }
   function styleHTML() {
     var gens = ls.get(K.gen) || [], decs = ls.get(K.dec) || [];
@@ -248,12 +253,13 @@
   var ready = function () { return st.state === 'ready' && !!st.dev; };
 
   // ---- ce que le jeu utilise ---------------------------------------------------------------------------------------
-  function enabled() { return ls.get(K.use) === 1 && connected(); }
+  function enabled() { var u = ls.get(K.use); return (u === null || u === 1) && connected(); }
   // liste de morceaux pour le Blind test, ou null (alors le jeu garde ses petites mélodies)
   function tunes() {
     if (!enabled()) return null;
-    var t = tracks(); if (t.length < 6) return null;
-    if (!ready()) { initPlayer(); return null; }
+    var t = tracks();
+    if (t.length < 6) { autoBuild(); return null; }
+    if (!ready()) initPlayer();
     return t.map(function (x) { return { id: x.id, t: x.t, who: x.who, sp: 1, uri: x.uri, d: x.d, img: x.img || '' }; });
   }
   var byId = function (id) { var a = tracks(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; };
@@ -323,7 +329,7 @@
       var n = tracks().length;
       if (md === 'pl' && sel && n) h += '<p class="spot-p"><b>' + esc(sel.name) + '</b> : ' + n + ' morceaux.</p>';
       else if (md === 'st' && n) h += '<p class="spot-p">' + n + ' morceaux prêts.</p>';
-      var use = ls.get(K.use) === 1;
+      var use = ls.get(K.use) !== 0;
       h += '<div class="spot-row"><span>Blind test avec Spotify :</span>' + btn('use1', 'Oui', use ? 'on' : '') + btn('use0', 'Non (mélodies)', use ? '' : 'on') + '</div>';
       var s = st.state === 'ready' ? '<span class="spot-g">Lecteur prêt ✓</span>' : st.state === 'starting' ? 'Lecteur en démarrage…' : st.state === 'error' ? '<span class="spot-w">Lecteur indisponible</span>' : 'Lecteur arrêté';
       h += '<div class="spot-row"><span>' + s + '</span>' + btn('player', 'Démarrer le lecteur') + (n ? btn('test', '▶ Écouter un extrait') : '') + btn('logout', 'Déconnecter', 'ghost') + '</div>';
@@ -343,6 +349,7 @@
   }
   function boxHTML() {
     css();
+    autoBuild();
     if (connected() && st.pls == null && !st.loadingInfo) { st.loadingInfo = true; refreshInfo().then(function () { st.loadingInfo = false; draw(); }); }
     return '<div class="sl-card" data-spot-box>' + boxInner() + '</div>';
   }
@@ -379,7 +386,7 @@
   // ---- démarrage ----------------------------------------------------------------------------------------------------
   wrapMel();
   document.addEventListener('DOMContentLoaded', wrapMel);
-  handleReturn().then(function () { if (enabled()) setTimeout(initPlayer, 1500); draw(); });
+  handleReturn().then(function () { if (enabled()) setTimeout(initPlayer, 1500); autoBuild(); draw(); });
 
   root.SPOT = { boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle, _buildPool: buildPool };
 })(typeof window !== 'undefined' ? window : this);
