@@ -309,10 +309,10 @@
   function enabled() { var u = ls.get(K.use); if (!connected()) { if (Date.now() - (st.linkAt || 0) > 8000) { st.linkAt = Date.now(); cloudSync(); } return false; } return u === null || u === 1; }
   // liste de morceaux pour le Blind test, ou null (alors le jeu garde ses petites mélodies)
   function tunes() {
-    if (!enabled()) { lg('jeu : Spotify inactif (' + (connected() ? 'désactivé' : 'non connecté') + ') → mélodies'); return null; }
+    if (!enabled()) { lg('jeu : Spotify inactif (' + (connected() ? 'désactivé' : 'non connecté') + ') → mélodies'); if (!connected()) toastE('Spotify n\'est pas connecté sur cet ordinateur : le jeu utilise les petites mélodies'); return null; }
     var t = tracks();
-    if (t.length < 6) { lg('jeu : seulement ' + t.length + ' morceaux → mélodies'); autoBuild(); return null; }
-    lg('jeu : ' + t.length + ' morceaux Spotify, lecteur ' + st.state);
+    if (t.length < 6) { lg('jeu : seulement ' + t.length + ' morceaux → mélodies'); toastE('Pas assez de morceaux Spotify prêts (' + t.length + ') : le jeu utilise les petites mélodies'); autoBuild(); return null; }
+    lg('jeu : ' + t.length + ' morceaux Spotify, lecteur ' + st.state); toast('Spotify : ' + t.length + ' morceaux prêts');
     if (!ready()) initPlayer();
     return t.map(function (x) { return { id: x.id, t: x.t, who: x.who, sp: 1, uri: x.uri, d: x.d, img: x.img || '' }; });
   }
