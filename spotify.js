@@ -232,7 +232,7 @@
     var pages = Math.max(1, Math.min(3, Math.ceil(10 / combos.length))), jobs = [];
     combos.forEach(function (c) { shuffle([0, 10, 20, 30, 40, 50, 60, 70]).slice(0, pages).forEach(function (o) { jobs.push([c, o]); }); });
     var seq = ++buildSeq, res = [], fail = 0, last = 0;
-    st.loading = true; st.err = ''; st.msg = ''; draw();
+    st.wait = 0; st.loading = true; st.err = ''; st.msg = ''; draw();
     var run = function (i) {
       if (i >= jobs.length || seq !== buildSeq) return Promise.resolve();
       return Promise.all(jobs.slice(i, i + 2).map(function (j) { return oneSearch(j[0], j[1]); })).then(function (r) {
@@ -263,7 +263,7 @@
     if (!connected() || mode() !== 'st' || st.loading || (ls.get(K.tr2) || []).length >= 6 || Date.now() - (st.autoAt || 0) < 60000) return;
     st.autoAt = Date.now(); planBuild(300);
   }
-  function planBuild(ms) { clearTimeout(st.bt); st.bt = setTimeout(buildPool, ms); }
+  function planBuild(ms) { clearTimeout(st.bt); st.wait = 1; st.bt = setTimeout(buildPool, ms); }
   function styleHTML() {
     var gens = ls.get(K.gen) || [], decs = ls.get(K.dec) || [];
     var ck = '<span class="ck">' + svgI([CHECK]) + '</span>';
@@ -458,7 +458,7 @@
     if (!connected()) { cloudSync(); return '<div class="spot-row">' + btn('login', 'Connecter Spotify', 'pri') + '</div>'; }
     var use = ls.get(K.use) !== 0, n = (ls.get(K.tr2) || []).length;
     var h = '<div class="spot-row">' + btn('use1', 'Spotify', use ? 'on' : '') + btn('use0', 'Mélodies', use ? '' : 'on') + '</div>';
-    if (use) h += styleHTML().replace(/<div class="spot-row">.*<\/div>$/, '') + '<div class="spot-row">' + btn('again', '↻ Renouveler', 'ghost') + '<span>' + (st.loading ? 'Chargement…' : n >= 6 ? n + ' morceaux prêts' : '') + '</span></div>';
+    if (use) h += styleHTML().replace(/<div class="spot-row">.*<\/div>$/, '') + '<div class="spot-row">' + btn('again', '↻ Renouveler', 'ghost') + '<span>' + (st.loading || st.wait ? 'Chargement…' : n >= 6 ? n + ' morceaux prêts' : '') + '</span></div>';
     if (st.err) h += '<p class="spot-e">' + esc(st.err) + '</p>';
     return h;
   }
@@ -484,7 +484,7 @@
     else if (a === 'gen' || a === 'dec') {
       var kk = a === 'gen' ? K.gen : K.dec, cur = (ls.get(kk) || []).slice(), vv = a === 'dec' ? +v : v, ix = cur.indexOf(vv);
       if (ix >= 0) cur.splice(ix, 1); else cur.push(vv);
-      ls.set(kk, cur); ls.set(K.mode, 'st'); draw(); planBuild(2500);
+      ls.set(kk, cur); ls.set(K.mode, 'st'); draw(); planBuild(1000);
     }
     else if (a === 'again') { clearTimeout(st.bt); buildPool(); }
     else if (a === 'use1') { ls.set(K.use, 1); initPlayer(); draw(); }
