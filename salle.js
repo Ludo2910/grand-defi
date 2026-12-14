@@ -1234,6 +1234,7 @@
         return cur == null ? '—' : esc(typeof cur === 'object' ? cur.l : cur);
       }, lab: o.lab });
     });
+    if (num === 4 && root.SPOT && root.SPOT.pickerHost) st.push({ id: 'musique', t: 'Quelle musique ?', html: function () { return '<div class="sl-card">' + root.SPOT.pickerHost() + '</div>'; }, sum: function () { return root.SPOT.pickerSum(); }, lab: 'Musique' });
     st.push({ id: 'conn', t: 'Écran, téléphone et buzzers', html: function () { return secConn(num); }, sum: function () { var c = connState(u); return (c.solo ? 'Un seul ordinateur' : 'Écran + téléphone') + ' · ' + (c.bz.live ? 'centrale connectée' : 'buzzers au clavier'); } });
     st.push({ id: 'recap', t: 'Tout est prêt ?', html: function () {
       var h = '<div class="sl-card sl-recap">';
@@ -1256,6 +1257,7 @@
       var f = '<div class="sl sl-prep" ' + accStyle(num) + '><div class="sl-bar">' + btn('← Tous les jeux', 'back', '') + '</div>' + heroHTML(num) + playersCard(num) + secEquipes(num) + secRepart(num);
       var oo = optsOf(g);
       if (oo.length) f += '<div class="sl-card"><b>Réglages</b>' + oo.map(function (o) { return secOpt(o, false); }).join('') + '</div>';
+      if (num === 4 && root.SPOT && root.SPOT.pickerHost) f += '<div class="sl-card"><b>Musique</b>' + root.SPOT.pickerHost() + '</div>';
       return f + secCap(num) + secBuz() + '<div class="sl-bar">' + btn('Lancer la partie', 'start:' + num, 'pri big') + '</div></div>';
     }
     var st = wizSteps(num), i = Math.max(0, Math.min(UI.step || 0, st.length - 1)), cur = st[i], last = i === st.length - 1;

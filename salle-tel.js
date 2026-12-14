@@ -193,6 +193,7 @@
         : '<div class="tv-chips">' + o.choices.map(function (c) { return '<button class="tv-chip' + (chV(c) === cur ? ' on' : '') + '" data-t="opt" data-k="' + o.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div>';
       return '<div class="tv-opt"><div class="tv-ol">' + esc(o.lab) + '</div>' + ctl + '</div>';
     }).join('');
+    if (num === 4 && root.SPOT && root.SPOT.pickerHost) rows += '<div class="tv-opt"><div class="tv-ol">Musique</div>' + root.SPOT.pickerHost() + '</div>';
     var pad = String(num).padStart(2, '0');
     var inner = '<div class="tv-setup"><div class="tv-sh"><img src="jeux/' + (/^(2|5|6|7|8|15|26)$/.test(num) ? 's' : '') + pad + '.jpg" alt=""><div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + '</div></div>';
     chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn" data-t="launch">Lancer ▶</button>');

@@ -427,7 +427,26 @@
     if (connected() && st.pls == null && !st.loadingInfo) { st.loadingInfo = true; refreshInfo().then(function () { st.loadingInfo = false; draw(); }); }
     return '<div class="sl-card" data-spot-box>' + boxInner() + '</div>';
   }
-  function draw() { var b = document.querySelector('[data-spot-box]'); if (b) b.innerHTML = boxInner(); }
+  function draw() {
+    var b = document.querySelector('[data-spot-box]'); if (b) b.innerHTML = boxInner();
+    var p = document.querySelectorAll('[data-spot-pick]'); for (var i = 0; i < p.length; i++) p[i].innerHTML = pickerInner();
+  }
+  // choix de la musique, directement sur l'écran de préparation du Blind test (salle normale et télécommande)
+  function pickerInner() {
+    if (!connected()) { cloudSync(); return '<div class="spot-row">' + btn('login', 'Connecter Spotify', 'pri') + '</div>'; }
+    var use = ls.get(K.use) !== 0, n = (ls.get(K.tr2) || []).length;
+    var h = '<div class="spot-row">' + btn('use1', 'Spotify', use ? 'on' : '') + btn('use0', 'Mélodies', use ? '' : 'on') + '</div>';
+    if (use) h += styleHTML().replace(/<div class="spot-row">.*<\/div>$/, '') + '<div class="spot-row">' + btn('again', '↻ Renouveler', 'ghost') + '<span>' + (st.loading ? 'Chargement…' : n >= 6 ? n + ' morceaux prêts' : '') + '</span></div>';
+    if (st.err) h += '<p class="spot-e">' + esc(st.err) + '</p>';
+    return h;
+  }
+  function pickerHost() { css(); autoBuild(); return '<div class="spot-pick" data-spot-pick>' + pickerInner() + '</div>'; }
+  function pickerSum() {
+    if (!connected() || ls.get(K.use) === 0) return 'Petites mélodies';
+    var g = (ls.get(K.gen) || []).map(function (id) { var x = GENRES.filter(function (q) { return q.id === id; })[0]; return x ? x.l : ''; }).filter(Boolean);
+    var d = (ls.get(K.dec) || []).slice().sort().map(function (v) { var x = DECS.filter(function (q) { return q[0] === v; })[0]; return x ? x[1] : ''; }).filter(Boolean);
+    return esc((g.length ? g.join(', ') : 'Tous les styles') + ' · ' + (d.length ? d.join(', ') : 'Toutes les années'));
+  }
 
   function act(a, v, el) {
     st.err = ''; st.msg = '';
@@ -443,7 +462,7 @@
     else if (a === 'gen' || a === 'dec') {
       var kk = a === 'gen' ? K.gen : K.dec, cur = (ls.get(kk) || []).slice(), vv = a === 'dec' ? +v : v, ix = cur.indexOf(vv);
       if (ix >= 0) cur.splice(ix, 1); else cur.push(vv);
-      ls.set(kk, cur); draw(); planBuild(900);
+      ls.set(kk, cur); ls.set(K.mode, 'st'); draw(); planBuild(900);
     }
     else if (a === 'again') { clearTimeout(st.bt); buildPool(); }
     else if (a === 'use1') { ls.set(K.use, 1); initPlayer(); draw(); }
@@ -465,5 +484,5 @@
   document.addEventListener('DOMContentLoaded', wrapMel);
   handleReturn().then(function () { if (enabled()) setTimeout(initPlayer, 1500); autoBuild(); draw(); cloudSync(); });
 
-  root.SPOT = { link: cloudSync, boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle, _buildPool: buildPool };
+  root.SPOT = { pickerHost: pickerHost, pickerSum: pickerSum, link: cloudSync, boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle, _buildPool: buildPool };
 })(typeof window !== 'undefined' ? window : this);
