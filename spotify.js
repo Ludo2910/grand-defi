@@ -30,6 +30,15 @@
   var tokens = function () { return ls.get(K.tok); };
   var connected = function () { var t = tokens(); return !!(t && t.refresh); };
 
+  // journal des incidents (gardé dans ce navigateur) : visible dans « Mode essai »
+  function lg(m) { var a = ls.get('gd_spot_log') || []; a.push(new Date().toTimeString().slice(0, 8) + ' ' + m); ls.set('gd_spot_log', a.slice(-30)); }
+  function toastE(t) {
+    if (typeof document === 'undefined' || !document.body) return;
+    var d = document.createElement('div'); d.textContent = t;
+    d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#d9455a;color:#fff;font:800 16px system-ui;padding:12px 20px;border-radius:99px;z-index:99999;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:90vw;text-align:center';
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 6000);
+  }
+
   // ---- lien Spotify partagé entre tous les navigateurs du même compte (table privée defi_spotify) -----------------
   function cloud() { try { var a = root.SALLE_APP && root.SALLE_APP.cloud && root.SALLE_APP.cloud(); return a && a.sb && a.uid ? a : null; } catch (e) { return null; } }
   function whenCloud(fn, tries) { if (cloud()) return fn(); if ((tries || 0) < 40) setTimeout(function () { whenCloud(fn, (tries || 0) + 1); }, 1500); }
@@ -114,7 +123,8 @@
       return fetch(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form({ client_id: clientId(), grant_type: 'refresh_token', refresh_token: t.refresh }) });
     })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'refus'); return j; }); })
-      .then(function (j) { return saveTok(j, t).access; });
+      .then(function (j) { return saveTok(j, t).access; })
+      .catch(function (e) { lg('jeton refusé : ' + (e && e.message)); throw e; });
   }
   function api(path, opt) {
     opt = opt || {};
@@ -271,13 +281,13 @@
     return loadSdk().then(function () {
       return new Promise(function (res) {
         var P = new root.Spotify.Player({ name: 'Le Grand Défi', getOAuthToken: function (cb) { token().then(cb).catch(function () { cb(''); }); }, volume: 0.5 });
-        var done = false, fin = function (s, e) { if (done) return; done = true; st.state = s; if (e) st.err = e; draw(); res(); };
+        var done = false, fin = function (s, e) { if (done) return; done = true; st.state = s; if (e) { st.err = e; lg('lecteur : ' + e); toastE(e); } else lg('lecteur : ' + s); draw(); res(); };
         P.addListener('ready', function (d) { st.dev = d.device_id; st.player = P; fin('ready'); if (st.pend) { var p = st.pend; st.pend = null; spPlay(p.key, p.vol); } });
         P.addListener('not_ready', function () { st.dev = null; st.state = 'starting'; draw(); });
         P.addListener('initialization_error', function () { fin('error', 'Ce navigateur ne peut pas lire Spotify (protection de contenu absente).'); });
         P.addListener('authentication_error', function () { fin('error', 'Spotify a refusé la connexion du lecteur. Reconnecte-toi.'); });
         P.addListener('account_error', function () { fin('error', 'Le lecteur de Spotify demande un compte Premium (pas Lite/Mini).'); });
-        P.addListener('playback_error', function (e) { st.err = 'Lecture impossible : ' + ((e && e.message) || 'erreur'); draw(); });
+        P.addListener('playback_error', function (e) { st.err = 'Lecture impossible : ' + ((e && e.message) || 'erreur'); lg(st.err); toastE(st.err); draw(); });
         st.player = P;
         P.connect().then(function (ok) { if (ok === false) fin('error', 'Le lecteur Spotify n\'a pas pu démarrer.'); });
         setTimeout(function () { if (!done) { st.player = null; fin('error', 'Le lecteur Spotify ne répond pas (essaie de te reconnecter, ou utilise les mélodies).'); } }, 9000);
@@ -290,25 +300,31 @@
   function enabled() { var u = ls.get(K.use); if (!connected()) { if (Date.now() - (st.linkAt || 0) > 8000) { st.linkAt = Date.now(); cloudSync(); } return false; } return u === null || u === 1; }
   // liste de morceaux pour le Blind test, ou null (alors le jeu garde ses petites mélodies)
   function tunes() {
-    if (!enabled()) return null;
+    if (!enabled()) { lg('jeu : Spotify inactif (' + (connected() ? 'désactivé' : 'non connecté') + ') → mélodies'); return null; }
     var t = tracks();
-    if (t.length < 6) { autoBuild(); return null; }
+    if (t.length < 6) { lg('jeu : seulement ' + t.length + ' morceaux → mélodies'); autoBuild(); return null; }
+    lg('jeu : ' + t.length + ' morceaux Spotify, lecteur ' + st.state);
     if (!ready()) initPlayer();
     return t.map(function (x) { return { id: x.id, t: x.t, who: x.who, sp: 1, uri: x.uri, d: x.d, img: x.img || '' }; });
   }
   var byId = function (id) { var a = tracks(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; };
 
-  function spPlay(key, vol) {
+  function spPlay(key, vol, n) {
     var id = String(key).split(',')[0], tr = byId(id);
     if (!tr) return;
     if (st.cur === key) return;
-    if (!ready()) { st.pend = { key: key, vol: vol }; return; }
+    if (!ready()) { st.pend = { key: key, vol: vol }; lg('musique en attente : lecteur pas prêt (' + st.state + ')'); initPlayer(); setTimeout(function () { if (st.pend && st.pend.key === key && !ready()) toastE('Spotify : le lecteur n\'est pas prêt' + (st.err ? ' (' + st.err + ')' : '')); }, 6000); return; }
     st.cur = key;
     var pos = Math.round(tr.d * (0.12 + Math.random() * 0.4));
     try { st.player.setVolume(Math.max(0.2, Math.min(1, vol || 0.6))); } catch (e) { /* ignoré */ }
     api('/me/player/play?device_id=' + encodeURIComponent(st.dev), { method: 'PUT', body: { uris: [tr.uri], position_ms: pos } }).then(function (x) {
-      if (x && !x.ok && x.status !== 204) { st.err = 'Spotify refuse de lancer le morceau (' + x.status + ').'; st.cur = null; }
-    }).catch(function () { st.cur = null; });
+      if (x && !x.ok && x.status !== 204) {
+        var why = x.j && x.j.error && x.j.error.message ? ' ' + x.j.error.message : '';
+        lg('lecture refusée ' + x.status + why); st.cur = null;
+        if ((x.status === 404 || x.status === 502) && (n || 0) < 3) setTimeout(function () { spPlay(key, vol, (n || 0) + 1); }, 900);
+        else { st.err = 'Spotify refuse de lancer le morceau (' + x.status + ').'; toastE(st.err + why); }
+      } else lg('lecture lancée');
+    }).catch(function (e) { st.cur = null; lg('lecture : erreur réseau'); });
   }
   function spStop() {
     st.pend = null;
@@ -380,6 +396,8 @@
     var h = '<div class="spot-sep"></div><b class="rgt">Mode essai</b><div class="spot-row">' +
       pill(!!st.cloudRt, st.cloudRt ? 'Compte lié ✓' : 'Compte non lié') + pill(ready(), ready() ? 'Lecteur prêt ✓' : 'Lecteur arrêté') +
       pill(t.length >= 6, t.length + ' morceaux') + pill(im > 0, im + ' pochettes') + '</div>';
+    var L = (ls.get('gd_spot_log') || []).slice(-6);
+    if (L.length) h += '<div class="spot-lg">' + L.map(esc).join('<br>') + '</div>';
     if (!tr) return h + '<div class="spot-row">' + btn('trial', '▶ Essayer un tour', t.length ? 'pri' : 'pri off') + '</div>';
     var rev = tr.ph === 'rev', cov = rev && tr.t.img && /^https:\/\//.test(tr.t.img) ? '<div class="spot-cov" style="background-image:url(' + esc(tr.t.img) + ')"></div>' : '';
     var eq = '<div class="spot-eq">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return '<i style="animation-delay:-' + (i * 0.17).toFixed(2) + 's"></i>'; }).join('') + '</div>';
@@ -400,7 +418,7 @@
     s.textContent = '.spot-p{margin:6px 0 10px;opacity:.85;font-size:14px;line-height:1.4}.spot-ol{margin:6px 0 10px 18px;font-size:14px;line-height:1.55}.spot-c{background:rgba(0,0,0,.28);padding:2px 7px;border-radius:6px;word-break:break-all;font-size:13px}' +
       '.spot-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.spot-i{flex:1;min-width:200px;min-height:42px;border-radius:10px;border:2px solid var(--line,#3b4a8f);background:var(--surf,#14204d);color:var(--ink,#fff);padding:0 12px;font:600 15px system-ui}' +
       '.spot-b{min-height:42px;padding:0 16px;border-radius:999px;font-weight:700;border:2px solid var(--line,#3b4a8f);background:var(--surf,#14204d);color:var(--ink,#fff);cursor:pointer}.spot-b.on{border-color:#1db954;color:#1db954}.spot-b.pri{background:#1db954;border-color:#1db954;color:#06210f}.spot-b.off{opacity:.4;pointer-events:none}.spot-b.ghost{opacity:.8}' +
-      '.spot-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}@media(max-width:560px){.spot-g4{grid-template-columns:repeat(3,minmax(0,1fr))}.spot-g7{grid-template-columns:repeat(4,minmax(0,1fr))}}.spot-g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:14px 0}.spot-t{position:relative;height:92px;border-radius:14px;background:var(--surf,#14204d);border:2px solid var(--line,#3b4a8f);color:var(--ink,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 14px system-ui;cursor:pointer;padding:0 6px;text-align:center}.spot-t svg{width:30px;height:30px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.spot-t.on{background:var(--c);border-color:#fff;color:#fff}.spot-t.on svg{stroke:#fff}.spot-t .ck{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#fff;display:none;align-items:center;justify-content:center}.spot-t.on .ck{display:flex}.spot-t .ck svg{width:14px;height:14px;stroke:#0b1535;stroke-width:3}.spot-d{height:74px;gap:0}.spot-d b{font-size:26px;font-weight:800;line-height:1;color:var(--c)}.spot-d.l4 b{font-size:21px}.spot-d .ck{top:4px;right:4px;width:16px;height:16px}.spot-d .ck svg{width:11px;height:11px}.spot-d.on b{color:#fff}.spot-d span:not(.ck){font-size:11px;opacity:.85;margin-top:4px}.spot-sep{height:2px;background:var(--line,#3b4a8f);opacity:.5;margin:16px 0 10px}.spot-pl{font:700 13px system-ui;padding:5px 11px;border-radius:99px;border:2px solid var(--line,#3b4a8f)}.spot-pl.ok{border-color:#1db954;color:#1db954}.spot-pl.ko{border-color:#ffb454;color:#ffb454}.spot-sg{position:relative;aspect-ratio:16/9;max-width:560px;border-radius:14px;overflow:hidden;background:#0b1535;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:10px 0;color:#fff}.spot-cov{position:absolute;inset:-3%;background-size:cover;background-position:center;filter:blur(5px) brightness(.62)}.spot-dk{width:34%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#1a1f3a 0 3px,#10142b 3px 6px);border:3px solid #2c3a7a;position:relative;animation:spotspin 3s linear infinite}.spot-dk::after{content:"";position:absolute;inset:32%;border-radius:50%;background:#1db954}.spot-eq{display:flex;gap:4px;align-items:flex-end;height:26px}.spot-eq i{width:6px;background:#1db954;border-radius:2px;animation:spoteq .9s ease-in-out infinite}@keyframes spoteq{0%,100%{height:8px}50%{height:26px}}@keyframes spotspin{to{transform:rotate(360deg)}}.spot-ba{position:relative;font:800 clamp(18px,4vw,28px) system-ui;text-transform:uppercase;text-align:center;background:rgba(0,0,0,.5);padding:8px 16px;border-radius:12px;max-width:90%}.spot-bs{position:relative;background:rgba(0,0,0,.5);font:800 13px system-ui;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:6px}.spot-ch{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.spot-b.sm{min-height:36px;padding:0 13px;font-size:14px}.spot-ok{font-size:15px;margin:6px 0}.spot-g{color:#1db954;font-weight:800}.spot-w{color:#ffb454;font-weight:800}.spot-e{color:#ff8a8a;font-weight:700;font-size:14px}.spot-m{color:#1db954;font-weight:700;font-size:14px}';
+      '.spot-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}@media(max-width:560px){.spot-g4{grid-template-columns:repeat(3,minmax(0,1fr))}.spot-g7{grid-template-columns:repeat(4,minmax(0,1fr))}}.spot-g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:14px 0}.spot-t{position:relative;height:92px;border-radius:14px;background:var(--surf,#14204d);border:2px solid var(--line,#3b4a8f);color:var(--ink,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 14px system-ui;cursor:pointer;padding:0 6px;text-align:center}.spot-t svg{width:30px;height:30px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.spot-t.on{background:var(--c);border-color:#fff;color:#fff}.spot-t.on svg{stroke:#fff}.spot-t .ck{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#fff;display:none;align-items:center;justify-content:center}.spot-t.on .ck{display:flex}.spot-t .ck svg{width:14px;height:14px;stroke:#0b1535;stroke-width:3}.spot-d{height:74px;gap:0}.spot-d b{font-size:26px;font-weight:800;line-height:1;color:var(--c)}.spot-d.l4 b{font-size:21px}.spot-d .ck{top:4px;right:4px;width:16px;height:16px}.spot-d .ck svg{width:11px;height:11px}.spot-d.on b{color:#fff}.spot-d span:not(.ck){font-size:11px;opacity:.85;margin-top:4px}.spot-lg{font:600 12px ui-monospace,Consolas,monospace;opacity:.85;background:rgba(0,0,0,.25);border-radius:10px;padding:8px 10px;margin:6px 0;line-height:1.5;word-break:break-word}.spot-sep{height:2px;background:var(--line,#3b4a8f);opacity:.5;margin:16px 0 10px}.spot-pl{font:700 13px system-ui;padding:5px 11px;border-radius:99px;border:2px solid var(--line,#3b4a8f)}.spot-pl.ok{border-color:#1db954;color:#1db954}.spot-pl.ko{border-color:#ffb454;color:#ffb454}.spot-sg{position:relative;aspect-ratio:16/9;max-width:560px;border-radius:14px;overflow:hidden;background:#0b1535;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:10px 0;color:#fff}.spot-cov{position:absolute;inset:-3%;background-size:cover;background-position:center;filter:blur(5px) brightness(.62)}.spot-dk{width:34%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#1a1f3a 0 3px,#10142b 3px 6px);border:3px solid #2c3a7a;position:relative;animation:spotspin 3s linear infinite}.spot-dk::after{content:"";position:absolute;inset:32%;border-radius:50%;background:#1db954}.spot-eq{display:flex;gap:4px;align-items:flex-end;height:26px}.spot-eq i{width:6px;background:#1db954;border-radius:2px;animation:spoteq .9s ease-in-out infinite}@keyframes spoteq{0%,100%{height:8px}50%{height:26px}}@keyframes spotspin{to{transform:rotate(360deg)}}.spot-ba{position:relative;font:800 clamp(18px,4vw,28px) system-ui;text-transform:uppercase;text-align:center;background:rgba(0,0,0,.5);padding:8px 16px;border-radius:12px;max-width:90%}.spot-bs{position:relative;background:rgba(0,0,0,.5);font:800 13px system-ui;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:6px}.spot-ch{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.spot-b.sm{min-height:36px;padding:0 13px;font-size:14px}.spot-ok{font-size:15px;margin:6px 0}.spot-g{color:#1db954;font-weight:800}.spot-w{color:#ffb454;font-weight:800}.spot-e{color:#ff8a8a;font-weight:700;font-size:14px}.spot-m{color:#1db954;font-weight:700;font-size:14px}';
     document.head.appendChild(s);
   }
   function boxHTML() {
