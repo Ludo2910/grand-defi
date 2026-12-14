@@ -833,7 +833,7 @@
   function onClick(e) {
     var b = e.target.closest('[data-t]'); if (!b || !T) return;
     var a = b.getAttribute('data-t'), v = b.getAttribute('data-v');
-    if (a === 'quit') { if (T.askQuit) return close(); T.askQuit = 1; setTimeout(function () { if (T) { T.askQuit = 0; render(); } }, 3500); render(); return; }
+    if (a === 'quit') { if (T.askQuit) return quitTel(); T.askQuit = 1; setTimeout(function () { if (T) { T.askQuit = 0; render(); } }, 3500); render(); return; }
     T.askQuit = 0;
     if (a === 'resume') { if (T.paused && T.paused.manual) resumeGame(); return; }
     if (a === 'pause') { pauseManual(); return; }
@@ -870,13 +870,15 @@
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); primary(); }
       else if ((e.key === 'p' || e.key === 'P') && /^(intro|q|rev)$/.test(T.ph) && !T.paused) pauseManual();
       else if ((e.key === 'p' || e.key === 'P') && T.paused && T.paused.manual) resumeGame();
-      else if (e.key === 'Escape') { T.askQuit ? close() : (T.askQuit = 1, render()); }
+      else if (e.key === 'Escape') { T.askQuit ? quitTel() : (T.askQuit = 1, render()); }
     };
     document.addEventListener('keydown', keyFn);
     timerId = setInterval(tick, 250);
     music('lobby', 0.1);
     render();
   }
+  // « Quitter » pendant une partie : on ferme la télécommande puis on revient au choix du mode
+  function quitTel() { close(); var AP = root.SALLE_APP; if (AP && AP.goHome) AP.goHome(); }
   function close() {
     if (!T) return;
     try { send({ t: 'st', ph: 'closed' }); } catch (e) { /* ignoré */ }

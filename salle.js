@@ -1606,10 +1606,10 @@
     else if (a === 'tel') { if (root.SALLE_TEL) root.SALLE_TEL.open(); return; }
     else if (a === 'classic') { if (A().classic) A().classic(); return; }
     else if (a === 'resume') { UI.info = null; UI.pick = null; if (A().show) A().show(); return; }
-    else if (a === 'quit') { if (rg('quit')) UI.ask = 'quit'; else { endGame(); return; } }
+    else if (a === 'quit') { if (rg('quit')) UI.ask = 'quit'; else { var inG = !!(S && S.ph !== 'end' && document.querySelector('.rc')); endGame(); if (inG && A().goHome) A().goHome(); return; } }
     else if (a === 'noquit') { UI.ask = null; }
     else if (a === 'sctog') { UI.scOpen = !UI.scOpen; }
-    else if (a === 'quit2') { UI.ask = null; endGame(); return; }
+    else if (a === 'quit2') { var inG2 = !!(S && S.ph !== 'end'); UI.ask = null; endGame(); if (inG2 && A().goHome) A().goHome(); return; }
     else if (a === 'adj' && S) { var t = teamBz(+p[1]); if (t) { add(t, +p[2]); S.nskip = 1; commit(); } return; }
     else if (a === 'buzz' && S) { unlock(); press(+p[1], 'tap'); return; }
     else if (a === 'rearm' && S) { if (S.ph === 'ans' && G[S.num].unbuzz) G[S.num].unbuzz(S); else S.buzz = null; hub.open(); commit(); return; }
