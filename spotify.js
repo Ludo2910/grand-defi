@@ -322,8 +322,9 @@
     var id = String(key).split(',')[0], tr = byId(id);
     if (!tr) return;
     if (st.cur === key) return;
+    if (st.live && st.lastId === id && Date.now() - (st.lastAt || 0) < 25000) { st.cur = key; lg('relance ignorée (même morceau)'); return; }
     if (!ready()) { st.pend = { key: key, vol: vol }; lg('musique en attente : lecteur pas prêt (' + st.state + ')'); initPlayer(); setTimeout(function () { if (st.pend && st.pend.key === key && !ready()) toastE('Spotify : le lecteur n\'est pas prêt' + (st.err ? ' (' + st.err + ')' : '')); }, 6000); return; }
-    st.cur = key;
+    st.cur = key; st.lastId = id; st.lastAt = Date.now();
     var pos = Math.round(tr.d * (0.12 + Math.random() * 0.4));
     try { st.player.setVolume(Math.max(0.2, Math.min(1, vol || 0.6))); } catch (e) { /* ignoré */ }
     api('/me/player/play?device_id=' + encodeURIComponent(st.dev), { method: 'PUT', body: { uris: [tr.uri], position_ms: pos } }).then(function (x) {
@@ -338,7 +339,7 @@
           if (st.cur !== key || !st.player || !st.player.getCurrentState) return;
           st.player.getCurrentState().then(function (z) {
             if (st.cur !== key) return;
-            if (!z || z.paused) { lg('rien ne joue → nouvel essai'); if ((n || 0) < 3) { st.cur = null; spPlay(key, vol, (n || 0) + 1); } }
+            if (!z) { lg('rien ne joue → nouvel essai'); if ((n || 0) < 3) { st.cur = null; spPlay(key, vol, (n || 0) + 1); } }
             else lg('ça joue');
           }).catch(function () { /* ignoré */ });
         }, 2500);
