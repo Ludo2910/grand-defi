@@ -295,7 +295,7 @@
         P.addListener('initialization_error', function () { fin('error', 'Ce navigateur ne peut pas lire Spotify (protection de contenu absente).'); });
         P.addListener('authentication_error', function () { fin('error', 'Spotify a refusé la connexion du lecteur. Reconnecte-toi.'); });
         P.addListener('account_error', function () { fin('error', 'Le lecteur de Spotify demande un compte Premium (pas Lite/Mini).'); });
-        P.addListener('playback_error', function (e) { st.err = 'Lecture impossible : ' + ((e && e.message) || 'erreur'); lg(st.err); toastE(st.err); draw(); });
+        P.addListener('playback_error', function (e) { if (/no list was loaded|Cannot perform operation/i.test((e && e.message) || '')) { lg('ignoré : ' + e.message); return; } st.err = 'Lecture impossible : ' + ((e && e.message) || 'erreur'); lg(st.err); toastE(st.err); draw(); });
         st.player = P;
         P.connect().then(function (ok) { if (ok === false) fin('error', 'Le lecteur Spotify n\'a pas pu démarrer.'); });
         setTimeout(function () { if (!done) { st.player = null; fin('error', 'Le lecteur Spotify ne répond pas (essaie de te reconnecter, ou utilise les mélodies).'); } }, 9000);
@@ -331,14 +331,16 @@
         lg('lecture refusée ' + x.status + why); st.cur = null;
         if ((x.status === 404 || x.status === 502 || x.status === 429) && (n || 0) < 3) setTimeout(function () { spPlay(key, vol, (n || 0) + 1); }, x.status === 429 ? 2500 : 900);
         else { st.err = 'Spotify refuse de lancer le morceau (' + x.status + ').'; toastE(st.err + why); }
-      } else lg('lecture lancée');
+      } else { lg('lecture lancée'); st.live = true; if (st.cur !== key) spStop(1); }
     }).catch(function (e) { st.cur = null; lg('lecture : erreur réseau'); });
   }
-  function spStop() {
+  function spStop(force) {
     st.pend = null;
-    if (!st.cur) return;
+    if (!st.cur && !force) return;
     st.cur = null;
-    try { if (st.player) st.player.pause(); } catch (e) { /* ignoré */ }
+    if (!st.live) return;
+    st.live = false;
+    try { if (st.player) st.player.pause().catch(function () { /* rien ne jouait */ }); } catch (e) { /* ignoré */ }
   }
   // Le jeu parle toujours à « SALLE_MEL.sync » : on y branche Spotify pour les morceaux « sp: »
   function wrapMel() {
