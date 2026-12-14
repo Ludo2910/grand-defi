@@ -322,19 +322,21 @@
     var id = String(key).split(',')[0], tr = byId(id);
     if (!tr) return;
     if (st.cur === key) return;
-    if (st.live && st.lastId === id && Date.now() - (st.lastAt || 0) < 25000) { st.cur = key; lg('relance ignorée (même morceau)'); return; }
+    if (st.live && key.indexOf('trial') < 0 && st.lastId === id && Date.now() - (st.lastAt || 0) < 25000) { st.cur = key; lg('relance ignorée (même morceau)'); return; }
     if (!ready()) { st.pend = { key: key, vol: vol }; lg('musique en attente : lecteur pas prêt (' + st.state + ')'); initPlayer(); setTimeout(function () { if (st.pend && st.pend.key === key && !ready()) toastE('Spotify : le lecteur n\'est pas prêt' + (st.err ? ' (' + st.err + ')' : '')); }, 6000); return; }
-    st.cur = key; st.lastId = id; st.lastAt = Date.now();
+    if (st.busy) { st.nx = [key, vol, n]; return; }
+    st.busy = 1; st.cur = key; st.lastId = id; st.lastAt = Date.now();
     var pos = Math.round(tr.d * (0.12 + Math.random() * 0.4));
     try { st.player.setVolume(Math.max(0.2, Math.min(1, vol || 0.6))); } catch (e) { /* ignoré */ }
     api('/me/player/play?device_id=' + encodeURIComponent(st.dev), { method: 'PUT', body: { uris: [tr.uri], position_ms: pos } }).then(function (x) {
+      st.busy = 0; var q = st.nx; st.nx = null; if (q && q[0] !== key) { if (st.cur === key) st.cur = null; setTimeout(function () { spPlay(q[0], q[1], q[2]); }, 300); return; }
       if (x && !x.ok && x.status !== 204) {
         var why = x.j && x.j.error && x.j.error.message ? ' ' + x.j.error.message : '';
         lg('lecture refusée ' + x.status + why); st.cur = null;
         if ((x.status === 404 || x.status === 502 || x.status === 429) && (n || 0) < 3) setTimeout(function () { spPlay(key, vol, (n || 0) + 1); }, x.status === 429 ? 2500 : 900);
         else { st.err = 'Spotify refuse de lancer le morceau (' + x.status + ').'; toastE(st.err + why); }
       } else {
-        lg('lecture lancée'); st.live = true; if (st.cur !== key) { spStop(1); return; }
+        lg('lecture lancée'); st.live = true; if (st.cur !== key) { if (!st.cur) spStop(1); return; }
         setTimeout(function () {
           if (st.cur !== key || !st.player || !st.player.getCurrentState) return;
           st.player.getCurrentState().then(function (z) {
@@ -344,7 +346,7 @@
           }).catch(function () { /* ignoré */ });
         }, 2500);
       }
-    }).catch(function (e) { st.cur = null; lg('lecture : erreur réseau'); });
+    }).catch(function (e) { st.busy = 0; st.cur = null; lg('lecture : erreur réseau'); });
   }
   function spStop(force) {
     st.pend = null;
