@@ -24,7 +24,9 @@
     var p = location.pathname.replace(/[^/]*$/, '');
     return location.origin + (p || '/');
   }
-  var clientId = function () { return String(ls.get(K.cid) || '').trim(); };
+  // Identifiant public de l'application Spotify « Jeux » (pas un secret : la connexion PKCE n'en utilise aucun). Valable dans tous les navigateurs.
+  var DEFAULT_CID = 'ce05dfbee3e84a2fa73089cb3bbabe28';
+  var clientId = function () { return String(ls.get(K.cid) || DEFAULT_CID || '').trim(); };
   var tokens = function () { return ls.get(K.tok); };
   var connected = function () { var t = tokens(); return !!(t && t.refresh); };
 
@@ -300,11 +302,13 @@
     var okHost = location.protocol === 'https:' || location.hostname === '127.0.0.1';
     if (!okHost) h += '<p class="spot-e">Spotify n\'accepte la connexion que depuis une adresse https (ou 127.0.0.1). Ouvre l\'appli depuis son adresse en ligne.</p>';
     if (!connected()) {
-      h += '<ol class="spot-ol"><li>Va sur <b>developer.spotify.com/dashboard</b> et crée une application (nom libre).</li>' +
-        '<li>Dans « Redirect URIs », ajoute exactement : <code class="spot-c">' + esc(redirectUri()) + '</code> ' + btn('copy', 'Copier') + '</li>' +
-        '<li>Coche « Web API » et « Web Playback SDK », puis enregistre.</li>' +
-        '<li>Copie le « Client ID » de ton application ici :</li></ol>';
-      h += '<div class="spot-row"><input class="spot-i" id="spotCid" placeholder="Client ID (32 caractères)" value="' + esc(cid) + '" autocomplete="off" spellcheck="false">' + btn('save', 'Enregistrer') + '</div>';
+      if (!DEFAULT_CID) {
+        h += '<ol class="spot-ol"><li>Va sur <b>developer.spotify.com/dashboard</b> et crée une application (nom libre).</li>' +
+          '<li>Dans « Redirect URIs », ajoute exactement : <code class="spot-c">' + esc(redirectUri()) + '</code> ' + btn('copy', 'Copier') + '</li>' +
+          '<li>Coche « Web API » et « Web Playback SDK », puis enregistre.</li>' +
+          '<li>Copie le « Client ID » de ton application ici :</li></ol>';
+        h += '<div class="spot-row"><input class="spot-i" id="spotCid" placeholder="Client ID (32 caractères)" value="' + esc(cid) + '" autocomplete="off" spellcheck="false">' + btn('save', 'Enregistrer') + '</div>';
+      }
       h += '<div class="spot-row">' + btn('login', 'Connecter Spotify', 'pri' + (cid ? '' : ' off')) + '</div>';
     } else {
       var me = st.me;
