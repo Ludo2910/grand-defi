@@ -287,7 +287,7 @@
   var ready = function () { return st.state === 'ready' && !!st.dev; };
 
   // ---- ce que le jeu utilise ---------------------------------------------------------------------------------------
-  function enabled() { var u = ls.get(K.use); return (u === null || u === 1) && connected(); }
+  function enabled() { var u = ls.get(K.use); if (!connected()) { if (Date.now() - (st.linkAt || 0) > 8000) { st.linkAt = Date.now(); cloudSync(); } return false; } return u === null || u === 1; }
   // liste de morceaux pour le Blind test, ou null (alors le jeu garde ses petites mélodies)
   function tunes() {
     if (!enabled()) return null;
@@ -422,5 +422,5 @@
   document.addEventListener('DOMContentLoaded', wrapMel);
   handleReturn().then(function () { if (enabled()) setTimeout(initPlayer, 1500); autoBuild(); draw(); cloudSync(); });
 
-  root.SPOT = { boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle, _buildPool: buildPool };
+  root.SPOT = { link: cloudSync, boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle, _buildPool: buildPool };
 })(typeof window !== 'undefined' ? window : this);

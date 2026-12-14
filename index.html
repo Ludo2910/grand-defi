@@ -2386,7 +2386,7 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
   try{const nv=performance.getEntriesByType('navigation')[0];if(!PROJ&&nv&&nv.type==='reload')sessionStorage.removeItem('grand-defi-auth')}catch(e){}
   sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth',storage:window.sessionStorage}});
   if(PROJ){CUR=null;SCR.salle=null;showLogin(false);startProj();render();return}
-  const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;lgView('lgForm');showLogin(false);loadRemote().then(()=>{flushPend();startLive();liveChanged();maybeResume()})};
+  const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;lgView('lgForm');showLogin(false);try{window.SPOT&&SPOT.link&&SPOT.link()}catch(e){}loadRemote().then(()=>{flushPend();startLive();liveChanged();maybeResume()})};
   let LOADED=false,GATING=false;
   const gate=async se=>{
     if(!se||GATING)return;GATING=true;
