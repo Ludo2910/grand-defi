@@ -6,7 +6,7 @@
   'use strict';
   if (typeof document === 'undefined') return;
 
-  var K = { cid: 'gd_spot_cid', tok: 'gd_spot_tok', pkce: 'gd_spot_pkce', pl: 'gd_spot_pl', tr: 'gd_spot_tr', use: 'gd_spot_use', me: 'gd_spot_me' };
+  var K = { cid: 'gd_spot_cid', tok: 'gd_spot_tok', pkce: 'gd_spot_pkce', pl: 'gd_spot_pl', tr: 'gd_spot_tr', use: 'gd_spot_use', me: 'gd_spot_me', mode: 'gd_spot_mode', gen: 'gd_spot_gen', dec: 'gd_spot_dec', tr2: 'gd_spot_tr2' };
   var SCOPES = 'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative';
   var AUTH = 'https://accounts.spotify.com/authorize', TOKEN = 'https://accounts.spotify.com/api/token', API = 'https://api.spotify.com/v1';
 
@@ -128,7 +128,81 @@
       }).catch(function (e) { st.err = 'Impossible de lire cette playlist (' + (e && e.message || 'erreur') + '). Seules tes propres playlists sont lisibles.'; })
       .then(function () { st.loading = false; draw(); });
   }
-  var tracks = function () { return ls.get(K.tr) || []; };
+  var mode = function () { return ls.get(K.mode) === 'st' ? 'st' : 'pl'; };
+  var tracks = function () { return ls.get(mode() === 'st' ? K.tr2 : K.tr) || []; };
+
+  // ---- morceaux par style de musique et par période de dix ans (recherche Spotify) ---------------------------------
+  var GENRES = [
+    { id: 'pop', l: 'Pop', g: ['pop'] },
+    { id: 'rock', l: 'Rock', g: ['rock'] },
+    { id: 'rap', l: 'Rap', g: ['hip hop', 'rap'] },
+    { id: 'fr', l: 'Chanson française', g: ['variété française', 'french pop', 'chanson'] },
+    { id: 'elec', l: 'Électro', g: ['dance', 'electronic'] },
+    { id: 'rnb', l: 'R&B / Soul', g: ['r&b', 'soul'] },
+    { id: 'disco', l: 'Disco / Funk', g: ['disco', 'funk'] },
+    { id: 'reggae', l: 'Reggae', g: ['reggae'] },
+    { id: 'latino', l: 'Latino', g: ['latin', 'reggaeton'] },
+    { id: 'metal', l: 'Metal', g: ['metal'] },
+    { id: 'jazz', l: 'Jazz', g: ['jazz'] },
+    { id: 'films', l: 'Films', g: ['soundtrack'] }
+  ];
+  var DECS = [[1960, 'Années 60'], [1970, 'Années 70'], [1980, 'Années 80'], [1990, 'Années 90'], [2000, 'Années 2000'], [2010, 'Années 2010'], [2020, 'Années 2020']];
+  var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  var buildSeq = 0;
+  function oneSearch(c, off) {
+    var years = c.d ? 'year:' + c.d + '-' + (c.d + 9) : '';
+    var tryG = function (i) {
+      var q = ((c.g ? 'genre:"' + c.g.g[i] + '" ' : '') + years).trim() || 'year:1960-2029';
+      return api('/search?type=track&limit=10&offset=' + off + '&q=' + encodeURIComponent(q)).then(function (x) {
+        var it = (x.ok && x.j && x.j.tracks && x.j.tracks.items) || [];
+        if (!it.length && x.ok && c.g && i + 1 < c.g.g.length) return tryG(i + 1);
+        return { items: it, status: x.status };
+      });
+    };
+    return tryG(0).catch(function () { return { items: [], status: 0 }; });
+  }
+  function buildPool() {
+    var gens = ls.get(K.gen) || [], decs = (ls.get(K.dec) || []).slice().sort();
+    var G = GENRES.filter(function (g) { return gens.indexOf(g.id) >= 0; }); if (!G.length) G = [null];
+    var D = decs.length ? decs : [null], combos = [];
+    G.forEach(function (g) { D.forEach(function (d) { combos.push({ g: g, d: d }); }); });
+    if (combos.length > 12) combos = shuffle(combos).slice(0, 12);
+    var pages = Math.max(2, Math.min(5, Math.ceil(20 / combos.length))), jobs = [];
+    combos.forEach(function (c) { shuffle([0, 10, 20, 30, 40, 50, 60, 70]).slice(0, pages).forEach(function (o) { jobs.push([c, o]); }); });
+    var seq = ++buildSeq, res = [], fail = 0, last = 0;
+    st.loading = true; st.err = ''; st.msg = ''; draw();
+    var run = function (i) {
+      if (i >= jobs.length || seq !== buildSeq) return Promise.resolve();
+      return Promise.all(jobs.slice(i, i + 4).map(function (j) { return oneSearch(j[0], j[1]); })).then(function (r) {
+        r.forEach(function (x) { if (x.items.length) res = res.concat(x.items); else if (x.status && x.status !== 200) { fail++; last = x.status; } });
+        return run(i + 4);
+      });
+    };
+    return run(0).then(function () {
+      if (seq !== buildSeq) return;
+      var seen = {}, perArtist = {}, out = [];
+      shuffle(res).forEach(function (tr) {
+        if (!tr || tr.type === 'episode' || !tr.uri || !tr.name || tr.explicit || (tr.duration_ms || 0) < 45000) return;
+        var who = (tr.artists || []).map(function (a) { return a.name; }).slice(0, 2).join(', '), t = cleanTitle(tr.name) || tr.name;
+        var key = (t + '|' + who).toLowerCase(); if (seen[tr.id] || seen[key]) return;
+        var a0 = ((tr.artists || [])[0] || {}).id || who; if ((perArtist[a0] || 0) >= 3) return;
+        seen[tr.id] = seen[key] = 1; perArtist[a0] = (perArtist[a0] || 0) + 1;
+        out.push({ id: 'sp:' + tr.id, t: t, who: who, uri: tr.uri, d: tr.duration_ms });
+      });
+      st.loading = false;
+      if (out.length < 6) { st.err = fail ? 'Spotify refuse la recherche (' + last + ').' : 'Pas assez de morceaux trouvés. Essaie d\'autres styles ou d\'autres années.'; }
+      else { ls.set(K.tr2, out.slice(0, 300)); st.msg = out.length + ' morceaux prêts pour le Blind test.'; }
+      draw();
+    }).catch(function () { if (seq !== buildSeq) return; st.loading = false; st.err = 'Impossible de joindre Spotify.'; draw(); });
+  }
+  function planBuild(ms) { clearTimeout(st.bt); st.bt = setTimeout(buildPool, ms); }
+  function styleHTML() {
+    var gens = ls.get(K.gen) || [], decs = ls.get(K.dec) || [];
+    var chips = function (a, key, on) { return a.map(function (x) { return btn(key, esc(x[1]), on.indexOf(x[0]) >= 0 ? 'on sm' : 'sm', x[0]); }).join(''); };
+    return '<div class="spot-ch">' + chips(GENRES.map(function (g) { return [g.id, g.l]; }), 'gen', gens) + '</div>' +
+      '<div class="spot-ch">' + chips(DECS, 'dec', decs) + '</div>' +
+      '<div class="spot-row">' + btn('again', '↻ Renouveler', 'ghost') + '</div>';
+  }
 
   // ---- lecteur Spotify (Web Playback SDK) ------------------------------------------------------------------------
   function loadSdk() {
@@ -226,13 +300,16 @@
     } else {
       var me = st.me;
       h += '<div class="spot-ok">Connecté' + (me ? ' : <b>' + esc(me.name) + '</b>' + (me.product === 'premium' ? ' · Premium ✓' : ' · <span class="spot-w">compte non Premium</span>') : '') + '</div>';
-      var sel = ls.get(K.pl), pls = st.pls;
-      if (pls && pls.length) {
+      var sel = ls.get(K.pl), pls = st.pls, md = mode();
+      h += '<div class="spot-row">' + btn('src_pl', 'Ma playlist', md === 'pl' ? 'on' : '') + btn('src_st', 'Styles et années', md === 'st' ? 'on' : '') + '</div>';
+      if (md === 'st') h += styleHTML();
+      else if (pls && pls.length) {
         h += '<div class="spot-row"><select class="spot-i" id="spotPl"><option value="">Choisis une playlist…</option>' + pls.map(function (p) { return '<option value="' + esc(p.id) + '"' + (sel && sel.id === p.id ? ' selected' : '') + '>' + esc(p.name) + (p.n ? ' (' + p.n + ')' : '') + '</option>'; }).join('') + '</select></div>';
       } else if (pls) h += '<p class="spot-p">Aucune de tes playlists n\'est lisible. Crée une playlist à ton nom sur Spotify.</p>';
       else h += '<p class="spot-p">Chargement de tes playlists…</p>';
       var n = tracks().length;
-      if (sel && n) h += '<p class="spot-p"><b>' + esc(sel.name) + '</b> : ' + n + ' morceaux.</p>';
+      if (md === 'pl' && sel && n) h += '<p class="spot-p"><b>' + esc(sel.name) + '</b> : ' + n + ' morceaux.</p>';
+      else if (md === 'st' && n) h += '<p class="spot-p">' + n + ' morceaux prêts.</p>';
       var use = ls.get(K.use) === 1;
       h += '<div class="spot-row"><span>Blind test avec Spotify :</span>' + btn('use1', 'Oui', use ? 'on' : '') + btn('use0', 'Non (mélodies)', use ? '' : 'on') + '</div>';
       var s = st.state === 'ready' ? '<span class="spot-g">Lecteur prêt ✓</span>' : st.state === 'starting' ? 'Lecteur en démarrage…' : st.state === 'error' ? '<span class="spot-w">Lecteur indisponible</span>' : 'Lecteur arrêté';
@@ -248,7 +325,7 @@
     s.textContent = '.spot-p{margin:6px 0 10px;opacity:.85;font-size:14px;line-height:1.4}.spot-ol{margin:6px 0 10px 18px;font-size:14px;line-height:1.55}.spot-c{background:rgba(0,0,0,.28);padding:2px 7px;border-radius:6px;word-break:break-all;font-size:13px}' +
       '.spot-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.spot-i{flex:1;min-width:200px;min-height:42px;border-radius:10px;border:2px solid var(--line,#3b4a8f);background:var(--surf,#14204d);color:var(--ink,#fff);padding:0 12px;font:600 15px system-ui}' +
       '.spot-b{min-height:42px;padding:0 16px;border-radius:999px;font-weight:700;border:2px solid var(--line,#3b4a8f);background:var(--surf,#14204d);color:var(--ink,#fff);cursor:pointer}.spot-b.on{border-color:#1db954;color:#1db954}.spot-b.pri{background:#1db954;border-color:#1db954;color:#06210f}.spot-b.off{opacity:.4;pointer-events:none}.spot-b.ghost{opacity:.8}' +
-      '.spot-ok{font-size:15px;margin:6px 0}.spot-g{color:#1db954;font-weight:800}.spot-w{color:#ffb454;font-weight:800}.spot-e{color:#ff8a8a;font-weight:700;font-size:14px}.spot-m{color:#1db954;font-weight:700;font-size:14px}';
+      '.spot-ch{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.spot-b.sm{min-height:36px;padding:0 13px;font-size:14px}.spot-ok{font-size:15px;margin:6px 0}.spot-g{color:#1db954;font-weight:800}.spot-w{color:#ffb454;font-weight:800}.spot-e{color:#ff8a8a;font-weight:700;font-size:14px}.spot-m{color:#1db954;font-weight:700;font-size:14px}';
     document.head.appendChild(s);
   }
   function boxHTML() {
@@ -264,6 +341,14 @@
     else if (a === 'login') { var i2 = document.getElementById('spotCid'); if (i2 && i2.value.trim()) ls.set(K.cid, i2.value.trim()); login(); }
     else if (a === 'copy') { try { navigator.clipboard.writeText(redirectUri()); st.msg = 'Adresse copiée.'; } catch (e) { st.msg = 'Sélectionne et copie l\'adresse à la main.'; } draw(); }
     else if (a === 'logout') { try { if (st.player) st.player.disconnect(); } catch (e) { /* ignoré */ } st.player = null; st.dev = null; st.state = 'off'; st.pls = null; ls.del(K.tok); ls.del(K.use); ls.del(K.me); draw(); }
+    else if (a === 'src_pl') { ls.set(K.mode, 'pl'); st.cur = null; draw(); }
+    else if (a === 'src_st') { ls.set(K.mode, 'st'); st.cur = null; draw(); if (!(ls.get(K.tr2) || []).length) planBuild(0); }
+    else if (a === 'gen' || a === 'dec') {
+      var kk = a === 'gen' ? K.gen : K.dec, cur = (ls.get(kk) || []).slice(), vv = a === 'dec' ? +v : v, ix = cur.indexOf(vv);
+      if (ix >= 0) cur.splice(ix, 1); else cur.push(vv);
+      ls.set(kk, cur); draw(); planBuild(900);
+    }
+    else if (a === 'again') { clearTimeout(st.bt); buildPool(); }
     else if (a === 'use1') { ls.set(K.use, 1); initPlayer(); draw(); }
     else if (a === 'use0') { ls.set(K.use, 0); spStop(); draw(); }
     else if (a === 'player') { initPlayer(); try { if (st.player && st.player.activateElement) st.player.activateElement(); } catch (e) { /* ignoré */ } }
@@ -283,5 +368,5 @@
   document.addEventListener('DOMContentLoaded', wrapMel);
   handleReturn().then(function () { if (enabled()) setTimeout(initPlayer, 1500); draw(); });
 
-  root.SPOT = { boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle };
+  root.SPOT = { boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle, _buildPool: buildPool };
 })(typeof window !== 'undefined' ? window : this);
