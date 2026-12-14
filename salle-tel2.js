@@ -27,7 +27,7 @@
     }).join('');
   }
   function rv(r) {
-    return '<div style="display:flex;flex-direction:column;gap:1.6cqh;min-height:0">' + (r.pic ? '<div class="tv-emoji" style="text-align:center;font-size:clamp(60px,16cqh,240px)">' + r.pic + '</div>' : '') +
+    return '<div style="display:flex;flex-direction:column;gap:1.6cqh;min-height:0">' + (r.cov && /^https:\/\//.test(r.cov) ? '<div style="text-align:center"><img src="' + r.cov + '" alt="" style="height:30cqh;max-height:300px;aspect-ratio:1;object-fit:cover;border-radius:2cqh;box-shadow:0 1cqh 4cqh rgba(0,0,0,.5)"></div>' : '') + (r.pic && !r.cov ? '<div class="tv-emoji" style="text-align:center;font-size:clamp(60px,16cqh,240px)">' + r.pic + '</div>' : '') +
       '<div class="tv-ans">' + esc(r.ans || '') + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</div><div class="tv-board"><h3>' + esc(r.title || 'Résultats') + '</h3>' +
       (rowsHTML(r.rows) || '<div class="tv-info">' + esc(r.none || 'Personne n\'a trouvé…') + '</div>') + '</div></div>';
   }
@@ -130,7 +130,7 @@
       M.sync(c.it.id + ',' + Math.round(T().qStart), t, Math.max(0.2, vol));
     },
     step: function (t) { if (T().ph !== 'q' && root.SALLE_MEL) root.SALLE_MEL.sync(null); },
-    reveal: function (it) { if (root.SALLE_MEL) root.SALLE_MEL.sync(null); return { ans: it.t, pic: '🎶', sub: it.who }; }
+    reveal: function (it) { if (root.SALLE_MEL) root.SALLE_MEL.sync(null); return { ans: it.t, pic: '🎶', cov: it.img, sub: it.who }; }
   });
 
   // ---- 5. Mot mystère --------------------------------------------------------------------------------------------------

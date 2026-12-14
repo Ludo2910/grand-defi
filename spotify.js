@@ -291,6 +291,7 @@
         var P = new root.Spotify.Player({ name: 'Le Grand Défi', getOAuthToken: function (cb) { token().then(cb).catch(function () { cb(''); }); }, volume: 0.5 });
         var done = false, fin = function (s, e) { if (done) return; done = true; st.state = s; if (e) { st.err = e; lg('lecteur : ' + e); toastE(e); } else lg('lecteur : ' + s); draw(); res(); };
         P.addListener('ready', function (d) { st.dev = d.device_id; st.player = P; fin('ready'); if (st.pend) { var p = st.pend; st.pend = null; spPlay(p.key, p.vol); } });
+        P.addListener('autoplay_failed', function () { lg('autoplay bloqué'); toastE('Clique une fois sur l\'écran pour autoriser le son'); });
         P.addListener('not_ready', function () { st.dev = null; st.state = 'starting'; draw(); });
         P.addListener('initialization_error', function () { fin('error', 'Ce navigateur ne peut pas lire Spotify (protection de contenu absente).'); });
         P.addListener('authentication_error', function () { fin('error', 'Spotify a refusé la connexion du lecteur. Reconnecte-toi.'); });
@@ -331,7 +332,17 @@
         lg('lecture refusée ' + x.status + why); st.cur = null;
         if ((x.status === 404 || x.status === 502 || x.status === 429) && (n || 0) < 3) setTimeout(function () { spPlay(key, vol, (n || 0) + 1); }, x.status === 429 ? 2500 : 900);
         else { st.err = 'Spotify refuse de lancer le morceau (' + x.status + ').'; toastE(st.err + why); }
-      } else { lg('lecture lancée'); st.live = true; if (st.cur !== key) spStop(1); }
+      } else {
+        lg('lecture lancée'); st.live = true; if (st.cur !== key) { spStop(1); return; }
+        setTimeout(function () {
+          if (st.cur !== key || !st.player || !st.player.getCurrentState) return;
+          st.player.getCurrentState().then(function (z) {
+            if (st.cur !== key) return;
+            if (!z || z.paused) { lg('rien ne joue → nouvel essai'); if ((n || 0) < 3) { st.cur = null; spPlay(key, vol, (n || 0) + 1); } }
+            else lg('ça joue');
+          }).catch(function () { /* ignoré */ });
+        }, 2500);
+      }
     }).catch(function (e) { st.cur = null; lg('lecture : erreur réseau'); });
   }
   function spStop(force) {
@@ -450,7 +461,7 @@
     if (st.err) h += '<p class="spot-e">' + esc(st.err) + '</p>';
     return h;
   }
-  function pickerHost() { css(); autoBuild(); return '<div class="spot-pick" data-spot-pick>' + pickerInner() + '</div>'; }
+  function pickerHost() { css(); autoBuild(); if (connected() && ls.get(K.use) !== 0) initPlayer(); return '<div class="spot-pick" data-spot-pick>' + pickerInner() + '</div>'; }
   function pickerSum() {
     if (!connected() || ls.get(K.use) === 0) return 'Petites mélodies';
     var g = (ls.get(K.gen) || []).map(function (id) { var x = GENRES.filter(function (q) { return q.id === id; })[0]; return x ? x.l : ''; }).filter(Boolean);
