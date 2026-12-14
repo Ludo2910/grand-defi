@@ -454,6 +454,7 @@
   function draw() {
     var b = document.querySelector('[data-spot-box]'); if (b) b.innerHTML = boxInner();
     var p = document.querySelectorAll('[data-spot-pick]'); for (var i = 0; i < p.length; i++) p[i].innerHTML = pickerInner();
+    if (p.length) { try { dispatchEvent(new Event('resize')); } catch (e) { /* ignoré */ } }
   }
   // choix de la musique, directement sur l'écran de préparation du Blind test (salle normale et télécommande)
   function pickerInner() {

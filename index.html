@@ -292,6 +292,7 @@ body.ecran .turnbar{font-size:clamp(18px,1.8vw,28px)}
 /* ---------- page d'accueil : 3 modes ---------- */
 .home{position:fixed;inset:0;z-index:80;background:radial-gradient(900px 600px at 10% 0%,light-dark(#e6edff,#1a2450),transparent 60%),radial-gradient(900px 600px at 100% 100%,light-dark(#f3e8ff,#2a1748),transparent 60%),var(--bg);overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px}
 .home[hidden]{display:none}
+.hset{display:inline-flex;align-items:center;gap:10px;margin:18px 10px 0;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer}
 .homein{max-width:1060px;width:100%;text-align:center}
 .htitle{font-size:clamp(40px,7vw,84px);font-weight:800;letter-spacing:-.04em;line-height:1}.htitle span{color:var(--acc)}
 .hsub{font-size:clamp(17px,2vw,22px);color:var(--mut);margin:10px 0 28px}
@@ -778,6 +779,7 @@ body[data-esp=fam] #nav [data-v=jouer],body[data-esp=fam] #nav [data-v=eleves],b
     <button class="hcard" data-mode="ecran"><svg viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="27" rx="3"/><line x1="18" y1="41" x2="30" y2="41"/><line x1="24" y1="34" x2="24" y2="41"/></svg><b>Joueurs</b><span>L'écran projeté pour les élèves. Il affiche un code de session à taper sur le téléphone de l'admin. Aucun code d'accès.</span><em class="hrec" data-for="pc">Sur l'ordinateur de la salle</em></button>
     <button class="hcard" data-mode="tel"><svg viewBox="0 0 48 48"><rect x="3" y="9" width="30" height="21" rx="3"/><line x1="12" y1="36" x2="24" y2="36"/><rect x="31" y="17" width="14" height="26" rx="3"/><line x1="36" y1="39" x2="40" y2="39"/></svg><b>Mode télécommande</b><span>Chaque téléphone devient une télécommande, façon Kahoot. L'écran affiche un QR code, les élèves se connectent, puis je choisis le jeu. Si quelqu'un se déconnecte, tout se met en pause.</span><em class="hrec" data-for="pc">Sur l'ordinateur de la salle</em></button>
   </div>
+  <button class="hset" id="hSet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/></svg>Réglages</button>
   <button class="link" data-mode="solo" id="hSolo">Pas de téléphone ? Tout faire sur un seul ordinateur</button>
   <div class="instbox" id="instBox" hidden><button class="pri" id="instBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Installer l'application</button><p class="small" id="instHelp" hidden></p></div>
   <p class="hnote">Ce choix est gardé sur cet appareil. Tu peux le changer à tout moment avec « Changer de mode ».</p>
@@ -935,11 +937,13 @@ applySkin();
 const ESP=()=>lsGet('espace')==='fam'?'fam':'col';
 let V=ESP()==='fam'?'salle':'jouer';
 function espFix(){const c=ESP()==='col';document.body.dataset.esp=c?'col':'fam';const ok=c?['jouer','resultat','eleves','bilan','histo','hsalle','questions','buzzers','joueurs','reglages']:['salle','hsalle','buzzers','joueurs','reglages'];if(!ok.includes(V))V=c?'jouer':'salle';document.querySelectorAll('#espBox button').forEach(b=>b.classList.toggle('on',b.dataset.esp===ESP()))}
+let FROMHOME=0;
 function backCtx(){
   if(PROJ)return null;
   const sh=$('sheet');if(sh&&!sh.hidden)return closeSheet;
   if($('ov').classList.contains('on'))return closeQ;
-  if(!$('home').hidden)return MODE?()=>{$('home').hidden=true;render()}:null;
+  if(!$('home').hidden)return null;
+  if(V==='reglages'&&FROMHOME)return()=>{FROMHOME=0;showHome()};
   const SA=window.SALLE;
   if(V==='salle'&&SA){
     const st=SA._state&&SA._state();
@@ -960,7 +964,7 @@ $('gback').addEventListener('click',()=>{const f=backCtx();if(f){f();setTimeout(
 setInterval(()=>{if(!document.hidden)backUpd()},500);
 document.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowLeft'){const f=backCtx();if(f){e.preventDefault();f()}}});
 document.addEventListener('click',e=>{const b=e.target.closest('#espBox button');if(!b)return;lsSet('espace',b.dataset.esp);V=b.dataset.esp==='fam'?'salle':'jouer';espFix();render()});
-$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V=b.dataset.v;render()});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FROMHOME=0;V=b.dataset.v;render()});
 function render(){
   espFix();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='resultat'&&b.dataset.v==='jouer')||(V==='bilan'&&b.dataset.v==='eleves')));
@@ -1743,7 +1747,7 @@ let MODE=null,SNAP=null;
 const SOLO=()=>!PROJ&&MODE==='solo';
 const MCOL={'Maths':'#4f8cff','Français':'#ff6b8b','Histoire-Géo-EMC':'#f5a524','SVT':'#34c77b','Physique-Chimie':'#a46bff','Technologie':'#22c3d6','Anglais':'#ff7a45','Culture générale':'#ffd23f'};
 const MICO={'Maths':'📐','Français':'📚','Histoire-Géo-EMC':'🌍','SVT':'🌱','Physique-Chimie':'⚗️','Technologie':'⚙️','Anglais':'💬','Culture générale':'💡'};
-function showHome(){const h=$('home');const narrow=innerWidth<700;h.querySelectorAll('.hrec').forEach(e=>{e.hidden=(e.dataset.for==='tel')!==narrow});h.querySelectorAll('.hcard').forEach(c=>c.classList.toggle('cur',c.dataset.mode===MODE));h.hidden=false;espFix()}
+function showHome(){FROMHOME=0;const h=$('home');const narrow=innerWidth<700;h.querySelectorAll('.hrec').forEach(e=>{e.hidden=(e.dataset.for==='tel')!==narrow});h.querySelectorAll('.hcard').forEach(c=>c.classList.toggle('cur',c.dataset.mode===MODE));h.hidden=false;espFix()}
 /* reprise d'une partie en cours */
 let RES_DONE=false,SEC_F=null;
 function maybeResume(){
@@ -1775,6 +1779,7 @@ function chooseMode(m){
   MODE=m;$('home').hidden=true;V=ESP()==='fam'?'salle':'jouer';render();liveChanged();maybeResume();
 }
 function goHome(){if(PROJ){lsSet('mode2',null);location.href=location.pathname}else{if(O())closeQ();closeSheet();showHome()}}
+$('hSet').addEventListener('click',e=>{e.stopPropagation();FROMHOME=1;$('home').hidden=true;V='reglages';render()});
 $('home').addEventListener('click',e=>{const c=e.target.closest('.hcard,#hSolo');if(c)chooseMode(c.dataset.mode)});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
