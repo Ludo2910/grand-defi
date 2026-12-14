@@ -24,7 +24,10 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - Catégories de jeux : Réflexion, Culture et quiz, Réflexes, Créativité et soirée, En équipe, Apprendre.
 
 ## État au 14/12/2026
-- Fait : catégories, jeux masqués selon le mode, pause / passer le jeu, QR de reconnexion, choix du profil au scan, Spotify (testé seulement avec un faux Spotify).
-- À faire : créer l'application sur developer.spotify.com (redirect URI https://ludo2910.github.io/grand-defi/), coller le Client ID dans Réglages, tester avec son vrai compte. Le lecteur web Spotify peut poser problème en mode développeur.
-- Copie PC en attente pour : salle.js, salle-tel.js, salle-tel2.js, salle-jeux3.js, spotify.js, index.html, sw.js.
-- Tests : Playwright dans /home/claude/salle-tests (peut avoir disparu), serveur de test python http.server port 8140.
+- Spotify : Client ID dans le code (spotify.js), lien partagé par compte (table defi_spotify), Mode essai dans Réglages → Spotify, choix des styles et des décennies directement sur la page de préparation du Blind test. Le 429 de Spotify est géré (attente + nouvel essai). Lecture réelle encore à confirmer par Ludovic.
+- Accueil : bouton Réglages ; le retour ne va jamais plus loin que l'accueil (choix des modes).
+- Mots (Mot mystère, etc.) : catégories corrigées (salle-data-plus.js, thèmes dans salle-meta.js).
+- Mascottes 3D (mascottes3d.js) : sur l'écran hôte et le téléphone, avec émotions joie / triste / pense (attribut data-mood, 3e paramètre de SALLE_MASC.svg).
+- Mode télécommande : plus de défilement, le contenu se réduit pour tenir (fit() dans salle-tel.js).
+- À faire : copie dans le dossier PC (conversation non reliée à l'ordinateur), vérifier les débordements écran par écran, recaler la difficulté des questions au cas par cas.
+- Tests : Playwright dans /home/claude/salle-tests (peut avoir disparu), serveur de test python http.server.
