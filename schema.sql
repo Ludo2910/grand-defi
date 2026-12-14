@@ -45,3 +45,15 @@ alter table public.defi_recovery enable row level security;
 revoke all on public.defi_recovery from anon, authenticated;
 grant select, insert, update, delete on public.defi_recovery to service_role;
 create index if not exists defi_recovery_created_idx on public.defi_recovery(created_at desc);
+
+-- Lien Spotify partagé entre les navigateurs du même compte (jeton de renouvellement, jamais le mot de passe Spotify)
+create table if not exists public.defi_spotify (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.defi_spotify enable row level security;
+drop policy if exists "defi_spotify_own" on public.defi_spotify;
+create policy "defi_spotify_own" on public.defi_spotify for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+revoke all on public.defi_spotify from anon;
+grant select, insert, update, delete on public.defi_spotify to authenticated;

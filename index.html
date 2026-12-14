@@ -1822,7 +1822,7 @@ window.SALLE_APP={
   eleves:()=>(ST.eleves||[]).map(e=>({id:e.id,nom:e.nom,classe:e.classe||''})),
   show:()=>{V='salle';render()},classic:()=>{V='jouer';render()},
   link:()=>({mode:MODE,screen:screenOn(),screens:SCREENS,linked:LINKED,sess:SESS,tele:TELES,canLive:!!(typeof sb!=='undefined'&&sb&&typeof uid!=='undefined'&&uid)}),
-  openScreen:()=>openSheet(),goSolo:()=>chooseMode('solo'),goHome:()=>goHome()
+  openScreen:()=>openSheet(),goSolo:()=>chooseMode('solo'),goHome:()=>goHome(),cloud:()=>({sb,uid})
 };
 async function startLive(){
   if(!sb||LIVE)return;

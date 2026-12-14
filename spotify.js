@@ -30,6 +30,37 @@
   var tokens = function () { return ls.get(K.tok); };
   var connected = function () { var t = tokens(); return !!(t && t.refresh); };
 
+  // ---- lien Spotify partagé entre tous les navigateurs du même compte (table privée defi_spotify) -----------------
+  function cloud() { try { var a = root.SALLE_APP && root.SALLE_APP.cloud && root.SALLE_APP.cloud(); return a && a.sb && a.uid ? a : null; } catch (e) { return null; } }
+  function whenCloud(fn, tries) { if (cloud()) return fn(); if ((tries || 0) < 40) setTimeout(function () { whenCloud(fn, (tries || 0) + 1); }, 1500); }
+  function cloudGet() {
+    var c = cloud(); if (!c) return Promise.resolve(null);
+    return c.sb.from('defi_spotify').select('data').maybeSingle().then(function (r) { return r && !r.error && r.data && r.data.data && r.data.data.refresh ? r.data.data : null; }).catch(function () { return null; });
+  }
+  function cloudSet(refresh) {
+    if (!refresh || st.cloudRt === refresh) return;
+    whenCloud(function () {
+      var c = cloud(); st.cloudRt = refresh;
+      try { c.sb.from('defi_spotify').upsert({ user_id: c.uid, data: { refresh: refresh }, updated_at: new Date().toISOString() }).then(function () {}, function () {}); } catch (e) { /* ignoré */ }
+    });
+  }
+  function cloudDel() { var c = cloud(); st.cloudRt = null; if (!c) return; try { c.sb.from('defi_spotify').delete().eq('user_id', c.uid).then(function () {}, function () {}); } catch (e) { /* ignoré */ } }
+  // au démarrage : on reprend le lien du compte (autre navigateur), ou on y dépose le nôtre s'il n'y en a pas encore
+  function cloudSync() {
+    whenCloud(function () {
+      cloudGet().then(function (d) {
+        var t = tokens();
+        if (!t || !t.refresh) {
+          if (!d) return;
+          ls.set(K.tok, { access: '', exp: 0, refresh: d.refresh }); st.cloudRt = d.refresh;
+          refreshInfo().then(function () { if (enabled()) initPlayer(); autoBuild(); draw(); });
+        } else if (!d) cloudSet(t.refresh);
+        else if (d.refresh !== t.refresh) { ls.set(K.tok, { access: '', exp: 0, refresh: d.refresh }); st.cloudRt = d.refresh; }
+        else st.cloudRt = d.refresh;
+      });
+    });
+  }
+
   // ---- PKCE ----------------------------------------------------------------------------------------------------------
   function rnd(n) {
     var a = new Uint8Array(n), cs = '';
@@ -56,7 +87,7 @@
   function form(o) { return new URLSearchParams(o).toString(); }
   function saveTok(j, old) {
     var t = { access: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000, refresh: j.refresh_token || (old && old.refresh) || '' };
-    ls.set(K.tok, t); return t;
+    ls.set(K.tok, t); if (t.refresh) cloudSet(t.refresh); return t;
   }
   // retour de Spotify : ?code=…&state=…
   function handleReturn() {
@@ -78,7 +109,10 @@
   function token() {
     var t = tokens(); if (!t) return Promise.reject(new Error('non connecté'));
     if (t.access && t.exp - Date.now() > 60000) return Promise.resolve(t.access);
-    return fetch(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form({ client_id: clientId(), grant_type: 'refresh_token', refresh_token: t.refresh }) })
+    return cloudGet().then(function (d) {
+      if (d && d.refresh && d.refresh !== t.refresh) t = { access: t.access, exp: t.exp, refresh: d.refresh };   // un autre navigateur a renouvelé le lien
+      return fetch(TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form({ client_id: clientId(), grant_type: 'refresh_token', refresh_token: t.refresh }) });
+    })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'refus'); return j; }); })
       .then(function (j) { return saveTok(j, t).access; });
   }
@@ -360,7 +394,7 @@
     if (a === 'save') { var i = document.getElementById('spotCid'); ls.set(K.cid, i ? i.value.trim() : ''); st.msg = 'Identifiant enregistré.'; draw(); }
     else if (a === 'login') { var i2 = document.getElementById('spotCid'); if (i2 && i2.value.trim()) ls.set(K.cid, i2.value.trim()); login(); }
     else if (a === 'copy') { try { navigator.clipboard.writeText(redirectUri()); st.msg = 'Adresse copiée.'; } catch (e) { st.msg = 'Sélectionne et copie l\'adresse à la main.'; } draw(); }
-    else if (a === 'logout') { try { if (st.player) st.player.disconnect(); } catch (e) { /* ignoré */ } st.player = null; st.dev = null; st.state = 'off'; st.pls = null; ls.del(K.tok); ls.del(K.use); ls.del(K.me); draw(); }
+    else if (a === 'logout') { try { if (st.player) st.player.disconnect(); } catch (e) { /* ignoré */ } st.player = null; st.dev = null; st.state = 'off'; st.pls = null; cloudDel(); ls.del(K.tok); ls.del(K.use); ls.del(K.me); draw(); }
     else if (a === 'src_pl') { ls.set(K.mode, 'pl'); st.cur = null; draw(); }
     else if (a === 'src_st') { ls.set(K.mode, 'st'); st.cur = null; draw(); if (!(ls.get(K.tr2) || []).length) planBuild(0); }
     else if (a === 'gen' || a === 'dec') {
@@ -386,7 +420,7 @@
   // ---- démarrage ----------------------------------------------------------------------------------------------------
   wrapMel();
   document.addEventListener('DOMContentLoaded', wrapMel);
-  handleReturn().then(function () { if (enabled()) setTimeout(initPlayer, 1500); autoBuild(); draw(); });
+  handleReturn().then(function () { if (enabled()) setTimeout(initPlayer, 1500); autoBuild(); draw(); cloudSync(); });
 
   root.SPOT = { boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle, _buildPool: buildPool };
 })(typeof window !== 'undefined' ? window : this);
