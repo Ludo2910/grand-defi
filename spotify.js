@@ -126,11 +126,18 @@
       .then(function (j) { return saveTok(j, t).access; })
       .catch(function (e) { lg('jeton refusé : ' + (e && e.message)); throw e; });
   }
-  function api(path, opt) {
-    opt = opt || {};
-    return token().then(function (tk) {
+  function api(path, opt, tries) {
+    opt = opt || {}; tries = tries || 0;
+    var wait = Math.max(0, (st.cool || 0) - Date.now());
+    return new Promise(function (ok) { setTimeout(ok, Math.min(wait, 12000)); }).then(token).then(function (tk) {
       return fetch(path.indexOf('http') === 0 ? path : API + path, { method: opt.method || 'GET', headers: Object.assign({ Authorization: 'Bearer ' + tk }, opt.body ? { 'Content-Type': 'application/json' } : {}), body: opt.body ? JSON.stringify(opt.body) : undefined })
         .then(function (r) {
+          if (r.status === 429) {
+            var ra = Math.min(30, parseInt(r.headers.get('Retry-After'), 10) || 4);
+            st.cool = Date.now() + (ra + 1) * 1000; lg('Spotify demande de patienter ' + ra + ' s (429)');
+            if (tries < 3 && ra <= 12) return api(path, opt, tries + 1);
+            return { ok: false, status: 429, j: null, ra: ra };
+          }
           if (r.status === 204) return { ok: true, status: 204, j: null };
           return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; });
         });
@@ -221,16 +228,17 @@
     var G = GENRES.filter(function (g) { return gens.indexOf(g.id) >= 0; }); if (!G.length) G = [null];
     var D = decs.length ? decs : [null], combos = [];
     G.forEach(function (g) { D.forEach(function (d) { combos.push({ g: g, d: d }); }); });
-    if (combos.length > 12) combos = shuffle(combos).slice(0, 12);
-    var pages = Math.max(2, Math.min(5, Math.ceil(20 / combos.length))), jobs = [];
+    if (combos.length > 8) combos = shuffle(combos).slice(0, 8);
+    var pages = Math.max(1, Math.min(3, Math.ceil(10 / combos.length))), jobs = [];
     combos.forEach(function (c) { shuffle([0, 10, 20, 30, 40, 50, 60, 70]).slice(0, pages).forEach(function (o) { jobs.push([c, o]); }); });
     var seq = ++buildSeq, res = [], fail = 0, last = 0;
     st.loading = true; st.err = ''; st.msg = ''; draw();
     var run = function (i) {
       if (i >= jobs.length || seq !== buildSeq) return Promise.resolve();
-      return Promise.all(jobs.slice(i, i + 4).map(function (j) { return oneSearch(j[0], j[1]); })).then(function (r) {
+      return Promise.all(jobs.slice(i, i + 2).map(function (j) { return oneSearch(j[0], j[1]); })).then(function (r) {
         r.forEach(function (x) { if (x.items.length) res = res.concat(x.items); else if (x.status && x.status !== 200) { fail++; last = x.status; } });
-        return run(i + 4);
+        if (r.some(function (x) { return x.status === 429; })) return;
+        return new Promise(function (ok) { setTimeout(ok, 350); }).then(function () { return run(i + 2); });
       });
     };
     return run(0).then(function () {
@@ -245,7 +253,7 @@
         out.push({ id: 'sp:' + tr.id, t: t, who: who, uri: tr.uri, d: tr.duration_ms, img: cover(tr) });
       });
       st.loading = false;
-      if (out.length < 6) { st.err = fail ? 'Spotify refuse la recherche (' + last + ').' : 'Pas assez de morceaux trouvés. Essaie d\'autres styles ou d\'autres années.'; }
+      if (out.length < 6) { st.err = last === 429 ? 'Spotify demande de patienter une minute, puis clique sur Renouveler.' : fail ? 'Spotify refuse la recherche (' + last + ').' : 'Pas assez de morceaux trouvés. Essaie d\'autres styles ou d\'autres années.'; }
       else { ls.set(K.tr2, out.slice(0, 300)); st.msg = out.length + ' morceaux prêts pour le Blind test.'; }
       draw();
     }).catch(function () { if (seq !== buildSeq) return; st.loading = false; st.err = 'Impossible de joindre Spotify.'; draw(); });
@@ -321,7 +329,7 @@
       if (x && !x.ok && x.status !== 204) {
         var why = x.j && x.j.error && x.j.error.message ? ' ' + x.j.error.message : '';
         lg('lecture refusée ' + x.status + why); st.cur = null;
-        if ((x.status === 404 || x.status === 502) && (n || 0) < 3) setTimeout(function () { spPlay(key, vol, (n || 0) + 1); }, 900);
+        if ((x.status === 404 || x.status === 502 || x.status === 429) && (n || 0) < 3) setTimeout(function () { spPlay(key, vol, (n || 0) + 1); }, x.status === 429 ? 2500 : 900);
         else { st.err = 'Spotify refuse de lancer le morceau (' + x.status + ').'; toastE(st.err + why); }
       } else lg('lecture lancée');
     }).catch(function (e) { st.cur = null; lg('lecture : erreur réseau'); });
@@ -462,7 +470,7 @@
     else if (a === 'gen' || a === 'dec') {
       var kk = a === 'gen' ? K.gen : K.dec, cur = (ls.get(kk) || []).slice(), vv = a === 'dec' ? +v : v, ix = cur.indexOf(vv);
       if (ix >= 0) cur.splice(ix, 1); else cur.push(vv);
-      ls.set(kk, cur); ls.set(K.mode, 'st'); draw(); planBuild(900);
+      ls.set(kk, cur); ls.set(K.mode, 'st'); draw(); planBuild(2500);
     }
     else if (a === 'again') { clearTimeout(st.bt); buildPool(); }
     else if (a === 'use1') { ls.set(K.use, 1); initPlayer(); draw(); }
