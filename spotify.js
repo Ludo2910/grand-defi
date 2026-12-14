@@ -102,6 +102,12 @@
       if (x && x.ok) st.pls = (x.j.items || []).filter(function (p) { return p && (!st.me || (p.owner && p.owner.id === st.me.id) || p.collaborative); }).map(function (p) { return { id: p.id, name: p.name, n: ((p.items || p.tracks || {}).total) || 0 }; });
     }).catch(function () { st.err = 'Impossible de joindre Spotify.'; });
   }
+  // pochette de l'album (taille moyenne, 300 px) ; vide si Spotify n'en donne pas
+  function cover(tr) {
+    var im = (tr && tr.album && tr.album.images) || [];
+    var p = im[1] || im[0];
+    return p && /^https:\/\//.test(p.url || '') ? p.url : '';
+  }
   function cleanTitle(t) {
     return String(t || '').replace(/\s*[\(\[][^)\]]*[\)\]]\s*/g, ' ').replace(/\s+-\s+(remaster(ed)?|live|radio edit|single version|mono|stereo|version|edit|from|bonus|deluxe|\d{4}).*$/i, '').replace(/\s+/g, ' ').trim();
   }
@@ -115,7 +121,7 @@
         (x.j.items || []).forEach(function (e) {
           var tr = e && (e.item || e.track); if (!tr || tr.type === 'episode' || tr.is_local || !tr.uri || !tr.name) return;
           if ((tr.duration_ms || 0) < 45000) return;
-          out.push({ id: 'sp:' + tr.id, t: cleanTitle(tr.name) || tr.name, who: (tr.artists || []).map(function (a) { return a.name; }).slice(0, 2).join(', '), uri: tr.uri, d: tr.duration_ms });
+          out.push({ id: 'sp:' + tr.id, t: cleanTitle(tr.name) || tr.name, who: (tr.artists || []).map(function (a) { return a.name; }).slice(0, 2).join(', '), uri: tr.uri, d: tr.duration_ms, img: cover(tr) });
         });
         if (x.j.next && out.length < 400) return page(x.j.next, 1);
       });
@@ -190,7 +196,7 @@
         var key = (t + '|' + who).toLowerCase(); if (seen[tr.id] || seen[key]) return;
         var a0 = ((tr.artists || [])[0] || {}).id || who; if ((perArtist[a0] || 0) >= 3) return;
         seen[tr.id] = seen[key] = 1; perArtist[a0] = (perArtist[a0] || 0) + 1;
-        out.push({ id: 'sp:' + tr.id, t: t, who: who, uri: tr.uri, d: tr.duration_ms });
+        out.push({ id: 'sp:' + tr.id, t: t, who: who, uri: tr.uri, d: tr.duration_ms, img: cover(tr) });
       });
       st.loading = false;
       if (out.length < 6) { st.err = fail ? 'Spotify refuse la recherche (' + last + ').' : 'Pas assez de morceaux trouvés. Essaie d\'autres styles ou d\'autres années.'; }
@@ -246,7 +252,7 @@
     if (!enabled()) return null;
     var t = tracks(); if (t.length < 6) return null;
     if (!ready()) { initPlayer(); return null; }
-    return t.map(function (x) { return { id: x.id, t: x.t, who: x.who, sp: 1, uri: x.uri, d: x.d }; });
+    return t.map(function (x) { return { id: x.id, t: x.t, who: x.who, sp: 1, uri: x.uri, d: x.d, img: x.img || '' }; });
   }
   var byId = function (id) { var a = tracks(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; };
 

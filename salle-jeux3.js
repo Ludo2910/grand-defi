@@ -194,6 +194,14 @@
   // =====================================================================================================
   // 4. BLIND TEST : une mélodie, le premier qui reconnaît le titre gagne
   // =====================================================================================================
+  (function () {
+    if (typeof document === 'undefined' || document.getElementById('btCovCss')) return;
+    var st = document.createElement('style'); st.id = 'btCovCss';
+    st.textContent = '.bt-cov{position:absolute;inset:-3%;z-index:0;background-size:cover;background-position:center;filter:blur(.7cqh) brightness(.62);pointer-events:none}' +
+      '.bt-cov~*{position:relative;z-index:1}.bt-cov~.sl-ba{background:rgba(0,0,0,.5)!important;color:#fff!important;border:0!important;border-radius:2cqh;padding:1.4cqh 2.4cqw!important;text-shadow:0 .3cqh 1.2cqh rgba(0,0,0,.6)}' +
+      '.bt-cov~.sl-ba::before{color:#d6d6d6!important}.bt-cov~.sl-bs{background:rgba(0,0,0,.5)!important;color:#fff!important;border-radius:1cqh;padding:.5cqh 1.8cqw!important}.bt-cov~.bt-disc{display:none}';
+    document.head.appendChild(st);
+  })();
   ident(4, {
     title: 'Blind test', unit: 'Morceau', units: 'morceaux', say: '<b>La mélodie tourne en boucle sur l\'écran.</b>',
     opts: [{ k: 'n', lab: 'Nombre de morceaux', choices: ['5', '8', '11'], def: '8' },
@@ -205,7 +213,10 @@
     pub: function (it, ph) { return { id: it.id, t: ph === 'rev' ? it.t : null, who: ph === 'rev' ? it.who : null }; },
     screen: function (s) {
       var eq = '<div class="bt-eq">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return '<i style="animation-delay:-' + (i * 0.17).toFixed(2) + 's"></i>'; }).join('') + '</div>';
-      if (s.ph === 'rev') return '<div class="bt-disc stop"></div><div class="sl-ba">' + esc(s.it.t) + '</div><div class="sl-bs">' + esc(s.it.who) + '</div>';
+      if (s.ph === 'rev') {
+        var cov = s.it.img && /^https:\/\//.test(s.it.img) ? '<div class="bt-cov" style="background-image:url(' + esc(s.it.img) + ')"></div>' : '';
+        return cov + '<div class="bt-disc stop"></div><div class="sl-ba">' + esc(s.it.t) + '</div><div class="sl-bs">' + esc(s.it.who) + '</div>';
+      }
       if (s.ph === 'ans') return '<div class="bt-disc stop"></div><div class="sl-big">?</div>';
       return '<span data-mel="' + esc(s.it.id) + ',' + Math.round(s.tm.t0) + '" hidden></span><div class="bt-disc"></div>' + eq + U.timerBar(s.tm.t0, s.tm.end);
     }
