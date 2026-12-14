@@ -133,19 +133,22 @@
 
   // ---- morceaux par style de musique et par période de dix ans (recherche Spotify) ---------------------------------
   var GENRES = [
-    { id: 'pop', l: 'Pop', g: ['pop'] },
-    { id: 'rock', l: 'Rock', g: ['rock'] },
-    { id: 'rap', l: 'Rap', g: ['hip hop', 'rap'] },
-    { id: 'fr', l: 'Chanson française', g: ['variété française', 'french pop', 'chanson'] },
-    { id: 'elec', l: 'Électro', g: ['dance', 'electronic'] },
-    { id: 'rnb', l: 'R&B / Soul', g: ['r&b', 'soul'] },
-    { id: 'disco', l: 'Disco / Funk', g: ['disco', 'funk'] },
-    { id: 'reggae', l: 'Reggae', g: ['reggae'] },
-    { id: 'latino', l: 'Latino', g: ['latin', 'reggaeton'] },
-    { id: 'metal', l: 'Metal', g: ['metal'] },
-    { id: 'jazz', l: 'Jazz', g: ['jazz'] },
-    { id: 'films', l: 'Films', g: ['soundtrack'] }
+    { id: 'pop', l: 'Pop', g: ['pop'], c: '#D4537E', ic: ['M15 12.9a5 5 0 1 0 -3.902 -3.9', 'M15 12.9l-3.902 -3.899l-7.513 8.584a2 2 0 1 0 2.827 2.83l8.588 -7.515'] },
+    { id: 'rock', l: 'Rock', g: ['rock'], c: '#E24B4A', ic: ['M16 18.5c2 -2.5 4 -6.5 4 -10.5c0 -2.946 -2.084 -4.157 -4.204 -4.654c-.864 -.23 -2.13 -.346 -3.796 -.346c-1.667 0 -2.932 .115 -3.796 .346c-2.12 .497 -4.204 1.708 -4.204 4.654c0 3.312 2 8 4 10.5c.297 .37 .618 .731 .963 1.081l.354 .347a3.9 3.9 0 0 0 5.364 0a14.05 14.05 0 0 0 1.319 -1.428'] },
+    { id: 'rap', l: 'Rap', g: ['hip hop', 'rap'], c: '#7F77DD', ic: ['M4 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3', 'M15 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3', 'M4 15v-3a8 8 0 0 1 16 0v3'] },
+    { id: 'fr', l: 'Chanson française', g: ['variété française', 'french pop', 'chanson'], c: '#378ADD', ic: ['M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572'] },
+    { id: 'elec', l: 'Électro', g: ['dance', 'electronic'], c: '#EF9F27', ic: ['M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11'] },
+    { id: 'rnb', l: 'R&B / Soul', g: ['r&b', 'soul'], c: '#D85A30', ic: ['M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0', 'M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0', 'M7 12a5 5 0 0 1 5 -5', 'M12 17a5 5 0 0 0 5 -5'] },
+    { id: 'disco', l: 'Disco / Funk', g: ['disco', 'funk'], c: '#EF9F27', ic: ['M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.294 -2.333 5.588c0 3.704 3.134 6.706 7 6.706c3.866 0 7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235'] },
+    { id: 'reggae', l: 'Reggae', g: ['reggae'], c: '#639922', ic: ['M5 21c.5 -4.5 2.5 -8 7 -10', 'M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3l.014 0'] },
+    { id: 'latino', l: 'Latino', g: ['latin', 'reggaeton'], c: '#EF9F27', ic: ['M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0', 'M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7'] },
+    { id: 'metal', l: 'Metal', g: ['metal'], c: '#878787', ic: ['M12 4c4.418 0 8 3.358 8 7.5c0 1.901 -.755 3.637 -2 4.96l0 2.54a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-2.54c-1.245 -1.322 -2 -3.058 -2 -4.96c0 -4.142 3.582 -7.5 8 -7.5', 'M10 17v3', 'M14 17v3', 'M8 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0', 'M14 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'] },
+    { id: 'jazz', l: 'Jazz', g: ['jazz'], c: '#1D9E75', ic: ['M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0', 'M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0', 'M9 17v-13h10v13', 'M9 8h10'] },
+    { id: 'films', l: 'Films', g: ['soundtrack'], c: '#378ADD', ic: ['M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12', 'M8 4l0 16', 'M16 4l0 16', 'M4 8l4 0', 'M4 16l4 0', 'M4 12l16 0', 'M16 8l4 0', 'M16 16l4 0'] }
   ];
+  var CHECK = 'M5 12l5 5l10 -10';
+  var DCOL = ['#85B7EB', '#EF9F27', '#D85A30', '#1D9E75', '#534AB7', '#D4537E', '#5DCAA5'];
+  var svgI = function (ds, cls) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + ds.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</svg>'; };
   var DECS = [[1960, 'Années 60'], [1970, 'Années 70'], [1980, 'Années 80'], [1990, 'Années 90'], [2000, 'Années 2000'], [2010, 'Années 2010'], [2020, 'Années 2020']];
   var shuffle = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
   var buildSeq = 0;
@@ -198,10 +201,10 @@
   function planBuild(ms) { clearTimeout(st.bt); st.bt = setTimeout(buildPool, ms); }
   function styleHTML() {
     var gens = ls.get(K.gen) || [], decs = ls.get(K.dec) || [];
-    var chips = function (a, key, on) { return a.map(function (x) { return btn(key, esc(x[1]), on.indexOf(x[0]) >= 0 ? 'on sm' : 'sm', x[0]); }).join(''); };
-    return '<div class="spot-ch">' + chips(GENRES.map(function (g) { return [g.id, g.l]; }), 'gen', gens) + '</div>' +
-      '<div class="spot-ch">' + chips(DECS, 'dec', decs) + '</div>' +
-      '<div class="spot-row">' + btn('again', '↻ Renouveler', 'ghost') + '</div>';
+    var ck = '<span class="ck">' + svgI([CHECK]) + '</span>';
+    var g = GENRES.map(function (x) { var on = gens.indexOf(x.id) >= 0; return '<button type="button" class="spot-t' + (on ? ' on' : '') + '" style="--c:' + x.c + '" data-spot="gen" data-v="' + x.id + '">' + ck + svgI(x.ic) + '<span>' + esc(x.l) + '</span></button>'; }).join('');
+    var d = DECS.map(function (x, i) { var on = decs.indexOf(x[0]) >= 0; return '<button type="button" class="spot-t spot-d' + (x[0] >= 2000 ? ' l4' : '') + (on ? ' on' : '') + '" style="--c:' + DCOL[i] + '" data-spot="dec" data-v="' + x[0] + '">' + ck + '<b>' + (x[0] >= 2000 ? x[0] : String(x[0]).slice(2)) + '</b><span>années</span></button>'; }).join('');
+    return '<div class="spot-g4">' + g + '</div><div class="spot-g7">' + d + '</div><div class="spot-row">' + btn('again', '↻ Renouveler', 'ghost') + '</div>';
   }
 
   // ---- lecteur Spotify (Web Playback SDK) ------------------------------------------------------------------------
@@ -325,7 +328,7 @@
     s.textContent = '.spot-p{margin:6px 0 10px;opacity:.85;font-size:14px;line-height:1.4}.spot-ol{margin:6px 0 10px 18px;font-size:14px;line-height:1.55}.spot-c{background:rgba(0,0,0,.28);padding:2px 7px;border-radius:6px;word-break:break-all;font-size:13px}' +
       '.spot-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.spot-i{flex:1;min-width:200px;min-height:42px;border-radius:10px;border:2px solid var(--line,#3b4a8f);background:var(--surf,#14204d);color:var(--ink,#fff);padding:0 12px;font:600 15px system-ui}' +
       '.spot-b{min-height:42px;padding:0 16px;border-radius:999px;font-weight:700;border:2px solid var(--line,#3b4a8f);background:var(--surf,#14204d);color:var(--ink,#fff);cursor:pointer}.spot-b.on{border-color:#1db954;color:#1db954}.spot-b.pri{background:#1db954;border-color:#1db954;color:#06210f}.spot-b.off{opacity:.4;pointer-events:none}.spot-b.ghost{opacity:.8}' +
-      '.spot-ch{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.spot-b.sm{min-height:36px;padding:0 13px;font-size:14px}.spot-ok{font-size:15px;margin:6px 0}.spot-g{color:#1db954;font-weight:800}.spot-w{color:#ffb454;font-weight:800}.spot-e{color:#ff8a8a;font-weight:700;font-size:14px}.spot-m{color:#1db954;font-weight:700;font-size:14px}';
+      '.spot-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}@media(max-width:560px){.spot-g4{grid-template-columns:repeat(3,minmax(0,1fr))}.spot-g7{grid-template-columns:repeat(4,minmax(0,1fr))}}.spot-g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:14px 0}.spot-t{position:relative;height:92px;border-radius:14px;background:var(--surf,#14204d);border:2px solid var(--line,#3b4a8f);color:var(--ink,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 14px system-ui;cursor:pointer;padding:0 6px;text-align:center}.spot-t svg{width:30px;height:30px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.spot-t.on{background:var(--c);border-color:#fff;color:#fff}.spot-t.on svg{stroke:#fff}.spot-t .ck{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#fff;display:none;align-items:center;justify-content:center}.spot-t.on .ck{display:flex}.spot-t .ck svg{width:14px;height:14px;stroke:#0b1535;stroke-width:3}.spot-d{height:74px;gap:0}.spot-d b{font-size:26px;font-weight:800;line-height:1;color:var(--c)}.spot-d.l4 b{font-size:21px}.spot-d .ck{top:4px;right:4px;width:16px;height:16px}.spot-d .ck svg{width:11px;height:11px}.spot-d.on b{color:#fff}.spot-d span:not(.ck){font-size:11px;opacity:.85;margin-top:4px}.spot-ch{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.spot-b.sm{min-height:36px;padding:0 13px;font-size:14px}.spot-ok{font-size:15px;margin:6px 0}.spot-g{color:#1db954;font-weight:800}.spot-w{color:#ffb454;font-weight:800}.spot-e{color:#ff8a8a;font-weight:700;font-size:14px}.spot-m{color:#1db954;font-weight:700;font-size:14px}';
     document.head.appendChild(s);
   }
   function boxHTML() {
