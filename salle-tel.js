@@ -12,7 +12,7 @@
   var now = function () { return Date.now(); };
   var M = function () { return root.SALLE_FILTRE; };
   var pickL = function (num, list, cfg, need) { return M() ? M().pick(num, list, cfg, need) : (list || []); };
-  var mask = function (id, size) { return root.SALLE_MASC && id ? root.SALLE_MASC.svg(id, size) : ''; };
+  var mask = function (id, size, mood) { return root.SALLE_MASC && id ? root.SALLE_MASC.svg(id, size, mood || '') : ''; };
   var ord = function (n) { return n + (n === 1 ? 'er' : 'ᵉ'); };
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -737,7 +737,7 @@
   }
   function renderMid() {
     var P = T.par, rk = ranked(), mr = plist().slice().sort(function (a, b) { return a.mrk - b.mrk; });
-    var left = mr.slice(0, 6).map(function (p) { var g = p.score - p.mstart; return '<div class="tv-row"><i>' + p.mrk + '</i>' + mask(p.mk, 44) + '<span>' + esc(p.name) + '</span><b>+' + g + '</b></div>'; }).join('');
+    var left = mr.slice(0, 6).map(function (p) { var g = p.score - p.mstart; return '<div class="tv-row"><i>' + p.mrk + '</i>' + mask(p.mk, 44, g > 0 ? 'joie' : 'triste') + '<span>' + esc(p.name) + '</span><b>+' + g + '</b></div>'; }).join('');
     var inner = '<div class="tv-q"><div class="tv-meta"><span>Manche ' + (P.m + 1) + ' / ' + P.N + ' terminée</span><span>Ensuite : ' + esc(GAMES[P.seq[P.m + 1]].title) + '</span></div><div class="tv-rv"><div class="tv-board"><h3>' + esc(GAMES[P.seq[P.m]].title) + ' · la manche</h3>' + left + '</div>' + boardHTML(false).replace('>Classement<', '>Classement général<') + '</div></div>';
     chrome(inner, sayHTML() + '<button class="tv-btn" data-t="next">Manche suivante ▶</button>');
   }
@@ -782,13 +782,13 @@
     var f = el && el.querySelector('#tvFound');
     if (!f || T.def.kind !== 'txt') return;
     var l = plist().filter(function (p) { return p.found; }).sort(function (a, b) { return a.found.t - b.found.t; });
-    f.innerHTML = l.map(function (p) { return '<div class="tv-p">' + mask(p.mk, 40) + '<span>' + esc(p.name) + '</span><b>+' + p.found.pts + '</b></div>'; }).join('');
+    f.innerHTML = l.map(function (p) { return '<div class="tv-p">' + mask(p.mk, 40, 'joie') + '<span>' + esc(p.name) + '</span><b>+' + p.found.pts + '</b></div>'; }).join('');
   }
   function boardHTML(withGain) {
     var rk = ranked().slice(0, 5);
     return '<div class="tv-board"><h3>Classement</h3>' + rk.map(function (p) {
       var g = (p.res && p.res.pts) || 0;
-      return '<div class="tv-row"><i>' + p.rk + '</i>' + mask(p.mk, 44) + '<span>' + esc(p.name) + '</span>' + (withGain && g ? '<small>+' + g + '</small>' : '') + '<b>' + p.score + '</b></div>';
+      return '<div class="tv-row"><i>' + p.rk + '</i>' + mask(p.mk, 44, withGain ? (g > 0 ? 'joie' : 'triste') : '') + '<span>' + esc(p.name) + '</span>' + (withGain && g ? '<small>+' + g + '</small>' : '') + '<b>' + p.score + '</b></div>';
     }).join('') + '</div>';
   }
   function renderRev() {
@@ -800,10 +800,10 @@
       left = '<div class="tv-chs">' + T.qmsg.ch.map(function (c, i) { return '<div class="tv-ch k' + i + (i === r.cor ? ' cor' : ' dim') + '">' + shape(i) + esc(c) + '<em>' + r.cnt[i] + '</em></div>'; }).join('') + '</div>';
       if (T.cur.x) left = '<div style="display:flex;flex-direction:column;gap:1.4cqh;min-height:0;flex:1">' + left + '<div class="tv-info" style="text-align:center">' + esc(T.cur.x) + '</div></div>';
     } else if (d.kind === 'txt') {
-      var fnd = r.found.map(function (f) { var p = T.players[f.pid]; return p ? '<div class="tv-row"><i>' + f.k + '</i>' + mask(p.mk, 44) + '<span>' + esc(p.name) + '</span><b>+' + f.pts + '</b></div>' : ''; }).join('');
+      var fnd = r.found.map(function (f) { var p = T.players[f.pid]; return p ? '<div class="tv-row"><i>' + f.k + '</i>' + mask(p.mk, 44, 'joie') + '<span>' + esc(p.name) + '</span><b>+' + f.pts + '</b></div>' : ''; }).join('');
       left = '<div style="display:flex;flex-direction:column;gap:1.6cqh;min-height:0"><div class="tv-ans">' + esc(r.ans) + '<small>' + esc(T.cur.it.cat) + '</small></div><div class="tv-board"><h3>Ont trouvé (indice n°)</h3>' + (fnd || '<div class="tv-info">Personne n\'a trouvé…</div>') + '</div></div>';
     } else {
-      var nr = r.near.map(function (n, i) { var p = T.players[n.pid]; return p ? '<div class="tv-row"><i>' + (i + 1) + '</i>' + mask(p.mk, 44) + '<span>' + esc(p.name) + '</span><small>' + String(n.g).replace('.', ',') + '</small><b>+' + n.pts + '</b></div>' : ''; }).join('');
+      var nr = r.near.map(function (n, i) { var p = T.players[n.pid]; return p ? '<div class="tv-row"><i>' + (i + 1) + '</i>' + mask(p.mk, 44, 'pense') + '<span>' + esc(p.name) + '</span><small>' + String(n.g).replace('.', ',') + '</small><b>+' + n.pts + '</b></div>' : ''; }).join('');
       left = '<div style="display:flex;flex-direction:column;gap:1.6cqh;min-height:0"><div class="tv-ans">' + esc(r.ans) + (r.note ? '<small>' + esc(r.note) + '</small>' : '') + '</div><div class="tv-board"><h3>Les plus proches</h3>' + (nr || '<div class="tv-info">Personne n\'a répondu…</div>') + '</div></div>';
     }
     var inner = '<div class="tv-q">' + metaRow() + strip + '<div class="tv-rv">' + left + boardHTML(true) + '</div></div>';
@@ -814,7 +814,7 @@
   function renderEnd() {
     var rk = ranked(), top = rk.slice(0, 3), seq = [1, 0, 2], hs = ['19cqh', '13cqh', '9cqh'], cl = ['#ffd23f', '#cfd6e6', '#d9965b'];
     var conf = ''; for (var i = 0; i < 26; i++) conf += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + ['#ffd23f', '#ff5d6c', '#3b82f6', '#3ddc84', '#fff'][i % 5] + ';animation-duration:' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:-' + (Math.random() * 5).toFixed(1) + 's"></i>';
-    var pod = seq.map(function (k) { var p = top[k]; if (!p) return ''; return '<div class="tv-pc" style="animation-delay:' + (k === 0 ? .9 : k === 1 ? .3 : .6) + 's">' + mask(p.mk, 118) + '<div class="nm">' + esc(p.name) + '</div><div class="pt">' + p.score + ' pts</div><div class="col" style="height:' + hs[k] + ';background:' + cl[k] + '">' + (k + 1) + '</div></div>'; }).join('');
+    var pod = seq.map(function (k) { var p = top[k]; if (!p) return ''; return '<div class="tv-pc" style="animation-delay:' + (k === 0 ? .9 : k === 1 ? .3 : .6) + 's">' + mask(p.mk, 118, k === 0 ? 'joie' : '') + '<div class="nm">' + esc(p.name) + '</div><div class="pt">' + p.score + ' pts</div><div class="col" style="height:' + hs[k] + ';background:' + cl[k] + '">' + (k + 1) + '</div></div>'; }).join('');
     var rest = rk.slice(3, 11).map(function (p) { return '<div class="tv-p"><b style="color:#ffd23f">' + p.rk + '</b>' + mask(p.mk, 36) + '<span>' + esc(p.name) + '</span></div>'; }).join('');
     var inner = '<div class="tv-end"><h2>' + (T.par ? 'Parcours · Le podium' : esc(T.def.title) + ' · Le podium') + '</h2>' + (T.say ? '<div class="tv-say big">' + esc(T.say) + '</div>' : '') + '<div class="tv-pod">' + pod + '</div><div class="tv-rest">' + rest + '</div></div><div class="tv-conf">' + conf + '</div>';
     chrome(inner, '<button class="tv-btn ghost" data-t="lobby">Salon</button><div style="display:flex;gap:1.6cqw"><button class="tv-btn ghost" data-t="menu">Autre jeu</button><button class="tv-btn" data-t="next">Rejouer ▶</button></div>');

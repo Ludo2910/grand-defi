@@ -23,7 +23,7 @@
   function rowsHTML(rows) {
     return (rows || []).map(function (x, i) {
       var p = T().players[x.pid];
-      return p ? '<div class="tv-row"><i>' + (i + 1) + '</i>' + mask(p.mk, 44) + '<span>' + esc(p.name) + '</span>' + (x.tag ? '<small>' + esc(x.tag) + '</small>' : '') + '<b>' + plus(x.pts) + '</b></div>' : '';
+      return p ? '<div class="tv-row"><i>' + (i + 1) + '</i>' + mask(p.mk, 44, x.pts > 0 ? 'joie' : x.pts < 0 ? 'triste' : '') + '<span>' + esc(p.name) + '</span>' + (x.tag ? '<small>' + esc(x.tag) + '</small>' : '') + '<b>' + plus(x.pts) + '</b></div>' : '';
     }).join('');
   }
   function rv(r) {
@@ -227,7 +227,7 @@
     pts: function (f) { return speed(f); },
     qView: function () {
       var c = T().cur, dp = T().players[c.dpid]; if (!dp) return null;
-      return mask(dp.mk, 150) + '<div class="tv-big" style="font-size:clamp(28px,4.4cqw,80px)">' + esc(dp.name) + ' fait deviner !</div><div class="tv-mid">Les autres : tapez le mot sur votre téléphone · ' + c.it.m.length + ' lettres</div>' + stageFound;
+      return mask(dp.mk, 150, 'pense') + '<div class="tv-big" style="font-size:clamp(28px,4.4cqw,80px)">' + esc(dp.name) + ' fait deviner !</div><div class="tv-mid">Les autres : tapez le mot sur votre téléphone · ' + c.it.m.length + ' lettres</div>' + stageFound;
     },
     reveal: function (it) { return { ans: it.m, sub: 'Interdits : ' + it.i.join(', '), pic: '💬' }; }
   });

@@ -86,7 +86,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="mascottes.js"></script>
+<script src="mascottes.js"></script><script src="mascottes3d.js"></script>
 <script src="tel-bus.js"></script>
 <script>
 (function () {
@@ -162,7 +162,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     el.style.transform = 'scaleX(' + Math.max(0, Math.min(1, f)).toFixed(3) + ')';
     if (f > 0) raf = requestAnimationFrame(timerLoop);
   }
-  function me(size) { return window.SALLE_MASC && S.mk ? SALLE_MASC.svg(S.mk, size || 180) : ''; }
+  function me(size, mood) { return window.SALLE_MASC && S.mk ? SALLE_MASC.svg(S.mk, size || 180, mood || '') : ''; }
   function shell(cls, html) { var a = $('#app'); a.className = cls || ''; a.innerHTML = html + (S.offline && S.joined ? '<div class="off">Connexion perdue… reconnexion</div>' : ''); }
 
   // Le clavier ne doit pas se fermer ni l'écran bouger pendant qu'on écrit : si rien d'important n'a changé, on ne reconstruit pas la page.
@@ -198,7 +198,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     if (st.ph === 'q') return renderQ(st);
     if (st.ph === 'rev') {
       var r = (st.res || {})[P.pid] || {}, cls = r.ok === 1 ? 'good' : r.ok === 0 ? 'bad' : 'none';
-      h = '<div class="c"><div class="me">' + me(120) + '</div>';
+      h = '<div class="c"><div class="me">' + me(150, r.ok === 1 ? 'joie' : r.ok === 0 ? 'triste' : '') + '</div>';
       h += '<div class="big">' + (r.msg ? esc(r.msg) : r.ok === 1 ? 'Bonne réponse !' : r.ok === 0 ? (st.kind === 'num' ? 'Raté…' : 'Raté !') : 'Pas de réponse') + '</div>';
       if (r.pts) h += '<div class="pts">' + (r.pts < 0 ? '− ' + (-r.pts) : '+ ' + r.pts) + '</div>';
       if (r.ok !== 1 && st.ans) h += '<p class="sub">C\'était : <b>' + esc(st.ans) + '</b></p>';
@@ -209,7 +209,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     }
     if (st.ph === 'mid') {
       var d = (st.res || {})[P.pid] || {};
-      h = '<div class="c"><div class="me">' + me(120) + '</div><div class="big">Manche ' + st.m + ' / ' + st.N + ' terminée</div>';
+      h = '<div class="c"><div class="me">' + me(120, d.mrk === 1 ? 'joie' : '') + '</div><div class="big">Manche ' + st.m + ' / ' + st.N + ' terminée</div>';
       if (d.mrk) h += '<p class="sub">Cette manche : <b>' + d.mrk + (d.mrk === 1 ? 'er' : 'ᵉ') + '</b>' + (d.gain ? ' (+' + d.gain + ')' : '') + '</p>';
       if (d.rk) h += '<div class="pts">' + d.rk + (d.rk === 1 ? 'er' : 'ᵉ') + '</div><div class="rk">' + d.tot + ' points au total</div>';
       if (st.say) h += '<div class="say">' + esc(st.say) + '</div>';
@@ -217,7 +217,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     }
     if (st.ph === 'end') {
       var e = (st.res || {})[P.pid] || {};
-      h = '<div class="c"><div class="me">' + me(150) + '</div><div class="big">' + (e.rk === 1 ? 'Tu as gagné !' : e.rk <= 3 ? 'Sur le podium !' : 'Partie terminée') + '</div>';
+      h = '<div class="c"><div class="me">' + me(170, e.rk && e.rk <= 3 ? 'joie' : 'triste') + '</div><div class="big">' + (e.rk === 1 ? 'Tu as gagné !' : e.rk <= 3 ? 'Sur le podium !' : 'Partie terminée') + '</div>';
       if (e.rk) h += '<div class="pts">' + e.rk + (e.rk === 1 ? 'er' : 'ᵉ') + '</div><div class="rk">' + e.tot + ' points</div>';
       if (st.say) h += '<div class="say">' + esc(st.say) + '</div>';
       return shell(e.rk && e.rk <= 3 ? 'good' : '', h + '<p class="sub">Regarde l\'écran.</p></div>');
