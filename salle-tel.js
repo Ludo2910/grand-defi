@@ -469,11 +469,19 @@
     if (kind === 'num' && n > 1) { var nr = rk.filter(function (p) { return p.res && p.res.pts > 0; }).sort(function (a, b) { return b.res.pts - a.res.pts; })[0]; if (nr) add(5, 'near', nr.name + ' est le plus proche !'); }
     if (n > 1 && T.qi >= 1 && lead.score - rk[1].score > 0 && lead.score - rk[1].score <= 100) add(5, 'duel', 'Duel serré entre ' + lead.name + ' et ' + rk[1].name + ' : ' + (lead.score - rk[1].score) + ' points d\'écart !');
     if (n >= 3 && T.qi >= 1) { var last = rk[n - 1]; if (last.res && last.res.ok !== 1) add(3, 'last', pick1(['Courage ' + last.name + ', tout peut encore changer !', last.name + ' garde espoir, ça se joue vite !'])); }
+    if (!c.length) { // toujours une petite phrase, même seul ou sans événement marquant
+      var oks = rk.filter(function (p) { return p.res && p.res.ok === 1; }), nm0 = lead.name;
+      if (n === 1) {
+        if (lead.res && lead.res.ok === 1) add(2, 'ok', lead.streak >= 2 ? pick1([nm0 + ' enchaîne : ' + lead.streak + ' de suite !', nm0 + ' est lancé : ' + lead.streak + ' bonnes réponses !']) : pick1([nm0 + ' fait mouche !', 'Bien joué ' + nm0 + ' !', nm0 + ' ne se trompe pas !', 'Joli, ' + nm0 + ' !']));
+        else add(2, 'ko', pick1(['Raté ' + nm0 + ', au suivant !', 'Pas grave ' + nm0 + ', on se rattrape !', nm0 + ' retente sa chance !']));
+      } else if (oks.length === 1) add(2, 'one', pick1([oks[0].name + ' est le seul à trouver !', 'Bravo ' + oks[0].name + ', bien vu !']));
+      else if (oks.length) add(2, 'few', pick1([oks.length + ' bonnes réponses sur ' + n + ' !', 'Ça marque chez ' + oks.map(function (p) { return p.name; }).slice(0, 2).join(' et ') + ' !']));
+      else add(2, 'zero', pick1(['Personne ne marque cette fois !', 'Aucun point : on se reprend !']));
+    }
     if (!c.length) return '';
     c.sort(function (a, b) { return b.pr - a.pr; });
     var ch = c[0];
-    if (ch.cat === T.lastCat) { if (c.length > 1) ch = c[1]; else if (ch.pr < 8) return ''; }
-    if (ch.pr < 7 && Math.random() < 0.35) return '';
+    if (ch.cat === T.lastCat) { if (c.length > 1) ch = c[1]; else if (ch.pr < 8 && n > 1) return ''; }
     T.lastCat = ch.cat;
     return ch.t;
   }

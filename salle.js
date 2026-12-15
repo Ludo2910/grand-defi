@@ -229,7 +229,7 @@
 
 
   // ---- petits commentaires à l'écran : une phrase de temps en temps (prise de tête, égalité, éliminations…), jamais plus d'une toutes les ~22 s
-  var NOTE_GAP = 22000, NOTE_SHOW = 5500;
+  var NOTE_GAP = 8000, NOTE_SHOW = 6500;
   var NP = {
     lead: ['{A} [prend|prennent] la tête !', '{A} [passe|passent] devant {B} !', '{A} [double|doublent] {B} et [prend|prennent] la tête.'],
     leadClose: ['{A} [passe|passent] devant {B} de justesse !', 'Ça se joue à un point : {A} devant {B}.'],
@@ -244,7 +244,11 @@
     last: ['{A} [joue|jouent] [sa|leur] dernière vie !'],
     out: ['{A} [quitte|quittent] la course.', 'Fin de l\'aventure pour {A}.'],
     two: ['Plus que deux équipes : {A} et {B} !'],
-    duel: ['Duel final : {A} contre {B} !']
+    duel: ['Duel final : {A} contre {B} !'],
+    point: ['{A} [marque|marquent] !', 'Bien joué, {A} !', '{A} [fait|font] mouche !', 'Point pour {A} !', '{A} [ne se trompe|ne se trompent] pas !', 'Joli coup de {A} !'],
+    point2: ['{A} [enchaîne|enchaînent] : deux de suite !', 'Et de deux pour {A} !'],
+    chase: ['{A} [reste|restent] dans la course !', '{A} [garde|gardent] le contact avec {B}.', 'Ça se resserre derrière {B} !'],
+    lead2: ['{A} [garde|gardent] la tête.', '{A} [reste|restent] devant {B}.', '{A} [tient|tiennent] bon en tête !']
   };
   function nPlural(n) { n = String(n || '').trim(); return /^(les|des|ses|nos|vos)\s/i.test(n) || /[sx]$/i.test(n); }
   function nFmt(tpl, A, B) {
@@ -310,9 +314,20 @@
         S.teams.forEach(function (t) { if (!cur[t.bz].out && cur[t.bz].sc === 0 && !(S.nf['z' + t.bz])) { S.nf['z' + t.bz] = 1; seq.push({ k: 'zero', a: t.bz, lo: 1 }); } });
       }
     }
+    var last = S.nT || 0, ready = n - last >= NOTE_GAP;
+    if (!seq.length && !g.noScore) { // pas d'événement fort : une petite phrase quand même
+      var sc1 = changed.filter(function (t) { return cur[t.bz].sc > old[t.bz].sc; });
+      if (sc1.length === 1) {
+        var wb = sc1[0].bz, pl = live(cur).sort(function (a, b) { return b.sc - a.sc; });
+        if (S.nstk && S.nstk.bz === wb && S.nstk.n === 2) seq.push({ k: 'point2', a: wb });
+        else if (pl[0] && pl[0].bz === wb && pl[1] && S.teams.length > 1) seq.push({ k: 'lead2', a: wb, b: pl[1].bz });
+        else if (pl[0] && pl[0].bz !== wb) seq.push({ k: 'chase', a: wb, b: pl[0].bz });
+        else seq.push({ k: 'point', a: wb });
+      }
+    }
     if (!seq.length) return;
     var last = S.nT || 0, ready = n - last >= NOTE_GAP;
-    var cand = seq.filter(function (e) { return e.hi ? n - last >= 7000 : ready; })[0];
+    var cand = seq.filter(function (e) { return e.hi ? n - last >= 4000 : ready; })[0];
     if (!cand) return;
     S.nT = n;
     S.note = { id: n.toString(36), t: n, k: cand.k, bz: cand.a, txt: nPick(cand.k, nm(cand.a), cand.b != null ? nm(cand.b) : '') };
