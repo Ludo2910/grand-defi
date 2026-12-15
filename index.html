@@ -221,6 +221,7 @@ details.flag summary{cursor:pointer;color:var(--mut)}
 .spark{width:100%;height:80px;margin-top:6px}
 .qact{display:flex;flex-direction:column;gap:6px}.qact button{min-height:34px;font-size:13px;padding:0 10px}.qhid{opacity:.5}.flagged{color:var(--bad)!important}
 .qedit{border:1px solid var(--acc);border-radius:12px;padding:12px;margin:10px 0}
+@media(max-width:360px){nav button{font-size:10.5px;padding-left:0;padding-right:0}nav button span{white-space:nowrap}}
 @media(max-width:700px){.gtools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}.gtools button{min-height:40px;padding:0 6px;font-size:13px;white-space:nowrap}}
 /* liaison écran */
 .ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:6px;vertical-align:1px}.ldot.on{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
@@ -505,6 +506,7 @@ body.ecran .rcard select{background:#1b2470;color:#fff}
 .lvs.cur{background:var(--soft);color:var(--acc)}.lvs.cur b{border-color:var(--acc);background:var(--acc);color:var(--on)}
 .lvs.done b{background:var(--ok);border-color:var(--ok);color:#fff}
 .lvhead{text-align:center}.lvhead h2{margin:2px 0;font-size:clamp(26px,3.4vw,40px);letter-spacing:-.02em}.lvn,.lvp{color:var(--mut);font-size:14px;font-weight:600}
+.lvw{display:contents}
 .lvmats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .lvm{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf)}
 .lvm span{font-weight:600}.lvm small{color:var(--mut);font-size:12px;min-height:1.2em}
@@ -718,6 +720,121 @@ body[data-esp=col] #nav [data-v=salle]{display:none}
 @media(max-width:520px){body.ecran .team .tm canvas,body.ecran .team .tm svg{width:34px!important;height:34px!important}body.ecran .gside .team{gap:6px;padding:8px}}
 .home{align-items:flex-start}.homein{margin:auto}
 
+
+/* partie sur téléphone : tout tient dans la hauteur de l'écran, sans défilement de page */
+.sh{display:none}
+@media(max-width:700px){
+.lg{display:none}.sh{display:inline}
+body:not(.ecran):has(#main>.game){height:100dvh;overflow:hidden}
+body:not(.ecran):has(#main>.wz){height:100dvh;overflow:hidden}
+body:not(.ecran):has(#main>.game) .app{height:100dvh;min-height:0}
+body:not(.ecran):has(#main>.wz) .app{height:100dvh;min-height:0}
+body:not(.ecran):has(#main>.game) .mainw{height:100dvh;box-sizing:border-box;padding:0 10px calc(var(--navh,65px) + 6px);display:flex;flex-direction:column;overflow:hidden}
+body:not(.ecran):has(#main>.wz) .mainw{height:100dvh;box-sizing:border-box;padding:0 10px calc(var(--navh,65px) + 6px);display:flex;flex-direction:column;overflow:hidden}
+body:not(.ecran):has(#main>.game) .mtop{flex:none;height:52px;margin:0;justify-content:flex-end}
+body:not(.ecran):has(#main>.wz) .mtop{flex:none;height:52px;margin:0;justify-content:flex-end}
+body:not(.ecran):has(#main>.game) .mtop b,body:not(.ecran):has(#main>.game) .mtop #sync2{display:none}
+body:not(.ecran):has(#main>.wz) .mtop b,body:not(.ecran):has(#main>.wz) .mtop #sync2{display:none}
+body:not(.ecran):has(#main>.game) #main{flex:1;min-height:0;display:flex;flex-direction:column}
+body:not(.ecran):has(#main>.wz) #main{flex:1;min-height:0;display:flex;flex-direction:column}
+body:not(.ecran):has(#main>.game) #main>.game{flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+body:not(.ecran):has(#main>.game) .gside{order:-1;flex:none;position:static;margin:0;padding:0;border:0;background:none}
+body:not(.ecran):has(#main>.game) .scores{flex-wrap:nowrap;gap:6px;overflow:visible}
+body:not(.ecran):has(#main>.game) .scores .team{flex:1 1 0;min-width:0;padding:5px 8px;gap:6px}
+body:not(.ecran):has(#main>.game) .team b{font-size:14px}body:not(.ecran):has(#main>.game) .team .big{font-size:22px}
+body:not(.ecran):has(#main>.game) .team .tm canvas,body:not(.ecran):has(#main>.game) .team .tm svg{width:32px!important;height:32px!important}
+body:not(.ecran):has(#main>.game) .scores:has(.team:nth-child(3)) .tm{display:none}
+body:not(.ecran):has(#main>.game) .solo{flex-wrap:nowrap;overflow-x:auto;flex-direction:row}body:not(.ecran):has(#main>.game) .solo span{flex:0 0 auto;padding:4px 10px;font-size:14px}
+body:not(.ecran):has(#main>.game) .gmain{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px}
+body:not(.ecran):has(#main>.game) .gbar{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+body:not(.ecran):has(#main>.game) .ginf{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;width:100%}
+body:not(.ecran):has(#main>.game) .gnm{grid-column:1;display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+body:not(.ecran):has(#main>.game) .gnm .big{overflow:hidden;text-overflow:ellipsis;font-size:20px}
+body:not(.ecran):has(#main>.game) .gnm .tag2{margin:0!important;vertical-align:baseline!important;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+body:not(.ecran):has(#main>.game) .gst{grid-column:1/-1;font-size:12.5px;line-height:1.3;margin-top:2px}
+body:not(.ecran):has(#main>.game) .gtimer,body:not(.ecran):has(#main>.game) #elapsed{grid-column:2;grid-row:1;margin:0;padding:4px 10px;align-items:flex-end}
+body:not(.ecran):has(#main>.game) .gtimer small{display:none}body:not(.ecran):has(#main>.game) .gtimer b{font-size:20px}
+body:not(.ecran):has(#main>.game) .gtools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%}
+body:not(.ecran):has(#main>.game) .gtools button{grid-column:span 2;min-height:38px;padding:0 4px;font-size:13px;line-height:1.1}body:not(.ecran):has(#main>.game) .gtools #gRound,body:not(.ecran):has(#main>.game) .gtools #gFinal{grid-column:span 3}
+body:not(.ecran):has(#main>.game) .gtools button[data-armed]{white-space:normal;font-size:11.5px}
+body:not(.ecran):has(#main>.game) .turnbar{flex:none;margin:0;padding:6px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center}
+body:not(.ecran):has(#main>.game) .turnbar .tl{grid-column:1;font-size:14px;line-height:1.25}
+body:not(.ecran):has(#main>.game) .turnbar>span:not(.tl){grid-column:1;font-size:14px}body:not(.ecran):has(#main>.game) .turnbar .rep{font-size:15px}
+body:not(.ecran):has(#main>.game) .turnbar .blu{grid-column:2;grid-row:1/span 2;width:auto;min-height:40px;padding:0 12px;font-size:13px}
+body:not(.ecran):has(#main>.game) .turnbar .blu:only-child{grid-column:1/-1;grid-row:auto;width:100%}
+body:not(.ecran):has(#main>.game) .lvl{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;margin:0}
+body:not(.ecran):has(#main>.game) .lvsteps{flex:none;gap:6px}
+body:not(.ecran):has(#main>.game) .lvs{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px;row-gap:0;align-items:center;justify-items:start;text-align:left;padding:5px 8px}
+body:not(.ecran):has(#main>.game) .lvs b{grid-row:1/3;width:22px;height:22px;font-size:12px}
+body:not(.ecran):has(#main>.game) .lvs span{font-size:13px;line-height:1.15}body:not(.ecran):has(#main>.game) .lvs small{font-size:10.5px;line-height:1.15;white-space:nowrap}
+body:not(.ecran):has(#main>.game) .lvhead{flex:none;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 8px}
+body:not(.ecran):has(#main>.game) .lvhead h2{font-size:20px;margin:0}body:not(.ecran):has(#main>.game) .lvn{font-size:13px}body:not(.ecran):has(#main>.game) .lvn::after{content:'·';margin-left:8px}
+body:not(.ecran):has(#main>.game) .lvhead .lvp{display:none}body:not(.ecran):has(#main>.game) .mtbox .lvhead .lvp{display:inline}
+body:not(.ecran):has(#main>.game) .lvw{display:block;flex:1;min-height:0;container-type:size}
+body:not(.ecran):has(#main>.game) .lvmats{flex:none;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:48px;gap:6px;height:calc(round(down,100cqh + 6px,54px) - 6px)}
+body:not(.ecran):has(#main>.game) .lvm{min-height:0;overflow:hidden;padding:6px 10px;gap:0;justify-content:center}
+body:not(.ecran):has(#main>.game) .lvm span{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body:not(.ecran):has(#main>.game) .lvm small{font-size:11.5px;min-height:0}
+body:not(.ecran):has(#main>.game) .lvm.done{display:none}
+body:not(.ecran):has(#main>.game) #gNext,body:not(.ecran):has(#main>.game) .lvl>.pri.big{flex:none;min-height:46px;font-size:16px;margin:0}
+body:not(.ecran):has(#main>.game) .lvend p{display:none}
+@media(max-height:620px){body:not(.ecran):has(#main>.game) .lvhead,body:not(.ecran):has(#main>.game) .gst{display:none}}
+body:not(.ecran):has(#main>.game) .scrfab{top:7px;bottom:auto;right:90px;min-height:38px;padding:0 12px;font-size:13px;box-shadow:none}
+body:not(.ecran):has(#main>.wz) .scrfab{top:7px;bottom:auto;right:90px;min-height:38px;padding:0 12px;font-size:13px;box-shadow:none}
+}
+
+.ovmid,.ovbot{display:contents}
+@media(max-width:700px){
+body:not(.ecran) .ov.on{display:flex;flex-direction:column;overflow:hidden;padding:0}
+body:not(.ecran) .ov .ovin{flex:1;min-height:0;padding:0;gap:0;border-radius:0;max-width:none;margin:0;width:100%;box-shadow:none}
+body:not(.ecran) .ov .qhead{flex:none;flex-wrap:nowrap;min-height:56px;box-sizing:border-box;padding:8px 12px 8px 124px;border-bottom:1px solid var(--line)}
+body:not(.ecran) .ov .ovmid{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px}
+body:not(.ecran) .ov .ovbot{display:flex;flex-direction:column;gap:8px;flex:none;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+body:not(.ecran) .ov .q{font-size:20px;line-height:1.25}
+body:not(.ecran) .ov .ans{padding:10px 14px;font-size:18px}body:not(.ecran) .ov .ans small{font-size:14px;margin-top:4px;line-height:1.4}
+body:not(.ecran) .ov .hint{padding:10px 14px;font-size:15px}
+body:not(.ecran) .ov .fiche{gap:8px}body:not(.ecran) .ov .fiche>div{padding:8px 12px;line-height:1.35}
+body:not(.ecran) .ov .timer .clock{font-size:28px}
+body:not(.ecran) .ov .ansbar{margin:0;padding:6px 12px}
+body:not(.ecran) .ov .award{gap:6px}body:not(.ecran) .ov .award button{flex:1 1 40%;min-height:44px}
+body:not(.ecran) .ov .qbtns button{flex:1 1 0;min-height:44px}
+body:not(.ecran) .ov .lab{margin:0 0 4px}
+body:not(.ecran) .ov .whobox{padding:6px 12px}body:not(.ecran) .ov .whobox summary{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.ecran) .ov .award+p{display:none}
+body:not(.ecran) .ov .ovmid>:empty,body:not(.ecran) .ov .ovbot>:empty{display:none}
+body:not(.ecran) .ov .ovmid{gap:8px;padding:8px 14px}
+body:not(.ecran) .ov .q{font-size:19px}
+body:not(.ecran) .ov .timer{gap:10px!important}body:not(.ecran) .ov .timer .clock{font-size:24px}body:not(.ecran) .ov .timer button{min-height:36px;padding:0 14px}
+body:not(.ecran) .ov .fiche>div{padding:6px 12px;line-height:1.3}body:not(.ecran) .ov .flab{margin-bottom:1px}
+body:not(.ecran) .ov .whobox{padding:4px 12px}
+body:not(.ecran) .ov .award button{flex:1 1 auto;padding:0 6px;font-size:14px}
+body:not(.ecran) .ov .ovbot{gap:6px}
+body:not(.ecran) .ov .qfoot{flex-wrap:nowrap;gap:8px}body:not(.ecran) .ov .qfoot button{min-height:40px;font-size:13px;padding:0 10px;flex:none}body:not(.ecran) .ov .qfoot summary{font-size:13px}
+body:not(.ecran) .ov .qhead .tag{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;padding:4px 10px}
+body:not(.ecran) .ov .qhead .pts{flex:none;white-space:nowrap;font-size:14px;padding:4px 10px}
+}
+
+@media(max-width:700px){
+body:not(.ecran):has(#main>.wz) .wz{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:0;max-width:none;width:100%;margin:0}
+body:not(.ecran):has(#main>.wz) .wzhead{flex:none;margin:0 0 2px}
+body:not(.ecran):has(#main>.wz) .wz h1{flex:none;font-size:22px;margin:0}
+body:not(.ecran):has(#main>.wz) .wzbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0;gap:6px}
+body:not(.ecran):has(#main>.wz) .wzextra{flex:none;margin:0}body:not(.ecran):has(#main>.wz) .link{min-height:34px;font-size:14px}
+body:not(.ecran):has(#main>.wz) .wzfoot{position:static;flex:none;padding:0;background:none;backdrop-filter:none;border:0}
+body:not(.ecran):has(#main>.wz) .wzfoot button{min-height:50px;font-size:16px}
+body:not(.ecran):has(#main>.wz) .wzlab{margin:2px 0 0;font-size:13px}
+body:not(.ecran):has(#main>.wz) .wzbig{gap:6px}
+body:not(.ecran):has(#main>.wz) .wzbig.two button,body:not(.ecran):has(#main>.wz) .wzbig.four button{min-height:42px;padding:6px 8px}
+body:not(.ecran):has(#main>.wz) .wzbig.five{grid-template-columns:repeat(5,minmax(0,1fr))}body:not(.ecran):has(#main>.wz) .wzbig.five button{min-height:40px;padding:4px 2px}body:not(.ecran):has(#main>.wz) .wzbig.five b{font-size:14px}
+body:not(.ecran):has(#main>.wz) .seg.big button{min-height:40px;min-width:52px;font-size:17px}
+body:not(.ecran):has(#main>.wz) #suDur.dur9{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}body:not(.ecran):has(#main>.wz) #suDur.dur9 button{min-height:44px;padding:4px 8px}body:not(.ecran):has(#main>.wz) #suDur.dur9 b{font-size:15px}body:not(.ecran):has(#main>.wz) #suDur.dur9 span{font-size:11px}
+body:not(.ecran):has(#main>.wz) .wzpick{max-height:none;flex:1;min-height:0;overflow-y:auto;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;align-content:start}
+body:not(.ecran):has(#main>.wz) .pick2{min-height:46px;padding:6px 10px}body:not(.ecran):has(#main>.wz) .pick2 b{font-size:15px;padding-right:18px}body:not(.ecran):has(#main>.wz) .pick2 small{font-size:11px}body:not(.ecran):has(#main>.wz) .pick2 .ck{width:18px;height:18px;top:6px;right:6px;font-size:11px}
+body:not(.ecran):has(#main>.wz) .wzbody:has(.wzpick){overflow:hidden}
+body:not(.ecran):has(#main>.wz) .again{padding:8px 14px;flex:none}body:not(.ecran):has(#main>.wz) .again b{font-size:16px}body:not(.ecran):has(#main>.wz) .again span{font-size:12px}
+body:not(.ecran):has(#main>.wz) .wzadd{flex:none;padding:8px 14px}body:not(.ecran):has(#main>.wz) .wzf{flex:none;flex-wrap:nowrap;overflow-x:auto}body:not(.ecran):has(#main>.wz) .chip{min-height:34px;flex:none}
+body:not(.ecran):has(#main>.wz) .rline{grid-template-columns:64px minmax(0,1fr) auto;gap:8px;min-height:40px;padding:6px 12px}body:not(.ecran):has(#main>.wz) .rline span{font-size:12px}body:not(.ecran):has(#main>.wz) .rline b{font-size:14px;line-height:1.25}body:not(.ecran):has(#main>.wz) .rline i{font-size:0}body:not(.ecran):has(#main>.wz) .rline i::after{content:'›';font-size:22px;line-height:1}
+body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}body:not(.ecran):has(#main>.wz) .trb{min-height:40px;padding:6px 10px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -794,6 +911,7 @@ body[data-esp=col] #nav [data-v=salle]{display:none}
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="qText">
   <div class="ovin">
     <div class="qhead"><span class="tag" id="qCat"></span><span class="pts" id="qPts"></span></div>
+    <div class="ovmid">
     <div id="spZone"></div>
     <div id="scrZone"></div>
     <div id="qImg"></div>
@@ -804,10 +922,13 @@ body[data-esp=col] #nav [data-v=salle]{display:none}
     <div class="ansbar" id="ansBar" hidden><span>Temps de correction</span><b>0:30</b><div class="bar"><i></i></div></div>
     <div id="hintZone"></div>
     <div id="ansZone"></div>
+    </div>
+    <div class="ovbot">
     <div class="row qbtns"><button class="ghost" id="hintB">Donner l'indice</button><button class="ghost" id="peekB" hidden>Voir la réponse</button><button class="pri" id="show">Révéler la réponse</button></div>
     <div id="awardZone"></div>
     <details class="whobox" id="whoBox"><summary id="whoSum">Élève interrogé</summary><div id="whoZone"></div></details>
     <div class="qfoot"><div id="flagZone"></div><button class="ghost" id="closeQ">Fermer sans attribuer</button></div>
+    </div>
   </div>
 </div>
 
@@ -1002,6 +1123,7 @@ function backCtx(){
   if(CUR&&CUR.open)return closeQ;
   return goHome;
 }
+{const sd=document.querySelector('.side');if(sd&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty('--navh',Math.ceil(sd.getBoundingClientRect().height)+'px')).observe(sd)}
 function backUpd(){const b=$('gback');if(!b)return;const f=backCtx();b.hidden=!f;b._f=f;document.body.classList.toggle('hasback',!!f)}
 $('gback').addEventListener('click',()=>{const f=backCtx();if(f){f();setTimeout(backUpd,60)}});
 setInterval(()=>{if(!document.hidden)backUpd()},500);
@@ -1410,7 +1532,7 @@ function mixBoard(g,clickable){
   const c=g.cells[nk],up=keys.filter(k=>!g.cells[k].done).slice(0,6);
   return`<div class="lvl">${steps}
   <div class="lvhead"><span class="lvn">Question ${dn+1} sur ${tot}</span><h2>${LVN[cur]}</h2><span class="lvp">${VALS[cur]} points${!g.mt&&g.half?` · mi-temps après la question ${g.half}`:''}</span></div>
-  <div class="lvmats">${up.map(k=>{const x=g.cells[k],cu=k===nk;return`<div class="lvm ${cu?'cur':''}" data-k="${k}"><span>${esc(x.m)}</span><small>${cu?'À suivre':VALS[x.d-1]+' pts'}</small></div>`}).join('')}</div>
+  <div class="lvw"><div class="lvmats">${up.map(k=>{const x=g.cells[k],cu=k===nk;return`<div class="lvm ${cu?'cur':''}" data-k="${k}"><span>${esc(x.m)}</span><small>${cu?'À suivre':VALS[x.d-1]+' pts'}</small></div>`}).join('')}</div></div>
   ${clickable?`<button class="pri big" id="gNext" data-k="${nk}">Question suivante : ${esc(c.m)}</button>`:''}</div>`;
 }
 function boardHTML(g,clickable){
@@ -1422,21 +1544,21 @@ function boardHTML(g,clickable){
   const pos=T.indexOf(ct)+1,c=g.cells[nk];
   return`<div class="lvl">${steps}
   <div class="lvhead"><span class="lvn">Niveau ${pos} sur ${T.length}</span><h2>${LVN[ct]}</h2><span class="lvp">${VALS[ct]} points par question</span></div>
-  <div class="lvmats">${keys.map(k=>{const x=g.cells[k],d=!!x.done,cur=k===nk;return`<div class="lvm ${d?'done':''} ${cur?'cur':''}" data-k="${k}"><span>${esc(x.m)}</span><small>${d?esc(x.done):cur?'À suivre':''}</small></div>`}).join('')}</div>
+  <div class="lvw"><div class="lvmats">${keys.map(k=>{const x=g.cells[k],d=!!x.done,cur=k===nk;return`<div class="lvm ${d?'done':''} ${cur?'cur':''}" data-k="${k}"><span>${esc(x.m)}</span><small>${d?esc(x.done):cur?'À suivre':''}</small></div>`}).join('')}</div></div>
   ${clickable?`<button class="pri big" id="gNext" data-k="${nk}">Question suivante : ${esc(c.m)}</button>`:''}</div>`;
 }
 function gameHTML(){
   const g=CUR,total=Object.keys(g.cells).length,done=Object.values(g.cells).filter(c=>c.done).length;
   const canDraw=g.equipes?g.equipes[g.turn].membres.length>0:true;
-  let h=`<div class="game"><div class="gmain"><div class="gbar"><div><span class="big">${esc(g.classeNom)}</span><span class="tag2" style="margin-left:8px;vertical-align:3px">${esc(lvls(g))}</span>${g.theme?`<span class="tag2" style="margin-left:6px;vertical-align:3px">Thème : ${esc(g.theme)}</span>`:''}<div class="mut small"><span class="livest">${liveStHTML()}</span> · ${done} / ${total} questions</div>${g.duree?`<div class="gtimer reg ${gTimerCls(g)}" id="gTimer"><small>Temps restant · ${g.duree} min</small><b>${gTimerTxt(g)}</b></div>`:`<span class="mut small" id="elapsed">${mmss((Date.now()-g.start)/1000)}</span>`}</div>
-  <div class="row gtools"><button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gSon" class="ghost">${screenOn()?(SCR.son!==false?'Son écran : oui':'Son écran : non'):(sonOn()?'Son : oui':'Son : non')}</button>${g.final||g.round?'':'<button class="blu" id="gRound">Manches spéciales</button>'}${g.final?'':`<button class="yel" id="gFinal">Manche finale</button>`}<button id="gEnd" class="ghost">Abandon</button></div></div>`;
+  const sonV=screenOn()?SCR.son!==false:sonOn();
+  let h=`<div class="game"><div class="gmain"><div class="gbar"><div class="ginf"><div class="gnm"><span class="big">${esc(g.classeNom)}</span><span class="tag2" style="margin-left:8px;vertical-align:3px">${esc(lvls(g))}</span>${g.theme?`<span class="tag2" style="margin-left:6px;vertical-align:3px">Thème : ${esc(g.theme)}</span>`:''}</div><div class="mut small gst"><span class="livest">${liveStHTML()}</span> · ${done} / ${total} questions</div>${g.duree?`<div class="gtimer reg ${gTimerCls(g)}" id="gTimer"><small>Temps restant · ${g.duree} min</small><b>${gTimerTxt(g)}</b></div>`:`<span class="mut small" id="elapsed">${mmss((Date.now()-g.start)/1000)}</span>`}</div>
+  <div class="row gtools"><button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gSon" class="ghost"><span class="lg">${screenOn()?(sonV?'Son écran : oui':'Son écran : non'):(sonV?'Son : oui':'Son : non')}</span><span class="sh">${sonV?'Son : oui':'Son : non'}</span></button><button id="gEnd" class="ghost">Abandon</button>${g.final||g.round?'':'<button class="blu" id="gRound">Manches spéciales</button>'}${g.final?'':`<button class="yel" id="gFinal">Manche finale</button>`}</div></div>`;
   if(g.final)h+=finalHTML(g);
   else if(g.round)h+=roundHTML(g);
   else{
-    h+=`<div class="turnbar">${g.equipes?`<span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b>${g.equipes[g.turn].niveau?` <span class="tag2">${esc(g.equipes[g.turn].niveau)}</span>`:''}</span>`:'<span>Les questions s\'enchaînent dans l\'ordre, niveau par niveau.</span>'}
+    h+=`<div class="turnbar">${g.equipes?`<span class="tl">Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b>${g.equipes[g.turn].niveau?` <span class="tag2">${esc(g.equipes[g.turn].niveau)}</span>`:''}</span>`:''}
     ${canDraw?'<button class="blu" id="gDraw">Tirer un élève au sort</button>':''}${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span> <span class="tag2">${esc(nivOf(g,g.rep))}</span>${repTag(g)}</span>`:''}</div>`;
     h+=boardHTML(g,true);
-    h+=`<p class="note">${g.mix?'Questions mélangées : 50 % faciles (10 pts), 25 % moyennes (20 pts), 25 % difficiles (30 pts). ':'5 niveaux, de très facile à expert, une question par matière à chaque niveau. '}${Object.keys(g.special||{}).length?'Des surprises se cachent dans certaines questions. ':''}Tout est enregistré à chaque point.</p>`;
   }
   h+=`</div><aside class="gside"><h3>Scores</h3>${scoreSide(g)}</aside></div>`;
   return h;
@@ -1914,7 +2036,7 @@ function linkScreen(code){code=String(code||'').replace(/\D/g,'');if(code.length
 function unlinkScreen(){stopLive();SESS=null;lsSet('sess',null)}
 function liveChanged(){
   document.querySelectorAll('.livest').forEach(el=>{el.innerHTML=liveStHTML()});
-  const f=$('scrFab');f.hidden=PROJ||!uid||MODE!=='regie';f.classList.toggle('on',screenOn());f.innerHTML=screenOn()?'<span class="ldot on"></span>Écran':'<span class="ldot"></span>Connecter l\'écran';
+  const f=$('scrFab');f.hidden=PROJ||!uid||MODE!=='regie';f.classList.toggle('on',screenOn());f.innerHTML=screenOn()?'<span class="ldot on"></span><span class="lg">Écran</span><span class="sh">Écran</span>':'<span class="ldot"></span><span class="lg">Connecter l\'écran</span><span class="sh">Écran</span>';
   if(O())renderQ();
   if(!$('sheet').hidden){if(screenOn()&&GUIDE){GUIDE=false;renderSheet();toast('Écran connecté !','good')}else if(!screenOn()&&!GUIDE){GUIDE=true;renderSheet()}}
 }
