@@ -835,6 +835,55 @@ body:not(.ecran):has(#main>.wz) .wzadd{flex:none;padding:8px 14px}body:not(.ecra
 body:not(.ecran):has(#main>.wz) .rline{grid-template-columns:64px minmax(0,1fr) auto;gap:8px;min-height:40px;padding:6px 12px}body:not(.ecran):has(#main>.wz) .rline span{font-size:12px}body:not(.ecran):has(#main>.wz) .rline b{font-size:14px;line-height:1.25}body:not(.ecran):has(#main>.wz) .rline i{font-size:0}body:not(.ecran):has(#main>.wz) .rline i::after{content:'›';font-size:22px;line-height:1}
 body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}body:not(.ecran):has(#main>.wz) .trb{min-height:40px;padding:6px 10px;font-size:14px}
 }
+
+/* mascottes : choix sur téléphone et à l'écran */
+.mqe{display:flex;flex-wrap:wrap;gap:6px}
+.mqe button{display:flex;align-items:center;gap:6px;min-height:46px;padding:2px 10px 2px 4px;border-radius:99px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-size:14px}
+.mqe button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,var(--surf))}
+.mqe button span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c)}
+.mqe button b{font-weight:600;max-width:15ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mqg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
+.mqg button{aspect-ratio:1;min-height:0;padding:2px;display:grid;place-items:center;border-radius:12px;border:2px solid var(--line);background:var(--surf)}
+.mqg button.on{border-color:#ffd23f;background:#ffd23f22}.mqg button.pris{opacity:.4}
+.mqg svg{width:100%;height:100%}
+.mqc{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:10px}
+.mqc button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:3px solid transparent}
+.mqc button.on{border-color:#fff;box-shadow:0 0 0 2px var(--bg)}
+.rmq{display:flex;gap:2px;flex-wrap:wrap}.rmq em{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);font-style:normal}
+.mscr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;height:100%;min-height:80vh;padding:3vh 3vw}
+.mscr-top{display:flex;gap:3vw;flex-wrap:wrap;justify-content:center}
+.mscr .me{display:flex;flex-direction:column;align-items:center;gap:1vh;opacity:.55;transition:opacity .25s,transform .25s}
+.mscr .me.on{opacity:1;transform:scale(1.08)}
+.mscr .me .mf{display:grid;place-items:center;padding:1.2vh;border-radius:50%;background:color-mix(in srgb,var(--c) 30%,transparent);border:.6vh solid var(--c)}
+.mscr .me b{font-size:clamp(20px,3vw,40px);color:var(--c)}
+.mscr-all{display:flex;gap:1.4vw;flex-wrap:wrap;justify-content:center}
+.mscr-all span{display:grid;place-items:center;padding:.6vh;border-radius:50%;border:.4vh solid transparent;opacity:.5}
+.mscr-all span.used{opacity:1;border-color:var(--c)}
+
+#gMenu,.gtst{display:none}
+.ansbar[hidden]{display:none}
+@media(max-width:700px){
+ body:not(.ecran):has(#main>.game) .ginf{grid-template-columns:minmax(0,1fr) auto auto}
+ body:not(.ecran):has(#main>.game) #gMenu{display:inline-flex;grid-column:3;grid-row:1;min-height:40px;padding:0 14px;font-size:14px;font-weight:600}
+ body:not(.ecran):has(#main>.game) .gst{display:none}
+ body:not(.ecran):has(#main>.game) .gtools{display:none}
+ body.gopen:not(.ecran):has(#main>.game) .gtools{display:flex;flex-direction:column;gap:8px;position:fixed;left:10px;right:10px;bottom:calc(var(--navh,65px) + 10px);z-index:61;padding:12px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:0 -12px 50px #000a}
+ body.gopen:not(.ecran):has(#main>.game) .gtools button{grid-column:auto;width:100%;min-height:50px;font-size:16px}
+ body.gopen:not(.ecran):has(#main>.game) .gtst{display:block;font-size:13px;padding:2px 4px 6px}
+ body.gopen:not(.ecran):has(#main>.game)::after{content:"";position:fixed;inset:0;background:#0009;z-index:60;pointer-events:none}
+ body:not(.ecran):has(#main>.game) .game{gap:12px}
+ body:not(.ecran):has(#main>.game) .gmain{gap:12px}
+ body:not(.ecran):has(#main>.game) .gnm .big{white-space:nowrap}
+}
+@media(max-width:380px){body:not(.ecran):has(#main>.game) .gnm .tag2{display:none}}
+/* fenêtre de question côté animateur : blocs aérés si l'écran est assez haut */
+@media(max-width:700px) and (min-height:760px){
+ body:not(.ecran) .ov.regie .ovbot{gap:10px;padding-top:12px}
+ body:not(.ecran) .ov.regie .award button{min-height:54px;font-size:16px;border-left:6px solid var(--line)}
+ body:not(.ecran) .ov.regie #awardZone>.lab{font-size:15px;font-weight:700;margin:0 0 8px;color:var(--ink)}
+ body:not(.ecran) .ov.regie .timer{gap:12px;padding:10px 0}
+ body:not(.ecran) .ov.regie #tStart{min-height:52px;min-width:104px;font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -965,7 +1014,7 @@ const MATS=['Maths','Français','Histoire-Géo-EMC','SVT','Physique-Chimie','Tec
 const NIVS=['6e','5e','4e','3e'];
 const VALS=[10,20,30,40,50];
 const CHR=[20,30,40,50,60],ADUR=30;
-function revealNow(o){if(!o.rev){o.rev=true;o.ans=Date.now()}o.vis=true;if(o.run){o.left=tLeft(o);o.run=null}}
+function revealNow(o){if(!o.rev){o.rev=true;o.ans=Date.now()}o.vis=true;o.go=true;if(o.run){o.left=tLeft(o);o.run=null}}
 function aLeft(o){return o&&o.rev&&o.ans?Math.max(0,ADUR-((Date.now()-(PROJ?CLKOFF:0))-o.ans)/1000):null}
 function drawAns(){const o=O();const L=aLeft(o);
   const b=$('ansBar');if(b&&!PROJ){b.hidden=L==null||!!o.to;if(L!=null){b.classList.toggle('over',L<=0);b.querySelector('b').textContent=L>0?Math.ceil(L)+' s':'Terminé';b.querySelector('span').textContent=L>0?'Temps de correction':'Correction terminée : donne les points et passe à la suite';b.querySelector('i').style.width=(L/ADUR*100)+'%'}}
@@ -974,7 +1023,7 @@ function drawAns(){const o=O();const L=aLeft(o);
 }
 const PCOL=['#FB923C','#60A5FA','#2DD4BF','#C084FC','#F472B6','#A3E635','#22D3EE','#FDE047','#D6A77A','#94A3B8'];
 const TCOL=PCOL.slice(0,6);
-function pcol(g,id){if(g.equipes){const t=teamOf(g,id);return t>=0?TCOL[t]:'#ffd23f'}const i=g.joueurs.findIndex(j=>j.id===id);return i>=0?PCOL[i%PCOL.length]:'#ffd23f'}
+function pcol(g,id){if(g.equipes){const t=teamOf(g,id);return t>=0?TCOL[t]:'#ffd23f'}const i=g.joueurs.findIndex(j=>j.id===id);return i>=0?(g.joueurs[i].col||PCOL[i%PCOL.length]):'#ffd23f'}
 let CLKOFF=0;
 function gLeft(g){if(!g||!g.duree)return null;const now=g.mt==='on'&&g.mtStart?g.mtStart:Date.now()-(PROJ?CLKOFF:0);return g.duree*60-(now-g.start)/1000}
 function gTimerTxt(g){const L=gLeft(g);if(L==null)return'';return L>0?mmss(Math.ceil(L)):'Temps écoulé'}
@@ -1131,7 +1180,8 @@ document.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowLeft'){const 
 document.addEventListener('click',e=>{const b=e.target.closest('#espBox button');if(!b)return;lsSet('espace',b.dataset.esp);V=b.dataset.esp==='fam'?'salle':'jouer';espFix();render()});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FROMHOME=0;V=b.dataset.v;render()});
 function render(){
-  espFix();
+  document.body.classList.remove('gopen');
+  espFix();syncMasc();applyCols();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='resultat'&&b.dataset.v==='jouer')||(V==='bilan'&&b.dataset.v==='eleves')||(V==='hsalle'&&b.dataset.v==='histo'&&ESP()==='col')));
   const m=$('main'),salleStage=!PROJ&&SOLO()&&V==='salle'&&window.SALLE&&SALLE.running(),stage=PROJ||salleStage||(SOLO()&&((CUR&&V==='jouer')||(V==='resultat'&&LAST)));
   if(!(salleStage||(PROJ&&window.SALLE&&SCR.salle&&SCR.salle.on)))document.body.removeAttribute('data-slth');
@@ -1204,6 +1254,26 @@ function planMix(N,mats,T){
   tl.forEach((ti,r)=>{const m=mats[r%mats.length];for(let t=0;t<T;t++)out.push({m,ti,o:r*T+t,t:T>1?t:null})});
   return out;
 }
+/* mascottes et couleurs choisies avant la partie */
+function mEnts(){
+  const pres=presentIds(),L=window.SALLE_MASC?SALLE_MASC.list:[];let r;
+  if(SU.mode==='equipes')r=Array.from({length:SU.nb},(_,i)=>({k:'T'+i,nom:(SU.noms[i]||'').trim()||TNOM[i],m:L.length?L[(i*3+1)%L.length].id:'',c:PCOL[i]}));
+  else if(pres.length)r=pres.map((id,i)=>({k:id,nom:stu(id).nom,m:SALLE_MASC.auto(id),c:PCOL[i%PCOL.length]}));
+  else r=Array.from({length:SU.nbJ},(_,i)=>({k:'j'+i,nom:(SU.nomsJ[i]||'').trim()||'Joueur '+(i+1),m:SALLE_MASC.auto('j'+i),c:PCOL[i%PCOL.length]}));
+  return r.map(e=>({k:e.k,nom:e.nom,m:(SU.mm&&SU.mm[e.k])||e.m,c:(SU.mc&&SU.mc[e.k])||e.c}));
+}
+let _mascLast='';
+function syncMasc(){
+  if(PROJ)return;
+  const on=!CUR&&V==='jouer'&&SU.side==='mascottes'&&window.SALLE_MASC,had=SCR.masc&&SCR.masc.on;
+  if(on){const E=mEnts();SU.mi=Math.max(0,Math.min(SU.mi||0,E.length-1));const m={on:1,sel:SU.mi,items:E.map(e=>({nom:e.nom,m:e.m,c:e.c}))},j=JSON.stringify(m);if(j!==_mascLast){_mascLast=j;SCR.masc=m;saveScr()}}
+  else if(had){SCR.masc=null;_mascLast='';saveScr()}
+}
+function applyCols(){const E=CUR&&CUR.equipes;for(let i=0;i<TCOL.length;i++)TCOL[i]=(E&&E[i]&&E[i].col)||(!CUR&&SU.mc&&SU.mc['T'+i])||PCOL[i]}
+function mascScreen(){
+  const M=SCR.masc,all=SALLE_MASC.list;
+  return`<div class="mscr"><div class="mscr-top">${M.items.map((it,i)=>`<div class="me ${i===M.sel?'on':''}" style="--c:${it.c}"><span class="mf">${mkM(it.m,170)}</span><b>${esc(it.nom)}</b></div>`).join('')}</div><div class="mscr-all">${all.map(x=>{const it=M.items.find(t=>t.m===x.id);return`<span class="${it?'used':''}" ${it?`style="--c:${it.c}"`:''}>${mkM(x.id,80)}</span>`}).join('')}</div></div>`;
+}
 function setupHTML(){
   const pres=presentIds(),steps=wzSteps();
   if(SU.step==null||SU.step>=steps.length)SU.step=0;
@@ -1229,6 +1299,13 @@ function setupHTML(){
       body=`<div class="wzlist">${pres.map(id=>{const e=stu(id);return`<div class="wzrow"><span><b>${esc(e.nom)}</b><small>${esc(e.classe||'')}</small></span><div class="seg lvlseg" data-id="${esc(id)}">${NIVS.map(x=>`<button class="${x===e.niveau?'on':''}" data-lv="${x}">${x}</button>`).join('')}</div></div>`}).join('')}</div>`;
     }else{title='Quel programme ?';sub='Les questions seront de ce niveau.';
       body=`<div class="wzbig four" id="suN">${NIVS.map(x=>`<button class="${x===SU.niveau?'on':''}" data-n="${x}"><b>${x}</b></button>`).join('')}</div>`;}
+  }
+  else if(key==='mascottes'){
+    const E=mEnts(),cur=E[Math.min(SU.mi||0,E.length-1)];
+    title='Mascottes et couleurs';
+    body=`<div class="mqe">${E.map((e,i)=>`<button class="${i===(SU.mi||0)?'on':''}" data-mi="${i}" style="--c:${e.c}"><span>${mkM(e.m,38)}</span><b>${esc(e.nom)}</b></button>`).join('')}</div>
+    <div class="mqg">${SALLE_MASC.list.map(x=>`<button class="${cur&&cur.m===x.id?'on':''} ${E.some(e=>e!==cur&&e.m===x.id)?'pris':''}" data-mm="${x.id}" aria-label="${esc(x.nom)}">${mkM(x.id,46)}</button>`).join('')}</div>
+    <div class="mqc">${PCOL.map(c=>`<button class="${cur&&cur.c===c?'on':''}" data-mc="${c}" style="background:${c}" aria-label="couleur"></button>`).join('')}</div>`;
   }
   else if(key==='jeu'){
     title='Comment jouer ?';
@@ -1266,6 +1343,7 @@ function setupHTML(){
       <button class="rline" data-go="eleves"><span>Élèves</span><b>${who}</b><i>Modifier</i></button>
       ${pres.length?`<button class="rline" data-go="niveaux"><span>Niveaux</span><b>${esc(lvls({eleves:pres.map(stu)}))}</b><i>Modifier</i></button>`:''}
       ${eqTxt?`<button class="rline" data-go="equipes"><span>${SU.mode==='equipes'?'Équipes':'Joueurs'}</span><b>${eqTxt}</b><i>Modifier</i></button>`:''}
+      <button class="rline" data-go="mascottes"><span>Mascottes</span><b class="rmq">${mEnts().slice(0,6).map(e=>`<em style="--c:${e.c}">${mkM(e.m,26)}</em>`).join('')}</b><i>Choisir</i></button>
       <button class="rline" data-go="jeu"><span>Jeu</span><b>${SU.mode==='equipes'?'En équipes':'Chacun pour soi'} · ${durLab(SU.dureeP||'60')} · ${nc} questions · ${chTxt}</b><i>Modifier</i></button>
       ${SU.theme.trim()?`<div class="rline"><span>Thème</span><b>${esc(SU.theme)}</b></div>`:''}
     </div>
@@ -1293,10 +1371,10 @@ function startGame(){
   if(window.__GDTESTNEW)g.test=1;
   if(SU.mode==='equipes'){
     if(pres.length&&!teamsOk())makeTeams();
-    g.equipes=Array.from({length:SU.nb},(_,i)=>({nom:(SU.noms[i]||'').trim()||TNOM[i],membres:pres.length?SU.equipes[i].slice():[],niveau:teamLv(i)}));
+    {const E=mEnts();g.equipes=Array.from({length:SU.nb},(_,i)=>({nom:(SU.noms[i]||'').trim()||TNOM[i],membres:pres.length?SU.equipes[i].slice():[],niveau:teamLv(i),masc:E[i].m,col:E[i].c}))}
     if(pres.length)lsSet('lastTeams',SU.equipes.map(t=>t.slice()));
   }else{
-    g.joueurs=pres.length?g.eleves.map(e=>({id:e.id,nom:e.nom,niveau:e.niveau})):Array.from({length:SU.nbJ},(_,i)=>({id:'j'+i,nom:(SU.nomsJ[i]||'').trim()||'Joueur '+(i+1),niveau:SU.lvlJ[i]||niv}));
+    {const E=mEnts();g.joueurs=pres.length?g.eleves.map((e,i)=>({id:e.id,nom:e.nom,niveau:e.niveau,masc:E[i]&&E[i].m,col:E[i]&&E[i].c})):Array.from({length:SU.nbJ},(_,i)=>({id:'j'+i,nom:(SU.nomsJ[i]||'').trim()||'Joueur '+(i+1),niveau:SU.lvlJ[i]||niv,masc:E[i]&&E[i].m,col:E[i]&&E[i].c}))}
   }
   g.pv=2;g.tiers=SU.tiers.slice().sort();const th=SU.theme.trim();if(th)g.theme=th;const ex={};
   g.duree=+(SU.dureeP||60);g.mats=MATS.slice();
@@ -1319,7 +1397,7 @@ function startGame(){
   if(!keys.length){const er=$('suErr');if(er)er.textContent=th?'Aucune question ne contient « '+th+' ». Essaie un autre mot.':'Aucune question disponible avec ces réglages.';return}
   const nsp=keys.length>=30?3:keys.length>=15?2:1,types=shuffle(['double','vol','joker','double','vol']);g.special={};shuffle(keys).slice(0,nsp).forEach((k,i)=>{let t=types[i];if(t==='vol'&&(g.equipes?g.equipes.length:g.joueurs.length)<2)t='double';g.special[k]=t});
   if(pres.length)lsSet('lastSetup',{sel:pres.slice(),mode:SU.mode,nb:SU.nb,noms:SU.noms.slice(),equipes:SU.equipes?SU.equipes.map(t=>t.slice()):null,nbJ:SU.nbJ,nomsJ:SU.nomsJ.slice(),niveau:SU.niveau,dureeP:SU.dureeP,chrono:SU.chrono,malus:SU.malus});
-  CUR=g;SU.step=0;SU.side=null;SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();wake();render();
+  CUR=g;SU.step=0;SU.side=null;SCR.masc=null;_mascLast='';SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();wake();render();
 }
 function addStudent(nom,classe,niveau){const e={id:'e'+uid8(),nom:nom.slice(0,40),classe:(classe||'').trim().toUpperCase().slice(0,12),niveau};ST.eleves.push(e);return e}
 function bindSetup(e){
@@ -1340,9 +1418,12 @@ function bindSetup(e){
   if(b.id==='wzOk'){SU.side=null;render();return}
   if(b.id==='suAgain'){const L=lsGet('lastSetup');SU.sel={};L.sel.forEach(id=>SU.sel[id]=1);Object.assign(SU,{mode:L.mode,nb:L.nb,noms:L.noms,nbJ:L.nbJ,nomsJ:L.nomsJ,niveau:L.niveau,dureeP:L.dureeP||'60',chrono:L.chrono,malus:!!L.malus,theme:'',equipes:L.equipes,side:null});startGame();return}
   if(b.id==='wzAnon'){SU.sel={};go(1);return}
-  if(b.dataset.go){const k=b.dataset.go;if(k==='niveaux'||k==='equipes'){SU.side=k}else{SU.side=null;SU.step=wzSteps().indexOf(k)}render();return}
+  if(b.dataset.go){const k=b.dataset.go;if(k==='niveaux'||k==='equipes'||k==='mascottes'){SU.side=k}else{SU.side=null;SU.step=wzSteps().indexOf(k)}render();return}
   if(b.closest('#suAdv summary')){SU.advOpen=!b.closest('details').open;return}
   if(b.classList.contains('nbm')){SU.nbJ=Math.max(2,Math.min(MAXSOLO,SU.nbJ+ +b.dataset.d));render();return}
+  if(b.dataset.mi!=null&&b.closest('.mqe')){SU.mi=+b.dataset.mi;render();return}
+  if(b.dataset.mm&&b.closest('.mqg')){const en=mEnts()[SU.mi||0];if(en){SU.mm=SU.mm||{};SU.mm[en.k]=b.dataset.mm;render()}return}
+  if(b.dataset.mc&&b.closest('.mqc')){const en=mEnts()[SU.mi||0];if(en){SU.mc=SU.mc||{};SU.mc[en.k]=b.dataset.mc;render()}return}
   if(b.closest('.lvlseg')){const st=stu(b.closest('.lvlseg').dataset.id);if(st){st.niveau=b.dataset.lv;saveStore();render()}return}
   if(b.closest('#suTr')){const t=+b.dataset.t;let a;if(t===0)a=[1,2,3];else{a=SU.trims.length===3?[t]:(SU.trims.includes(t)?SU.trims.filter(x=>x!==t):SU.trims.concat(t));if(!a.length)a=[1,2,3]}SU.trims=a.sort();lsSet('trims',SU.trims);render();return}
   if(b.closest('#suChB')){SU.chrono=b.dataset.c;render();return}
@@ -1432,7 +1513,7 @@ function stageAfter(){
   const o=CUR&&CUR.open;
   if(PROJ&&o&&ZK!==o.k){ZK=o.k;zoomFrom(o.k,document.querySelector('.pq .ovin'))}
   if(!o)ZK=null;
-  if(PROJ&&o&&o.vis!==false&&(!REVEAL||REVEAL.k!==o.k))startReveal(o.k,0);
+  if(PROJ&&o&&o.vis!==false&&o.go!==false&&(!REVEAL||REVEAL.k!==o.k))startReveal(o.k,0);
   musicTick();
 }
 /* séries */
@@ -1508,14 +1589,14 @@ function tLeft(o){if(!o||!o.dur)return 0;const r=PROJ&&o._run?o._run:o.run;retur
 /* ---------- partie en cours (télécommande) ---------- */
 let PREVSC={};
 const mkM=(id,size,mood)=>window.SALLE_MASC&&id?SALLE_MASC.svg(id,size,mood||''):'';
-const mkT=i=>window.SALLE_MASC?SALLE_MASC.list[(i*3+1)%SALLE_MASC.list.length].id:'';
-const mkP=id=>window.SALLE_MASC?SALLE_MASC.auto(id):'';
+const mkT=(i,g)=>{const t=g&&g.equipes&&g.equipes[i];return(t&&t.masc)||(window.SALLE_MASC?SALLE_MASC.list[(i*3+1)%SALLE_MASC.list.length].id:'')};
+const mkP=(id,g)=>{const j=g&&g.joueurs&&g.joueurs.find(x=>x.id===id);return(j&&j.masc)||(window.SALLE_MASC?SALLE_MASC.auto(id):'')};
 function scoreSide(g){
   const sc=scores(g);
   const bump=(k,v)=>{const ch=PREVSC[k]!==undefined&&PREVSC[k]!==v;PREVSC[k]=v;return ch?' bump':''};
-  if(g.equipes){const mx=Math.max(...sc.T),mn=Math.min(...sc.T),md=i=>sc.T[i]===mx&&mx>0?'joie':(i===g.turn&&!g.final?'pense':(sc.T[i]===mn&&mx-mn>=20?'triste':'pense'));return`<div class="scores">${g.equipes.map((t,i)=>`<div class="team ${i===g.turn&&!g.final?'turn':''}" data-sc="t${i}" style="--tc:${TCOL[i]}"><span class="tm">${mkM(mkT(i),52,md(i))}</span><b><span class="dot" style="background:${TCOL[i]}"></span>${esc(t.nom)}</b><span class="big${bump(g.id+'t'+i,sc.T[i])}">${sc.T[i]}</span></div>`).join('')}</div>`}
+  if(g.equipes){const mx=Math.max(...sc.T),mn=Math.min(...sc.T),md=i=>sc.T[i]===mx&&mx>0?'joie':(i===g.turn&&!g.final?'pense':(sc.T[i]===mn&&mx-mn>=20?'triste':'pense'));return`<div class="scores">${g.equipes.map((t,i)=>`<div class="team ${i===g.turn&&!g.final?'turn':''}" data-sc="t${i}" style="--tc:${TCOL[i]}"><span class="tm">${mkM(mkT(i,g),52,md(i))}</span><b><span class="dot" style="background:${TCOL[i]}"></span>${esc(t.nom)}</b><span class="big${bump(g.id+'t'+i,sc.T[i])}">${sc.T[i]}</span></div>`).join('')}</div>`}
   const ord=g.joueurs.slice().sort((a,b)=>(sc.P[b.id]||0)-(sc.P[a.id]||0));const top=sc.P[ord[0].id]||0;
-  return`<div class="solo">${ord.map(j=>`<span class="${top>0&&(sc.P[j.id]||0)===top?'top1':''}" style="--pc:${pcol(g,j.id)}"><span class="tm">${mkM(mkP(j.id),30,top>0&&(sc.P[j.id]||0)===top?'joie':'pense')}</span>${esc(j.nom)}<b>${sc.P[j.id]||0}</b></span>`).join('')}</div>`;
+  return`<div class="solo">${ord.map(j=>`<span class="${top>0&&(sc.P[j.id]||0)===top?'top1':''}" style="--pc:${pcol(g,j.id)}"><span class="tm">${mkM(mkP(j.id,g),30,top>0&&(sc.P[j.id]||0)===top?'joie':'pense')}</span>${esc(j.nom)}<b>${sc.P[j.id]||0}</b></span>`).join('')}</div>`;
 }
 const LVN=['Facile','Moyen','Difficile','Très difficile','Expert'];
 function seqKeys(g){const T=tiersOf(g);if(g.mix)return Object.keys(g.cells).sort((a,b)=>(g.cells[a].o??0)-(g.cells[b].o??0));return Object.keys(g.cells).filter(k=>T.includes(+k.split('-')[1])).sort((a,b)=>{const A=a.split('-'),B=b.split('-');return T.indexOf(+A[1])-T.indexOf(+B[1])||((g.cells[a].o??+A[0])-(g.cells[b].o??+B[0]))||((+A[2]||1)-(+B[2]||1))})}
@@ -1552,8 +1633,8 @@ function gameHTML(){
   const g=CUR,total=Object.keys(g.cells).length,done=Object.values(g.cells).filter(c=>c.done).length;
   const canDraw=g.equipes?g.equipes[g.turn].membres.length>0:true;
   const sonV=screenOn()?SCR.son!==false:sonOn();
-  let h=`<div class="game"><div class="gmain"><div class="gbar"><div class="ginf"><div class="gnm"><span class="big">${esc(g.classeNom)}</span><span class="tag2" style="margin-left:8px;vertical-align:3px">${esc(lvls(g))}</span>${g.theme?`<span class="tag2" style="margin-left:6px;vertical-align:3px">Thème : ${esc(g.theme)}</span>`:''}</div><div class="mut small gst"><span class="livest">${liveStHTML()}</span> · ${done} / ${total} questions</div>${g.duree?`<div class="gtimer reg ${gTimerCls(g)}" id="gTimer"><small>Temps restant · ${g.duree} min</small><b>${gTimerTxt(g)}</b></div>`:`<span class="mut small" id="elapsed">${mmss((Date.now()-g.start)/1000)}</span>`}</div>
-  <div class="row gtools"><button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gSon" class="ghost"><span class="lg">${screenOn()?(sonV?'Son écran : oui':'Son écran : non'):(sonV?'Son : oui':'Son : non')}</span><span class="sh">${sonV?'Son : oui':'Son : non'}</span></button><button id="gEnd" class="ghost">Abandon</button>${g.final||g.round?'':'<button class="blu" id="gRound">Manches spéciales</button>'}${g.final?'':`<button class="yel" id="gFinal">Manche finale</button>`}</div></div>`;
+  let h=`<div class="game"><div class="gmain"><div class="gbar"><div class="ginf"><div class="gnm"><span class="big">${esc(g.classeNom)}</span><span class="tag2" style="margin-left:8px;vertical-align:3px">${esc(lvls(g))}</span>${g.theme?`<span class="tag2" style="margin-left:6px;vertical-align:3px">Thème : ${esc(g.theme)}</span>`:''}</div><div class="mut small gst"><span class="livest">${liveStHTML()}</span> · ${done} / ${total} questions</div>${g.duree?`<div class="gtimer reg ${gTimerCls(g)}" id="gTimer"><small>Temps restant · ${g.duree} min</small><b>${gTimerTxt(g)}</b></div>`:`<span class="mut small" id="elapsed">${mmss((Date.now()-g.start)/1000)}</span>`}<button class="ghost" id="gMenu" aria-label="Options de la partie">Options</button></div>
+  <div class="row gtools"><div class="gtst mut"><span class="livest">${liveStHTML()}</span></div><button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gSon" class="ghost"><span class="lg">${screenOn()?(sonV?'Son écran : oui':'Son écran : non'):(sonV?'Son : oui':'Son : non')}</span><span class="sh">${sonV?'Son : oui':'Son : non'}</span></button><button id="gEnd" class="ghost">Abandon</button>${g.final||g.round?'':'<button class="blu" id="gRound">Manches spéciales</button>'}${g.final?'':`<button class="yel" id="gFinal">Manche finale</button>`}</div></div>`;
   if(g.final)h+=finalHTML(g);
   else if(g.round)h+=roundHTML(g);
   else{
@@ -1671,12 +1752,12 @@ setInterval(()=>{if(O()&&(PROJ||$('ov').classList.contains('on'))){drawClock();d
 function openQ(k){
   const g=CUR,c=g.cells[k],sp=(g.special||{})[k]||null;
   const dur=g.chrono==='auto'?CHR[c.d-1]:+g.chrono;
-  g.open={k,who:g.rep||null,hint:false,rev:false,peek:false,run:null,left:dur,dur,sp,vis:!screenOn()};
+  g.open={k,who:g.rep||null,hint:false,rev:false,peek:false,run:null,left:dur,dur,sp,vis:!screenOn(),go:!dur};
   c.n=c.n||g.niveau;
   const want=g.equipes&&c.t!=null&&g.equipes[c.t].niveau?g.equipes[c.t].niveau:o_who()?nivOf(g,o_who()):c.n,vu=o_who()?(seenData().stu[o_who()]||{}):{};
   if(want!==c.n||vu[c.qid]){const ok=repick(c,want);g.open.empty=!ok&&!!o_who()}
   saveCur();renderQ();if(sp)SND.surprise();
-  if(SOLO()){zoomFrom(k,$('ov').querySelector('.ovin'));startReveal(k,sp?3200:650)}
+  if(SOLO()){zoomFrom(k,$('ov').querySelector('.ovin'));if(g.open.go)startReveal(k,sp?3200:650)}
 }
 const o_who=()=>O()&&O().who;
 function closeQ(){if(CUR&&CUR.open){CUR.open=null;saveCur()}$('ov').classList.remove('on');document.body.style.overflow=''}
@@ -1691,7 +1772,8 @@ $('whoZone').addEventListener('click',e=>{
   {const ok=repick(c,b.dataset.n||c.n);o.empty=!!o.who&&!ok}o.ack=false;o.hint=false;o.rev=false;o.peek=false;o.run=null;o.left=o.dur;saveCur();renderQ();
 });
 $('tStart').addEventListener('click',()=>{
-  const o=O();if(!o)return;o.vis=true;o.to=null;
+  const o=O();if(!o)return;const first=o.go===false;o.vis=true;o.go=true;o.to=null;
+  if(first&&SOLO())startReveal(o.k,o.sp?3200:650);
   if(o.run){o.left=tLeft(o);o.run=null}else{if(o.left<=0)o.left=o.dur;o.run=Date.now()}
   saveCur();renderQ();
 });
@@ -1700,8 +1782,9 @@ $('hintB').addEventListener('click',()=>{const o=O();if(!o)return;o.hint=true;sa
 $('peekB').addEventListener('click',()=>{const o=O();if(!o)return;o.peek=!o.peek;renderQ()});
 $('show').addEventListener('click',()=>{const o=O();if(!o)return;revealNow(o);saveCur();renderQ()});
 $('closeQ').addEventListener('click',closeQ);
+document.addEventListener('click',e=>{if(document.body.classList.contains('gopen')&&!e.target.closest('.gtools,#gMenu')){e.stopPropagation();e.preventDefault();document.body.classList.remove('gopen')}},true);
 $('scrZone').addEventListener('click',e=>{const o=O();if(!o)return;const b=e.target.closest('button');if(!b)return;
-  if(b.id==='visGo')o.vis=true;else if(b.id==='visOff')o.vis=false;else if(b.id==='stHint'){o.hint=true;o.vis=true}else if(b.id==='stRev'){revealNow(o)}else return;
+  if(b.id==='visGo'){o.vis=true;o.go=true}else if(b.id==='visOff')o.vis=false;else if(b.id==='stHint'){o.hint=true;o.vis=true;o.go=true}else if(b.id==='stRev'){revealNow(o)}else return;
   saveCur();renderQ()});
 $('flagZone').addEventListener('click',e=>{
   const b=e.target.closest('.fl');if(!b||!O())return;const c=CUR.cells[O().k];
@@ -2226,7 +2309,7 @@ function boardBig(g,clickable){
 function pqHTML(g){
   const o=g.open,c=g.cells[o.k],b=qBody(c,o,false),pts=(o.hint?VALS[c.d-1]/2:VALS[c.d-1])*(o.sp==='double'?2:1);
   const head=`<div class="row" style="justify-content:space-between"><span class="tag">${esc(c.m)} · ${LVN[c.d-1]}</span><span class="pts">${pts} points${o.sp==='double'?' (doublés)':''}</span></div>${o.who?`<p class="pwho">Répond : <b style="color:${pcol(g,o.who)}"><i class="dot" style="background:${pcol(g,o.who)}"></i>${esc(nameOf(g,o.who))}</b></p>`:''}`;
-  if(o.vis===false||(o.empty&&!o.ack))return`<div class="pq"><div class="ovin annonce" style="--mc:${MCOL[c.m]}">${head}<div class="aico">${MICO[c.m]||''}</div><div class="acat">${esc(c.m)}</div><div class="apts">${pts} points</div>${o.sp?`<div class="spbox big">Case surprise : ${esc(SPEC[o.sp].nom)} !</div>`:''}<p class="pwait">Préparez-vous…</p></div></div>`;
+  if(o.vis===false||o.go===false||(o.empty&&!o.ack))return`<div class="pq"><div class="ovin annonce" style="--mc:${MCOL[c.m]}">${head}<div class="aico">${MICO[c.m]||''}</div><div class="acat">${esc(c.m)}</div><div class="apts">${pts} points</div>${o.sp?`<div class="spbox big">Case surprise : ${esc(SPEC[o.sp].nom)} !</div>`:''}<p class="pwait">Préparez-vous…</p></div></div>`;
   const AL=aLeft(o);
   const L=tLeft(o),ring=AL!=null?`<div class="ringw ansring"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="aringFill" style="stroke-dashoffset:${(326.7*(1-AL/ADUR)).toFixed(1)}"/></svg><span class="clock" id="aclock">${Math.ceil(AL)}</span><small>correction</small></div>`:o.dur?`<div class="ringw"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="ringFill" style="stroke-dashoffset:${(326.7*(1-L/o.dur)).toFixed(1)}"/></svg><span class="clock" id="clock">${Math.ceil(L)}</span></div>`:'';
   return`<div class="pq"><div class="ovin" style="--mc:${MCOL[c.m]}">${head}${b.img}<div class="qrow"><h2 class="q">${esc(rvState(o.k,c.q).txt)}</h2>${ring}</div>${b.hint}${b.ans}${o.to?'<p class="pwait">Question suivante dans quelques secondes…</p>':''}</div></div>`;
@@ -2234,6 +2317,7 @@ function pqHTML(g){
 function projHTML(){
   if(SCR.salle&&SCR.salle.on&&window.SALLE)return SALLE.screenHTML(SCR.salle)+`<div class="pexit"><button class="ghost" id="pFull">Plein écran</button><button class="ghost" id="pNew">Nouveau code</button><button class="ghost" id="pHome">Changer de mode</button></div>`;
   const g=CUR,m=SCR.mode||'auto';let body,top=g;
+  if(!g&&SCR.masc&&SCR.masc.on&&window.SALLE_MASC)return mascScreen();
   if(m==='msg')body=`<div class="pmsg">${esc(SCR.msg||'')}</div>`;
   else if(m==='pause')body=`<div class="ppause"><div class="pbigclock" id="pBig">${hhmm()}</div><p>Pause</p></div>`;
   else if(m==='classement')body=rankBig();
@@ -2476,6 +2560,7 @@ $('main').addEventListener('click',e=>{
     if(bindFinal(b))return;
     if(bindRound(b))return;
     if(b.id==='gMtGo')mtResume();
+    else if(b.id==='gMenu'){document.body.classList.toggle('gopen')}
     else if(b.id==='gNext'&&b.dataset.k)openQ(b.dataset.k);
     else if(b.id==='gFinal')armBtn(b,'Confirmer : manche finale ?',finalStart);
     else if(b.id==='gMus'){lsSet('music',!musicOn());render()}

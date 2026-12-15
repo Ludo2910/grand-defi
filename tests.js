@@ -89,6 +89,7 @@
   function botGD() {
     var ov = q('#ov');
     if (ov && ov.classList.contains('on')) {
+      var ts = q('#tStart', ov); if (ts && vis(ts) && /Début/.test(ts.textContent)) { ts.click(); return; }
       var sh = q('#show', ov); if (sh && vis(sh) && !sh.disabled && Math.random() < 0.5) { sh.click(); return; }
       var aw = qa('#awardZone button', ov).filter(function (b) { return vis(b) && !b.disabled; });
       if (aw.length && Math.random() < 0.7) { pick(aw).click(); return; }
