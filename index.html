@@ -1429,7 +1429,7 @@ function gameHTML(){
   const g=CUR,total=Object.keys(g.cells).length,done=Object.values(g.cells).filter(c=>c.done).length;
   const canDraw=g.equipes?g.equipes[g.turn].membres.length>0:true;
   let h=`<div class="game"><div class="gmain"><div class="gbar"><div><span class="big">${esc(g.classeNom)}</span><span class="tag2" style="margin-left:8px;vertical-align:3px">${esc(lvls(g))}</span>${g.theme?`<span class="tag2" style="margin-left:6px;vertical-align:3px">Thème : ${esc(g.theme)}</span>`:''}<div class="mut small"><span class="livest">${liveStHTML()}</span> · ${done} / ${total} questions</div>${g.duree?`<div class="gtimer reg ${gTimerCls(g)}" id="gTimer"><small>Temps restant · ${g.duree} min</small><b>${gTimerTxt(g)}</b></div>`:`<span class="mut small" id="elapsed">${mmss((Date.now()-g.start)/1000)}</span>`}</div>
-  <div class="row gtools"><button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gSon" class="ghost">${screenOn()?(SCR.son!==false?'Son écran : oui':'Son écran : non'):(sonOn()?'Son : oui':'Son : non')}</button>${g.final||g.round?'':'<button class="blu" id="gRound">Manches spéciales</button>'}${g.final?'':`<button class="yel" id="gFinal">Manche finale</button>`}<button id="gEnd">Terminer</button><button class="ghost" id="gQuit">Abandonner</button></div></div>`;
+  <div class="row gtools"><button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gSon" class="ghost">${screenOn()?(SCR.son!==false?'Son écran : oui':'Son écran : non'):(sonOn()?'Son : oui':'Son : non')}</button>${g.final||g.round?'':'<button class="blu" id="gRound">Manches spéciales</button>'}${g.final?'':`<button class="yel" id="gFinal">Manche finale</button>`}<button id="gEnd" class="ghost">Abandon</button></div></div>`;
   if(g.final)h+=finalHTML(g);
   else if(g.round)h+=roundHTML(g);
   else{
@@ -1768,7 +1768,8 @@ function bindFinal(b){
   return false;
 }
 function finishGame(){
-  const g=CUR;g.fin=Date.now();g.duree=Math.round((g.fin-g.start)/60000);delete g.rep;g.open=null;
+  const g=CUR;if(!g.events||!g.events.length){if(g.open)closeQ();CUR=null;SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();SU.step=0;V='jouer';render();return}
+  g.fin=Date.now();g.duree=Math.round((g.fin-g.start)/60000);delete g.rep;g.open=null;
   GAMES.unshift(g);saveGame(g);LAST=g;CUR=null;SCR.fin=g;SCR.mode='auto';lsSet('scr',SCR);saveCur();V='resultat';if(!SOLO())SND.end();else endShow(g);render();
 }
 function armBtn(b,txt,fn){
@@ -2119,7 +2120,7 @@ function projHTML(){
 function soloHTML(){
   if(!CUR)return pTop(null)+podiumBig(LAST)+`<div class="sbar"><button class="pri" id="rNew">Nouvelle partie</button><button id="rHist">Voir l'historique</button><button id="sFull">Plein écran</button><button id="goHome">Changer de mode</button></div>`;
   const g=CUR,canDraw=g.equipes?g.equipes[g.turn].membres.length>0:true;
-  return pTop(g)+(g.final?`<div class="pfinal">${finalHTML(g)}</div>`:g.round?`<div class="pfinal">${roundHTML(g)}</div>`:boardBig(g,true))+`<div class="sbar">${!g.final&&canDraw?'<button class="blu" id="gDraw">Tirer un élève au sort</button>':''}<button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gSon">${sonOn()?'Son : oui':'Son : non'}</button><button id="gMus">${musicOn()?'Musique : oui':'Musique : non'}</button>${g.final||g.round?'':'<button id="gRound">Manches spéciales</button><button id="gFinal">Manche finale</button>'}<button id="gEnd">Terminer</button><button id="gQuit">Abandonner</button><button id="sFull">Plein écran</button><button id="goHome">Changer de mode</button></div>`;
+  return pTop(g)+(g.final?`<div class="pfinal">${finalHTML(g)}</div>`:g.round?`<div class="pfinal">${roundHTML(g)}</div>`:boardBig(g,true))+`<div class="sbar">${!g.final&&canDraw?'<button class="blu" id="gDraw">Tirer un élève au sort</button>':''}<button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gSon">${sonOn()?'Son : oui':'Son : non'}</button><button id="gMus">${musicOn()?'Musique : oui':'Musique : non'}</button>${g.final||g.round?'':'<button id="gRound">Manches spéciales</button><button id="gFinal">Manche finale</button>'}<button id="gEnd" class="ghost">Abandon</button><button id="sFull">Plein écran</button><button id="goHome">Changer de mode</button></div>`;
 }
 function projBoot(){
   document.body.classList.add('ecran');
@@ -2351,9 +2352,9 @@ $('main').addEventListener('click',e=>{
     else if(b.id==='gSon'){if(screenOn())setScr({son:SCR.son===false});else{lsSet('son',!sonOn());if(sonOn())SND.good()}render()}
     else if(b.id==='gUndo')undo();
     else if(b.id==='gDraw')drawStudent();
-    else if(b.id==='gEnd')armBtn(b,'Confirmer : terminer ?',finishGame);
+    else if(b.id==='gEnd')armBtn(b,'Confirmer : arrêter la partie ?',finishGame);
     else if(b.id==='gEndNow')finishGame();
-    else if(b.id==='gQuit')armBtn(b,'Confirmer : partie perdue ?',()=>{CUR=null;SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();render()});
+    else if(false)armBtn(b,'Confirmer : partie perdue ?',()=>{CUR=null;SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();render()});
     return;
   }
   if(V==='resultat'){if(b.id==='rNew'){V='jouer';render()}else if(b.id==='rHist'){V='histo';render()}return}
@@ -2376,7 +2377,7 @@ setInterval(()=>{const el=$('elapsed');if(el&&CUR)el.textContent=mmss((Date.now(
   const L=gLeft(g);TU=TU||{};
   if(L<=300&&L>299-2&&!TU[g.id+'5']){TU[g.id+'5']=1;if(PROJ||MODE!=='regie'||!screenOn())splash('<p class="lab">Attention</p><div class="sbig sm">Plus que 5 minutes</div>','lvlup',2400)}
   if(L<=0&&L>-3&&!TU[g.id]){TU[g.id]=1;if(PROJ||MODE!=='regie'||!screenOn()){try{SND.gong()}catch(e){}splash('<p class="lab">Fin du temps</p><div class="sbig sm">Temps écoulé !</div><p class="swho">Dernière question, puis on regarde les scores.</p>','lvlup',3500)}
-    if(!PROJ){const b=$('gEnd');if(b)b.classList.add('pulse2')}}
+    if(!PROJ){const b=$('gEnd');if(b){b.classList.add('pulse2');b.classList.remove('ghost');if(!b.dataset.armed)b.textContent='Terminer'}}}
 },1000);
 let TU=null;
 
