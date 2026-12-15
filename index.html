@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>try{if(!/[?&]ecran/.test(location.search)&&!sessionStorage.getItem('grand-defi-auth'))document.documentElement.classList.add('lgfirst')}catch(e){}</script>
 <script>try{var __r=JSON.parse(localStorage.getItem('gdefi_reglages'))||{};document.documentElement.dataset.skin=__r.skin||'bleu'}catch(e){document.documentElement.dataset.skin='bleu'}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -82,7 +83,7 @@ nav button:hover:not(.on){background:var(--card);color:var(--ink)}
 .acct{display:flex;flex-direction:column;gap:6px;padding:0 8px}.acct button{min-height:36px;font-size:13px}
 .login{position:fixed;inset:0;z-index:1500;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}.login[hidden],#cdBox[hidden],#qBox[hidden]{display:none!important}
 .lglinks{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}.lglink{background:none;border:0;color:var(--acc);font-weight:700;font-size:15px;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:0;height:auto;box-shadow:none}.fgq{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:700;margin-top:12px}
-#login{overflow:auto}#login .lgcard{margin:auto}
+html.lgfirst #login[hidden]{display:flex!important}#login{overflow:auto}#login .lgcard{margin:auto}
 .lgcard{width:100%;max-width:400px;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:28px}
 .mainw{padding:clamp(18px,3vw,36px);max-width:1440px;width:100%}
 /* partie */
@@ -725,7 +726,8 @@ body[data-esp=col] #nav [data-v=salle]{display:none}
 <div class="lglinks"><button type="button" class="lglink" id="lgToSu">Créer un compte</button><button type="button" class="lglink" id="lgToFg">Mot de passe oublié ?</button></div>
 <p class="small mut" style="margin:10px 0 0">Tu te connectes à chaque ouverture du logiciel.</p></form>
 <form class="lgcard" id="suForm" hidden><div class="brand" style="padding:0;font-size:24px">Le Grand <span>Défi</span></div><h2 style="margin:10px 0 4px">Créer un compte</h2><p class="mut small" style="margin:0 0 10px">Choisis un identifiant et un mot de passe. La question secrète te servira si tu oublies ton mot de passe.</p>
-<label class="f" for="suId">Identifiant</label><input id="suId" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" required style="font-size:18px">
+<label class="f" for="suInv">Code d'invitation</label><input id="suInv" type="password" inputmode="numeric" autocomplete="off" maxlength="20" required style="font-size:18px">
+<label class="f" for="suId" style="margin-top:10px">Identifiant</label><input id="suId" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" required style="font-size:18px">
 <label class="f" for="suPw" style="margin-top:10px">Mot de passe</label><input id="suPw" type="password" autocomplete="new-password" minlength="10" required style="font-size:18px">
 <p class="small mut" style="margin:4px 0 0">Au moins 10 caractères, avec des lettres et des chiffres (une petite phrase marche très bien).</p>
 <label class="f" for="suPw2" style="margin-top:10px">Retape le mot de passe</label><input id="suPw2" type="password" autocomplete="new-password" minlength="10" required style="font-size:18px">
@@ -2394,7 +2396,7 @@ const REMK='grand-defi-rem';
 function remGet(){try{const r=JSON.parse(localStorage.getItem(REMK)||'null');return r&&r.i&&r.p?r:null}catch(e){return null}}
 function remClear(){try{localStorage.removeItem(REMK)}catch(e){}}
 function remFill(){const r=remGet(),c=$('lgRem');if(!c)return;if(r){c.checked=true;const i=$('lgId'),p=$('lgCode');if(i&&(!i.value||i.value.trim().toLowerCase()===r.i))i.value=r.i;if(p&&!p.value&&i&&i.value.trim().toLowerCase()===r.i)p.value=r.p}}
-function showLogin(on,msg){$('login').hidden=!on;$('lgMsg').style.color='';$('lgMsg').textContent=msg||'';if(on){const i=$('lgId');if(i&&!i.value)i.value=lsGet('lastid')||'';remFill();setTimeout(()=>(i&&!i.value?i:$('lgCode')).focus(),50)}}
+function showLogin(on,msg){document.documentElement.classList.remove('lgfirst');$('login').hidden=!on;$('lgMsg').style.color='';$('lgMsg').textContent=msg||'';if(on){const i=$('lgId');if(i&&!i.value)i.value=lsGet('lastid')||'';remFill();setTimeout(()=>(i&&!i.value?i:$('lgCode')).focus(),50)}}
 /* l'identifiant tapé devient l'adresse du compte : « ludo » → ludo@(domaine du compte) ; une vraie adresse e-mail est acceptée telle quelle */
 async function signInPw(sb,mail,pw){let r=await sb.auth.signInWithPassword({email:mail,password:pw});if(r.error&&/Invalid login/i.test(r.error.message||'')){const m=/^([^@]+)@(.+)$/.exec(mail);if(m&&!/^grand-defi\./.test(m[2])){const r2=await sb.auth.signInWithPassword({email:m[1]+'@grand-defi.'+m[2],password:pw});if(!r2.error)return r2}}return r}
 function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return'';if(id.includes('@'))return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)?id:'';if(!/^[a-z0-9._-]{2,40}$/.test(id))return'';const dom=String((C&&C.email)||'').split('@')[1]||'';return dom?id+'@'+dom:''}
@@ -2442,18 +2444,19 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
   $('login').addEventListener('click',e=>{if(e.target.closest('[data-back]')){lgView('lgForm');showLogin(true,'')}});
   $('suForm').addEventListener('submit',async e=>{
     e.preventDefault();const id=$('suId').value.trim().toLowerCase(),pw=$('suPw').value,qid=+$('suQ').value,ans=$('suA').value.trim();
+    const inv=$('suInv').value.replace(/\D/g,'');if(!inv)return bad('suMsg','Entre le code d\'invitation.');
     if(!/^[a-z0-9._-]{2,30}$/.test(id))return bad('suMsg','Identifiant : 2 à 30 caractères, lettres, chiffres, point ou tiret (pas d\'espace).');
     const w=pwWeak(pw);if(w)return bad('suMsg',w);
     if(pw!==$('suPw2').value)return bad('suMsg','Les deux mots de passe ne sont pas identiques.');
     if(!qid)return bad('suMsg','Choisis une question secrète.');
     if(ans.replace(/[^a-z0-9À-ſ]/gi,'').length<3)return bad('suMsg','Ta réponse est trop courte.');
     const btn=e.submitter||$('suForm').querySelector('.pri');btn.disabled=true;$('suMsg').style.color='var(--mut)';$('suMsg').textContent='Création du compte…';
-    const r=await acct({action:'signup',login:id,password:pw,qid,answer:ans});
+    const r=await acct({action:'signup',login:id,password:pw,qid,answer:ans,invite:inv});
     if(!r.ok){btn.disabled=false;return bad('suMsg',r.error||'Impossible de créer le compte pour le moment.')}
     const mail=loginEmail(id,C),l=await signInPw(sb,mail,pw);
     btn.disabled=false;
     if(l.error){lgView('lgForm');$('lgId').value=id;showLogin(true,'');$('lgMsg').style.color='var(--ok,#1a9d5b)';$('lgMsg').textContent='Compte créé. Connecte-toi avec ton mot de passe.';return}
-    lsSet('lastid',id);$('suPw').value='';$('suPw2').value='';$('suA').value='';
+    lsSet('lastid',id);$('suPw').value='';$('suPw2').value='';$('suA').value='';$('suInv').value='';
   });
   $('fgForm').addEventListener('submit',async e=>{
     e.preventDefault();const id=$('fgId').value.trim().toLowerCase(),btn=$('fgGo');

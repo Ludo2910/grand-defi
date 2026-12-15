@@ -10,6 +10,12 @@ const DOMAIN = "grand-defi.ludo2910.github.io";
 const NQ = 10;                    // nombre de questions proposées côté appli
 const MAX_SIGNUPS_PER_HOUR = 30;  // garde-fou global contre la création en masse
 const MAX_TRIES = 5, LOCK_MIN = 15;
+// Code d'invitation : lu dans la table fermée defi_invite (jamais dans le dépôt ni dans la page).
+async function inviteCode(): Promise<string> {
+  const { data } = await admin.from("defi_invite").select("code").limit(1).maybeSingle();
+  return String(data?.code ?? Deno.env.get("INVITE_CODE") ?? "").replace(/\D/g, "");
+}
+let badInvites = 0, badSince = Date.now();
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -48,6 +54,15 @@ async function storeAnswer(userId: string, login: string, qid: number, answer: s
 }
 
 async function signup(b: any) {
+  if (Date.now() - badSince > 3600_000) { badInvites = 0; badSince = Date.now(); }
+  if (badInvites >= 20) return fail("Trop d'essais. Réessaie plus tard.", 429);
+  const given = String(b.invite ?? "").replace(/\D/g, "");
+  const INVITE = await inviteCode();
+  if (!INVITE || !same(given, INVITE)) {
+    badInvites++;
+    await new Promise((r) => setTimeout(r, 1000));
+    return fail("Code d'invitation incorrect.", 403);
+  }
   const login = cleanLogin(b.login);
   if (!okLogin(login)) return fail("L'identifiant doit faire 2 à 30 caractères : lettres, chiffres, point, tiret.");
   const pw = String(b.password ?? ""), weak = weakPassword(pw);
