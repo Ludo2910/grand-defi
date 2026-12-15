@@ -55,3 +55,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 
 - Écran de jeu : plus de grille de matières en grand ; le centre montre les points avec 3 animations tirées au hasard par partie (course horizontale, escalade, circuit du stade) dans `course.js` — mascottes 3D tournées dans le sens de la marche (`data-yaw`), cartes de score fixes, couronne du meneur, joie/tristesse à chaque dépassement. Cache v109.
 - 2026-12-15 : roue des catégories + course d'interlude + effets de points (+N, couronne, confettis, humeurs) étendus à la Salle de jeux (salle-fx.js ; roue : jeux 2,3,5,6,7,8,26 ; interlude : + 4 et 27) ; cache gd-v110
+- 2026-12-15 : affichage tous appareils — Salle solo tient dans l'écran sur téléphone (plus de défilement de page), mise en page téléphone appliquée aux téléphones en paysage (assistant, jeu, régie), compactage paysage ; audit automatisé 12 tailles × 13 vues ; cache gd-v111

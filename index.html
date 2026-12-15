@@ -180,7 +180,7 @@ details.game summary b{font-size:16px}
 @media(max-width:980px){.app{grid-template-columns:76px minmax(0,1fr)}.side .brand,.side .sync,.acct{display:none}.side{padding:16px 8px}nav button{flex-direction:column;gap:2px;font-size:11px;padding:8px 2px;min-height:58px;justify-content:center}.mtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}.mtop .sync{display:block;margin:0;padding:0;text-align:right}.mtop b{font-size:18px}.mtop b span{color:var(--acc)}}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.mbar{grid-template-columns:7em minmax(0,1fr) 3.5em}}
 /* téléphone : barre en bas, une ligne par matière */
-@media(max-width:700px){
+@media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){
  .app{grid-template-columns:minmax(0,1fr)}
  .side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;z-index:5;border-right:0;border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
  nav{flex-direction:row}nav button{flex:1;min-height:56px}
@@ -222,11 +222,11 @@ details.flag summary{cursor:pointer;color:var(--mut)}
 .qact{display:flex;flex-direction:column;gap:6px}.qact button{min-height:34px;font-size:13px;padding:0 10px}.qhid{opacity:.5}.flagged{color:var(--bad)!important}
 .qedit{border:1px solid var(--acc);border-radius:12px;padding:12px;margin:10px 0}
 @media(max-width:360px){nav button{font-size:10.5px;padding-left:0;padding-right:0}nav button span{white-space:nowrap}}
-@media(max-width:700px){.gtools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}.gtools button{min-height:40px;padding:0 6px;font-size:13px;white-space:nowrap}}
+@media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){.gtools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}.gtools button{min-height:40px;padding:0 6px;font-size:13px;white-space:nowrap}}
 /* liaison écran */
 .ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:6px;vertical-align:1px}.ldot.on{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
 .scrfab{position:fixed;right:18px;bottom:18px;z-index:9;border-radius:30px;min-height:48px;padding:0 18px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.18);background:var(--surf)}
-@media(max-width:700px){.scrfab{bottom:84px;right:12px}}
+@media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){.scrfab{bottom:84px;right:12px}}
 body:has(.ov.on) .scrfab,body.ecran .scrfab{display:none!important}
 .sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -440,7 +440,7 @@ body.ecran .lab{color:var(--mut)}
 .wzextra{margin-top:14px;text-align:center}.link{background:none;border:0;color:var(--acc);text-decoration:underline;font-weight:600;min-height:40px}
 .wzfoot{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:space-between;gap:12px;padding:12px max(16px,calc((100% - 640px)/2)) calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
 @media(min-width:701px){.wzfoot{left:232px;padding-left:max(16px,calc((100% - 640px)/2));padding-right:max(16px,calc((100% - 640px)/2))}}
-@media(max-width:700px){.wzfoot{bottom:64px}.wz{padding-bottom:150px}}
+@media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){.wzfoot{bottom:64px}.wz{padding-bottom:150px}}
 .wzfoot button{min-height:54px;font-size:17px;padding:0 22px}.wzfoot .pri{flex:1;max-width:400px;margin-left:auto}
 
 /* préparation compacte : tout tient sans défilement */
@@ -455,7 +455,7 @@ body.ecran .lab{color:var(--mut)}
 .htabs{margin:0 0 12px}.htabs button{min-height:40px;padding:0 18px}
 
 body:has(.wz) .scrfab{bottom:96px}
-@media(max-width:700px){body:has(.wz) .scrfab{bottom:150px}}
+@media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){body:has(.wz) .scrfab{bottom:150px}}
 /* effets de scène */
 #cdown{position:fixed;inset:0;z-index:46;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,rgba(10,14,42,.55),rgba(10,14,42,.85))}
 #cdown span{font-size:min(38vh,30vw);font-weight:900;color:#ffd23f;text-shadow:0 10px 0 rgba(0,0,0,.35),0 0 80px rgba(255,210,63,.6);animation:cdpop .8s cubic-bezier(.2,1.4,.4,1) both}
@@ -670,9 +670,9 @@ body.ecran .mtr{font-size:clamp(22px,2.4vw,40px);padding:1.4vh 1.6vw}
 
 #gback{position:fixed;top:10px;left:244px;z-index:2000;min-height:44px;padding:0 18px 0 12px;border-radius:999px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-weight:800;font-size:16px;box-shadow:0 4px 16px rgba(0,0,0,.35);display:flex;align-items:center;gap:6px}
 body.hasback:not(.ecran) .mainw{padding-top:52px}
-@media(max-width:700px){.qitem button.qHide{min-height:44px;min-width:64px}input[type=checkbox]{min-width:26px;min-height:26px}}
+@media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){.qitem button.qHide{min-height:44px;min-width:64px}input[type=checkbox]{min-width:26px;min-height:26px}}
 #gback:hover{border-color:var(--acc);color:var(--acc)}#gback[hidden]{display:none}
-@media(max-width:980px){#gback{left:88px}}@media(max-width:700px){#gback{left:8px;top:8px;min-height:40px;font-size:15px}}
+@media(max-width:980px){#gback{left:88px}}@media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){#gback{left:8px;top:8px;min-height:40px;font-size:15px}}
 @media print{#gback{display:none}}
 /* ---------- thèmes (Réglages) : bleu par défaut, blanc, nuit ---------- */
 :root[data-skin=bleu]{color-scheme:dark;--bg:#0a2468;--surf:#0f3290;--ink:#fff;--mut:#bcd0ff;--line:#2f63d6;--card:#123a9f;--acc:#ffd23f;--on:#0a2468;--soft:#1b4fc4;--cy:#46c0ff;--ok:#5ee08a;--bad:#ff8a8a}
@@ -724,7 +724,7 @@ body[data-esp=col] #nav [data-v=salle]{display:none}
 
 /* partie sur téléphone : tout tient dans la hauteur de l'écran, sans défilement de page */
 .sh{display:none}
-@media(max-width:700px){
+@media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){
 .lg{display:none}.sh{display:inline}
 body:not(.ecran):has(#main>.game){height:100dvh;overflow:hidden}
 body:not(.ecran):has(#main>.wz){height:100dvh;overflow:hidden}
@@ -784,7 +784,7 @@ body:not(.ecran):has(#main>.wz) .scrfab{top:7px;bottom:auto;right:90px;min-heigh
 }
 
 .ovmid,.ovbot{display:contents}
-@media(max-width:700px){
+@media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){
 body:not(.ecran) .ov.on{display:flex;flex-direction:column;overflow:hidden;padding:0}
 body:not(.ecran) .ov .ovin{flex:1;min-height:0;padding:0;gap:0;border-radius:0;max-width:none;margin:0;width:100%;box-shadow:none}
 body:not(.ecran) .ov .qhead{flex:none;flex-wrap:nowrap;min-height:56px;box-sizing:border-box;padding:8px 12px 8px 124px;border-bottom:1px solid var(--line)}
@@ -814,7 +814,7 @@ body:not(.ecran) .ov .qhead .tag{flex:1;min-width:0;overflow:hidden;text-overflo
 body:not(.ecran) .ov .qhead .pts{flex:none;white-space:nowrap;font-size:14px;padding:4px 10px}
 }
 
-@media(max-width:700px){
+@media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){
 body:not(.ecran):has(#main>.wz) .wz{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:0;max-width:none;width:100%;margin:0}
 body:not(.ecran):has(#main>.wz) .wzhead{flex:none;margin:0 0 2px}
 body:not(.ecran):has(#main>.wz) .wz h1{flex:none;font-size:22px;margin:0}
@@ -863,7 +863,7 @@ body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;
 
 #gMenu,.gtst{display:none}
 .ansbar[hidden]{display:none}
-@media(max-width:700px){
+@media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){
  body:not(.ecran):has(#main>.game) .ginf{grid-template-columns:minmax(0,1fr) auto auto}
  body:not(.ecran):has(#main>.game) #gMenu{display:inline-flex;grid-column:3;grid-row:1;min-height:40px;padding:0 14px;font-size:14px;font-weight:600}
  body:not(.ecran):has(#main>.game) .gst{display:none}
@@ -896,6 +896,24 @@ body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;
 .fpamt{display:flex;align-items:center;justify-content:center;gap:16px}.fpamt button{width:64px;min-height:56px;font-size:30px;line-height:1;padding:0}.fpamt b{min-width:120px;text-align:center;font-size:56px;font-weight:900;font-family:'Space Grotesk',Inter,system-ui,sans-serif}.fpamt b.pos{color:#4cd08a}.fpamt b.neg{color:#ff6b6b}
 .fpq{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.fpq button{flex:1 1 20%;min-height:40px;padding:0}
 .fpact{display:flex;gap:10px}.fpact button{flex:1;min-height:50px;font-size:16px}.fpact .pri{flex:2}
+/* Salle de jeux en mode un seul appareil sur petit écran : tout tient dans l'écran, sans défilement de page */
+@media(max-width:900px){
+ body.ecran:has(#main>.sl-solo){overflow:hidden}
+ body.ecran:has(#main>.sl-solo) .app{height:100dvh;min-height:0}
+ body.ecran:has(#main>.sl-solo) .mainw{height:100dvh;min-height:0;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+ body.ecran.hasback:has(#main>.sl-solo) .mainw{padding-top:60px}
+ body.ecran:has(#main>.sl-solo) #main{flex:1;min-height:0;display:flex;flex-direction:column}
+}
+/* téléphone en paysage : tout est compacté pour tenir dans la hauteur */
+@media(max-height:500px) and (orientation:landscape) and (max-width:950px){
+ nav button{min-height:42px;padding:2px 4px}
+ nav button svg{width:18px;height:18px}
+ .side{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+ body:not(.ecran):has(#main>.wz) .mtop{height:50px}
+ .wzhead{margin-bottom:6px}.wz h1{font-size:20px;margin:0}.wzsub{display:none}.wzbody{margin-top:6px;gap:8px}
+ body:not(.ecran):has(#main>.wz) .wzbody:has(.wzpick){overflow-y:auto}
+ body:not(.ecran):has(#main>.wz) .wzpick{flex:none;overflow:visible;max-height:none}
+}
 </style>
 </head>
 <body>

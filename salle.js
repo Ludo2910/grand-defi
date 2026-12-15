@@ -899,6 +899,7 @@
     '.sl-solo .sl-ctl{overflow:auto;border-radius:16px;background:var(--surf);border:1px solid var(--line);padding:14px;min-height:0}',
     '.sl-solo .sl-scrw{display:flex;flex-direction:column;min-height:0}',
     '@media(max-width:900px){.sl-solo{grid-template-columns:1fr;grid-template-rows:minmax(0,55%) minmax(0,45%)}}',
+    '@media(max-width:900px) and (orientation:landscape){.sl-solo{grid-template-columns:minmax(0,1fr) minmax(220px,40%);grid-template-rows:minmax(0,1fr)}}',
     // mode sans admin : l'équipe répond, puis dit elle-même si elle avait juste
     '.sl-sj{display:flex;flex-direction:column;align-items:center;gap:1.4cqh;width:min(80cqw,1100px);animation:slpop .25s ease-out}',
     '.sl-sj .sl-sjt{font-weight:800;font-size:clamp(22px,3cqw,50px);color:var(--tc)}.sl-sj .sl-sjs{color:var(--mut);font-size:clamp(15px,1.9cqw,30px)}.sl-sj .sl-sjs b{color:var(--tc)}',
