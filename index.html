@@ -884,6 +884,17 @@ body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;
  body:not(.ecran) .ov.regie .timer{gap:12px;padding:10px 0}
  body:not(.ecran) .ov.regie #tStart{min-height:52px;min-width:104px;font-size:17px}
 }
+
+.labrow{display:flex;align-items:center;justify-content:space-between;gap:8px}.labrow .lab{margin:0}.fpb{min-height:34px;padding:0 10px;font-size:13px;flex:none}
+.fpw{position:fixed;inset:0;z-index:60;background:rgba(5,7,22,.7);display:flex;align-items:flex-end;justify-content:center}.fpw[hidden]{display:none}
+.fpc{width:100%;max-width:460px;background:var(--surf,#12204f);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;max-height:100dvh}
+@media(min-width:701px){.fpw{align-items:center}.fpc{border-radius:18px}}
+.fph{display:flex;justify-content:space-between;align-items:center;font-size:18px}.fph button{min-height:36px;padding:0 12px}
+.fpteams{display:flex;gap:8px;flex-wrap:wrap}.fpt{flex:1 1 40%;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-weight:700;border:2px solid var(--line);position:relative}.fpt small{font-weight:500;opacity:.7;font-size:11px}.fpt.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}.fpt .dot{position:absolute;left:10px;top:10px;width:10px;height:10px;border-radius:50%}
+#fpSel{width:100%;min-height:46px;font-size:16px}
+.fpamt{display:flex;align-items:center;justify-content:center;gap:16px}.fpamt button{width:64px;min-height:56px;font-size:30px;line-height:1;padding:0}.fpamt b{min-width:120px;text-align:center;font-size:56px;font-weight:900;font-family:'Space Grotesk',Inter,system-ui,sans-serif}.fpamt b.pos{color:#4cd08a}.fpamt b.neg{color:#ff6b6b}
+.fpq{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.fpq button{flex:1 1 20%;min-height:40px;padding:0}
+.fpact{display:flex;gap:10px}.fpact button{flex:1;min-height:50px;font-size:16px}.fpact .pri{flex:2}
 </style>
 </head>
 <body>
@@ -1133,7 +1144,7 @@ function stuStats(sid){
     let ti=-1,ts=null,rank;
     if(g.equipes){ti=g.equipes.findIndex(t=>t.membres.includes(sid));ts=sc.T[ti];r.equipe+=ts;rank=1+sc.T.filter(x=>x>ts).length}
     else rank=1+g.joueurs.filter(j=>(sc.P[j.id]||0)>p).length;
-    g.events.forEach(ev=>{if(ev.e===sid&&ev.p>0){r.mat[ev.m]=(r.mat[ev.m]||0)+ev.p;r.bonnes++}});
+    g.events.forEach(ev=>{if(ev.e===sid&&ev.p>0&&!ev.bonus){r.mat[ev.m]=(r.mat[ev.m]||0)+ev.p;r.bonnes++}});
     r.rows.push({g,p,ti,ts,rank});
   });
   return r;
@@ -1251,8 +1262,10 @@ function mixTiers(Rn){
   return out;
 }
 function planMix(N,mats,T){
-  T=Math.max(1,T||1);const Rn=Math.max(1,Math.floor(N/T)),tl=mixTiers(Rn),out=[];
-  tl.forEach((ti,r)=>{const m=mats[r%mats.length];for(let t=0;t<T;t++)out.push({m,ti,o:r*T+t,t:T>1?t:null})});
+  /* difficulté progressive, mais matières tirées au hasard : sacs mélangés (équilibré) sans répéter la même matière deux fois de suite */
+  T=Math.max(1,T||1);const Rn=Math.max(1,Math.floor(N/T)),tl=mixTiers(Rn),out=[];let bag=[],last=null;
+  const next=()=>{if(!bag.length){bag=shuffle(mats.slice());if(mats.length>1&&bag[bag.length-1]===last){const i=Math.floor(Math.random()*(bag.length-1));[bag[i],bag[bag.length-1]]=[bag[bag.length-1],bag[i]]}}const m=bag.pop();last=m;return m};
+  tl.forEach((ti,r)=>{const m=next();for(let t=0;t<T;t++)out.push({m,ti,o:r*T+t,t:T>1?t:null})});
   return out;
 }
 /* mascottes et couleurs choisies avant la partie */
@@ -1635,7 +1648,7 @@ function gameHTML(){
   const canDraw=g.equipes?g.equipes[g.turn].membres.length>0:true;
   const sonV=screenOn()?SCR.son!==false:sonOn();
   let h=`<div class="game"><div class="gmain"><div class="gbar"><div class="ginf"><div class="gnm"><span class="big">${esc(g.classeNom)}</span><span class="tag2" style="margin-left:8px;vertical-align:3px">${esc(lvls(g))}</span>${g.theme?`<span class="tag2" style="margin-left:6px;vertical-align:3px">Thème : ${esc(g.theme)}</span>`:''}</div><div class="mut small gst"><span class="livest">${liveStHTML()}</span> · ${done} / ${total} questions</div>${g.duree?`<div class="gtimer reg ${gTimerCls(g)}" id="gTimer"><small>Temps restant · ${g.duree} min</small><b>${gTimerTxt(g)}</b></div>`:`<span class="mut small" id="elapsed">${mmss((Date.now()-g.start)/1000)}</span>`}<button class="ghost" id="gMenu" aria-label="Options de la partie">Options</button></div>
-  <div class="row gtools"><div class="gtst mut"><span class="livest">${liveStHTML()}</span></div><button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gSon" class="ghost"><span class="lg">${screenOn()?(sonV?'Son écran : oui':'Son écran : non'):(sonV?'Son : oui':'Son : non')}</span><span class="sh">${sonV?'Son : oui':'Son : non'}</span></button><button id="gEnd" class="ghost">Abandon</button>${g.final||g.round?'':'<button class="blu" id="gRound">Manches spéciales</button>'}${g.final?'':`<button class="yel" id="gFinal">Manche finale</button>`}</div></div>`;
+  <div class="row gtools"><div class="gtst mut"><span class="livest">${liveStHTML()}</span></div><button id="gUndo" ${g.events.length&&!g.final?'':'disabled'}>Annuler le point</button><button id="gFree" class="ghost">± Points libres</button><button id="gSon" class="ghost"><span class="lg">${screenOn()?(sonV?'Son écran : oui':'Son écran : non'):(sonV?'Son : oui':'Son : non')}</span><span class="sh">${sonV?'Son : oui':'Son : non'}</span></button><button id="gEnd" class="ghost">Abandon</button>${g.final||g.round?'':'<button class="blu" id="gRound">Manches spéciales</button>'}${g.final?'':`<button class="yel" id="gFinal">Manche finale</button>`}</div></div>`;
   if(g.final)h+=finalHTML(g);
   else if(g.round)h+=roundHTML(g);
   else{
@@ -1721,7 +1734,7 @@ function renderQ(){
   $('peekB').hidden=true;
   $('flagZone').innerHTML=ST.flags&&ST.flags[c.qid]?`<span class="small mut">Question signalée : ${esc(ST.flags[c.qid].r)}</span>`:`<details class="flag"><summary class="small">Signaler cette question</summary><div class="row" style="margin-top:6px">${['Trop facile','Trop difficile','Réponse fausse','Mal formulée'].map(r=>`<button class="ghost fl" data-r="${r}">${r}</button>`).join('')}</div></details>`;
   const bp=basePts(),wp=winPts();
-  const cs=comps(g);let h='<p class="lab">Qui a bien répondu ?</p>';
+  const cs=comps(g);let h='<div class="labrow"><p class="lab">Qui a bien répondu ?</p><button class="ghost fpb" id="fpOpen">± Points libres</button></div>';
   if(o.sp==='vol'&&cs.length>1){
     const lead=cs.slice().sort((a,b)=>b.s-a.s)[0];
     h+=`<div class="row" style="margin-bottom:10px"><label for="volSel" class="lab" style="margin:0">Points pris à :</label><select id="volSel" style="width:auto">${cs.map(x=>`<option value="${esc(x.key)}" ${x.key===(o.victim||lead.key)?'selected':''}>${esc(x.nom)} (${x.s})</option>`).join('')}</select></div>`;
@@ -1796,6 +1809,7 @@ function evTarget(key,ev){if(key[0]==='t')ev.t=+key.slice(1);else ev.e=key.slice
 $('awardZone').addEventListener('change',e=>{if(e.target.id==='volSel'&&O())O().victim=e.target.value});
 $('awardZone').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!O())return;const g=CUR,o=O(),c=g.cells[o.k];
+  if(b.id==='fpOpen'){openFree();return}
   if(b.id==='malGo'){
     const lose=o.sp==='double'?basePts():VALS[c.d-1];
     const ev={p:-lose,qid:c.qid,m:c.m,d:c.d,n:c.n,ts:Date.now(),malus:1,q:c.q};evTarget($('malSel').value,ev);
@@ -1818,6 +1832,41 @@ $('awardZone').addEventListener('click',e=>{
   if(allDone)askFinal();else render();
   if(auto&&!mt&&!allDone&&!g.round&&!g.final){const nk=nextKey(g);if(nk)openQ(nk)}
 });
+
+/* ---------- points libres : donner ou retirer n'importe quel nombre de points à n'importe qui, à tout moment ---------- */
+let FP=null;
+function fpDraw(){
+  const g=CUR,w=$('fpW');if(!g||!w||!FP)return;const cs=comps(g);
+  $('fpWho').innerHTML=cs.length>6?`<select id="fpSel"><option value="">Choisir…</option>${cs.map(x=>`<option value="${esc(x.key)}" ${x.key===FP.key?'selected':''}>${esc(x.nom)} (${x.s})</option>`).join('')}</select>`:`<div class="fpteams">${cs.map(x=>`<button class="fpt ${x.key===FP.key?'on':''}" data-k="${esc(x.key)}" style="--c:${x.col}"><span class="dot" style="background:${x.col}"></span>${esc(x.nom)}<small>${x.s} pts</small></button>`).join('')}</div>`;
+  const v=$('fpV');v.textContent=(FP.p>0?'+':FP.p<0?'−':'')+Math.abs(FP.p);v.className=FP.p>0?'pos':FP.p<0?'neg':'';
+  $('fpQ').innerHTML=[5,10,15,20,25,30,40,50].map(n=>`<button class="ghost" data-n="${n}">${n}</button>`).join('');
+  $('fpOk').disabled=!FP.key||!FP.p;
+}
+function openFree(){
+  const g=CUR;if(!g||PROJ)return;
+  if(!$('fpW')){const d=document.createElement('div');d.id='fpW';d.className='fpw';d.hidden=true;d.innerHTML='<div class="fpc"><div class="fph"><b>Points libres</b><button class="ghost" id="fpX" aria-label="Fermer">✕</button></div><div id="fpWho"></div><div class="fpamt"><button id="fpM" aria-label="Moins">−</button><b id="fpV">+10</b><button id="fpP" aria-label="Plus">+</button></div><div class="fpq" id="fpQ"></div><div class="fpact"><button class="ghost" id="fpCancel">Annuler</button><button class="pri" id="fpOk">Valider</button></div></div>';document.body.appendChild(d);
+    d.addEventListener('click',e=>{
+      const b=e.target.closest('button');if(e.target===d){closeFree();return}if(!b||!FP)return;
+      if(b.id==='fpX'||b.id==='fpCancel'){closeFree();return}
+      if(b.id==='fpM')FP.p=Math.max(-200,FP.p-5);else if(b.id==='fpP')FP.p=Math.min(200,FP.p+5);
+      else if(b.dataset.n)FP.p=(FP.p<0?-1:1)*(+b.dataset.n);
+      else if(b.classList.contains('fpt'))FP.key=b.dataset.k;
+      else if(b.id==='fpOk'){applyFree();return}
+      fpDraw()});
+    d.addEventListener('change',e=>{if(e.target.id==='fpSel'&&FP){FP.key=e.target.value;fpDraw()}});
+  }
+  FP={key:null,p:10};fpDraw();$('fpW').hidden=false;
+  const gm=document.body.classList;gm.remove('gopen');
+}
+function closeFree(){FP=null;const w=$('fpW');if(w)w.hidden=true}
+function applyFree(){
+  const g=CUR;if(!g||!FP||!FP.key||!FP.p)return;
+  const ev={p:FP.p,m:'Points libres',d:1,ts:Date.now(),malus:1,bonus:1,q:''};evTarget(FP.key,ev);g.events.push(ev);
+  const c=comps(g).find(x=>x.key===FP.key);
+  if(FP.p>0)SND.good();else SND.bad();
+  toast((FP.p>0?'+':'−')+Math.abs(FP.p)+' · '+(c?c.nom:''),FP.p>0?'good':'bad');
+  closeFree();saveCur();render();if(O())renderQ();
+}
 function checkMT(g){if(!g.mix||g.mt||!g.half)return false;const n=Object.values(g.cells).filter(c=>c.done).length;if(n>=g.half&&n<Object.keys(g.cells).length){g.mt='on';g.mtStart=Date.now();return true}return false}
 function mtResume(){const g=CUR;if(!g||g.mt!=='on')return;g.start+=Date.now()-g.mtStart;g.mt='done';delete g.mtStart;saveCur();render()}
 function autoNext(){const o=O();if(!o)return;o.auto=1;const nb=$('awardZone').querySelector('[data-none]');if(nb)nb.click()}
@@ -2239,6 +2288,7 @@ function projEffects(a,b){
       const who=main&&(main.t!=null&&b.equipes?b.equipes[main.t].nom:main.e?nameOf(b,main.e):'');
       const ans=c?`<p class="sans">Réponse : <b>${esc(c.a)}</b></p>`:'';
       if(main&&main.final){}
+      else if(main&&main.bonus){const tc=main.t!=null&&b.equipes?(b.equipes[main.t].col||TCOL[main.t]):main.e?pcol(b,main.e):'',cs=tc?` style="color:${tc}"`:'';if(main.p>0){SND.good();splash(`<p class="lab">Points en plus</p><div class="sbig"${cs}>+${main.p}</div><p class="swho"${cs}>${esc(who)}</p>`,'good')}else{SND.bad();splash(`<p class="lab">Points en moins</p><div class="sbig">−${Math.abs(main.p)}</div><p class="swho">${esc(who)}</p>`,'bad')}}
       else if(main&&main.p>0){SND.good();const vol=evs.find(e=>e.vol),key=main.t!=null&&b.equipes?'t'+main.t:'e'+main.e,stk=streakOf(b,key);if(stk>=3)setTimeout(()=>SND.streak(),500);const tc=main.t!=null&&b.equipes?(b.equipes[main.t].col||TCOL[main.t]):main.e?pcol(b,main.e):'',cs=tc?` style="color:${tc}"`:'';splash(`<p class="lab">Bonne réponse !</p><div class="sbig"${cs}>+${main.p}</div><p class="swho"${cs}>${esc(who)}</p>${stk>=3?`<p class="streak">${stk} bonnes réponses d'affilée</p>`:''}${vol?`<p class="sans">Points volés : <b>${vol.p}</b></p>`:''}${ans}`,'good')}
       else if(main&&main.p<0){SND.bad();splash(`<p class="lab">${main.k?'Raté !':'Mauvaise réponse'}</p><div class="sbig">${main.p}</div><p class="swho">${esc(who)}</p>${ans}`,'bad')}
       else if(main&&main.k&&!main.p){SND.bad();splash(`<p class="lab">Personne n'a trouvé</p>${ans}`,'none',3200)}
@@ -2485,7 +2535,7 @@ function histoHTML(){
     list.sort((a,b)=>b.s-a.s);
     h+=`<details class="game"><summary><b>${esc(g.classeNom)} · ${esc(lvls(g))}</b><span class="mut">${fdate(g.date)}</span><span>${g.equipes?g.equipes.length+' équipes':g.joueurs.length+' joueurs en solo'} · ${nq} questions · ${g.duree??'?'} min</span><span>Gagnant : <b>${w.names.map(esc).join(', ')}</b> (${w.score})</span></summary>
     <table style="margin-top:10px"><tbody>${list.map((p,i)=>`<tr><td class="n">${i+1}</td><td><b>${esc(p.nom)}</b>${p.m?`<br><span class="small mut">${esc(p.m)}</span>`:''}</td><td class="n"><b>${p.s}</b></td></tr>`).join('')}</tbody></table>
-    <div class="log"><b>Déroulé</b>${g.events.map(ev=>`<div>${esc(ev.m)} ${VALS[ev.d-1]}${ev.n?' ('+esc(ev.n)+')':''}${ev.h?' · indice':''} · ${esc(ev.q||'')} → ${ev.malus?'<b>malus</b> ':''}${ev.t!=null?esc(g.equipes[ev.t].nom):''}${ev.e!=null?(ev.t!=null?' · ':'')+esc(nameOf(g,ev.e)):''}${ev.t==null&&ev.e==null?'personne':''} <b>${ev.p>0?'+':''}${ev.p}</b></div>`).join('')}</div>
+    <div class="log"><b>Déroulé</b>${g.events.map(ev=>`<div>${ev.bonus?'Points libres':esc(ev.m)+' '+VALS[ev.d-1]}${ev.n?' ('+esc(ev.n)+')':''}${ev.h?' · indice':''}${ev.bonus?'':' · '+esc(ev.q||'')} → ${ev.malus&&!ev.bonus?'<b>malus</b> ':''}${ev.t!=null?esc(g.equipes[ev.t].nom):''}${ev.e!=null?(ev.t!=null?' · ':'')+esc(nameOf(g,ev.e)):''}${ev.t==null&&ev.e==null?'personne':''} <b>${ev.p>0?'+':''}${ev.p}</b></div>`).join('')}</div>
     <div class="row" style="margin-top:10px"><button class="ghost hDel" data-id="${esc(g.id)}">Supprimer cette partie</button></div></details>`;
   });
   return h+'</div>';
@@ -2567,6 +2617,7 @@ $('main').addEventListener('click',e=>{
     else if(b.id==='gMus'){lsSet('music',!musicOn());render()}
     else if(b.id==='gSon'){if(screenOn())setScr({son:SCR.son===false});else{lsSet('son',!sonOn());if(sonOn())SND.good()}render()}
     else if(b.id==='gUndo')undo();
+    else if(b.id==='gFree')openFree();
     else if(b.id==='gDraw')drawStudent();
     else if(b.id==='gEnd')armBtn(b,'Confirmer : arrêter la partie ?',finishGame);
     else if(b.id==='gEndNow')finishGame();
