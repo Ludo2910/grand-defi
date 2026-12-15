@@ -535,6 +535,7 @@ body.ecran #gNext{background:#ffd23f;color:#1a1300;border-color:#ffd23f;font-siz
 @media(max-width:760px){.hcards.two{grid-template-columns:1fr}}
 #hSolo{margin-top:14px}
 .codein{display:flex;gap:8px;margin-top:4px}.codein input{flex:1;font-size:28px;font-weight:800;letter-spacing:.12em;text-align:center;min-height:60px}.codein button{min-height:60px;padding:0 22px;font-size:17px}
+.pair{display:flex;flex-direction:column;align-items:center;gap:1.4vh}.pair .pqr{width:min(34vh,34vw);aspect-ratio:1;border-radius:2vh;overflow:hidden;background:#fff}.pair .pqr svg{display:block;width:100%;height:100%}.pair b{font-size:clamp(28px,4vw,64px);font-weight:900;letter-spacing:.1em;color:#ffd23f;font-variant-numeric:tabular-nums}
 .sesscode{text-align:center;background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:2.4vh 4vw}
 .sesscode p{margin:0;color:var(--mut);font-size:clamp(16px,1.6vw,24px)}.sesscode .small{font-size:clamp(14px,1.2vw,18px);margin-top:1vh}
 .sesscode b{display:block;font-size:clamp(64px,10vw,160px);font-weight:900;letter-spacing:.08em;color:#ffd23f;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -1792,6 +1793,7 @@ $('resume').addEventListener('click',e=>{
   }
 });
 function chooseMode(m){
+  if(m==='regie'&&innerWidth>=900&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))m='ecran';
   if(m==='tel'){MODE='solo';$('home').hidden=true;V=ESP()==='fam'?'salle':'jouer';render();liveChanged();if(window.SALLE_TEL)SALLE_TEL.open();return}
   lsSet('mode2',m);
   if(m==='ecran'){location.href=location.pathname+'?ecran';return}
@@ -1813,7 +1815,8 @@ const screenOn=()=>!PROJ&&MODE==='regie'&&SCREENS>0&&LINKED;
 const hhmm=()=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 function liveState(){return{live:2,g:CUR,scr:SCR,sent:Date.now()}}
 let SESS=lsGet('sess')||null,XR=null,ATOK=null,OWNER=lsGet('sessowner')||null,PENDTOK=null,LINKED=false;
-let SKEY=null,LASTSENT=0;
+let SKEY=null,LASTSENT=0,PAIR=null,PAIRTOK=null;
+const getPair=()=>PAIR||(PAIR=Array.from(crypto.getRandomValues(new Uint8Array(10))).map(x=>(x%36).toString(36)).join(''));
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ub64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const EC={name:'ECDSA',namedCurve:'P-256'},SG={name:'ECDSA',hash:'SHA-256'};
 async function adminKey(){
@@ -1834,7 +1837,7 @@ function screenState(){
   let rank=null;try{const SR=seasonRank();rank={label:SR.S.label,list:SR.list.slice(0,10).map(r=>{const e=stu(r.id)||{};return{nom:e.nom||'?',classe:e.classe||'',p:r.p,ok:r.ok}})}}catch(e){}
   return{live:2,g,scr:SCR,sent:Date.now(),rank};
 }
-function pushLive(){if(LIVE&&!PROJ&&SKEY&&LIVE.state==='joined'){const st=screenState();signState(st).then(p=>{try{LIVE.send({type:'broadcast',event:'state',payload:p})}catch(e){}})}}
+function pushLive(){if(LIVE&&!PROJ&&SKEY&&LIVE.state==='joined'){const st=screenState();signState(st).then(p=>{if(PAIRTOK)p.pair=PAIRTOK;try{LIVE.send({type:'broadcast',event:'state',payload:p})}catch(e){}})}}
 function saveScr(){lsSet('scr',SCR);saveCur()}
 function setScr(p){Object.assign(SCR,p);saveScr();renderSheet()}
 function fx(type,data){SCR.fx=Object.assign({id:rid(),type,at:Date.now()},data||{});saveScr()}
@@ -1861,9 +1864,10 @@ async function startLive(){
       else if(n!==SCREENS){const was=SCREENS;SCREENS=n;if(!n)LINKED=false;liveChanged();if(n>was)pushLive()}
     });
     LIVE.on('broadcast',{event:'state'},async m=>{if(!PROJ)return;const p=m.payload||{};if(!p.tok||!p.sig)return;
+      if(p.pair&&PAIR&&p.pair===PAIR&&p.tok!==OWNER){const ok=await checkState(p);if(ok){OWNER=p.tok;lsSet('sessowner',OWNER);PAIR=null;PENDTOK=null;const d0=$('ownAsk');if(d0)d0.remove();LASTMSG=Date.now();applyLive(ok);try{LIVE.send({type:'broadcast',event:'ack',payload:{tok:OWNER}})}catch(x){}return}}
       if(!OWNER){if(PENDTOK!==p.tok&&await checkState(p)){LASTSENT=0;PENDTOK=p.tok;askOwner()}return}
       if(p.tok!==OWNER)return;const st=await checkState(p);if(!st)return;LASTMSG=Date.now();applyLive(st);if(Date.now()-(startLive.ack||0)>4000){startLive.ack=Date.now();try{LIVE.send({type:'broadcast',event:'ack',payload:{tok:OWNER}})}catch(e){}}});
-    LIVE.on('broadcast',{event:'ack'},m=>{if(!PROJ&&m.payload&&m.payload.tok===ATOK&&!LINKED){LINKED=true;liveChanged()}});
+    LIVE.on('broadcast',{event:'ack'},m=>{if(!PROJ&&m.payload&&m.payload.tok===ATOK&&!LINKED){LINKED=true;PAIRTOK=null;liveChanged()}});
     LIVE.on('broadcast',{event:'hello'},()=>{if(!PROJ)pushLive()});
     LIVE.subscribe(async st=>{if(st==='SUBSCRIBED'){try{await LIVE.track({at:Date.now()})}catch(e){}if(PROJ)LIVE.send({type:'broadcast',event:'hello',payload:{}});else pushLive()}});
   }catch(e){}
@@ -2012,11 +2016,13 @@ function projEffects(a,b){
 /* --- écran : affichage --- */
 function pTop(g){return`<div class="ptop"><div class="plogo">Le Grand <span>Défi</span>${PROJ&&!TELES&&g?'<span class="lost"><span class="ldot"></span>Admin déconnecté · code '+fmtCode(SESS)+'</span>':''}</div><div class="pinfo">${g?`${esc(g.classeNom)} <span class="tag2">${esc(lvls(g))}</span>${g.theme?` <span class="tag2">Thème : ${esc(g.theme)}</span>`:''}`:''}</div><div class="pright">${g&&g.duree?`<div class="gtimer ${gTimerCls(g)}" id="pTimer"><small>Temps restant</small><b>${gTimerTxt(g)}</b></div>`:''}<div class="pclock" id="pClock">${hhmm()}</div></div></div>`}
 function rankData(){if(PROJ)return XR?{S:{label:XR.label},list:XR.list}:{S:{label:''},list:[]};const SR=seasonRank();return{S:SR.S,list:SR.list.map(r=>{const e=stu(r.id)||{};return{nom:e.nom||'?',classe:e.classe||'',p:r.p,ok:r.ok}})}}
+function qrSvgS(url){try{const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+c+' '+r+'h1v1h-1z';return'<svg viewBox="-2 -2 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><rect x="-2" y="-2" width="'+(n+4)+'" height="'+(n+4)+'" fill="#fff"/><path d="'+d+'" fill="#111"/></svg>'}catch(e){return''}}
+function pairHTML(){if(!SESS)return'';const url=location.origin+location.pathname.replace(/[^/]*$/,'')+'?lien='+SESS+'.'+getPair();return`<div class="pair"><div class="pqr">${qrSvgS(url)}</div><b>${fmtCode(SESS)}</b></div>`}
 function accueilHTML(){
   const SR=rankData(),top=SR.list.filter(r=>r.p>0).slice(0,5);
   return`<div class="pacc"><div class="ptitle">Le Grand <span>Défi</span></div><p class="psub">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p>
   ${top.length?`<div class="prank"><h3>Classement du ${esc(SR.S.label)}</h3><ol>${top.map((r,i)=>`<li><span class="rk">${i+1}</span><span class="nm">${esc(r.nom)}</span><span class="pt">${r.p} pts</span></li>`).join('')}</ol></div>`:''}
-  ${TELES?`<div class="linkok"><span class="ldot on"></span>Admin connecté : la partie va bientôt commencer…</div>`:`<div class="sesscode"><p>Code de session</p><b>${fmtCode(SESS)}</b><p class="small">Sur le téléphone de l'admin : bouton « Écran », puis tape ce code.</p></div>`}</div>`;
+  ${TELES?`<div class="linkok"><span class="ldot on"></span>En attente du jeu…</div>`:pairHTML()}</div>`;
 }
 function rankBig(){
   const SR=rankData(),L=SR.list.slice(0,10);
@@ -2367,6 +2373,7 @@ ST=normStore(lsGet('store'));lsSet('store',ST);
 if(lsGet('mode')==='ecran'){lsSet('mode','');lsSet('mode2','ecran')}
 PROJ=new URLSearchParams(location.search).has('ecran');MODE=PROJ?'ecran':lsGet('mode2');
 if(new URLSearchParams(location.search).has('admin')){lsSet('mode2','regie');MODE='regie';history.replaceState(null,'',location.pathname)}
+{const L=new URLSearchParams(location.search).get('lien');if(L&&!PROJ){try{sessionStorage.setItem('gd_lien',L)}catch(e){}lsSet('mode2','regie');MODE='regie';history.replaceState(null,'',location.pathname)}}
 if(!PROJ&&MODE==='ecran')location.replace(location.pathname+'?ecran');
 if(PROJ){lsSet('mode2','ecran');projBoot()}else if(MODE!=='regie'&&MODE!=='solo'){MODE=null;showHome()}
 SNAP=lsGet('cur');
@@ -2410,7 +2417,8 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
   try{const nv=performance.getEntriesByType('navigation')[0];if(!PROJ&&nv&&nv.type==='reload')sessionStorage.removeItem('grand-defi-auth')}catch(e){}
   sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth',storage:window.sessionStorage}});
   if(PROJ){CUR=null;SCR.salle=null;showLogin(false);startProj();render();return}
-  const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;lgView('lgForm');showLogin(false);try{window.SPOT&&SPOT.link&&SPOT.link()}catch(e){}loadRemote().then(()=>{flushPend();startLive();liveChanged();maybeResume()})};
+  const applyLien=()=>{let L=null;try{L=sessionStorage.getItem('gd_lien');sessionStorage.removeItem('gd_lien')}catch(e){}if(!L)return;const[c,pr]=L.split('.');PAIRTOK=pr||null;MODE='regie';lsSet('mode2','regie');$('home').hidden=true;linkScreen(c)};
+  const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;lgView('lgForm');showLogin(false);try{window.SPOT&&SPOT.link&&SPOT.link()}catch(e){}loadRemote().then(()=>{flushPend();applyLien();startLive();liveChanged();maybeResume()})};
   let LOADED=false,GATING=false;
   const gate=async se=>{
     if(!se||GATING)return;GATING=true;
