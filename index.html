@@ -1072,6 +1072,7 @@ function setSync(s){
 }
 
 /* ---------- questions ---------- */
+const nq=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const hashS=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)};
 const GEN=window.GEN||{};
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1085,6 +1086,7 @@ function pool(niv,mat,tier,all){
   if(mat==='Maths'&&GEN[niv]){const fs=GEN[niv][tier-1],vu={};const tm=(window.QTM&&QTM[niv]&&QTM[niv][tier-1])||[];for(let i=0;i<36;i++){const o=fs[i%fs.length]();const id='gm|'+niv+'|'+o.k;if(!vu[id]){vu[id]=1;out.push({qid:id,q:o.q,a:o.a,h:o.h,x:o.x,gen:1,t:tm[i%fs.length]||0})}}}
   ST.custom.filter(c=>c.niveau===niv&&c.matiere===mat&&c.tier===tier).forEach(c=>out.push({qid:c.id,q:c.q,a:c.a,h:c.h||'',x:c.x||'',custom:1,t:c.t||0}));
   const E=ST.edits||{};out.forEach(q=>{if(E[q.qid])Object.assign(q,E[q.qid])});
+  const dk={};for(let i=out.length-1;i>=0;i--){if(out[i].gen)continue;const k=nq(out[i].q);if(dk[k])out.splice(i,1);else dk[k]=1}
   const TR=TRSEL||(CUR&&CUR.trims);
   return all?out:out.filter(q=>!(ST.hidden&&ST.hidden[q.qid])&&(!TR||!TR.length||TR.length>=3||!q.t||TR.includes(q.t)));
 }
@@ -1098,7 +1100,7 @@ function seenData(){
 function pick(list,classeId,who,ex){
   if(!list.length)return null;
   const sd=seenData(),st=who?sd.stu[who]||{}:{};
-  const sc=x=>(st[x.qid]?1e6:0)+(ex&&(ex[x.qid]||ex['t:'+x.q])?1e5:0)+(sd.cls[x.qid]||0);
+  const sc=x=>(st[x.qid]?1e6:0)+(ex&&(ex[x.qid]||ex['t:'+nq(x.q)])?1e5:0)+(sd.cls[x.qid]||0);
   const min=Math.min(...list.map(sc)),c=list.filter(x=>sc(x)===min);
   return c[Math.floor(Math.random()*c.length)];
 }
@@ -1380,7 +1382,7 @@ function startGame(){
   g.duree=+(SU.dureeP||60);g.mats=MATS.slice();
   TRSEL=SU.trims.length&&SU.trims.length<3?SU.trims.slice():null;if(TRSEL)g.trims=TRSEL.slice();
   const poolT=(lv,m,t)=>{let L=pool(lv,m,t+1);if(th)L=NIVS.flatMap(n=>pool(n,m,t+1)).filter(q=>themeHit(q,th));return L};
-  const fresh=L=>L.filter(q=>!ex[q.qid]&&!ex['t:'+q.q]);
+  const fresh=L=>L.filter(q=>!ex[q.qid]&&!ex['t:'+nq(q.q)]);
   const getQ=(m,ti,lv)=>{
     const ord=[ti,...[0,1,2,3,4].filter(x=>x!==ti).sort((a,b)=>Math.abs(a-ti)-Math.abs(b-ti))];
     for(const t of ord){const L=fresh(poolT(lv,m,t));if(L.length)return pick(L,null,null,ex)}
@@ -1388,7 +1390,7 @@ function startGame(){
   const TT=g.equipes?g.equipes.length:1;
   g.mix=1;planMix(durInfo(SU.dureeP||'60').q,SU.mats,TT).forEach(sl=>{const lv=sl.t!=null?g.equipes[sl.t].niveau:niv;let m=sl.m,q=getQ(m,sl.ti,lv);
     if((!q||ex[q.qid])&&(th||TRSEL)){for(const m2 of shuffle(MATS)){const q2=getQ(m2,sl.ti,lv);if(q2&&!ex[q2.qid]){q=q2;m=m2;break}}}
-    if(!q)return;ex[q.qid]=1;ex['t:'+q.q]=1;let k=MATS.indexOf(m)+'-'+sl.ti,r=1;while(g.cells[k])k=MATS.indexOf(m)+'-'+sl.ti+'-'+(++r);
+    if(!q)return;ex[q.qid]=1;ex['t:'+nq(q.q)]=1;let k=MATS.indexOf(m)+'-'+sl.ti,r=1;while(g.cells[k])k=MATS.indexOf(m)+'-'+sl.ti+'-'+(++r);
     g.cells[k]={m,d:sl.ti+1,n:lv,o:sl.o,qid:q.qid,q:q.q,a:q.a,h:q.h,x:q.x,img:q.img||'',done:null};if(sl.t!=null)g.cells[k].t=sl.t});
   g.half=Math.ceil(Object.keys(g.cells).length/TT/2)*TT;
   TRSEL=null;
@@ -1661,20 +1663,20 @@ function drawStudent(){
 const basePts=()=>{const o=O(),v=VALS[CUR.cells[o.k].d-1];return o.hint?v/2:v};
 const winPts=()=>basePts()*(O().sp==='double'?2:1);
 function repick(c,niv){
-  const g=CUR,o=O(),who=o?o.who:null,ex={};Object.values(g.cells).forEach(x=>{ex[x.qid]=1;ex['t:'+x.q]=1});
+  const g=CUR,o=O(),who=o?o.who:null,ex={};Object.values(g.cells).forEach(x=>{ex[x.qid]=1;ex['t:'+nq(x.q)]=1});
   const th=L=>{if(g.theme){const f=L.filter(q=>themeHit(q,g.theme));if(f.length)return f}return L};
   const take=(q,m,n)=>{c.n=n;c.m=m;c.qid=q.qid;c.q=q.q;c.a=q.a;c.h=q.h||'';c.x=q.x||'';c.img=q.img||''};
   if(!who){const q=pick(th(pool(niv,c.m,c.d)),null,null,ex);if(q)take(q,c.m,niv);return true}
-  const vu=seenData().stu[who]||{},fresh=L=>L.filter(q=>!vu[q.qid]&&!ex[q.qid]&&!ex['t:'+q.q]);
+  const vu=seenData().stu[who]||{},fresh=L=>L.filter(q=>!vu[q.qid]&&!ex[q.qid]&&!ex['t:'+nq(q.q)]);
   const tiers=[c.d,...[1,2,3,4,5].filter(x=>x!==c.d).sort((a,b)=>Math.abs(a-c.d)-Math.abs(b-c.d))];
   const mats=[c.m,...(g.mats||MATS).filter(x=>x!==c.m&&x!=='Maths')];
   for(const m of mats){for(const t of (m===c.m?tiers:[c.d])){const L=fresh(th(pool(niv,m,t)));if(L.length){take(pick(L,null,who,ex),m,niv);return true}}}
   return false;
 }
 function availFor(g,id,c){
-  const niv=nivOf(g,id),vu=seenData().stu[id]||{},ex={};Object.values(g.cells).forEach(x=>{if(x.qid!==c.qid){ex[x.qid]=1;ex['t:'+x.q]=1}});
+  const niv=nivOf(g,id),vu=seenData().stu[id]||{},ex={};Object.values(g.cells).forEach(x=>{if(x.qid!==c.qid){ex[x.qid]=1;ex['t:'+nq(x.q)]=1}});
   const tiers=[c.d,1,2,3,4,5];
-  for(const m of [c.m,...(g.mats||MATS).filter(x=>x!==c.m&&x!=='Maths')]){for(const t of (m===c.m?tiers:[c.d])){if(pool(niv,m,t).some(q=>!vu[q.qid]&&!ex[q.qid]&&!ex['t:'+q.q]))return true}}
+  for(const m of [c.m,...(g.mats||MATS).filter(x=>x!==c.m&&x!=='Maths')]){for(const t of (m===c.m?tiers:[c.d])){if(pool(niv,m,t).some(q=>!vu[q.qid]&&!ex[q.qid]&&!ex['t:'+nq(q.q)]))return true}}
   return false;
 }
 const AVC={};
@@ -1837,7 +1839,7 @@ const rLeft=r=>r&&r.end?Math.max(0,((PROJ&&r._end)||r.end)-Date.now())/1000:0;
 function teamOf(g,id){return g.equipes?g.equipes.findIndex(t=>t.membres.includes(id)):-1}
 function keyOfStudent(g,id){const t=teamOf(g,id);return t>=0?'t'+t:'e'+id}
 function roundQ(g,niv,tiers){
-  const used={};Object.values(g.cells).forEach(c=>{used[c.qid]=1;used['t:'+c.q]=1});(g.used||[]).forEach(q=>used[q]=1);
+  const used={};Object.values(g.cells).forEach(c=>{used[c.qid]=1;used['t:'+nq(c.q)]=1});(g.used||[]).forEach(q=>used[q]=1);
   for(let i=0;i<12;i++){const m=g.mats[Math.floor(Math.random()*g.mats.length)],t=tiers[Math.floor(Math.random()*tiers.length)];
     let L=pool(niv,m,t).filter(q=>!q.img);if(g.theme){const f=L.filter(q=>themeHit(q,g.theme));if(f.length)L=f}
     const q=pick(L,null,null,used);if(q){g.used=(g.used||[]).concat(q.qid);return{m,d:t,n:niv,q:q.q,a:q.a,h:q.h||'',x:q.x||'',qid:q.qid}}}
@@ -1935,7 +1937,7 @@ function roundBig(g){
 
 /* ---------- manche finale ---------- */
 function finalStart(){
-  const g=CUR,ex={};Object.values(g.cells).forEach(x=>{ex[x.qid]=1;ex['t:'+x.q]=1});
+  const g=CUR,ex={};Object.values(g.cells).forEach(x=>{ex[x.qid]=1;ex['t:'+nq(x.q)]=1});
   const m=g.mats[Math.floor(Math.random()*g.mats.length)];
   let L=pool(g.niveau,m,5);if(g.theme){const f=L.filter(q=>themeHit(q,g.theme));if(f.length)L=f}
   const q=pick(L,null,null,ex);if(!q)return;
