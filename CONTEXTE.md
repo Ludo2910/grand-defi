@@ -43,3 +43,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - À faire : copie dans le dossier PC (conversation non reliée à l'ordinateur), vérifier les débordements écran par écran, recaler la difficulté des questions au cas par cas.
 - Tests : Playwright dans /home/claude/salle-tests (peut avoir disparu), serveur de test python http.server.
 - Audit banque de questions (déc. 2026) : 2 564 questions statiques + générateurs Maths contrôlés (18 000 tirages, 0 erreur, ~7 000 réponses recalculées). `pool()` dédoublonne maintenant les questions identiques (texte normalisé `nq`) et la clé « déjà posée » utilise `nq` (accents/ponctuation ignorés).
+- Difficulté progressive (15/12) : en mode collège, l'ordre des questions n'est plus mélangé. `mixTiers(Rn)` renvoie 50 % faciles (10 pts) puis 25 % moyennes (20) puis 25 % difficiles (30), toujours dans cet ordre (ex. 30 questions : 14 F, 8 M, 8 D en équipes). La mi-temps reste à la moitié.
