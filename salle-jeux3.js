@@ -154,6 +154,42 @@
   // =====================================================================================================
   // 3. IMAGE QUI SE DÉVOILE
   // =====================================================================================================
+  // ---- images (Fluent Emoji 3D, Microsoft, licence MIT) : vraies images au lieu des emoji, cachées par des tuiles ----
+  var PICS = {"🐘":"elephant","🦒":"giraffe","🦁":"lion","🐧":"penguin","🦉":"owl","🐙":"octopus","🦈":"shark","🐢":"turtle","🦋":"butterfly","🐝":"honeybee","🦊":"fox","🐼":"panda","🦘":"kangaroo","🐊":"crocodile","🦔":"hedgehog","🍕":"pizza","🍔":"hamburger","🥐":"croissant","🍓":"strawberry","🍍":"pineapple","🥕":"carrot","🧀":"cheese-wedge","🍩":"doughnut","🌽":"ear-of-corn","🍄":"mushroom","🚲":"bicycle","🚂":"locomotive","✈️":"airplane","🚁":"helicopter","⛵":"sailboat","🚀":"rocket","🚜":"tractor","🛵":"motor-scooter","⚽":"soccer-ball","🏀":"basketball","🎾":"tennis","🏸":"badminton","🏓":"ping-pong","🎸":"guitar","🎹":"musical-keyboard","🥁":"drum","🎺":"trumpet","🎻":"violin","🗼":"tokyo-tower","🗽":"statue-of-liberty","🏰":"castle","🗿":"moai","⌚":"watch","🔑":"key","💡":"light-bulb","☂️":"umbrella","🎒":"backpack","📚":"books","✂️":"scissors","🔭":"telescope","🧲":"magnet","🔋":"battery","🌋":"volcano","🌈":"rainbow","🌵":"cactus","🌻":"sunflower","⛄":"snowman","🌍":"globe-showing-europe-africa","🌙":"crescent-moon","🪐":"ringed-planet","☀️":"sun","🧊":"ice","🕯️":"candle","🎂":"birthday-cake","🎄":"christmas-tree","🎃":"jack-o-lantern"};
+  var PIC = root.SALLE_PIC = {
+    url: function (e) { return PICS[e] ? 'jeux/img/' + PICS[e] + '.png' : null; },
+    img: function (e, st) { var u = PIC.url(e); return u ? '<img class="im-img" src="' + u + '" alt="" draggable="false"' + (st ? ' style="' + st + '"' : '') + '>' : '<span class="im-e"' + (st ? ' style="' + st + '"' : '') + '>' + e + '</span>'; },
+    big: function (e) { var u = PIC.url(e); return u ? '<img class="im-big" src="' + u + '" alt="" draggable="false">' : e; },
+    // tuiles décoratives qui tombent une à une (ordre mélangé, fixé par la graine)
+    tiles: function (seed, attr) {
+      var N = 6, n = N * N, ord = [], i, k = (seed || 1) % 997 + 7, pal = ['#E8505B', '#F2B01E', '#3B82F6', '#22A861', '#8E6BD1'], h = '';
+      for (i = 0; i < n; i++) ord.push(i);
+      for (i = n - 1; i > 0; i--) { k = (k * 48271) % 2147483647; var j = k % (i + 1), x = ord[i]; ord[i] = ord[j]; ord[j] = x; }
+      for (i = 0; i < n; i++) {
+        var r = Math.floor(i / N), c = i % N, th = 0.1 + 0.68 * ord[i] / (n - 1);
+        h += '<i data-th="' + th.toFixed(3) + '" style="--c:' + pal[(r + c * 2) % 5] + '"></i>';
+      }
+      return '<div class="im-tiles"' + (attr ? ' data-tiles="' + attr + '"' : '') + '>' + h + '</div>';
+    },
+    cover: function (el, f) {
+      var ch = el.children, i, off;
+      for (i = 0; i < ch.length; i++) { off = f >= +ch[i].getAttribute('data-th'); if (off !== ch[i]._off) { ch[i]._off = off; ch[i].classList.toggle('off', off); } }
+    },
+    blur: function (f) { return 'blur(' + (f * 14).toFixed(1) + 'px) saturate(' + (0.5 + 0.5 * (1 - f)).toFixed(2) + ')'; }
+  };
+  if (typeof document !== 'undefined' && !document.getElementById('imCss')) {
+    var ist = document.createElement('style'); ist.id = 'imCss';
+    ist.textContent = '.im-pic{position:relative;width:min(58cqh,72cqw);aspect-ratio:1;border-radius:5cqh;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1.1cqh #fff,0 2cqh 0 1.1cqh rgba(0,0,0,.2)}' +
+      '.im-pic .im-img{width:82%;height:82%;object-fit:contain;will-change:filter}.im-pic .im-e{font-size:clamp(110px,36cqh,520px);line-height:1}' +
+      '.im-pic.rev .im-img,.im-pic.rev .im-e{animation:imPop .7s cubic-bezier(.3,1.6,.5,1)}@keyframes imPop{from{transform:scale(.6) rotate(-8deg)}to{transform:none}}' +
+      '.im-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr)}' +
+      '.im-tiles i{position:relative;background:var(--c);box-shadow:inset 0 0 0 .3cqh rgba(255,255,255,.55);transition:transform .5s cubic-bezier(.5,-.5,.6,1.4),opacity .4s}' +
+      '.im-tiles i::after{content:"";position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.28)}' +
+      '.im-tiles i.off{transform:scale(.15) rotate(50deg);opacity:0}' +
+      '.im-big{height:clamp(60px,18cqh,260px);width:auto;display:block;margin:0 auto}';
+    document.head.appendChild(ist);
+  }
+
   var IMG = [
     ['🐘', 'Un éléphant', 'animal'], ['🦒', 'Une girafe', 'animal'], ['🦁', 'Un lion', 'animal'], ['🐧', 'Un manchot', 'animal'], ['🦉', 'Une chouette', 'animal'],
     ['🐙', 'Une pieuvre', 'animal'], ['🦈', 'Un requin', 'animal'], ['🐢', 'Une tortue', 'animal'], ['🦋', 'Un papillon', 'animal'], ['🐝', 'Une abeille', 'animal'],
@@ -182,12 +218,9 @@
     avg: function (c) { return (+c.sec || 25) * 0.7 + 20; },
     pub: function (it, ph) { return { e: it.e, h: it.h, r: ph === 'rev' ? it.r : null }; },
     screen: function (s) {
-      var blur = function () {
-        var el = s.ph === 'ans' ? s.fz : Math.max(0, now() - s.tm.t0), f = Math.max(0, Math.min(1, 1 - el / s.ms));
-        return 'blur(' + (f * 40).toFixed(1) + 'px) saturate(' + (0.4 + 0.6 * (1 - f)).toFixed(2) + ')';
-      };
-      if (s.ph === 'rev') return '<div class="im-pic"><span class="im-e">' + s.it.e + '</span></div><div class="sl-ba">' + esc(s.it.r) + '</div>';
-      return '<div class="im-pic"><span class="im-e" style="filter:' + blur() + '" data-blur="' + Math.round(s.tm.t0) + ',' + s.ms + ',40' + (s.ph === 'ans' ? ',' + Math.round(s.fz) : '') + '">' + s.it.e + '</span></div><div class="im-tag">' + esc(s.it.h) + '</div>';
+      if (s.ph === 'rev') return '<div class="im-pic rev">' + PIC.img(s.it.e) + '</div><div class="sl-ba">' + esc(s.it.r) + '</div>';
+      var el = s.ph === 'ans' ? s.fz : Math.max(0, now() - s.tm.t0), f = Math.max(0, Math.min(1, el / s.ms)), t0 = Math.round(s.tm.t0), at = t0 + ',' + s.ms + (s.ph === 'ans' ? ',' + Math.round(s.fz) : '');
+      return '<div class="im-pic">' + PIC.img(s.it.e, 'filter:' + PIC.blur(1 - f)).replace('<img class="im-img"', '<img class="im-img" data-blur="' + t0 + ',' + s.ms + ',14' + (s.ph === 'ans' ? ',' + Math.round(s.fz) : '') + '"').replace('<span class="im-e"', '<span class="im-e" data-blur="' + t0 + ',' + s.ms + ',14"') + PIC.tiles(t0, at) + '</div><div class="im-tag">' + esc(s.it.h) + '</div>';
     }
   });
 

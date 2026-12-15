@@ -27,7 +27,7 @@
     }).join('');
   }
   function rv(r) {
-    return '<div style="display:flex;flex-direction:column;gap:1.6cqh;min-height:0">' + (r.cov && /^https:\/\//.test(r.cov) ? '<div style="text-align:center"><img src="' + r.cov + '" alt="" style="height:30cqh;max-height:300px;aspect-ratio:1;object-fit:cover;border-radius:2cqh;box-shadow:0 1cqh 4cqh rgba(0,0,0,.5)"></div>' : '') + (r.pic && !r.cov ? '<div class="tv-emoji" style="text-align:center;font-size:clamp(60px,16cqh,240px)">' + r.pic + '</div>' : '') +
+    return '<div style="display:flex;flex-direction:column;gap:1.6cqh;min-height:0">' + (r.cov && /^https:\/\//.test(r.cov) ? '<div style="text-align:center"><img src="' + r.cov + '" alt="" style="height:30cqh;max-height:300px;aspect-ratio:1;object-fit:cover;border-radius:2cqh;box-shadow:0 1cqh 4cqh rgba(0,0,0,.5)"></div>' : '') + (r.pic && !r.cov ? '<div class="tv-emoji" style="text-align:center;font-size:clamp(60px,16cqh,240px)">' + (root.SALLE_PIC ? root.SALLE_PIC.big(r.pic) : r.pic) + '</div>' : '') +
       '<div class="tv-ans">' + esc(r.ans || '') + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</div><div class="tv-board"><h3>' + esc(r.title || 'Résultats') + '</h3>' +
       (rowsHTML(r.rows) || '<div class="tv-info">' + esc(r.none || 'Personne n\'a trouvé…') + '</div>') + '</div></div>';
   }
@@ -104,11 +104,12 @@
     item: function () { var t = T(); return t.items[t.qi]; },
     start: function (it) { var ms = (+T().cfg.sec || 25) * 1000; return { ans: it.r, oks: [it.r], ms: ms, total: ms + 6000, m: { q: 'Qu\'est-ce que c\'est ?', hint: '', look: '👀 Regarde l\'écran', cat: it.h, lab: 'Image ' + (T().qi + 1) + ' / ' + T().n } }; },
     pts: function (f) { return f < 0.34 ? 1000 : f < 0.67 ? 700 : 400; },
-    qView: function (m) { var c = T().cur.it; return '<div class="tv-emoji" id="tvEm" style="filter:blur(40px)">' + c.e + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; },
+    qView: function (m) { var c = T().cur.it; var P = root.SALLE_PIC; if (!P) return '<div class="tv-emoji" id="tvEm" style="filter:blur(40px)">' + c.e + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; return '<div class="im-pic">' + P.img(c.e, 'filter:' + P.blur(1)).replace('<img class="im-img"', '<img class="im-img" id="tvEm"').replace('<span class="im-e"', '<span class="im-e" id="tvEm"') + P.tiles(c.ms, '') + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; },
     live: function (t) {
       var e = document.getElementById('tvEm'), c = T().cur; if (!e || !c) return;
       var f = Math.max(0, Math.min(1, (t - T().qStart) / c.ms));
-      e.style.filter = 'blur(' + ((1 - f) * 40).toFixed(1) + 'px) saturate(' + (0.4 + 0.6 * f).toFixed(2) + ')';
+      e.style.filter = root.SALLE_PIC ? root.SALLE_PIC.blur(1 - f) : 'blur(' + ((1 - f) * 40).toFixed(1) + 'px) saturate(' + (0.4 + 0.6 * f).toFixed(2) + ')';
+      var tl = document.querySelector('.im-tiles'); if (tl && root.SALLE_PIC) root.SALLE_PIC.cover(tl, f);
     },
     reveal: function (it) { return { ans: it.r, pic: it.e, sub: it.h }; }
   });

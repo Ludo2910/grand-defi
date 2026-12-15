@@ -44,8 +44,6 @@
     '@19 .rm-col b{font-size:clamp(18px,3cqw,52px);font-variant-numeric:tabular-nums}@19 .rm-col small{font-size:clamp(12px,1.8cqw,30px);color:#8fb0d6;text-transform:uppercase;letter-spacing:.06em}@19 .rm-col.king b::before{content:"♛ ";color:#ffd23f}',
     // ---- 3 Image qui se dévoile
     "@3{--bgc:#0b2a3a;--ink:#f1fbff;--mut:#8fc4d9;--acc:#ffd23f;--line:#17506b;--card:#0f3a50;--ok:#3ddc84;--bad:#ff5d6c;font-family:'DM Sans','Inter',sans-serif;font-weight:800}",
-    '@3 .im-pic{width:min(56cqh,70cqw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9ecf7 70%);display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1.2cqh #ffd23f,0 2cqh 6cqh rgba(0,0,0,.45)}',
-    '@3 .im-e{font-size:clamp(110px,36cqh,520px);line-height:1;will-change:filter}',
     '@3 .im-tag{background:#ffd23f;color:#0b2a3a;border-radius:99px;padding:.7cqh 2.4cqw;font-size:clamp(16px,2.6cqw,44px);text-transform:uppercase;letter-spacing:.08em}',
     // ---- 4 Blind test
     "@4{--bgc:#16061f;--ink:#fdf2ff;--mut:#c9a0dc;--acc:#ff3df0;--line:#4a1a63;--card:#240b33;--ok:#3ddc84;--bad:#ff5d6c;font-family:'Space Grotesk','Inter',sans-serif;font-weight:700}",

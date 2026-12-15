@@ -1537,8 +1537,12 @@
     });
     document.querySelectorAll('[data-blur]').forEach(function (e) {
       var p = e.getAttribute('data-blur').split(','), el = p[3] !== undefined && p[3] !== '' ? +p[3] : t - +p[0];
-      var f = Math.max(0, Math.min(1, 1 - el / +p[1])), v = 'blur(' + (f * +p[2]).toFixed(1) + 'px) saturate(' + (0.4 + 0.6 * (1 - f)).toFixed(2) + ')';
+      var f = Math.max(0, Math.min(1, 1 - el / +p[1])), v = 'blur(' + (f * +p[2]).toFixed(1) + 'px) saturate(' + (0.5 + 0.5 * (1 - f)).toFixed(2) + ')';
       if (e._bl !== v) { e._bl = v; e.style.filter = v; }
+    });
+    document.querySelectorAll('[data-tiles]').forEach(function (e) {
+      var p = e.getAttribute('data-tiles').split(','), el = p[2] !== undefined && p[2] !== '' ? +p[2] : t - +p[0];
+      if (root.SALLE_PIC) root.SALLE_PIC.cover(e, Math.max(0, Math.min(1, el / +p[1])));
     });
     if (root.SALLE_MEL) {
       var me = document.querySelector('[data-mel]');
