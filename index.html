@@ -2239,7 +2239,7 @@ function projEffects(a,b){
       const who=main&&(main.t!=null&&b.equipes?b.equipes[main.t].nom:main.e?nameOf(b,main.e):'');
       const ans=c?`<p class="sans">Réponse : <b>${esc(c.a)}</b></p>`:'';
       if(main&&main.final){}
-      else if(main&&main.p>0){SND.good();const vol=evs.find(e=>e.vol),key=main.t!=null&&b.equipes?'t'+main.t:'e'+main.e,stk=streakOf(b,key);if(stk>=3)setTimeout(()=>SND.streak(),500);splash(`<p class="lab">Bonne réponse !</p><div class="sbig">+${main.p}</div><p class="swho">${esc(who)}</p>${stk>=3?`<p class="streak">${stk} bonnes réponses d'affilée</p>`:''}${vol?`<p class="sans">Points volés : <b>${vol.p}</b></p>`:''}${ans}`,'good')}
+      else if(main&&main.p>0){SND.good();const vol=evs.find(e=>e.vol),key=main.t!=null&&b.equipes?'t'+main.t:'e'+main.e,stk=streakOf(b,key);if(stk>=3)setTimeout(()=>SND.streak(),500);const tc=main.t!=null&&b.equipes?(b.equipes[main.t].col||TCOL[main.t]):main.e?pcol(b,main.e):'',cs=tc?` style="color:${tc}"`:'';splash(`<p class="lab">Bonne réponse !</p><div class="sbig"${cs}>+${main.p}</div><p class="swho"${cs}>${esc(who)}</p>${stk>=3?`<p class="streak">${stk} bonnes réponses d'affilée</p>`:''}${vol?`<p class="sans">Points volés : <b>${vol.p}</b></p>`:''}${ans}`,'good')}
       else if(main&&main.p<0){SND.bad();splash(`<p class="lab">${main.k?'Raté !':'Mauvaise réponse'}</p><div class="sbig">${main.p}</div><p class="swho">${esc(who)}</p>${ans}`,'bad')}
       else if(main&&main.k&&!main.p){SND.bad();splash(`<p class="lab">Personne n'a trouvé</p>${ans}`,'none',3200)}
     }
