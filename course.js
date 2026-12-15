@@ -28,6 +28,7 @@ const CSS=`#crs{position:fixed;left:0;right:0;top:0;bottom:0;z-index:0;overflow:
 .splash.cr .swho{font-size:clamp(20px,3.6vh,46px);margin:0}
 .splash.cr .sans{font-size:clamp(16px,2.8vh,34px);margin:0}`;
 let host=null,stg=null,hudEl=null,teams=[],th=null,sig='',gid='',bottom=0,raf=0,on=false;
+let cover=0,coverTm=[];
 let prev=null,lead=-1,crownFl=null,crownEl=null,pool=null,EV=[],CH=[],OV=[],hudHtml='';
 const now=()=>performance.now();
 function ensure(){
@@ -201,7 +202,8 @@ function pick(id){
   if(location.search.indexOf('crs=')>=0){const m=/crs=(\w+)/.exec(location.search);if(m&&THEMES[m[1]])return m[1]}
   const names=['course','montagne','circuit'];let h=0;const s=String(id||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return names[h%3];
 }
-function sync(list,opts){
+function sync(list,opts){if(cover)return;syncCore(list,opts)}
+function syncCore(list,opts){
   ensure();opts=opts||{};
   if(!list||!list.length){hide();return}
   if(list.length>6)list=list.slice().sort(function(a,b){return b.s-a.s}).slice(0,6);
@@ -219,7 +221,8 @@ function sync(list,opts){
   if(!on){on=true;raf=requestAnimationFrame(frame)}
 }
 function cur_(x,t){return x.from+(x.tgt-x.from)*ease((t-x.t0)/x.dur)}
-function hide(){
+function hide(force){
+  if(cover&&!force)return;
   if(host)host.style.display='none';
   if(on){on=false;cancelAnimationFrame(raf)}
 }
@@ -278,5 +281,22 @@ function frame(t){
     const hs=.55+.45*Math.min(1,pp.size/215);crownEl.style.display='';crownEl.style.left=(cx-33)+'px';crownEl.style.top=(cy-30+Math.sin(t/260)*3)+'px';crownEl.style.transform='scale('+hs+')'+(rot?' rotate('+rot+'deg)':'');
   }
 }
-window.COURSE={sync:sync,hide:hide,on:function(){return on},theme:function(){return sig?pick(gid):''}};
+/* plein écran temporaire (classement entre deux manches dans la Salle de jeux) */
+function show(from,to,opts){
+  ensure();opts=opts||{};endCover(true);cover=1;
+  host.style.zIndex=75;host.style.transition='opacity .35s';host.style.opacity='0';
+  const o={id:opts.id||'salle',bottom:0,hud:{turn:opts.title||'Classement'}};
+  syncCore(from,o);
+  coverTm.push(setTimeout(function(){host.style.opacity='1'},30));
+  coverTm.push(setTimeout(function(){if(cover)syncCore(to,o)},opts.delay||1100));
+  coverTm.push(setTimeout(function(){host.style.opacity='0'},(opts.ms||5200)-400));
+  coverTm.push(setTimeout(function(){endCover()},opts.ms||5200));
+}
+function endCover(now){
+  coverTm.forEach(clearTimeout);coverTm=[];
+  if(!cover)return;cover=0;
+  if(host){host.style.zIndex='';host.style.transition='';host.style.opacity='';}
+  hide(true);sig='';
+}
+window.COURSE={sync:sync,hide:hide,show:show,cover:function(){return !!cover},on:function(){return on},theme:function(){return sig?pick(gid):''}};
 })();

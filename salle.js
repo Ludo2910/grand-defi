@@ -224,7 +224,7 @@
       buzz: S.buzz ? { bz: S.buzz.bz, who: S.buzz.who != null ? S.buzz.who : (function () { var tb = teamBz(S.buzz.bz); return tb && tb.mm && tb.mm.length === 1 ? tb.mm[0].n : null; })() } : null,
       st: (function () { var o = g.view(S); if (S.pc) { o.dc = S.pc; o.dm = S.pm || 1; } return o; })(), mus: musOf(), fx: S.fx, tm: S.tm, t: Date.now(),
       note: S.note && Date.now() - S.note.t < NOTE_SHOW ? { id: S.note.id, txt: S.note.txt, bz: S.note.bz, age: Date.now() - S.note.t } : null,
-      sj: S.sj ? { bz: S.sj.bz, st: S.sj.st, t0: S.sj.t0, end: S.sj.end, a: S.sj.st === 'self' ? String(g.auto.judge.ans(S)) : null } : null, auto: isAuto() ? 1 : 0
+      wh: S.wh || null, il: S.il || null, sj: S.sj ? { bz: S.sj.bz, st: S.sj.st, t0: S.sj.t0, end: S.sj.end, a: S.sj.st === 'self' ? String(g.auto.judge.ans(S)) : null } : null, auto: isAuto() ? 1 : 0
     };
   }
 
@@ -337,6 +337,7 @@
   function commit() {
     if (!S) return;
     try { noteCheck(); } catch (e) { /* ignoré */ }
+    try { if (root.SALLE_FX) root.SALLE_FX.onCommit(S, G[S.num], BZC, (function () { var L = lk(); return L.mode !== 'regie' || !!L.screen; })()); } catch (e) { /* ignoré */ }
     if (S.ph === 'end') S.buzz = null;
     if (S.ph === 'end' && !S.recd) { S.recd = 1; if (!S.par) remember(); }
     save();
@@ -363,6 +364,7 @@
   // ---- premier appui ------------------------------------------------------------------------------
   function press(bz, src) {
     if (!S || !G[S.num]) return false;
+    if (S.hold && Date.now() < S.hold) return false;
     var t = teamBz(bz);
     if (!t) return false;
     if (isAuto() && S.ph !== 'end' && autoPress(bz)) { commit(); return true; }
@@ -1367,6 +1369,7 @@
   }
 
   // ---- l'écran projeté ---------------------------------------------------------------------------------------------
+  function fx2Attr(v) { return (v.wh || v.il) ? ' data-fx2="' + esc(JSON.stringify({ wh: v.wh, il: v.il, t: v.t, num: v.num, sub: v.sub, title: v.title, teams: v.teams.map(function (t) { return { bz: t.bz, n: t.n, s: t.s, k: t.mm && t.mm[0] ? t.mm[0].k : '' }; }) })) + '"' : ''; }
   function screenHTML(v) {
     css();
     var g = G[v.num], c = v.buzz ? BZC[v.buzz.bz] : null;
@@ -1375,7 +1378,7 @@
     if (g && g.scene) return sceneHTML(v, g, sig, c);
     var best = -1, bestN = 0;
     v.teams.forEach(function (t) { if (t.l == null && !t.o) { if (t.s > best) { best = t.s; bestN = 1; } else if (t.s === best) bestN++; } });
-    var h = '<div class="sl-scr' + (c ? ' buzzed' : '') + '" data-th="' + v.num + '" data-mus="' + musAttr(v) + '" data-sig="' + esc(sig) + '"' + (c ? ' style="--tc:' + c.hex + '"' : '') + ' data-fx="' + esc(v.fx ? v.fx.id : '') + '" data-fxk="' + esc(v.fx ? v.fx.k : '') + '">';
+    var h = '<div class="sl-scr' + (c ? ' buzzed' : '') + '" data-th="' + v.num + '" data-mus="' + musAttr(v) + '" data-sig="' + esc(sig) + '"' + (c ? ' style="--tc:' + c.hex + '"' : '') + ' data-fx="' + esc(v.fx ? v.fx.id : '') + '" data-fxk="' + esc(v.fx ? v.fx.k : '') + '"' + fx2Attr(v) + '>';
     h += '<div class="sl-top"><div class="sl-gname">' + esc(v.title) + '</div><div class="sl-ph">' + esc(v.sub) + '</div></div>';
     h += '<div class="sl-stage">';
     if (c && !v.sj) {
@@ -1396,7 +1399,7 @@
   // Écran « scène » : chaque jeu dessine tout son décor sur une toile fixe de 1920 × 1080, mise à l'échelle de l'écran.
   var scK = 0.5;
   function sceneHTML(v, g, sig, c) {
-    var h = '<div class="sl-scr sc sc' + v.num + (c ? ' bzd' : '') + '" data-sc="' + v.num + '" data-mus="' + musAttr(v) + '" data-sig="' + esc(sig) + '" data-fx="' + esc(v.fx ? v.fx.id : '') + '" data-fxk="' + esc(v.fx ? v.fx.k : '') + '" style="--lp:-' + (Date.now() % 600000) + 'ms' + (c ? ';--tc:' + c.hex : '') + '">';
+    var h = '<div class="sl-scr sc sc' + v.num + (c ? ' bzd' : '') + '" data-sc="' + v.num + '" data-mus="' + musAttr(v) + '" data-sig="' + esc(sig) + '" data-fx="' + esc(v.fx ? v.fx.id : '') + '" data-fxk="' + esc(v.fx ? v.fx.k : '') + '"' + fx2Attr(v) + ' style="--lp:-' + (Date.now() % 600000) + 'ms' + (c ? ';--tc:' + c.hex : '') + '">';
     var hasBand = v.teams.some(function (t) { return t.mm && t.mm.length; });
     h += '<div class="sc-cv" style="transform:translate(-50%,-50%) translateY(' + (hasBand ? -85 * scK : 0) + 'px) scale(' + scK + ')">' + g.scene(v) + (v.st && v.st.dc && v.ph !== 'end' ? difBadge(v.st.dc, v.st.dm, 'sc-dif' + ({ 8: ' sc-dif-m', 26: ' sc-dif-m', 5: ' sc-dif-b', 2: ' sc-dif-b' }[v.num] || '')) : '');
     if (v.sj) h += '<div class="sc-sjw ' + v.sj.st + '">' + sjHTML(v) + '</div>';
@@ -1417,7 +1420,7 @@
     return '<div class="sc-band"><div class="sc-bin"><div class="sc-ros n' + n + (hand != null ? ' has' : '') + '">' + v.teams.map(function (t) {
       var lit = hand === t.bz && v.ph !== 'end', who = lit ? v.buzz.who : null, mm = t.mm || [];
       var shown = mm.slice(0, 4), more = mm.length - shown.length;
-      return '<div class="rp' + (lit ? ' lit' : '') + (t.o ? ' out' : '') + '" style="--tc:' + BZC[t.bz].hex + '"><span class="rm">' + shown.map(function (m) {
+      return '<div class="rp' + (lit ? ' lit' : '') + (t.o ? ' out' : '') + '" data-bz="' + t.bz + '" style="--tc:' + BZC[t.bz].hex + '"><span class="rm">' + shown.map(function (m) {
         return '<span class="rmm' + (who != null && who === m.n ? ' who' : '') + '">' + mq(m.k, sz + (lit ? 14 : 0), t.o ? 'triste' : lit ? 'joie' : '') + '</span>';
       }).join('') + (more > 0 ? '<b class="rmore">+' + more + '</b>' : '') + '</span><span class="rn">' + esc(who != null ? who : mm.slice(0, 3).map(function (m) { return m.n; }).join(' · ')) + '</span></div>';
     }).join('') + '</div></div></div>';
@@ -1471,6 +1474,7 @@
     if (!hasDom) return;
     var el = document.querySelector('.sl-scr');
     musicSync(el);
+    if (root.SALLE_FX) { try { root.SALLE_FX.screen(el, BZC); } catch (e) { /* ignoré */ } }
     if (!el) return;
     var cv = el.querySelector('.sc-cv');
     if (cv) { fitScene(el, cv); fitText(cv); }
@@ -2051,7 +2055,7 @@
   }
 
   var api = {
-    fams: FAMS, html: html, soloHTML: soloHTML, screenHTML: screenHTML, screenAfter: screenAfter, mount: mount, running: running,
+    bzc: BZC, fams: FAMS, html: html, soloHTML: soloHTML, screenHTML: screenHTML, screenAfter: screenAfter, mount: mount, running: running,
     register: register, autoDef: autoDef, timing: timing, resume: resume, press: press,
     // outils pour les jeux
     u: {
