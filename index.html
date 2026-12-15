@@ -1745,7 +1745,7 @@ function drawClock(){
   ck.textContent=(PROJ||SOLO())&&s<=0&&o.run?'Fini !':s;const rf=$('ringFill');if(rf){rf.style.strokeDashoffset=(326.7*(1-l/o.dur)).toFixed(1);rf.classList.toggle('low',s<=10)}ck.classList.toggle('low',s<=10);ck.classList.toggle('over',PROJ&&s<=0&&!!o.run);bf.style.width=(l/o.dur*100)+'%';
   const st=stageOn();if(st)document.body.classList.toggle('hurry',!!o.run&&s<=5&&s>0);
   if(o.run&&s!==drawClock.last){if(s<=5&&s>0)(st?SND.heart:SND.tick)();if(s===0){if(st){SND.gong();document.body.classList.add('timeup');setTimeout(()=>document.body.classList.remove('timeup'),900)}else SND.bad()}drawClock.last=s}
-  if(o.run&&l<=0&&!PROJ){o.left=0;o.run=null;revealNow(o);o.to=Date.now()+5000;saveCur();renderQ();if(SOLO())ck.textContent='Fini !'}
+  if(o.run&&l<=0&&!PROJ){o.left=0;o.run=null;revealNow(o);o.to=null;saveCur();renderQ();if(SOLO())ck.textContent='Fini !'}
   const am=$('autoMsg');
   if(o.to&&!PROJ){const r=(o.to-Date.now())/1000;if(am){am.hidden=false;am.textContent='Question suivante dans '+Math.max(0,Math.ceil(r))+' s'}if(r<=0){o.to=null;autoNext()}}else if(am)am.hidden=true;
 }
