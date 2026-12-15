@@ -94,7 +94,6 @@ body .pq.themed{overflow:hidden}body.ecran .pq.themed{background:#0c1024;backdro
 .roue .rwpill{font-weight:700;font-size:calc(var(--u)*22);padding:calc(var(--u)*9) calc(var(--u)*20);border-radius:calc(var(--u)*10);background:rgba(8,11,28,.55);border:1px solid rgba(255,255,255,.16)}
 .roue .rwpill.y{color:#f1d48a;border-color:rgba(241,212,138,.45)}
 .roue .rstrip{position:absolute;z-index:3;top:50%;left:50%;margin-left:calc(var(--u)*-146);display:flex;gap:calc(var(--u)*26);align-items:center;will-change:transform}
-.roue .rstrip.b2{filter:url(#roue-mb2)}.roue .rstrip.b1{filter:url(#roue-mb1)}
 .roue .rc{flex:none;width:calc(var(--u)*292);height:calc(var(--u)*352);border-radius:calc(var(--u)*16);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(var(--u)*34);text-align:center;font-weight:800;font-size:calc(var(--u)*40);line-height:1.06;position:relative;overflow:hidden;color:#fbf8f1;
   background:linear-gradient(180deg,color-mix(in srgb,var(--c) 93%,#fff) 0%,color-mix(in srgb,var(--c) 82%,#000) 100%);box-shadow:0 calc(var(--u)*18) calc(var(--u)*34) rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
 .roue .rc .ric{position:absolute;top:calc(var(--u)*36);left:50%;width:calc(var(--u)*164);height:calc(var(--u)*164);margin-left:calc(var(--u)*-82);color:#fbf8f1;opacity:.94}
@@ -136,7 +135,7 @@ function play(m,list,opts){
   let L=(list||[]).filter(function(x,i,a){return SUBJ[x]&&a.indexOf(x)===i});
   if(L.indexOf(m)<0)L.push(m);
   if(L.length<4)L=Object.keys(SUBJ);
-  const N=34,seq=seqFor(m,L,N+8,N);
+  const N=30,seq=seqFor(m,L,N+8,N);
   const el=document.createElement('div');el.className='roue'+(opts.solo?' rwsolo':'');
   const cards=seq.map(function(x){const s=SUBJ[x];return '<div class="rc" style="--c:'+s.c+'">'+icon(x)+'<span>'+s.n.join('<br>')+'</span></div>'}).join('');
   el.innerHTML='<svg width="0" height="0" style="position:absolute"><filter id="roue-mb2" x="-10%" y="-5%" width="120%" height="110%"><feGaussianBlur stdDeviation="14 0"/></filter><filter id="roue-mb1" x="-10%" y="-5%" width="120%" height="110%"><feGaussianBlur stdDeviation="5 0"/></filter></svg>'
@@ -146,19 +145,16 @@ function play(m,list,opts){
   document.body.appendChild(el);EL=el;
   const rin=el.querySelector('.rin'),strip=el.querySelector('.rstrip');
   const u=Math.min(innerWidth/W,innerHeight/H);rin.style.setProperty('--u',u+'px');
-  const pitch=318*u,T=3400,t0=performance.now();let lastIdx=-1,lastTick=0;
+  const pitch=318*u,T=6800,t0=performance.now();let lastIdx=-1,lastTick=0;
   const tick=opts.tick,ding=opts.ding;
   function frame(now){
     if(EL!==el)return;
-    const p=Math.min(1,(now-t0)/T),e=1-Math.pow(1-p,4),pos=N*e;
+    const p=Math.min(1,(now-t0)/T),e=1-Math.pow(1-p,3.3),pos=N*e;
     strip.style.transform='translate3d('+(-pos*pitch)+'px,-50%,0)';
-    const v=N*4*Math.pow(1-p,3)/(T/1000);
-    strip.className='rstrip'+(v>14?' b2':v>5?' b1':'');
     const idx=Math.floor(pos+.5);
     if(idx!==lastIdx){lastIdx=idx;if(tick&&now-lastTick>55){lastTick=now;try{tick()}catch(x){}}}
     if(p<1){RAF=requestAnimationFrame(frame);return}
-    RAF=0;strip.style.transform='translate3d('+(-N*pitch)+'px,-50%,0)';strip.className='rstrip';
-    strip.children[N].classList.add('win');
+    RAF=0;strip.style.transform='translate3d('+(-N*pitch)+'px,-50%,0)';    strip.children[N].classList.add('win');
     try{if(ding)ding()}catch(x){}
     el.classList.add('fade');
     TM.push(setTimeout(function(){if(EL===el)el.classList.add('out')},1600));

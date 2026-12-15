@@ -50,3 +50,5 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - Points libres (15/12) : `openFree()` / `applyFree()` — fenêtre pour donner ou retirer N points (pas de 5, puces 5–50) à une équipe/un élève à tout moment. Boutons « ± Points libres » dans la fenêtre de question (à côté de « Qui a bien répondu ? ») et dans le panneau Options. Événement `{bonus:1,malus:1,p}` sans `k` : compte dans les scores, pas dans les stats élèves ni dans les questions vues ; annulable avec « Annuler le point » ; splash écran « Points en plus / en moins » à la couleur de l'équipe.
 
 - Roue des matières (roue.js) : en mode collège, à chaque nouvelle question l'écran projeté (et le mode solo) lance une roue horizontale (≈3,4 s) qui s'arrête sur la matière, puis fondu : le décor de la matière reste pour toute la question (fond + pictogramme). Rendu mat, sans néon. « Début » coupe la roue. Classes préfixées rw* pour éviter les conflits avec index.html.
+
+- Roue : défilé de 6,8 s (30 cartes), ralentissement très progressif (courbe puissance 3,3), flou retiré pour la fluidité ; durée totale ≈ 9 s avec le fondu.
