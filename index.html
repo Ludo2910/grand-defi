@@ -92,6 +92,7 @@ nav button:hover:not(.on){background:var(--card);color:var(--ink)}
 .gbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .gbar .big{font-size:clamp(18px,2vw,22px)}
 .scores{display:flex;flex-direction:column;gap:8px}
+.team .tm{display:grid;place-items:center;flex:0 0 auto}.team b{flex:1}.solo .tm{display:inline-grid;vertical-align:middle;margin-right:4px}
 .team{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .team b{display:flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
@@ -438,6 +439,17 @@ body.ecran .lab{color:var(--mut)}
 @media(min-width:701px){.wzfoot{left:232px;padding-left:max(16px,calc((100% - 640px)/2));padding-right:max(16px,calc((100% - 640px)/2))}}
 @media(max-width:700px){.wzfoot{bottom:64px}.wz{padding-bottom:150px}}
 .wzfoot button{min-height:54px;font-size:17px;padding:0 22px}.wzfoot .pri{flex:1;max-width:400px;margin-left:auto}
+
+/* préparation compacte : tout tient sans défilement */
+.wz{padding:0 0 92px}.wzhead{margin-bottom:10px}.wz h1{font-size:clamp(22px,4vh,30px);margin:0}.wzbody{gap:8px;margin-top:6px}.wzlab{margin:4px 0 0;font-size:14px;color:var(--mut)}
+.wzbig.two{grid-template-columns:1fr 1fr}.wzbig.five{grid-template-columns:repeat(5,1fr)}@media(max-width:560px){.wzbig.five{grid-template-columns:repeat(3,1fr)}}
+.wzbig.two button,.wzbig.five button,.wzbig.four button{min-height:52px;padding:8px 10px;align-items:center;justify-content:center;text-align:center;border-radius:14px}.wzbig.five b,.wzbig.two b{font-size:18px}.wzbig.four b{font-size:20px}
+#suDur.dur9{grid-template-columns:repeat(4,1fr);gap:8px}#suDur.dur9 button{min-height:54px;padding:6px 10px;border-radius:14px}#suDur.dur9 b{font-size:17px}#suDur.dur9 span{font-size:12px}
+.wzpick{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));max-height:calc(100vh - 330px);overflow:auto}.pick2{min-height:52px;padding:8px 12px}.wzpick.dense{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}.wzpick.dense .pick2{min-height:42px;padding:6px 10px}.wzpick.dense small{display:none}
+.again{display:flex;flex-direction:column;align-items:flex-start;gap:2px;height:auto;padding:14px 18px;border:0;border-radius:16px;background:var(--acc);color:var(--on);text-align:left;white-space:normal}.again b{font-size:19px}.again span{font-size:14px;font-weight:500;opacity:.85}
+.wzfoot{justify-content:center}.wzfoot .pri{margin:0 auto;max-width:480px;width:100%}
+.asgn{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}.asrow{padding:6px 10px!important;min-height:0!important}.tcard{padding:10px 12px!important}
+.htabs{margin:0 0 12px}.htabs button{min-height:40px;padding:0 18px}
 body:has(.wz) .scrfab{bottom:96px}
 @media(max-width:700px){body:has(.wz) .scrfab{bottom:150px}}
 /* effets de scène */
@@ -672,7 +684,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001s!important;
 .rgpage textarea{background:var(--surf);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px;font:13px/1.4 monospace}
 .rgpage button.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
 body[data-esp=col] #nav [data-v=salle]{display:none}
-body[data-esp=fam] #nav [data-v=jouer],body[data-esp=fam] #nav [data-v=eleves],body[data-esp=fam] #nav [data-v=histo],body[data-esp=fam] #nav [data-v=questions]{display:none}
+#nav [data-v=buzzers],#nav [data-v=joueurs],body[data-esp=col] #nav [data-v=hsalle]{display:none}body[data-esp=fam] #nav [data-v=jouer],body[data-esp=fam] #nav [data-v=eleves],body[data-esp=fam] #nav [data-v=histo],body[data-esp=fam] #nav [data-v=questions]{display:none}
 .esp{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:820px;margin:18px auto 22px}
 .esp button{min-height:84px;border-radius:18px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-size:20px;font-weight:800;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:12px 20px;text-align:left}
 .esp button span{font-size:13px;font-weight:500;color:var(--mut)}
@@ -955,6 +967,7 @@ function backCtx(){
     return goHome;
   }
   if(V!=='jouer')return()=>{V=ESP()==='fam'?'salle':'jouer';render()};
+  if(!CUR&&SU.side)return()=>{SU.side=null;render()};
   if(!CUR&&SU.step>0)return()=>{SU.step--;render()};
   if(CUR&&CUR.open)return closeQ;
   return goHome;
@@ -967,7 +980,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#espBox button')
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FROMHOME=0;V=b.dataset.v;render()});
 function render(){
   espFix();
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='resultat'&&b.dataset.v==='jouer')||(V==='bilan'&&b.dataset.v==='eleves')));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='resultat'&&b.dataset.v==='jouer')||(V==='bilan'&&b.dataset.v==='eleves')||(V==='hsalle'&&b.dataset.v==='histo'&&ESP()==='col')));
   const m=$('main'),salleStage=!PROJ&&SOLO()&&V==='salle'&&window.SALLE&&SALLE.running(),stage=PROJ||salleStage||(SOLO()&&((CUR&&V==='jouer')||(V==='resultat'&&LAST)));
   if(!(salleStage||(PROJ&&window.SALLE&&SCR.salle&&SCR.salle.on)))document.body.removeAttribute('data-slth');
   document.body.classList.toggle('ecran',!!stage);document.body.classList.toggle('solomode',SOLO());
@@ -978,16 +991,18 @@ function render(){
   else if(V==='resultat')m.innerHTML=resultHTML();
   else if(V==='eleves')m.innerHTML=elevesHTML();
   else if(V==='bilan')m.innerHTML=bilanHTML();
-  else if(V==='histo')m.innerHTML=histoHTML();
+  else if(V==='histo')m.innerHTML=htabs('histo')+histoHTML();
   else if(V==='salle'){m.innerHTML=window.SALLE?SALLE.html():'<p class="mut">La salle de jeux n\'est pas disponible.</p>';if(window.SALLE)SALLE.mount(m)}
   else if(V==='joueurs'){m.innerHTML=window.SALLE?SALLE.playersHTML():'';if(window.SALLE)SALLE.mount(m)}
-  else if(V==='hsalle'){m.innerHTML=window.SALLE?SALLE.histHTML():'';if(window.SALLE)SALLE.mount(m)}
-  else if(V==='reglages'){m.innerHTML=window.SALLE?SALLE.settingsHTML():'<p class="mut">Réglages indisponibles.</p>';if(window.SALLE)SALLE.mount(m)}
+  else if(V==='hsalle'){m.innerHTML=(ESP()==='col'?htabs('hsalle'):'')+(window.SALLE?SALLE.histHTML():'');if(window.SALLE)SALLE.mount(m)}
+  else if(V==='reglages'){m.innerHTML=window.SALLE?SALLE.settingsHTML():'<p class="mut">Réglages indisponibles.</p>';if(window.SALLE)SALLE.mount(m);m.insertAdjacentHTML('afterbegin','<div class="seg htabs"><button data-goto="buzzers">Buzzers</button><button data-goto="joueurs">Joueurs</button></div>')}
   else if(V==='buzzers'){m.innerHTML=window.BZ?BZ.html():'<p class="mut">Les buzzers ne sont pas disponibles.</p>';if(window.BZ)BZ.mount(m)}
   else m.innerHTML=questionsHTML();
   if(CUR&&CUR.open&&V==='jouer'&&!$('ov').classList.contains('on'))renderQ();
 }
 
+const htabs=k=>`<div class="seg htabs"><button class="${k==='histo'?'on':''}" data-goto="histo">Défis</button><button class="${k==='hsalle'?'on':''}" data-goto="hsalle">Jeux</button></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b){V=b.dataset.goto;render()}});
 /* ---------- préparation ---------- */
 let SU={step:0,sel:{},q:'',f:'',niveau:'5e',mode:'equipes',nb:2,equipes:null,noms:(lsGet('teamNames')||TNOM).slice(),mats:MATS.slice(),tiers:[0,1,2,3,4],trims:(lsGet('trims')||[1,2,3]),dureeP:'60',theme:'',chrono:'90',malus:false,nbJ:4,nomsJ:[],lvlJ:[]};
 const stu=id=>ST.eleves.find(e=>e.id===id);
@@ -1022,7 +1037,7 @@ function weakMats(ids){
   return Object.entries(agg).filter(([m,a])=>a.q>=2).sort((a,b)=>a[1].ok/a[1].q-b[1].ok/b[1].q).slice(0,4).map(x=>x[0]);
 }
 function lvlSelect(cls,id,val,label){return`<select class="${cls}" data-id="${esc(id)}" aria-label="${esc(label)}" style="width:76px;min-height:38px;padding:4px 8px">${NIVS.map(n=>`<option ${n===val?'selected':''}>${n}</option>`).join('')}</select>`}
-function wzSteps(){const p=presentIds().length,s=['eleves','niveaux','mode'];if(SU.mode==='equipes'||!p)s.push('equipes');s.push('duree','go');return s}
+function wzSteps(){return['eleves','jeu','go']}
 const chSec=()=>SU.chrono==='auto'?28:SU.chrono==='0'?90:(+SU.chrono||90);
 function durInfo(k){return{q:Math.max(1,Math.floor(+k*60/(chSec()+30))),l:durLab(k)}}
 function mixTiers(Rn){
@@ -1040,39 +1055,43 @@ function planMix(N,mats,T){
 function setupHTML(){
   const pres=presentIds(),steps=wzSteps();
   if(SU.step==null||SU.step>=steps.length)SU.step=0;
-  const key=steps[SU.step],n=steps.length;
+  const key=SU.side||steps[SU.step],n=steps.length;
   if(SU.mode==='equipes'&&pres.length&&!teamsOk())makeTeams();
   let title='',sub='',body='',next='Suivant',nextOk=true,extra='';
   if(key==='eleves'){
     const cl=classesList(),vis=ST.eleves.filter(e=>match(e,SU.q,SU.f)).sort(byName);
-    title='Qui joue ?';sub='Touche les élèves présents.';
+    title='Qui joue ?';
+    const LS=lsGet('lastSetup');if(LS&&(LS.sel||[]).length&&LS.sel.every(id=>stu(id))){const nm=LS.sel.map(id=>stu(id).nom);body+=`<button class="again" id="suAgain"><b>Rejouer comme la dernière fois</b><span>${esc(nm.slice(0,4).join(', '))}${nm.length>4?' +'+(nm.length-4):''} · ${LS.mode==='equipes'?LS.nb+' équipes':'chacun pour soi'} · ${durLab(LS.dureeP||'60')}</span></button>`}
     if(ST.eleves.length){
       if(ST.eleves.length>8)body+=`<input id="suQ" type="search" placeholder="Rechercher un élève" value="${esc(SU.q)}">`;
       if(cl.length>1)body+=`<div class="row wzf" id="suF"><button class="chip ${SU.f?'':'on'}" data-f="">Toutes</button>${cl.map(c=>`<button class="chip ${SU.f===c?'on':''}" data-f="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
-      body+=`<div class="wzpick" id="suList">${vis.map(e=>`<button class="pick2 ${SU.sel[e.id]?'on':''}" data-id="${esc(e.id)}" aria-pressed="${SU.sel[e.id]?'true':'false'}"><span class="ck">${SU.sel[e.id]?'✓':''}</span><b>${esc(e.nom)}</b><small>${esc(e.classe||'')} · ${esc(e.niveau)}</small></button>`).join('')||'<p class="mut">Aucun élève ne correspond.</p>'}</div>`;
+      body+=`<div class="wzpick${vis.length>16?' dense':''}" id="suList">${vis.map(e=>`<button class="pick2 ${SU.sel[e.id]?'on':''}" data-id="${esc(e.id)}" aria-pressed="${SU.sel[e.id]?'true':'false'}"><span class="ck">${SU.sel[e.id]?'✓':''}</span><b>${esc(e.nom)}</b><small>${esc(e.classe||'')} · ${esc(e.niveau)}</small></button>`).join('')||'<p class="mut">Aucun élève ne correspond.</p>'}</div>`;
       body+=`<div class="row" style="margin-top:6px"><button class="ghost" id="suAll">Tout sélectionner</button>${pres.length?'<button class="ghost" id="suNone">Tout désélectionner</button>':''}</div>`;
-    }else body+=`<p class="mut">Aucun élève enregistré pour l'instant. Ajoute-les ci-dessous, ou joue sans fiche.</p>`;
+    }
     body+=`<details class="wzadd" id="suAddBox" ${SU.addOpen||!ST.eleves.length?'open':''}><summary>+ Ajouter un élève</summary><div class="wzform"><input id="qaNom" placeholder="Prénom" maxlength="40"><input id="qaCl" placeholder="Classe (ex. 5E)" maxlength="12" list="dlCl">${lvlSelect('qaNiv','',SU.niveau,'Niveau')}<button class="blu" id="qaGo">Ajouter</button></div><datalist id="dlCl">${cl.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></details>`;
     nextOk=pres.length>0;next=pres.length?`Suivant · ${pres.length} élève${pres.length>1?'s':''}`:'Choisis au moins un élève';
     extra=`<button class="link" id="wzAnon">Jouer sans fiches élèves (points non suivis)</button>`;
   }
   else if(key==='niveaux'){
-    if(pres.length){title='Le bon niveau pour chacun';sub='Chaque élève reçoit les questions de son programme. Change si besoin.';
+    if(pres.length){title='Le niveau de chacun';
       body=`<div class="wzlist">${pres.map(id=>{const e=stu(id);return`<div class="wzrow"><span><b>${esc(e.nom)}</b><small>${esc(e.classe||'')}</small></span><div class="seg lvlseg" data-id="${esc(id)}">${NIVS.map(x=>`<button class="${x===e.niveau?'on':''}" data-lv="${x}">${x}</button>`).join('')}</div></div>`}).join('')}</div>`;
     }else{title='Quel programme ?';sub='Les questions seront de ce niveau.';
       body=`<div class="wzbig four" id="suN">${NIVS.map(x=>`<button class="${x===SU.niveau?'on':''}" data-n="${x}"><b>${x}</b></button>`).join('')}</div>`;}
   }
-  else if(key==='mode'){
+  else if(key==='jeu'){
     title='Comment jouer ?';
-    body=`<div class="wzbig" id="suM"><button class="${SU.mode==='equipes'?'on':''}" data-m="equipes"><b>En équipes</b><span>Les élèves sont répartis en équipes qui jouent à tour de rôle.</span></button><button class="${SU.mode==='solo'?'on':''}" data-m="solo" ${pres.length>MAXSOLO?'disabled':''}><b>Chacun pour soi</b><span>${pres.length>MAXSOLO?`Impossible : ${MAXSOLO} joueurs maximum (tu as ${pres.length} élèves).`:'Chaque élève marque ses propres points. '+MAXSOLO+' joueurs maximum.'}</span></button></div><p class="small mut" style="margin-top:10px">En équipes : ${MAXEQ} équipes maximum.</p>`;
+    const TT=SU.mode==='equipes'?SU.nb:1;
     if(pres.length>MAXSOLO&&SU.mode==='solo')SU.mode='equipes';
-    next='';
+    const CH=[['30','30 s'],['45','45 s'],['60','1 min'],['90','1 min 30'],['auto','Auto']];
+    body=`<div class="wzbig two" id="suM"><button class="${SU.mode==='equipes'?'on':''}" data-m="equipes"><b>En équipes</b></button><button class="${SU.mode==='solo'?'on':''}" data-m="solo" ${pres.length>MAXSOLO?'disabled':''}><b>Chacun pour soi</b></button></div>`
+    +(SU.mode==='equipes'?`<p class="wzlab">Équipes</p><div class="seg big" id="suNb">${[2,3,4].map(x=>`<button class="${x===SU.nb?'on':''}" data-n="${x}">${x}</button>`).join('')}</div>`:(!pres.length?`<p class="wzlab">Joueurs</p><div class="row"><button class="nbm" data-d="-1">−</button><b class="nbv">${SU.nbJ}</b><button class="nbm" data-d="1">+</button></div>`:''))
+    +(!pres.length?`<p class="wzlab">Programme</p><div class="wzbig four" id="suN">${NIVS.map(x=>`<button class="${x===SU.niveau?'on':''}" data-n="${x}"><b>${x}</b></button>`).join('')}</div>`:'')
+    +`<p class="wzlab">Temps pour répondre</p><div class="wzbig five" id="suChB">${CH.map(([v,l])=>`<button class="${SU.chrono===v?'on':''}" data-c="${v}"><b>${l}</b></button>`).join('')}</div><p class="wzlab">Durée de la partie</p><div class="wzbig dur9" id="suDur">${DUREES.map(k=>{const d=durInfo(k),n=Math.max(1,Math.floor(d.q/TT));return`<button class="${SU.dureeP===k?'on':''}" data-d="${k}"><b>${d.l}</b><span>${TT>1?n+' q. / équipe':d.q+' questions'}</span></button>`}).join('')}</div>`;
   }
   else if(key==='equipes'){
     if(SU.mode==='equipes'){
-      title='Les équipes';sub=pres.length?'Donne un nom à chaque équipe, puis choisis qui joue avec qui.':'Combien d\'équipes, et leurs noms ?';
-      body=`<p class="wzlab">Nombre d'équipes</p><div class="seg big" id="suNb">${[2,3,4].map(x=>`<button class="${x===SU.nb?'on':''}" data-n="${x}">${x}</button>`).join('')}</div>
-      <div class="row" style="margin-top:12px;gap:8px"><button class="ghost" id="suIdeas">Idées de noms</button><button class="ghost" id="suDefN">Noms par défaut (couleurs)</button></div>
+      title='Les équipes';
+      body=`<div class="row" style="gap:8px"><button class="ghost" id="suIdeas">Idées de noms</button><button class="ghost" id="suDefN">Noms par défaut (couleurs)</button></div>
       <div class="teams">${Array.from({length:SU.nb},(_,i)=>`<div class="tcard" style="border-top-color:${TCOL[i]}"><label class="tlab2" for="tn${i}"><span class="dot" style="background:${TCOL[i]}"></span>Nom de l'équipe ${i+1}</label><div class="tnw"><input id="tn${i}" data-t="${i}" class="tname" maxlength="24" value="${esc(SU.noms[i])}" placeholder="${esc(TNOM[i])}" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></div><p class="tlab2" style="margin:10px 0 6px">Niveau des questions</p><div class="seg tniv" data-t="${i}">${NIVS.map(n=>`<button class="${teamLv(i)===n?'on':''}" data-tn="${n}">${n}</button>`).join('')}</div>${pres.length&&SU.equipes?`<p class="tcount">${SU.equipes[i].length} élève${SU.equipes[i].length>1?'s':''}</p><div class="tmem">${SU.equipes[i].map(id=>esc(stu(id).nom)).join(', ')||'<span class="mut">Personne pour l\'instant</span>'}</div>`:''}</div>`).join('')}</div>
       ${pres.length?`<p class="wzlab" style="margin-top:16px">Qui va dans quelle équipe ?</p>
       <div class="asgn">${pres.slice().sort((a,b)=>stu(a).nom.localeCompare(stu(b).nom,'fr')).map(id=>{const t=SU.equipes.findIndex(x=>x.includes(id));return`<div class="asrow"><b>${esc(stu(id).nom)}</b><div class="asbt">${Array.from({length:SU.nb},(_,i)=>`<button class="as ${i===t?'on':''}" data-as="${esc(id)}" data-t="${i}" style="--tc:${TCOL[i]}" aria-pressed="${i===t}" aria-label="${esc(stu(id).nom)} dans ${esc(SU.noms[i]||TNOM[i])}">${esc((SU.noms[i]||TNOM[i]).slice(0,10))}</button>`).join('')}</div></div>`}).join('')}</div>
@@ -1080,32 +1099,25 @@ function setupHTML(){
     if(pres.length&&SU.equipes&&SU.equipes.some(x=>!x.length)){nextOk=false;next='Chaque équipe doit avoir au moins un élève'}
     }else{
       for(let i=0;i<SU.nbJ;i++)if(SU.nomsJ[i]==null)SU.nomsJ[i]='Joueur '+(i+1);
-      title='Les joueurs';sub='Combien de joueurs, et leurs prénoms.';
+      title='Les joueurs';
       body=`<p class="wzlab">Nombre de joueurs</p><div class="row"><button class="nbm" data-d="-1">−</button><b class="nbv">${SU.nbJ}</b><button class="nbm" data-d="1">+</button></div><div class="wzlist">${Array.from({length:SU.nbJ},(_,i)=>`<div class="wzrow"><input class="jname" data-i="${i}" maxlength="24" value="${esc(SU.nomsJ[i])}" aria-label="Nom du joueur ${i+1}"></div>`).join('')}</div>`;
     }
-  }
-  else if(key==='duree'){
-    title='Combien de temps ?';
-    sub='Le nombre de questions se calcule tout seul : durée ÷ (temps de réponse + 30 s). 50 % de faciles (10 pts), 25 % de moyennes (20 pts), 25 % de difficiles (30 pts), avec une mi-temps.';
-    const TT=SU.mode==='equipes'?SU.nb:1;
-    if(TT>1)sub+=` À chaque tour, les ${TT} équipes reçoivent une question de la même matière et du même niveau.`;
-    const CH=[['30','30 s'],['45','45 s'],['60','1 min'],['90','1 min 30'],['auto','Selon la difficulté']];
-    body=`<p class="wzlab">Temps pour répondre à chaque question</p><div class="wzbig four" id="suChB">${CH.map(([v,l])=>`<button class="${SU.chrono===v?'on':''}" data-c="${v}"><b>${l}</b></button>`).join('')}</div><p class="wzlab" style="margin-top:18px">Durée de la partie</p><div class="wzbig dur9" id="suDur">${DUREES.map(k=>{const d=durInfo(k),n=Math.max(1,Math.floor(d.q/TT));return`<button class="${SU.dureeP===k?'on':''}" data-d="${k}"><b>${d.l}</b><span>${TT>1?n+' question'+(n>1?'s':'')+' par équipe':d.q+' questions'}</span></button>`}).join('')}</div>`;
-    next='';
   }
   else{
     const nc=nbCases();
     title='Prêt à jouer ?';
     const who=pres.length?pres.map(id=>esc(stu(id).nom)).join(', '):(SU.mode==='equipes'?'Sans fiches élèves':SU.nomsJ.slice(0,SU.nbJ).map(esc).join(', '));
     const how=SU.mode==='equipes'?`${SU.nb} équipes : ${Array.from({length:SU.nb},(_,i)=>`${esc((SU.noms[i]||'').trim()||TNOM[i])} (${teamLv(i)})`).join(', ')}`:'Chacun pour soi';
+    const eqTxt=SU.mode==='equipes'?Array.from({length:SU.nb},(_,i)=>`${esc((SU.noms[i]||'').trim()||TNOM[i])}${pres.length?' ('+SU.equipes[i].length+')':''}`).join(' · '):(pres.length?'':SU.nomsJ.slice(0,SU.nbJ).map(esc).join(', '));
+    const chTxt=SU.chrono==='0'?'sans chrono':SU.chrono==='auto'?'chrono auto':mmss(+SU.chrono);
     body=`<div class="recap">
       <button class="rline" data-go="eleves"><span>Élèves</span><b>${who}</b><i>Modifier</i></button>
-      <button class="rline" data-go="mode"><span>Jeu</span><b>${how}</b><i>Modifier</i></button>
-      <button class="rline" data-go="duree"><span>Durée</span><b>${durLab(SU.dureeP||'60')} · ${nc} questions${SU.mode==='equipes'?` (${nc/SU.nb} par équipe)`:''}</b><i>Modifier</i></button>
-      <div class="rline"><span>Chaque question</span><b>${SU.chrono==='0'?'Pas de chrono':SU.chrono==='auto'?'Chrono selon la difficulté':mmss(+SU.chrono)+' pour répondre'} · temps écoulé : la réponse s'affiche et la question suivante arrive 5 s après (tu lances avec Début)</b></div>
+      ${pres.length?`<button class="rline" data-go="niveaux"><span>Niveaux</span><b>${esc(lvls({eleves:pres.map(stu)}))}</b><i>Modifier</i></button>`:''}
+      ${eqTxt?`<button class="rline" data-go="equipes"><span>${SU.mode==='equipes'?'Équipes':'Joueurs'}</span><b>${eqTxt}</b><i>Modifier</i></button>`:''}
+      <button class="rline" data-go="jeu"><span>Jeu</span><b>${SU.mode==='equipes'?'En équipes':'Chacun pour soi'} · ${durLab(SU.dureeP||'60')} · ${nc} questions · ${chTxt}</b><i>Modifier</i></button>
       ${SU.theme.trim()?`<div class="rline"><span>Thème</span><b>${esc(SU.theme)}</b></div>`:''}
     </div>
-    <p class="wzlab">Programme travaillé</p><div class="trs" id="suTr">${[1,2,3].map(t=>`<button class="trb ${SU.trims.length<3&&SU.trims.includes(t)?'on':''}" data-t="${t}">${t===1?'1er':t+'e'} trimestre</button>`).join('')}<button class="trb ${SU.trims.length===3?'on':''}" data-t="0">Toute l'année</button></div><p class="small mut" style="margin:6px 0 0">Les questions sont rangées selon une progression type de collège (octobre à décembre, janvier à mars, avril à juin). Tu peux en cocher plusieurs.</p>
+    <p class="wzlab">Programme travaillé</p><div class="trs" id="suTr">${[1,2,3].map(t=>`<button class="trb ${SU.trims.length<3&&SU.trims.includes(t)?'on':''}" data-t="${t}">${t===1?'1er':t+'e'} trimestre</button>`).join('')}<button class="trb ${SU.trims.length===3?'on':''}" data-t="0">Toute l'année</button></div>
     <details class="wzadd" ${SU.advOpen?'open':''} id="suAdv"><summary>Réglages avancés (facultatif)</summary><div class="adv">
       <p class="wzlab">Thème de révision</p><input id="suTh" type="search" value="${esc(SU.theme)}" placeholder="Un mot : Pythagore, Révolution, cellule…">
       <p class="wzlab">Chrono par question</p><select id="suChr"><option value="90" ${SU.chrono==='90'?'selected':''}>1 min 30 (recommandé)</option><option value="60" ${SU.chrono==='60'?'selected':''}>1 minute</option><option value="45" ${SU.chrono==='45'?'selected':''}>45 secondes</option><option value="30" ${SU.chrono==='30'?'selected':''}>30 secondes</option><option value="auto" ${SU.chrono==='auto'?'selected':''}>Selon la difficulté (20 s à 60 s)</option><option value="0" ${SU.chrono==='0'?'selected':''}>Pas de chrono</option></select>
@@ -1113,10 +1125,10 @@ function setupHTML(){
     </div></details><p class="small" id="suErr" style="color:var(--bad)"></p>`;
     next='Lancer la partie';nextOk=nc>0;
   }
-  const pct=Math.round((SU.step+1)/n*100);
-  return`<div class="wz"><div class="wzhead"><div class="wzprog"><i style="width:${pct}%"></i></div><span>Étape ${SU.step+1} sur ${n}</span></div>
-  <h1>${title}</h1>${sub?`<p class="wzsub">${sub}</p>`:''}<div class="wzbody">${body}</div>${extra?`<div class="wzextra">${extra}</div>`:''}
-  <div class="wzfoot">${SU.step>0?'<button class="ghost" id="wzBack">← Retour</button>':'<span></span>'}${next?`<button class="pri" id="${key==='go'?'suGo':'wzNext'}" ${nextOk?'':'disabled'}>${next}${key==='go'?'':' →'}</button>`:''}</div></div>`;
+  const pct=SU.side?100:Math.round((SU.step+1)/n*100);
+  return`<div class="wz"><div class="wzhead"><div class="wzprog"><i style="width:${pct}%"></i></div></div>
+  <h1>${title}</h1>${sub?`<p class="wzsub">${sub}</p>`:''}<div class="wzbody">${body}</div>${extra&&!SU.side?`<div class="wzextra">${extra}</div>`:''}
+  <div class="wzfoot">${SU.side?'<button class="pri" id="wzOk">OK</button>':next?`<button class="pri" id="${key==='go'?'suGo':'wzNext'}" ${nextOk?'':'disabled'}>${next}${key==='go'?'':' →'}</button>`:''}</div></div>`;
 }
 function startGame(){
   SU.mats=MATS.slice();SU.tiers=[0,1,2];
@@ -1153,7 +1165,8 @@ function startGame(){
   const keys=Object.keys(g.cells);
   if(!keys.length){const er=$('suErr');if(er)er.textContent=th?'Aucune question ne contient « '+th+' ». Essaie un autre mot.':'Aucune question disponible avec ces réglages.';return}
   const nsp=keys.length>=30?3:keys.length>=15?2:1,types=shuffle(['double','vol','joker','double','vol']);g.special={};shuffle(keys).slice(0,nsp).forEach((k,i)=>{let t=types[i];if(t==='vol'&&(g.equipes?g.equipes.length:g.joueurs.length)<2)t='double';g.special[k]=t});
-  CUR=g;SU.step=0;SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();wake();render();
+  if(pres.length)lsSet('lastSetup',{sel:pres.slice(),mode:SU.mode,nb:SU.nb,noms:SU.noms.slice(),equipes:SU.equipes?SU.equipes.map(t=>t.slice()):null,nbJ:SU.nbJ,nomsJ:SU.nomsJ.slice(),niveau:SU.niveau,dureeP:SU.dureeP,chrono:SU.chrono,malus:SU.malus});
+  CUR=g;SU.step=0;SU.side=null;SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();wake();render();
 }
 function addStudent(nom,classe,niveau){const e={id:'e'+uid8(),nom:nom.slice(0,40),classe:(classe||'').trim().toUpperCase().slice(0,12),niveau};ST.eleves.push(e);return e}
 function bindSetup(e){
@@ -1171,19 +1184,20 @@ function bindSetup(e){
   const go=d=>{SU.step=Math.max(0,SU.step+d);render();window.scrollTo&&window.scrollTo(0,0)};
   SU.nb=Math.min(SU.nb,MAXEQ);SU.nbJ=Math.min(SU.nbJ,MAXSOLO);
   if(b.id==='wzNext'){go(1);return}
-  if(b.id==='wzBack'){go(-1);return}
+  if(b.id==='wzOk'){SU.side=null;render();return}
+  if(b.id==='suAgain'){const L=lsGet('lastSetup');SU.sel={};L.sel.forEach(id=>SU.sel[id]=1);Object.assign(SU,{mode:L.mode,nb:L.nb,noms:L.noms,nbJ:L.nbJ,nomsJ:L.nomsJ,niveau:L.niveau,dureeP:L.dureeP||'60',chrono:L.chrono,malus:!!L.malus,theme:'',equipes:L.equipes,side:null});startGame();return}
   if(b.id==='wzAnon'){SU.sel={};go(1);return}
-  if(b.dataset.go){SU.step=wzSteps().indexOf(b.dataset.go);render();return}
+  if(b.dataset.go){const k=b.dataset.go;if(k==='niveaux'||k==='equipes'){SU.side=k}else{SU.side=null;SU.step=wzSteps().indexOf(k)}render();return}
   if(b.closest('#suAdv summary')){SU.advOpen=!b.closest('details').open;return}
   if(b.classList.contains('nbm')){SU.nbJ=Math.max(2,Math.min(MAXSOLO,SU.nbJ+ +b.dataset.d));render();return}
   if(b.closest('.lvlseg')){const st=stu(b.closest('.lvlseg').dataset.id);if(st){st.niveau=b.dataset.lv;saveStore();render()}return}
   if(b.closest('#suTr')){const t=+b.dataset.t;let a;if(t===0)a=[1,2,3];else{a=SU.trims.length===3?[t]:(SU.trims.includes(t)?SU.trims.filter(x=>x!==t):SU.trims.concat(t));if(!a.length)a=[1,2,3]}SU.trims=a.sort();lsSet('trims',SU.trims);render();return}
   if(b.closest('#suChB')){SU.chrono=b.dataset.c;render();return}
-  if(b.closest('#suDur')){SU.dureeP=b.dataset.d;SU.tiers=[0,1,2,3,4];go(1);return}
+  if(b.closest('#suDur')){SU.dureeP=b.dataset.d;SU.tiers=[0,1,2,3,4];render();return}
   if(b.closest('#suTier')){const i=+b.dataset.t;SU.tiers=SU.tiers.includes(i)?SU.tiers.filter(x=>x!==i):SU.tiers.concat(i).sort();SU.dureeP='';render();return}
   if(b.id==='suWeak'){const w=weakMats(presentIds());if(w.length){SU.mats=MATS.filter(m=>w.includes(m));SU.dureeP='';render();$('weakMsg').textContent='Matières choisies : '+w.join(', ')}else $('weakMsg').textContent='Pas encore assez de parties pour repérer les matières faibles.';return}
-  if(b.closest('#suN')){SU.niveau=b.dataset.n;go(1)}
-  else if(b.closest('#suM')){SU.mode=b.dataset.m;go(1)}
+  if(b.closest('#suN')){SU.niveau=b.dataset.n;render()}
+  else if(b.closest('#suM')){SU.mode=b.dataset.m;render()}
   else if(b.closest('#suNb')){SU.nb=+b.dataset.n;SU.equipes=null;render()}
   else if(b.closest('#suF')){SU.f=b.dataset.f;render()}
   else if(b.classList.contains('pick2')){const id=b.dataset.id;if(SU.sel[id])delete SU.sel[id];else SU.sel[id]=1;render()}
@@ -1340,12 +1354,15 @@ function tLeft(o){if(!o||!o.dur)return 0;const r=PROJ&&o._run?o._run:o.run;retur
 
 /* ---------- partie en cours (télécommande) ---------- */
 let PREVSC={};
+const mkM=(id,size,mood)=>window.SALLE_MASC&&id?SALLE_MASC.svg(id,size,mood||''):'';
+const mkT=i=>window.SALLE_MASC?SALLE_MASC.list[(i*3+1)%SALLE_MASC.list.length].id:'';
+const mkP=id=>window.SALLE_MASC?SALLE_MASC.auto(id):'';
 function scoreSide(g){
   const sc=scores(g);
   const bump=(k,v)=>{const ch=PREVSC[k]!==undefined&&PREVSC[k]!==v;PREVSC[k]=v;return ch?' bump':''};
-  if(g.equipes)return`<div class="scores">${g.equipes.map((t,i)=>`<div class="team ${i===g.turn&&!g.final?'turn':''}" data-sc="t${i}" style="--tc:${TCOL[i]}"><b><span class="dot" style="background:${TCOL[i]}"></span>${esc(t.nom)}</b><span class="big${bump(g.id+'t'+i,sc.T[i])}">${sc.T[i]}</span></div>`).join('')}</div>`;
+  if(g.equipes){const mx=Math.max(...sc.T),mn=Math.min(...sc.T),md=i=>sc.T[i]===mx&&mx>0?'joie':(i===g.turn&&!g.final?'pense':(sc.T[i]===mn&&mx-mn>=20?'triste':'pense'));return`<div class="scores">${g.equipes.map((t,i)=>`<div class="team ${i===g.turn&&!g.final?'turn':''}" data-sc="t${i}" style="--tc:${TCOL[i]}"><span class="tm">${mkM(mkT(i),52,md(i))}</span><b><span class="dot" style="background:${TCOL[i]}"></span>${esc(t.nom)}</b><span class="big${bump(g.id+'t'+i,sc.T[i])}">${sc.T[i]}</span></div>`).join('')}</div>`}
   const ord=g.joueurs.slice().sort((a,b)=>(sc.P[b.id]||0)-(sc.P[a.id]||0));const top=sc.P[ord[0].id]||0;
-  return`<div class="solo">${ord.map(j=>`<span class="${top>0&&(sc.P[j.id]||0)===top?'top1':''}" style="--pc:${pcol(g,j.id)}"><i class="dot" style="background:${pcol(g,j.id)}"></i>${esc(j.nom)}<b>${sc.P[j.id]||0}</b></span>`).join('')}</div>`;
+  return`<div class="solo">${ord.map(j=>`<span class="${top>0&&(sc.P[j.id]||0)===top?'top1':''}" style="--pc:${pcol(g,j.id)}"><span class="tm">${mkM(mkP(j.id),30,top>0&&(sc.P[j.id]||0)===top?'joie':'pense')}</span>${esc(j.nom)}<b>${sc.P[j.id]||0}</b></span>`).join('')}</div>`;
 }
 const LVN=['Facile','Moyen','Difficile','Très difficile','Expert'];
 function seqKeys(g){const T=tiersOf(g);if(g.mix)return Object.keys(g.cells).sort((a,b)=>(g.cells[a].o??0)-(g.cells[b].o??0));return Object.keys(g.cells).filter(k=>T.includes(+k.split('-')[1])).sort((a,b)=>{const A=a.split('-'),B=b.split('-');return T.indexOf(+A[1])-T.indexOf(+B[1])||((g.cells[a].o??+A[0])-(g.cells[b].o??+B[0]))||((+A[2]||1)-(+B[2]||1))})}
@@ -2158,7 +2175,7 @@ function stuHTML(){
   if(!e)return'<h2>Fiche élève</h2><p class="mut">Touche un élève dans la liste pour voir ses points, ses matières fortes, ses badges et imprimer son bilan.</p>';
   const d=stuDetail(e.id),bd=badges(e.id),F=forces(d);
   const vu=seenData().stu[e.id]||{};let tq=0,nv=0;MATS.forEach(m=>{if(m==='Maths')return;for(let t=1;t<=5;t++)pool(e.niveau,m,t).forEach(q=>{tq++;if(!vu[q.qid])nv++})});
-  return `<div class="row" style="justify-content:space-between"><h2>${esc(e.nom)}</h2><span class="tag2">${esc(e.classe||'Sans classe')} · ${esc(e.niveau)}</span></div>
+  return `<div class="row" style="justify-content:space-between"><div class="row" style="gap:12px;flex-wrap:nowrap">${mkM(mkP(e.id),68,d.pts>0?'joie':'pense')}<h2>${esc(e.nom)}</h2></div><span class="tag2">${esc(e.classe||'Sans classe')} · ${esc(e.niveau)}</span></div>
   <div class="tiles"><div class="tile"><span class="big">${d.games.length}</span><br><span class="small mut">parties</span></div><div class="tile"><span class="big">${d.pts}</span><br><span class="small mut">points perso</span></div><div class="tile"><span class="big">${d.asked?Math.round(d.ok/d.asked*100)+' %':'—'}</span><br><span class="small mut">de bonnes réponses (${d.ok}/${d.asked})</span></div><div class="tile"><span class="big">${nv}</span><br><span class="small mut">questions de ${esc(e.niveau)} encore jamais posées</span></div></div>
   <div class="row"><button class="pri" id="bilanGo">Bilan à imprimer</button></div>
   <h3 style="margin-top:16px">Badges</h3>${bd.length?`<div class="badges">${bd.map(b=>`<span class="badge on" title="${esc(b.desc)}">${esc(b.nom)}</span>`).join('')}</div>`:'<p class="mut small">Pas encore de badge : le premier arrive dès la première bonne réponse.</p>'}

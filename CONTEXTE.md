@@ -29,5 +29,6 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - Mots (Mot mystère, etc.) : catégories corrigées (salle-data-plus.js, thèmes dans salle-meta.js).
 - Mascottes 3D (mascottes3d.js) : sur l'écran hôte et le téléphone, avec émotions joie / triste / pense (attribut data-mood, 3e paramètre de SALLE_MASC.svg).
 - Mode télécommande : plus de défilement, le contenu se réduit pour tenir (fit() dans salle-tel.js).
+- Mode élèves/classe (15/12) : assistant de préparation en 3 étapes (Qui joue / Comment jouer / Prêt), sans texte d'aide, sans défilement ; niveaux et équipes en « Modifier » depuis le récap ; bouton « Rejouer comme la dernière fois » (lsGet('lastSetup')) ; un seul Retour. Menu : Historique fusionné (onglets Défis/Jeux), Buzzers et Joueurs déplacés dans Réglages. Mascottes 3D sur le score (équipes et chacun pour soi) et la fiche élève.
 - À faire : copie dans le dossier PC (conversation non reliée à l'ordinateur), vérifier les débordements écran par écran, recaler la difficulté des questions au cas par cas.
 - Tests : Playwright dans /home/claude/salle-tests (peut avoir disparu), serveur de test python http.server.
