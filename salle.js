@@ -133,7 +133,7 @@
     S = {
       num: num, id: 'p' + Date.now().toString(36), ph: 'setup', cfg: setup.opts || {}, teams: setup.teams.map(function (t) {
         return { bz: t.bz, name: t.name, sc: 0, out: 0, m: (t.m || []).slice(), mm: (t.mm || []).slice() };
-      }), space: space(), roster: (setup.roster || []).slice(), lock: {}, buzz: null, tm: {}, fx: null, start: Date.now(), est: setup.est || null, par: setup.par ? 1 : 0
+      }), space: space(), roster: (setup.roster || []).slice(), lock: {}, buzz: null, tm: {}, fx: null, start: Date.now(), est: setup.est || null, par: setup.par ? 1 : 0, test: setup.test ? 1 : 0
     };
     if (S.cfg.anim === 'auto' && g.auto && g.auto.fix) g.auto.fix(S);
     g.init(S);
@@ -146,6 +146,7 @@
     var g = S && G[S.num];
     if (g && S.ph !== 'end') S.ph = 'end';
     if (S && S.par) { PAR = null; lsSet('salle_par', null); }
+    if (S && S.test) seenC = {};
     S = null; stopTick(); hub.hook(false); hub.open();
     lsSet('salle', null);
     if (A().publish) A().publish({ on: 0 });
@@ -153,7 +154,7 @@
   }
 
   function remember() {
-    if (!S) return;
+    if (!S || S.test) return;
     var h = lsGet(K('salle_hist')) || [];
     var rk = ranking();
     var g = G[S.num];
@@ -456,6 +457,7 @@
   var seenC = {};
   function seenOf(num) { var c = space() + num; if (!seenC[c]) seenC[c] = new Set(lsGet(K('salle_seen_') + num) || []); return seenC[c]; }
   function seenSave(num) {
+    if (S && S.test) return;
     var c = space() + num, a = Array.from(seenC[c] || []);
     if (a.length > 40000) { a = a.slice(a.length - 40000); seenC[c] = new Set(a); }
     lsSet(K('salle_seen_') + num, a);
@@ -1678,6 +1680,7 @@
   var nrm = function (t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
   // Enregistre une partie jouée hors du moteur d'équipes (téléphones, parcours). rows : [{ nom, sc, rk, mk }]
   function recordExt(o) {
+    if (S && S.test) return;
     var h = lsGet(K('salle_hist')) || [], now = Date.now(), n = o.rows.length;
     h.unshift({ at: now, num: o.num, mode: o.mode, sub: o.sub || null, dur: o.dur || 0, rk: o.rows.map(function (r) { return [r.nom, r.sc]; }), pl: [] });
     lsSet(K('salle_hist'), h.slice(0, 300));
@@ -2057,6 +2060,26 @@
       remember: remember, ranking: ranking, data: function () { return root.SALLE_DATA || {}; }
     },
     // pour les tests
+    // outils de test (carte « Tests » des réglages) : parties sans joueur, hors historique et statistiques
+    testList: function () {
+      return Object.keys(G).filter(function (k) { return !isNaN(+k); }).sort(function (a, b) { return a - b; }).map(function (k) {
+        var m = meta(+k) || {}; return { num: +k, titre: m.titre || ('Jeu ' + k), auto: !!G[k].auto, min: G[k].min || 2, max: G[k].max || 5 };
+      });
+    },
+    testStart: function (num, o) {
+      o = o || {}; var g = G[num]; if (!g || !hasDom) return false;
+      if (S && !S.test) return false;
+      if (S) endGame();
+      var u = defaultSetup(num), nb = Math.max(g.min || 2, Math.min(g.max || 5, o.nb || 3));
+      u.nb = nb;
+      (g.opts || []).forEach(function (op) { if (op.area && !u.opts[op.k]) u.opts[op.k] = [1, 2, 3, 4, 5, 6].map(function (i) { return 'Question ' + i + ' | Réponse ' + i; }).join('\n'); });
+      if (u.opts.anim) u.opts.anim = (o.auto && g.auto) ? 'auto' : 'admin';
+      unlock(); UI.pick = null; UI.info = null; UI.setup = null; UI.parRun = null; UI.ask = null;
+      startGame(num, { test: 1, teams: u.teams.slice(0, nb).map(function (t) { return { bz: t.bz, name: (t.name || '').trim() || BZC[t.bz].plur, m: [], mm: [] }; }), opts: u.opts, roster: [] });
+      return true;
+    },
+    testStop: function () { if (S && S.test) endGame(); },
+    testIsTest: function () { return !!(S && S.test); },
     histHTML: histHTML, record: recordExt, settingsHTML: settingsHTML, playersHTML: playersHTML, mascHTML: mq, rg: rg, _state: function () { return S; }, _ui: UI, _games: G
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -953,7 +953,7 @@ body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;
 <script src="gm.js"></script>
 <script src="buzzers.js"></script>
 <script src="mascottes.js"></script><script src="mascottes3d.js"></script><script src="salle-themes.js"></script><script src="salle-themes2.js"></script><script src="salle-data.js"></script><script src="salle-data-plus.js"></script><script src="salle-meta.js"></script><script src="salle-q.js"></script><script src="salle-gen.js"></script><script src="salle-bank.js"></script><script src="jeux-meta.js"></script><script src="salle.js"></script><script src="salle-jeux.js"></script><script src="salle-jeux2.js"></script>
-<script src="salle-jeux3.js"></script><script src="salle-jeux4.js"></script><script src="salle-jeux5.js"></script><script src="salle-scenes.js"></script><script src="salle-music.js"></script><script src="spotify.js"></script><script src="tel-bus.js"></script><script src="qr.js"></script><script src="salle-tel.js"></script><script src="salle-tel2.js"></script>
+<script src="tests.js"></script><script src="salle-jeux3.js"></script><script src="salle-jeux4.js"></script><script src="salle-jeux5.js"></script><script src="salle-scenes.js"></script><script src="salle-music.js"></script><script src="spotify.js"></script><script src="tel-bus.js"></script><script src="qr.js"></script><script src="salle-tel.js"></script><script src="salle-tel2.js"></script>
 <script src="qimg.js"></script><script src="qtri.js"></script><script src="qx6.js"></script><script src="qx5.js"></script><script src="qx4.js"></script><script src="qx3.js"></script>
 <script src="q5a.js"></script><script src="q5b.js"></script><script src="q5c.js"></script>
 <script src="q4a.js"></script><script src="q4b.js"></script><script src="q4c.js"></script>
@@ -1016,7 +1016,7 @@ function saveStore(){lsSet('store',ST);rWrite(base+'/store',ST)}
 function saveGames(){lsSet('games',GAMES)}
 function saveGame(g){saveGames();rWrite(base+'/store/games/'+g.id,g)}
 function delGame(id){GAMES=GAMES.filter(g=>g.id!==id);saveGames();rWrite(base+'/store/games/'+id,null)}
-function saveCur(){if(CUR&&!PROJ)try{syncTurn(CUR)}catch(e){}lsSet('cur',CUR);if(PROJ)return;if(SOLO()){try{projEffects(SNAP,CUR)}catch(e){}SNAP=CUR?JSON.parse(JSON.stringify(CUR)):null}rWrite(base+'/current',liveState());pushLive()}
+function saveCur(){if(CUR&&!PROJ)try{syncTurn(CUR)}catch(e){}lsSet('cur',CUR);if(PROJ)return;if(SOLO()){try{projEffects(SNAP,CUR)}catch(e){}SNAP=CUR?JSON.parse(JSON.stringify(CUR)):null}if(!(CUR&&CUR.test))rWrite(base+'/current',liveState());pushLive()}
 function setSync(s){
   const m={off:'Hors ligne : les points sont gardés et seront envoyés au retour du réseau',ok:'Tout est enregistré en ligne automatiquement',local:'Sauvegarde sur cet appareil uniquement',slow:'La sauvegarde en ligne ne répond pas encore : les données restent sur cet appareil',err:'Dernière sauvegarde en ligne échouée : les données restent sur cet appareil',full:'Espace de sauvegarde plein : supprime de vieilles parties dans l\'historique'};
   $('sync').textContent=m[s]||'';$('sync2').textContent=s==='ok'?'Enregistré':s==='local'?'Sur cet appareil':s==='slow'||s==='err'||s==='off'?'Hors ligne':'';
@@ -1147,7 +1147,7 @@ function render(){
   else if(V==='salle'){m.innerHTML=window.SALLE?SALLE.html():'<p class="mut">La salle de jeux n\'est pas disponible.</p>';if(window.SALLE)SALLE.mount(m)}
   else if(V==='joueurs'){m.innerHTML=window.SALLE?SALLE.playersHTML():'';if(window.SALLE)SALLE.mount(m)}
   else if(V==='hsalle'){m.innerHTML=(ESP()==='col'?htabs('hsalle'):'')+(window.SALLE?SALLE.histHTML():'');if(window.SALLE)SALLE.mount(m)}
-  else if(V==='reglages'){m.innerHTML=window.SALLE?SALLE.settingsHTML():'<p class="mut">Réglages indisponibles.</p>';if(window.SALLE)SALLE.mount(m);m.insertAdjacentHTML('afterbegin','<div class="seg htabs"><button data-goto="buzzers">Buzzers</button><button data-goto="joueurs">Joueurs</button></div>')}
+  else if(V==='reglages'){m.innerHTML=window.SALLE?(h=>window.GDTEST?h.replace(/<\/div>\s*$/,GDTEST.cardHTML()+'</div>'):h)(SALLE.settingsHTML()):'<p class="mut">Réglages indisponibles.</p>';if(window.SALLE)SALLE.mount(m);m.insertAdjacentHTML('afterbegin','<div class="seg htabs"><button data-goto="buzzers">Buzzers</button><button data-goto="joueurs">Joueurs</button></div>')}
   else if(V==='buzzers'){m.innerHTML=window.BZ?BZ.html():'<p class="mut">Les buzzers ne sont pas disponibles.</p>';if(window.BZ)BZ.mount(m)}
   else m.innerHTML=questionsHTML();
   if(CUR&&CUR.open&&V==='jouer'&&!$('ov').classList.contains('on'))renderQ();
@@ -1290,6 +1290,7 @@ function startGame(){
   const cls=[...new Set(el.map(e=>e.classe).filter(Boolean))];
   const g={id:'g'+uid8(),date:Date.now(),classeId:null,classeNom:el.length?(cls.length?cls.join(', '):'Permanence'):'Partie libre',niveau:niv,mode:SU.mode,malus:SU.malus,chrono:SU.chrono,mats:SU.mats.slice(),
     eleves:el.map(e=>({id:e.id,nom:e.nom,niveau:e.niveau,classe:e.classe||''})),equipes:null,joueurs:null,cells:{},events:[],turn:0,draws:{},rep:null,start:Date.now()};
+  if(window.__GDTESTNEW)g.test=1;
   if(SU.mode==='equipes'){
     if(pres.length&&!teamsOk())makeTeams();
     g.equipes=Array.from({length:SU.nb},(_,i)=>({nom:(SU.noms[i]||'').trim()||TNOM[i],membres:pres.length?SU.equipes[i].slice():[],niveau:teamLv(i)}));
@@ -1892,7 +1893,7 @@ function bindFinal(b){
 function finishGame(){
   const g=CUR;if(!g.events||!g.events.length){if(g.open)closeQ();CUR=null;SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();SU.step=0;V='jouer';render();return}
   g.fin=Date.now();g.duree=Math.round((g.fin-g.start)/60000);delete g.rep;g.open=null;
-  GAMES.unshift(g);saveGame(g);LAST=g;CUR=null;SCR.fin=g;SCR.mode='auto';lsSet('scr',SCR);saveCur();V='resultat';if(!SOLO())SND.end();else endShow(g);render();
+  if(!g.test){GAMES.unshift(g);saveGame(g)}LAST=g;CUR=null;SCR.fin=g;SCR.mode='auto';lsSet('scr',SCR);saveCur();V='resultat';if(!SOLO())SND.end();else endShow(g);render();
 }
 function armBtn(b,txt,fn){
   if(b.dataset.armed){fn();return}
@@ -1914,7 +1915,7 @@ function resultHTML(){
 
 /* ---------- modes : régie / écran / un seul ordinateur ---------- */
 let MODE=null,SNAP=null;
-const SOLO=()=>!PROJ&&MODE==='solo';
+const SOLO=()=>!PROJ&&(MODE==='solo'||!!window.__GDTESTSTAGE);
 const MCOL={'Maths':'#4f8cff','Français':'#ff6b8b','Histoire-Géo-EMC':'#f5a524','SVT':'#34c77b','Physique-Chimie':'#a46bff','Technologie':'#22c3d6','Anglais':'#ff7a45','Culture générale':'#ffd23f'};
 const MICO={'Maths':'📐','Français':'📚','Histoire-Géo-EMC':'🌍','SVT':'🌱','Physique-Chimie':'⚗️','Technologie':'⚙️','Anglais':'💬','Culture générale':'💡'};
 function showHome(){FROMHOME=0;const h=$('home');const narrow=innerWidth<700;h.querySelectorAll('.hrec').forEach(e=>{e.hidden=(e.dataset.for==='tel')!==narrow});h.querySelectorAll('.hcard').forEach(c=>c.classList.toggle('cur',c.dataset.mode===MODE));h.hidden=false;espFix()}
@@ -2000,6 +2001,13 @@ window.SALLE_APP={
   show:()=>{V='salle';render()},classic:()=>{V='jouer';render()},
   link:()=>({mode:MODE,screen:screenOn(),screens:SCREENS,linked:LINKED,sess:SESS,tele:TELES,canLive:!!(typeof sb!=='undefined'&&sb&&typeof uid!=='undefined'&&uid)}),
   openScreen:()=>openSheet(),goSolo:()=>chooseMode('solo'),goHome:()=>goHome(),cloud:()=>({sb,uid})
+};
+window.GD_TEST={
+  go:v=>{FROMHOME=0;V=v;render()},
+  classic:()=>{const k={sel:SU.sel,mode:SU.mode,nb:SU.nb,dureeP:SU.dureeP,side:SU.side};SU.sel={};SU.mode='equipes';SU.nb=2;SU.dureeP='15';SU.side=null;window.__GDTESTNEW=true;try{startGame()}finally{window.__GDTESTNEW=false;Object.assign(SU,k)}V='jouer';render();return !!(CUR&&CUR.test)},
+  isTest:()=>!!(CUR&&CUR.test),
+  resultTest:()=>V==='resultat'&&!!(LAST&&LAST.test),
+  stop:()=>{if(CUR&&CUR.test){if(CUR.open)closeQ();CUR=null;saveCur();render()}}
 };
 async function startLive(){
   if(!sb||LIVE)return;
