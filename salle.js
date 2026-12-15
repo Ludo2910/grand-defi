@@ -52,7 +52,7 @@
   var lsSet = function (k, v) { try { root.localStorage.setItem('gdefi_' + k, JSON.stringify(v)); } catch (e) { /* ignoré */ } };
   UI.space = lsGet('espace') === 'fam' ? 'fam' : 'col';
   // ---- réglages de l'utilisateur (page « Réglages ») ------------------------------------------------
-  var RGD = { skin: 'bleu', ts: 100, calm: 0, vib: 1, vol: 100, say: 0, self: 9, rev: 0, pace: 1, cool: 10, nb: 3, names: ['', '', '', '', ''], anim: 'admin', diff: 'Moyen', quit: 1, dur: 30 };
+  var RGD = { skin: 'auto', ts: 100, calm: 0, vib: 1, vol: 100, say: 0, self: 9, rev: 0, pace: 1, cool: 10, nb: 3, names: ['', '', '', '', ''], anim: 'admin', diff: 'Moyen', quit: 1, dur: 30 };
   var RGNUM = { dur: 1, ts: 1, calm: 1, vib: 1, vol: 1, say: 1, self: 1, rev: 1, pace: 1, cool: 1, nb: 1, quit: 1 };
   function rg(k) { var r = lsGet('reglages') || {}; return r[k] != null ? r[k] : RGD[k]; }
   function rgSet(k, v) { var r = lsGet('reglages') || {}; r[k] = v; lsSet('reglages', r); }
@@ -746,9 +746,9 @@
     '.sl-tile.soon img{filter:grayscale(.7) brightness(.7)}.sl-tile:hover,.sl-tile:focus-visible{border-color:var(--acc)}',
     '.sl-tile.classic{border-color:var(--acc)}',
     '.sl-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}',
-    ':root[data-skin=blanc] .sl-dot{border-color:#8f9bc8}',
+    ':root[data-skin=ciel] .sl-dot{border-color:#8f9bc8}',
     '.sl-wiz .sl-hero{padding:8px 12px;gap:12px}.sl-wiz .sl-hero img{width:min(18%,150px)}.sl-wiz .sl-hero h2{font-size:20px}.sl-wiz .sl-hero .tags{margin:0 0 6px;font-size:13px}.sl-wiz .sl-hero button{min-height:32px;font-size:13px}',
-    '.sl-warn{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,107,107,.18);border:2px solid #ff8a8a;color:var(--ink)}:root[data-skin=blanc] .sl-warn{background:#fdecec;border-color:#d93b3b}',
+    '.sl-warn{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,107,107,.18);border:2px solid #ff8a8a;color:var(--ink)}:root[data-skin=ciel] .sl-warn{background:#fdecec;border-color:#d93b3b}',
     '.sl-wnav button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}',
     '.sl-conn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0}@media(max-width:760px){.sl-conn{grid-template-columns:1fr}}',
     '.sl-cc{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:var(--surf);border:2px solid var(--line)}.sl-cc.ok{border-color:var(--ok)}.sl-cc.ko{border-color:#ff8a8a}',
@@ -782,14 +782,14 @@
     '.sc-ros .rm{display:flex;gap:2px;align-items:flex-end}.sc-ros .rmm{display:inline-flex;transition:transform .3s}.sc-ros .rmm.who{transform:translateY(-6px) scale(1.15)}.sc-ros .rmore{color:#fff;font:800 40px/1 system-ui;align-self:center;margin-left:6px}',
     '.sc-ros .rn{color:#fff;font:800 34px/1.1 system-ui,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.4);max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.sl-prog{display:flex;gap:6px;margin:14px 0 6px}.sl-prog i{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.22)}.sl-prog i.done{background:var(--gc)}.sl-prog i.cur{background:#fff;box-shadow:0 0 0 2px var(--gc)}',
-    ':root[data-skin=blanc] .sl-prog i{background:#d3daf0}:root[data-skin=blanc] .sl-prog i.cur{background:var(--acc)}',
+    ':root[data-skin=ciel] .sl-prog i{background:#d3daf0}:root[data-skin=ciel] .sl-prog i.cur{background:var(--acc)}',
     '.sl-st{margin:14px 0 4px;font-size:24px}',
     '.sl-step.f{animation:slF .3s ease-out}.sl-step.b{animation:slB .3s ease-out}',
     '@keyframes slF{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}@keyframes slB{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}',
     '.sl-wnav{display:flex;gap:12px;justify-content:space-between;align-items:center;margin:18px 0 30px}@media(max-width:700px){.sl-wnav{position:sticky;bottom:60px;padding:10px 0;background:linear-gradient(transparent,var(--bg) 30%);z-index:5}.sl-wiz .sl-hero img,.sl-wiz .sl-hero .tags,.sl-wiz .sl-hero button{display:none}.sl-wiz .sl-hero{padding:8px 12px}.sl-wnav button{padding:0 16px;white-space:nowrap;font-size:17px}}',
     '.sl-wnav button{min-height:58px;padding:0 24px;border-radius:999px;font-size:19px;font-weight:800;border:2px solid var(--line);background:var(--surf);color:var(--ink)}',
     '.sl-wiz .sl-wnav button.go{min-width:200px;background:#fff;color:#0a2468;border:0;box-shadow:0 5px 0 rgba(0,0,0,.28)}',
-    ':root[data-skin=blanc] .sl-wiz .sl-wnav button.go{background:var(--acc);color:#fff}',
+    ':root[data-skin=ciel] .sl-wiz .sl-wnav button.go{background:var(--acc);color:#fff}',
     '.sl-recap .sl-trow{padding:10px 0}',
     '.sl-grid-k{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}',
     '.sl-tile.k{border:0;background:var(--gc,#3a4694);border-radius:18px;box-shadow:0 6px 0 var(--gc2,#222),0 10px 22px rgba(0,0,0,.25);transition:transform .12s}',
@@ -805,12 +805,12 @@
     '.sl-hero h2{color:#fff;font-size:26px;margin:0}.sl-hero .tags{margin:2px 0 10px;color:rgba(255,255,255,.9);font-weight:700;font-size:14px}',
     '.sl-hero button{min-height:38px;padding:0 14px;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.15);color:#fff;font-weight:700}',
     '.sl-prep .sl-card{background:rgba(5,22,84,.35);border-color:rgba(255,255,255,.18);border-radius:20px}',
-    ':root[data-skin=blanc] .sl-prep .sl-card{background:#fff;border-color:var(--line)}',
+    ':root[data-skin=ciel] .sl-prep .sl-card{background:#fff;border-color:var(--line)}',
     '.sl-team{background:var(--surf);border:1px solid var(--line);border-left:8px solid var(--tc);border-radius:14px;padding:8px 12px;margin:8px 0}',
     '.sl-sws{display:inline-flex;gap:8px;flex:none}.sl-sw{width:36px;height:36px;min-height:36px;min-width:36px;padding:0;border-radius:50%;border:3px solid rgba(255,255,255,.35)!important;opacity:1!important;filter:none!important;box-shadow:0 2px 0 rgba(0,0,0,.25);position:relative}.sl-sw.on{border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.35),0 2px 0 rgba(0,0,0,.25);transform:scale(1.14)}.sl-sw.on::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 18px/1 system-ui;color:#0b1020}',
     '.sl-team input{border:0;background:transparent;font-weight:800;font-size:18px;color:var(--ink)}',
     '.sl-prep .sl-bar .pri.big{min-height:60px;min-width:220px;border-radius:999px;font-size:21px;font-weight:900;background:#fff;color:#0a2468;border:0;box-shadow:0 5px 0 rgba(0,0,0,.28)}',
-    ':root[data-skin=blanc] .sl-prep .sl-bar .pri.big{background:var(--acc);color:#fff}',
+    ':root[data-skin=ciel] .sl-prep .sl-bar .pri.big{background:var(--acc);color:#fff}',
     '@media(max-width:600px){.sl-hero{flex-direction:column;align-items:flex-start}.sl-hero img{width:100%}.sl-grid-k{grid-template-columns:1fr 1fr;gap:10px}.sl-tile.k .tb b{font-size:15px}.sl-tile.k .tb span{font-size:11px}}',
     '.sl-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.sl-chips button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--surf);color:var(--ink);font-weight:700}',
     '.sl-chips button.on{border-color:var(--acc);background:var(--soft);color:var(--acc)}',
@@ -1951,7 +1951,7 @@
     var h = '<div class="sl rgpage"><h2>Réglages</h2>';
     var sonv = lsGet('son') !== false ? '1' : '0', musv = lsGet('music') !== false ? '1' : '0';
     h += '<div class="sl-card"><b class="rgt">Apparence</b>' +
-      rgRow('Thème', rgChips('skin', [['bleu', 'Bleu'], ['blanc', 'Blanc'], ['nuit', 'Nuit']], rg('skin'))) +
+      rgRow('Thème', rgChips('skin', [['auto', 'Auto'], ['ciel', 'Ciel'], ['cielsombre', 'Ciel sombre']], rg('skin'))) +
       rgRow('Taille de l\'interface', rgChips('ts', [[90, '90 %'], [100, '100 %'], [115, '115 %'], [130, '130 %']], rg('ts'))) +
       rgRow('Animations', rgChips('calm', [[0, 'Complètes'], [1, 'Réduites']], rg('calm')), 'Réduites : moins de mouvement à l\'écran, plus confortable pour certains yeux.') + '</div>';
     h += '<div class="sl-card"><b class="rgt">Sons et vibrations</b>' +

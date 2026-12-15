@@ -1,0 +1,117 @@
+/* Thème « Ciel » : clair et sombre, boutons épais à bascule, titres en Lilita, couleurs mates.
+   Les anciens thèmes (bleu, blanc, nuit) restent dans index.html mais ne sont plus proposés. */
+@font-face{font-family:Lilita;src:url(fonts/lilita.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-700.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-900.woff2) format('woff2');font-weight:900;font-display:swap}
+
+/* ---------- accueil en trois étapes (tous thèmes) ---------- */
+.home{display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
+.hstep{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;width:100%;height:100%;padding:24px 16px;text-align:center}
+.hstep[hidden]{display:none}
+.hmasc{display:flex;align-items:flex-end;justify-content:center;gap:1.6vw;min-height:clamp(90px,24vh,230px)}
+.hm{display:block;animation:hbob 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.45s)}
+.hm .m3,.hm canvas,.hm svg{width:clamp(64px,10.5vw,200px);height:auto;display:block}
+@keyframes hbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.home .htitle{font-size:clamp(46px,9.5vw,170px);letter-spacing:0}
+.hgo{min-height:0;height:auto;padding:.22em .9em;border:0;border-radius:36px;background:#F2B01E;color:#1F3A5F;font:400 clamp(32px,4.6vw,76px)/1 Lilita,system-ui,sans-serif;box-shadow:0 10px 0 rgba(0,0,0,.2);cursor:pointer;transition:transform .14s cubic-bezier(.3,1.6,.5,1),box-shadow .14s}
+.hgo:hover{transform:translateY(-4px) scale(1.03)}.hgo:active{transform:translateY(8px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.home .hset{position:absolute;right:20px;top:20px;margin:0;min-height:52px;width:52px;padding:0;justify-content:center}
+.home .instbox{position:absolute;left:0;right:0;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.home .instbox[hidden]{display:none}
+.hback{position:absolute;left:20px;top:20px;display:inline-flex;align-items:center;gap:6px;min-height:52px;padding:0 22px 0 14px;border-radius:99px;font-size:20px}
+.hpair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,3vw,48px);width:min(1500px,92vw);height:min(64vh,680px)}
+.hbig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;height:100%;min-height:0;padding:0 16px;border:0;border-radius:clamp(28px,3vw,56px);color:#fff;font:400 clamp(30px,4.4vw,92px)/1.05 Lilita,system-ui,sans-serif;box-shadow:0 12px 0 rgba(0,0,0,.2);cursor:pointer;white-space:normal;transition:transform .14s cubic-bezier(.3,1.6,.5,1),box-shadow .14s}
+.hbig b{font:inherit;color:inherit}
+.hbig:hover{transform:translateY(-6px) scale(1.015)}.hbig:active{transform:translateY(10px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.hbig.col{background:#3B82F6}.hbig.fam{background:#E8505B}.hbig.tel{background:#8E6BD1}.hbig.solo{background:#F2B01E;color:#1F3A5F}
+.hic{width:clamp(64px,9vw,190px);height:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.hlink{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:99px;font-size:20px}
+.hlink .hic{width:30px}
+@media(max-width:760px){.hpair{grid-template-columns:1fr;height:auto;flex:1;max-height:70vh}.hbig{flex-direction:row;justify-content:flex-start;gap:20px;padding:0 24px;font-size:clamp(28px,8vw,44px)}.hbig .hic{width:clamp(48px,14vw,80px)}}
+@media(max-height:520px) and (orientation:landscape){.hmasc{min-height:0}.hm .m3,.hm canvas{width:clamp(44px,7vw,90px)}.hstep{gap:1.6vh}.hpair{height:62vh}}
+@media(prefers-reduced-motion:reduce){.hm{animation:none}}
+
+/* ---------- thèmes Ciel ---------- */
+:root[data-skin=ciel],:root[data-skin=ciel] body.ecran{color-scheme:light;--bg:#CFE6F7;--surf:#fff;--ink:#1F3A5F;--mut:#5B7BA3;--line:#B5D3EA;--card:#fff;--acc:#2F6FE0;--on:#fff;--soft:#DCEBFA;--cy:#3B82F6;--ok:#22A861;--bad:#E8505B;--c1:#DCEEFA;--c2:#B9D9F0;--sh:rgba(0,0,0,.12)}
+:root[data-skin=cielsombre],:root[data-skin=cielsombre] body.ecran{color-scheme:dark;--bg:#0E1A33;--surf:#1C2F57;--ink:#EAF2FF;--mut:#8FA6CC;--line:#2A4373;--card:#1C2F57;--acc:#6AA5FF;--on:#0E1A33;--soft:#23396B;--cy:#6AA5FF;--ok:#3DD17E;--bad:#FF7A85;--c1:#14264A;--c2:#0A1226;--sh:rgba(0,0,0,.35)}
+:root[data-skin^=ciel] body,:root[data-skin^=ciel] body.ecran,:root[data-skin^=ciel] .home{background:radial-gradient(circle at 0 0,var(--c1) 0 24%,transparent 24.2%),radial-gradient(circle at 100% 100%,var(--c2) 0 26%,transparent 26.2%),var(--bg);background-attachment:fixed;color:var(--ink)}
+:root[data-skin^=ciel] body.ecran::before{display:none}
+:root[data-skin^=ciel] body{font-family:Nunito,Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700}
+:root[data-skin^=ciel] h1,:root[data-skin^=ciel] h2,:root[data-skin^=ciel] h3,:root[data-skin^=ciel] .big,:root[data-skin^=ciel] .brand,:root[data-skin^=ciel] .clock,:root[data-skin^=ciel] .gtimer b,:root[data-skin^=ciel] .plogo,:root[data-skin^=ciel] .ptitle,:root[data-skin^=ciel] .pbigclock,:root[data-skin^=ciel] .pts,:root[data-skin^=ciel] .apts,:root[data-skin^=ciel] .acat,:root[data-skin^=ciel] .cell,:root[data-skin^=ciel] .pmsg,:root[data-skin^=ciel] .phead,:root[data-skin^=ciel] .htitle,:root[data-skin^=ciel] .pq2,:root[data-skin^=ciel] .q,:root[data-skin^=ciel] .pclock,:root[data-skin^=ciel] .sbig,:root[data-skin^=ciel] .bs .pt,:root[data-skin^=ciel] .bigrank .pt,:root[data-skin^=ciel] .pod .big,:root[data-skin^=ciel] .est,:root[data-skin^=ciel] .team .big{font-family:Lilita,Nunito,system-ui,sans-serif;font-weight:400;font-synthesis:none;letter-spacing:0}
+:root[data-skin^=ciel] .htitle span,:root[data-skin^=ciel] .ptitle span,:root[data-skin^=ciel] .brand span,:root[data-skin^=ciel] .plogo span,:root[data-skin^=ciel] body.ecran .ptitle span{color:#E8505B}
+:root[data-skin^=ciel] body.ecran .ptitle{color:var(--ink)}
+
+/* boutons épais qui s'enfoncent */
+:root[data-skin^=ciel] button{border:0;border-radius:18px;background:var(--surf);color:var(--ink);box-shadow:0 5px 0 var(--sh);font-family:Nunito,Inter,sans-serif;font-weight:900;transition:transform .14s cubic-bezier(.3,1.6,.5,1),box-shadow .14s,background .15s}
+:root[data-skin^=ciel] button:hover:not(:disabled){transform:translateY(-2px);border-color:transparent}
+:root[data-skin^=ciel] button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--sh)}
+:root[data-skin^=ciel] .pri,:root[data-skin^=ciel] .blu{background:#F2B01E;color:#1F3A5F}
+:root[data-skin^=ciel] .yel{background:var(--soft);color:var(--acc)}
+:root[data-skin^=ciel] .ghost{background:transparent;box-shadow:none}
+:root[data-skin^=ciel] .bad{background:var(--bad);color:#fff}
+:root[data-skin^=ciel] button:disabled{opacity:.5}
+:root[data-skin^=ciel] input,:root[data-skin^=ciel] select,:root[data-skin^=ciel] textarea{border:2px solid var(--line);border-radius:16px;background:var(--surf);color:var(--ink);font-family:Nunito,Inter,sans-serif;font-weight:700}
+:root[data-skin^=ciel] .hset,:root[data-skin^=ciel] .hback,:root[data-skin^=ciel] .hlink{background:var(--surf);color:var(--ink)}
+:root[data-skin^=ciel] .hbig,:root[data-skin^=ciel] .hgo{border:0}
+:root[data-skin^=ciel] .hbig.col,:root[data-skin^=ciel] .hbig.fam,:root[data-skin^=ciel] .hbig.tel{color:#fff}
+:root[data-skin^=ciel] .hbig.solo,:root[data-skin^=ciel] .hgo{color:#1F3A5F}
+
+/* cartes et fenêtres */
+:root[data-skin^=ciel] .card,:root[data-skin^=ciel] .sheetin,:root[data-skin^=ciel] .lgcard,:root[data-skin^=ciel] .ovin,:root[data-skin^=ciel] .turnbar,:root[data-skin^=ciel] details.game,:root[data-skin^=ciel] .scrbox,:root[data-skin^=ciel] .sl-card{background:var(--card);border:0;border-radius:28px;box-shadow:0 8px 0 var(--sh)}
+:root[data-skin^=ciel] body.ecran .team{background:var(--card);border:0;border-top:14px solid var(--tc);border-radius:28px;box-shadow:0 8px 0 var(--sh)}
+:root[data-skin^=ciel] body.ecran .team.turn{box-shadow:0 0 0 6px var(--ink),0 8px 0 var(--sh)}
+:root[data-skin^=ciel] body.ecran .team.turn::after{background:var(--ink);color:var(--bg)}
+:root[data-skin^=ciel] body.ecran .pq,:root[data-skin^=ciel] body.ecran .ov{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(6px)}
+:root[data-skin^=ciel] body.ecran .pq .ovin,:root[data-skin^=ciel] body.ecran .ov .ovin{background:var(--card);border:0;border-top:14px solid var(--mc,var(--acc));border-radius:32px;box-shadow:0 12px 0 var(--sh)}
+:root[data-skin^=ciel] body.ecran .cell,:root[data-skin^=ciel] body.ecran .cell.t1,:root[data-skin^=ciel] body.ecran .cell.t2,:root[data-skin^=ciel] body.ecran .cell.t3,:root[data-skin^=ciel] body.ecran .cell.t4,:root[data-skin^=ciel] body.ecran .cell.t5{border:0;border-radius:20px;color:#fff;box-shadow:0 6px 0 var(--sh)}
+:root[data-skin^=ciel] body.ecran .cell.t1{background:#6FA8F5}:root[data-skin^=ciel] body.ecran .cell.t2{background:#4F8FEF}:root[data-skin^=ciel] body.ecran .cell.t3{background:#3B7BE0}:root[data-skin^=ciel] body.ecran .cell.t4{background:#2F66C8}:root[data-skin^=ciel] body.ecran .cell.t5{background:#2755A8}
+:root[data-skin^=ciel] body.ecran .cell.cur{outline:6px solid #F2B01E}
+:root[data-skin^=ciel] .pod,:root[data-skin^=ciel] .ptop3 .pod,:root[data-skin^=ciel] .as.on{color:#1F3A5F}
+
+/* navigation */
+:root[data-skin^=ciel] nav button.on,:root[data-skin^=ciel] .sl-chips button.on,:root[data-skin^=ciel] .esp button.on{background:var(--acc);color:#fff;border-color:transparent}
+:root[data-skin^=ciel] .side,:root[data-skin^=ciel] .mtop{background:var(--card);border-color:var(--line)}
+:root[data-skin^=ciel] nav button{box-shadow:none}
+
+/* veille et démarrage de l'écran des joueurs */
+#pStart{flex-direction:column}
+#pStart>div{display:flex;flex-direction:column;align-items:center;gap:3vh}
+.pmasc{display:flex;align-items:flex-end;justify-content:center;gap:1.4vw}
+.pmasc .hm .m3,.pmasc .hm canvas{width:clamp(80px,11vw,220px)}
+.pacc .pmasc{margin-top:2vh}
+#pStart .pri{font:400 clamp(26px,3vw,48px)/1 Lilita,system-ui,sans-serif;padding:.3em 1em;border-radius:30px}
+:root[data-skin^=ciel] #pStart{background:radial-gradient(circle at 0 0,var(--c1) 0 24%,transparent 24.2%),radial-gradient(circle at 100% 100%,var(--c2) 0 26%,transparent 26.2%),var(--bg)}
+:root[data-skin^=ciel] #pStart .instbox button{background:var(--surf);color:var(--ink);border:0}
+:root[data-skin^=ciel] #pStart .instbox p{color:var(--mut)}
+:root[data-skin^=ciel] .pexit button{background:var(--surf);color:var(--ink);box-shadow:none}
+
+/* accueil : couleurs des gros boutons (priorité sur la règle générale des boutons) */
+:root[data-skin^=ciel] .hgo{background:#F2B01E;box-shadow:0 10px 0 var(--sh)}
+:root[data-skin^=ciel] .hbig{box-shadow:0 12px 0 var(--sh)}
+:root[data-skin^=ciel] .hbig.col{background:#3B82F6}
+:root[data-skin^=ciel] .hbig.fam{background:#E8505B}
+:root[data-skin^=ciel] .hbig.tel{background:#8E6BD1}
+:root[data-skin^=ciel] .hbig.solo{background:#F2B01E}
+:root[data-skin^=ciel] .hgo:hover:not(:disabled),:root[data-skin^=ciel] .hbig:hover:not(:disabled){transform:translateY(-6px) scale(1.015)}
+:root[data-skin^=ciel] .hgo:active:not(:disabled),:root[data-skin^=ciel] .hbig:active:not(:disabled){transform:translateY(10px);box-shadow:0 2px 0 var(--sh)}
+.home .hset{font-size:0;gap:0;display:flex;align-items:center}
+.home .hset svg{width:26px;height:26px}
+.pmasc{max-width:96vw;flex-wrap:nowrap}
+.pmasc .hm .m3,.pmasc .hm canvas{width:clamp(60px,9vw,190px)}
+.home[hidden]{display:none!important}
+@media(max-width:760px){
+  .hmasc,.pmasc{flex-wrap:wrap;gap:6px 4vw;max-width:92vw;min-height:0}
+  .hm .m3,.hm canvas,.pmasc .hm .m3,.pmasc .hm canvas{width:22vw;max-width:110px;height:auto}
+  .hstep{gap:2.4vh}
+  .home .htitle{font-size:clamp(40px,13vw,64px)}
+}
+@media(hover:none){
+  .hgo:hover,.hbig:hover,:root[data-skin^=ciel] .hgo:hover:not(:disabled),:root[data-skin^=ciel] .hbig:hover:not(:disabled){transform:none}
+}
+@media(max-width:760px){
+  .hmasc,.pmasc{display:grid;grid-template-columns:repeat(3,1fr);gap:0 2vw;width:86vw;max-width:420px;align-items:end}
+  .hm{display:flex;justify-content:center}
+  .hm .m3,.hm canvas,.pmasc .hm .m3,.pmasc .hm canvas{width:100%;max-width:120px}
+  .home .instbox{position:static}
+  .hstep[data-step=start]{padding-bottom:20px}
+}

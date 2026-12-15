@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <script>try{if(!/[?&]ecran/.test(location.search)&&!sessionStorage.getItem('grand-defi-auth'))document.documentElement.classList.add('lgfirst')}catch(e){}</script>
-<script>try{var __r=JSON.parse(localStorage.getItem('gdefi_reglages'))||{};document.documentElement.dataset.skin=__r.skin||'bleu'}catch(e){document.documentElement.dataset.skin='bleu'}</script>
+<script>try{var __r=JSON.parse(localStorage.getItem('gdefi_reglages'))||{};var __s=__r.skin||'auto';if(__s==='auto')__s=matchMedia('(prefers-color-scheme:dark)').matches?'cielsombre':'ciel';else if(__s==='bleu'||__s==='nuit')__s='cielsombre';else if(__s==='blanc')__s='ciel';document.documentElement.dataset.skin=__s}catch(e){document.documentElement.dataset.skin='ciel'}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0B1020">
@@ -677,13 +677,13 @@ body.hasback:not(.ecran) .mainw{padding-top:52px}
 /* ---------- thèmes (Réglages) : bleu par défaut, blanc, nuit ---------- */
 :root[data-skin=bleu]{color-scheme:dark;--bg:#0a2468;--surf:#0f3290;--ink:#fff;--mut:#bcd0ff;--line:#2f63d6;--card:#123a9f;--acc:#ffd23f;--on:#0a2468;--soft:#1b4fc4;--cy:#46c0ff;--ok:#5ee08a;--bad:#ff8a8a}
 :root[data-skin=bleu] body{background:radial-gradient(900px 500px at 15% -5%,rgba(70,192,255,.28),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(122,92,255,.22),transparent 60%),linear-gradient(160deg,#134bbd,#0a2468) fixed}
-:root[data-skin=blanc]{color-scheme:light;--bg:#eef1fb;--surf:#fff;--ink:#14204d;--mut:#5a6591;--line:#d3daf0;--card:#fff;--acc:#2554d8;--on:#fff;--soft:#e4ebff;--cy:#0f8fd6;--ok:#12a150;--bad:#d93b3b}
-:root[data-skin=blanc] body{background:linear-gradient(180deg,#f6f8ff,#e8edfb) fixed}
+:root[data-skin=ciel]{color-scheme:light;--bg:#eef1fb;--surf:#fff;--ink:#14204d;--mut:#5a6591;--line:#d3daf0;--card:#fff;--acc:#2554d8;--on:#fff;--soft:#e4ebff;--cy:#0f8fd6;--ok:#12a150;--bad:#d93b3b}
+:root[data-skin=ciel] body{background:linear-gradient(180deg,#f6f8ff,#e8edfb) fixed}
 :root[data-skin=nuit]{color-scheme:dark}
 :root[data-skin=bleu] .sl-chips button.on,:root[data-skin=bleu] .esp button.on{background:linear-gradient(#46c0ff,#1f86e0);border-color:#9ee0ff;color:#fff}
-:root[data-skin=blanc] .sl-chips button.on,:root[data-skin=blanc] .esp button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-skin=ciel] .sl-chips button.on,:root[data-skin=ciel] .esp button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 :root[data-skin=bleu] nav button.on{background:linear-gradient(#46c0ff,#1f86e0);color:#fff}
-:root[data-skin=blanc] nav button.on{background:var(--acc);color:#fff}
+:root[data-skin=ciel] nav button.on{background:var(--acc);color:#fff}
 body:not(.ecran){zoom:var(--ts,1)}
 body.rm *,body.rm *::before,body.rm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
 .rgpage .rgt{display:block;font-size:18px;margin-bottom:2px}.rgpage .sl-card{margin:14px 0}.rgpage .rg+.rg{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
@@ -915,6 +915,7 @@ body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;
  body:not(.ecran):has(#main>.wz) .wzpick{flex:none;overflow:visible;max-height:none}
 }
 </style>
+<link rel="stylesheet" href="ciel.css">
 </head>
 <body>
 <button id="gback" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
@@ -1012,20 +1013,30 @@ body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;
 </div>
 
 <div class="resume" id="resume" hidden><div class="resin" id="resIn"></div></div>
-<div class="home" id="home" hidden><div class="homein">
-  <div class="htitle">Le Grand <span>Défi</span></div>
-  <div class="esp" id="espBox"><button data-esp="col">Collège<span>Le Grand Défi, élèves, programme</span></button><button data-esp="fam">Famille et amis<span>La salle de jeux</span></button></div>
-  <p class="hsub">Comment veux-tu jouer aujourd'hui ?</p>
-  <div class="hcards three">
-    <button class="hcard" data-mode="regie"><svg viewBox="0 0 48 48"><rect x="14" y="4" width="20" height="40" rx="4"/><line x1="21" y1="38" x2="27" y2="38"/></svg><b>Admin</b><span>Je pilote la partie depuis mon téléphone.</span><em class="hrec" data-for="tel">Sur ton téléphone</em></button>
-    <button class="hcard" data-mode="ecran"><svg viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="27" rx="3"/><line x1="18" y1="41" x2="30" y2="41"/><line x1="24" y1="34" x2="24" y2="41"/></svg><b>Joueurs</b><span>L'écran projeté, avec le QR code de session.</span><em class="hrec" data-for="pc">Sur l'ordinateur de la salle</em></button>
-    <button class="hcard" data-mode="tel"><svg viewBox="0 0 48 48"><rect x="3" y="9" width="30" height="21" rx="3"/><line x1="12" y1="36" x2="24" y2="36"/><rect x="31" y="17" width="14" height="26" rx="3"/><line x1="36" y1="39" x2="40" y2="39"/></svg><b>Mode télécommande</b><span>Chaque élève joue avec son téléphone, façon Kahoot.</span><em class="hrec" data-for="pc">Sur l'ordinateur de la salle</em></button>
+<div class="home" id="home" hidden>
+  <div class="hstep" data-step="start">
+    <div class="hmasc" id="hMasc"></div>
+    <div class="htitle">Le Grand <span>Défi</span></div>
+    <button class="hgo" id="hStart">Démarrer</button>
+    <button class="hset" id="hSet" aria-label="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/></svg>Réglages</button>
+    <div class="instbox" id="instBox" hidden><button class="pri" id="instBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Installer l'application</button><p class="small" id="instHelp" hidden></p></div>
   </div>
-  <button class="hset" id="hSet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/></svg>Réglages</button>
-  <button class="link" data-mode="solo" id="hSolo">Pas de téléphone ? Tout faire sur un seul ordinateur</button>
-  <div class="instbox" id="instBox" hidden><button class="pri" id="instBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Installer l'application</button><p class="small" id="instHelp" hidden></p></div>
-  <p class="hnote">Ce choix est gardé sur cet appareil. Tu peux le changer à tout moment avec « Changer de mode ».</p>
-</div></div>
+  <div class="hstep" data-step="esp" hidden>
+    <button class="hback" data-back="1"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
+    <div class="hpair" id="espBox">
+      <button class="hbig col" data-esp="col"><svg viewBox="0 0 48 48" class="hic"><path d="M24 8 3 19l21 11 21-11z"/><path d="M11 25v10c0 3 6 6 13 6s13-3 13-6V25"/><path d="M45 19v14"/></svg><b>Collège</b></button>
+      <button class="hbig fam" data-esp="fam"><svg viewBox="0 0 48 48" class="hic"><path d="M6 24 24 7l18 17"/><path d="M11 21v20h26V21"/><path d="M24 36s-8-5-8-10a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 32 26c0 5-8 10-8 10z"/></svg><b>Famille et amis</b></button>
+    </div>
+    <button class="hlink" data-mode="ecran" id="hProj"><svg viewBox="0 0 48 48" class="hic"><rect x="4" y="7" width="40" height="27" rx="4"/><path d="M17 42h14M24 34v8"/></svg><span>Écran de projection</span></button>
+  </div>
+  <div class="hstep" data-step="fam" hidden>
+    <button class="hback" data-back="1"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
+    <div class="hpair">
+      <button class="hbig tel" data-mode="tel"><svg viewBox="0 0 48 48" class="hic"><rect x="14" y="4" width="20" height="40" rx="5"/><path d="M21 38h6"/><path d="M6 14c-2 4-2 12 0 16M42 14c2 4 2 12 0 16"/></svg><b>Télécommande</b></button>
+      <button class="hbig solo" data-mode="solo" id="hSolo"><svg viewBox="0 0 48 48" class="hic"><rect x="4" y="7" width="40" height="27" rx="4"/><path d="M17 42h14M24 34v8"/></svg><b>Un seul écran</b></button>
+    </div>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -1175,7 +1186,9 @@ function normStore(v){
 }
 
 /* ---------- réglages d'apparence ---------- */
-function applySkin(){const r=lsGet('reglages')||{};document.documentElement.dataset.skin=r.skin||'bleu';document.documentElement.style.setProperty('--ts',String((r.ts||100)/100));document.body.classList.toggle('rm',!!r.calm)}
+function skinOf(k){k=k||'auto';if(k==='bleu'||k==='nuit')k='cielsombre';if(k==='blanc')k='ciel';if(k==='auto')k=matchMedia('(prefers-color-scheme:dark)').matches?'cielsombre':'ciel';return k}
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>applySkin())}catch(e){}
+function applySkin(){const r=lsGet('reglages')||{};document.documentElement.dataset.skin=skinOf(r.skin);document.documentElement.style.setProperty('--ts',String((r.ts||100)/100));document.body.classList.toggle('rm',!!r.calm)}
 applySkin();
 /* ---------- navigation ---------- */
 const ESP=()=>lsGet('espace')==='fam'?'fam':'col';
@@ -1209,7 +1222,6 @@ function backUpd(){const b=$('gback');if(!b)return;const f=backCtx();b.hidden=!f
 $('gback').addEventListener('click',()=>{const f=backCtx();if(f){f();setTimeout(backUpd,60)}});
 setInterval(()=>{if(!document.hidden)backUpd()},500);
 document.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowLeft'){const f=backCtx();if(f){e.preventDefault();f()}}});
-document.addEventListener('click',e=>{const b=e.target.closest('#espBox button');if(!b)return;lsSet('espace',b.dataset.esp);V=b.dataset.esp==='fam'?'salle':'jouer';espFix();render()});
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FROMHOME=0;V=b.dataset.v;render()});
 function render(){
   document.body.classList.remove('gopen');
@@ -2071,7 +2083,9 @@ let MODE=null,SNAP=null;
 const SOLO=()=>!PROJ&&(MODE==='solo'||!!window.__GDTESTSTAGE);
 const MCOL={'Maths':'#4f8cff','Français':'#ff6b8b','Histoire-Géo-EMC':'#f5a524','SVT':'#34c77b','Physique-Chimie':'#a46bff','Technologie':'#22c3d6','Anglais':'#ff7a45','Culture générale':'#ffd23f'};
 const MICO={'Maths':'📐','Français':'📚','Histoire-Géo-EMC':'🌍','SVT':'🌱','Physique-Chimie':'⚗️','Technologie':'⚙️','Anglais':'💬','Culture générale':'💡'};
-function showHome(){FROMHOME=0;const h=$('home');const narrow=innerWidth<700;h.querySelectorAll('.hrec').forEach(e=>{e.hidden=(e.dataset.for==='tel')!==narrow});h.querySelectorAll('.hcard').forEach(c=>c.classList.toggle('cur',c.dataset.mode===MODE));h.hidden=false;espFix()}
+function homeStep(n){const h=$('home');h.dataset.step=n;h.querySelectorAll('.hstep').forEach(x=>x.hidden=x.dataset.step!==n);if(n==='start')homeMasc()}
+function homeMasc(){const el=$('hMasc');if(!el||el.dataset.done||!window.SALLE_MASC)return;const ids=['hibou','grenouille','poulpe','chat','dino','lapin'];el.innerHTML=ids.map((id,k)=>`<span class="hm" style="--i:${k}">${SALLE_MASC.svg(id,190)}</span>`).join('');el.dataset.done=1}
+function showHome(step){FROMHOME=0;homeStep(step||'start');$('home').hidden=false;espFix()}
 /* reprise d'une partie en cours */
 let RES_DONE=false,SEC_F=null;
 function maybeResume(){
@@ -2096,16 +2110,22 @@ $('resume').addEventListener('click',e=>{
     if(CUR&&CUR.open)closeQ();CUR=null;SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();SU.step=0;V='jouer';$('resume').hidden=true;render();
   }
 });
-function chooseMode(m){
-  if(m==='regie'&&innerWidth>=900&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))m='ecran';
+function chooseMode(m,force){
+  if(m==='regie'&&!force&&innerWidth>=900&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))m='ecran';
   if(m==='tel'){MODE='solo';$('home').hidden=true;V=ESP()==='fam'?'salle':'jouer';render();liveChanged();if(window.SALLE_TEL)SALLE_TEL.open();return}
   lsSet('mode2',m);
   if(m==='ecran'){location.href=location.pathname+'?ecran';return}
   MODE=m;$('home').hidden=true;V=ESP()==='fam'?'salle':'jouer';render();liveChanged();maybeResume();
 }
-function goHome(){if(PROJ){lsSet('mode2',null);location.href=location.pathname}else{if(O())closeQ();closeSheet();showHome()}}
+function goHome(){if(PROJ){lsSet('mode2',null);location.href=location.pathname}else{if(O())closeQ();closeSheet();showHome('esp')}}
 $('hSet').addEventListener('click',e=>{e.stopPropagation();FROMHOME=1;$('home').hidden=true;V='reglages';render()});
-$('home').addEventListener('click',e=>{const c=e.target.closest('.hcard,#hSolo');if(c)chooseMode(c.dataset.mode)});
+$('home').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='hStart'){homeStep('esp');return}
+  if(b.dataset.back){homeStep(b.closest('.hstep').dataset.step==='fam'?'esp':'start');return}
+  if(b.dataset.esp){lsSet('espace',b.dataset.esp);if(b.dataset.esp==='col')chooseMode('regie',1);else homeStep('fam');return}
+  if(b.dataset.mode)chooseMode(b.dataset.mode);
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='goHome'||b.id==='modeB'||b.id==='mMode'||b.id==='pHome'){if(b.id==='mMode')$('cdBox').hidden=true;goHome()}
@@ -2445,7 +2465,8 @@ function soloHTML(){
 function projBoot(){
   document.body.classList.add('ecran');
   const lf=$('lgForm');if(lf){lf.querySelector('p.mut').innerHTML='<b style="color:var(--ink)">Écran élèves.</b> Tape ton code d\'accès, le même que sur ton téléphone. Il n\'est demandé qu\'une fois sur cet ordinateur.';lf.querySelector('button.pri').textContent='Relier cet écran'}
-  const s=document.createElement('div');s.id='pStart';s.innerHTML=`<div><div class="ptitle">Le Grand <span>Défi</span></div><p>Écran des joueurs · relié au téléphone de l'animateur par un code de session</p><button class="pri" style="font-size:22px;min-height:60px;padding:0 34px">Démarrer l'écran</button><p class="small">Passe en plein écran, active le son et garde l'ordinateur allumé. Aucun code d'accès n'est demandé.</p><div class="instbox" hidden><button class="ghost instbtn">Installer l'application sur cet ordinateur</button><p class="small insthelp" hidden></p></div></div>`;
+  const s=document.createElement('div');s.id='pStart';s.innerHTML=`<div><div class="pmasc" id="pMasc"></div><div class="ptitle">Le Grand <span>Défi</span></div><button class="pri">Démarrer</button><div class="instbox" hidden><button class="ghost instbtn">Installer l'application sur cet ordinateur</button><p class="small insthelp" hidden></p></div></div>`;
+  try{const ids=['hibou','grenouille','poulpe','chat','dino','lapin'];if(window.SALLE_MASC)s.querySelector('#pMasc').innerHTML=ids.map((id,k)=>`<span class="hm" style="--i:${k}">${SALLE_MASC.svg(id,220)}</span>`).join('')}catch(e){}
   document.body.appendChild(s);instRefresh();
   s.addEventListener('click',e=>{if(e.target.closest('.instbox'))return;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}beep(660,0,.12);wake();s.remove()});
   setInterval(()=>{const c=$('pClock');if(c)c.textContent=hhmm();const p=$('pBig');if(p)p.textContent=hhmm()},5000);
