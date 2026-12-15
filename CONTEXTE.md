@@ -52,3 +52,5 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - Roue des matières (roue.js) : en mode collège, à chaque nouvelle question l'écran projeté (et le mode solo) lance une roue horizontale (≈3,4 s) qui s'arrête sur la matière, puis fondu : le décor de la matière reste pour toute la question (fond + pictogramme). Rendu mat, sans néon. « Début » coupe la roue. Classes préfixées rw* pour éviter les conflits avec index.html.
 
 - Roue : défilé de 6,8 s (30 cartes), ralentissement très progressif (courbe puissance 3,3), flou retiré pour la fluidité ; durée totale ≈ 9 s avec le fondu.
+
+- Écran de jeu : plus de grille de matières en grand ; le centre montre les points avec 3 animations tirées au hasard par partie (course horizontale, escalade, circuit du stade) dans `course.js` — mascottes 3D tournées dans le sens de la marche (`data-yaw`), cartes de score fixes, couronne du meneur, joie/tristesse à chaque dépassement. Cache v109.
