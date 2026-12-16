@@ -78,3 +78,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v132 : route du Parcours avec mascottes remise (retirée par erreur en v131).
 - v133 : choix actifs des réglages visibles (la skin ciel écrasait .tv-chip.on) ; affiche du rideau visible 3,6 s avant le jeu.
 - v134 : styles du Blind test en cases (plus de liste déroulante) + Années 60/70/80/90/2000/2010 ; égalités : même rang, podium et phrase d'égalité.
+- v135 : listes Deezer bien plus grandes (5 à 10 recherches par style, jusqu'à 1800 morceaux, cache gd_dz2_).
