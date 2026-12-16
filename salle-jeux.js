@@ -41,6 +41,7 @@
     return '<div class="sl-q">' + esc(q.q) + '</div>' + (showAns ? '<div class="sl-ans"><b>Réponse :</b> ' + esc(q.a) + (q.h ? '<br><span class="mut small">Indice : ' + esc(q.h) + '</span>' : '') + (q.x ? '<br><span class="mut small">' + esc(q.x) + '</span>' : '') + '</div>' : '');
   }
   function podium(order, teams) {
+    if (window.FIN && window.SALLE && SALLE.x && SALLE.x.podium) return SALLE.x.podium(order, teams);
     // order = liste de bz du 1er au dernier ; teams = vue des équipes
     var by = {};
     teams.forEach(function (t) { by[t.bz] = t; });
@@ -55,11 +56,13 @@
     return h2 + '</div>';
   }
   function others(order, teams, from) {
+    if (window.FIN) return '';
     var by = {};
     teams.forEach(function (t) { by[t.bz] = t; });
     return order.slice(from).map(function (bz, i) { return '<div class="sl-bs">' + (from + i + 1) + 'ᵉ · ' + esc((by[bz] || {}).n || '') + '</div>'; }).join('');
   }
   function endScreen(v, order) {
+    if (window.FIN && window.SALLE && SALLE.x && SALLE.x.endScreen) return SALLE.x.endScreen(v, order);
     return '<div class="sl-ba">Fin de la partie</div>' + podium(order, v.teams) + others(order, v.teams, 3);
   }
   function rankBy(S, order) {

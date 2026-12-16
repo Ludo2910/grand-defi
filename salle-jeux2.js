@@ -10,7 +10,24 @@
   // ---- éléments communs (podium de fin, classement) --------------------------------------------------
   function scoreRank(S) { return S.teams.slice().sort(function (a, b) { return (b.sc || 0) - (a.sc || 0) || (b.tb || 0) - (a.tb || 0); }); }
   function nameOf(v, bz) { return (v.teams.filter(function (t) { return t.bz === bz; })[0] || {}).n || ''; }
+  // fin de partie : photo-finish des mascottes 3D (fin.js) ; l'ancien podium reste en secours
+  function finEntries(order, teams) {
+    var by = {};
+    teams.forEach(function (t) { by[t.bz] = t; });
+    var lives = teams.some(function (t) { return t.l != null; });
+    return order.map(function (bz) {
+      var t = by[bz] || {}, c = U.BZC[bz], mm = t.mm && t.mm[0] && t.mm[0].k;
+      return { n: t.n || c.plur, col: c.hex, m: mm || (window.SALLE_MASC ? SALLE_MASC.auto('t' + bz + (t.n || '')) : ''), s: lives ? null : (t.s || 0), tx: lives && t.l != null ? (t.l > 0 ? t.l + ' ♥' : '✕') : '' };
+    });
+  }
+  function finHTML(order, teams, o) {
+    var es = finEntries(order, teams);
+    if (!es.length) return '';
+    var tie = es.length > 1 && es[0].s != null && es[0].s > 0 && es[1].s === es[0].s;
+    return '<div class="sl-fin" style="flex:1;min-height:0;width:100%;align-self:stretch">' + FIN.html(es, { key: 'e' + order.join('') + '|' + es.map(function (e) { return e.s; }).join(','), gap: 60, label: o && o.label ? o.label : false, title: tie ? 'Égalité !' : 'Victoire : ' + es[0].n }) + '</div>';
+  }
   function podium(order, teams) {
+    if (window.FIN) return finHTML(order, teams);
     var by = {};
     teams.forEach(function (t) { by[t.bz] = t; });
     var cols = ['#ffd23f', '#cfd6e6', '#d9965b'], h = ['30vh', '22vh', '16vh'], seq = [1, 0, 2], h2 = '<div class="sl-podium">';
@@ -23,11 +40,12 @@
     return h2 + '</div>';
   }
   function others(order, teams, from) {
+    if (window.FIN) return '';
     var by = {};
     teams.forEach(function (t) { by[t.bz] = t; });
     return order.slice(from).map(function (bz, i) { return '<div class="sl-bs">' + (from + i + 1) + 'ᵉ · ' + esc((by[bz] || {}).n || '') + '</div>'; }).join('');
   }
-  function endScreen(v, order) { return '<div class="sl-ba">Fin de la partie</div>' + podium(order, v.teams) + others(order, v.teams, 3); }
+  function endScreen(v, order) { if (window.FIN) return finHTML(order, v.teams, { label: 'Fin de la partie' }); return '<div class="sl-ba">Fin de la partie</div>' + podium(order, v.teams) + others(order, v.teams, 3); }
   function orderOf(S, list) { return list.map(function (t) { return t.bz; }); }
   function dot(bz) { return '<span style="color:' + U.BZC[bz].hex + '">●</span> '; }
   function finish(S) { S.ph = 'end'; S.buzz = null; U.fx('win'); U.hub.close(); }
@@ -418,5 +436,5 @@
     est: function (c) { return (+c.n || 2) * ((+c.sec || 10) + 20) + 10; },
     sum: function (c) { return c.n + ' manche' + (+c.n > 1 ? 's' : ''); }
   });
-  SALLE.x = { scoreRank: scoreRank, endScreen: endScreen, orderOf: orderOf, dot: dot, finish: finish, podium: podium, others: others, rg: rg_ };
+  SALLE.x = { scoreRank: scoreRank, endScreen: endScreen, orderOf: orderOf, dot: dot, finish: finish, podium: podium, others: others, rg: rg_, finEntries: finEntries };
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

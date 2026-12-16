@@ -73,6 +73,12 @@
   }
   function endScene(v, order, o) {
     o = o || {};
+    if (window.FIN && window.SALLE && SALLE.x && SALLE.x.finEntries) {
+      var es = SALLE.x.finEntries(order || [], v.teams);
+      if (o.score === false) es.forEach(function (e) { e.s = null; });
+      var tie = es.length > 1 && es[0].s != null && es[0].s > 0 && es[1].s === es[0].s;
+      return '<div class="sc-end">' + FIN.html(es, { key: 'e' + v.num + '|' + (order || []).join('') + '|' + es.map(function (e) { return e.s; }).join(','), gap: 60, label: o.title || 'Podium', title: es.length ? (tie ? 'Égalité !' : 'Victoire : ' + es[0].n) : '' }) + '</div>';
+    }
     var by = {}, h = '<div class="sc-end">';
     v.teams.forEach(function (t) { by[t.bz] = t; });
     h += '<div class="sc-endt">' + E(o.title || 'Podium') + '</div>';
