@@ -117,7 +117,7 @@
   // ---- 4. Blind test -------------------------------------------------------------------------------------------------
   G[4] = race({
     num: 4, title: 'Blind test', tag: 'Reconnais la mélodie, tape le titre', col: ['#e94f9a', '#8a1d5a'], n: 6, unit: 'morceaux', noMusic: true, hint: 'Écoute l\'écran et tape le titre sur ton téléphone',
-    prep: function () { var t = T(); orderedItems(4, (root.SPOT && root.SPOT.tunes && root.SPOT.tunes()) || GEN.tunes || [], function (x) { return x.id; }, +t.cfg.n || 6); },
+    prep: function () { var t = T(); orderedItems(4, (root.SPOT && root.SPOT.tunes && root.SPOT.tunes(t.cfg.lvl)) || GEN.tunes || [], function (x) { return x.id; }, +t.cfg.n || 6); },
     item: function () { var t = T(); return t.items[t.qi]; },
     start: function (it) {
       var ms = (+T().cfg.sec || 45) * 1000, al = (/«\s*(.+?)\s*»/.exec(it.who || '') || [])[1], oks = [it.t]; if (al) oks.push(al);

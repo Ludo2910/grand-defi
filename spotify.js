@@ -308,15 +308,51 @@
   // ---- ce que le jeu utilise ---------------------------------------------------------------------------------------
   function enabled() { var u = ls.get(K.use); if (!connected()) { if (Date.now() - (st.linkAt || 0) > 8000) { st.linkAt = Date.now(); cloudSync(); } return false; } return u === null || u === 1; }
   // liste de morceaux pour le Blind test, ou null (alors le jeu garde ses petites mélodies)
-  function tunes() {
+  function tunes(lvl) {
     if (!enabled()) { lg('jeu : Spotify inactif (' + (connected() ? 'désactivé' : 'non connecté') + ') → mélodies'); if (!connected()) toastE('Spotify n\'est pas connecté sur cet ordinateur : le jeu utilise les petites mélodies'); return null; }
     var t = tracks();
-    if (t.length < 6) { lg('jeu : seulement ' + t.length + ' morceaux → mélodies'); toastE('Pas assez de morceaux Spotify prêts (' + t.length + ') : le jeu utilise les petites mélodies'); autoBuild(); return null; }
+    if (LV[lvl]) { var lv = lvList(lvl); buildLevel(lvl); if (lv.length >= 5) t = lv; else toast('Liste en préparation : morceaux habituels pour cette partie'); }
+    if (t.length < 6 && !(LV[lvl] && t.length >= 5)) { lg('jeu : seulement ' + t.length + ' morceaux → mélodies'); toastE('Pas assez de morceaux Spotify prêts (' + t.length + ') : le jeu utilise les petites mélodies'); autoBuild(); return null; }
     lg('jeu : ' + t.length + ' morceaux Spotify, lecteur ' + st.state); toast('Spotify : ' + t.length + ' morceaux prêts');
     if (!ready()) initPlayer();
     return t.map(function (x) { return { id: x.id, t: x.t, who: x.who, sp: 1, uri: x.uri, d: x.d, img: x.img || '' }; });
   }
-  var byId = function (id) { var a = tracks(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; };
+  // ---- listes Facile / Moyen / Difficile : [titre, artiste, seconde de départ (quelques secondes avant le passage connu)] ----
+  // Minutages approximatifs, à corriger à l'oreille : changer le 3e nombre.
+  var LV = {
+    f: [['We Will Rock You', 'Queen', 0], ['Billie Jean', 'Michael Jackson', 0], ['Alors on danse', 'Stromae', 0], ['Dernière danse', 'Indila', 50], ['Take On Me', 'a-ha', 5],
+      ['Another One Bites the Dust', 'Queen', 0], ['Happy', 'Pharrell Williams', 42], ['Shape of You', 'Ed Sheeran', 0], ['Blinding Lights', 'The Weeknd', 20], ['Seven Nation Army', 'The White Stripes', 0]],
+    m: [['Un autre monde', 'Téléphone', 0], ['September', 'Earth, Wind & Fire', 42], ['Africa', 'Toto', 62], ['Sweet Dreams', 'Eurythmics', 0], ['Wonderwall', 'Oasis', 0],
+      ['Get Lucky', 'Daft Punk', 72], ['L\'aventurier', 'Indochine', 0], ['Ça plane pour moi', 'Plastic Bertrand', 0], ['Smells Like Teen Spirit', 'Nirvana', 0], ['Born to Be Alive', 'Patrick Hernandez', 0]],
+    d: [['Psycho Killer', 'Talking Heads', 0], ['La nuit je mens', 'Alain Bashung', 0], ['A Forest', 'The Cure', 40], ['Love Will Tear Us Apart', 'Joy Division', 0], ['Heroes', 'David Bowie', 0],
+      ['Once in a Lifetime', 'Talking Heads', 0], ['Osez Joséphine', 'Alain Bashung', 0], ['Nougayork', 'Claude Nougaro', 0], ['Golden Brown', 'The Stranglers', 0], ['Road to Nowhere', 'Talking Heads', 20]]
+  };
+  var norm = function (t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  var lvList = function (l) { return (ls.get('gd_spot_lv') || {})[l] || []; };
+  var lvBusy = {};
+  // retrouve sur Spotify les morceaux d'une liste (une fois, puis gardés sur l'ordinateur)
+  function buildLevel(l) {
+    if (!LV[l] || lvBusy[l] || !connected()) return Promise.resolve();
+    lvBusy[l] = 1;
+    var have = {}; lvList(l).forEach(function (x) { have[x.k] = x; });
+    var out = [];
+    var one = function (i) {
+      if (i >= LV[l].length) return Promise.resolve();
+      var e = LV[l][i], k = norm(e[0] + e[1]);
+      if (have[k]) { have[k].s = e[2]; out.push(have[k]); return one(i + 1); }
+      return api('/search?type=track&limit=5&q=' + encodeURIComponent(e[0] + ' ' + e[1])).then(function (x) {
+        var a0 = norm(e[1].split(',')[0]);
+        var tr = ((x.ok && x.j && x.j.tracks && x.j.tracks.items) || []).filter(function (t) { return t && t.uri && (t.artists || []).some(function (a) { return norm(a.name).indexOf(a0) >= 0; }) && norm(t.name).indexOf(norm(e[0])) >= 0; })[0];
+        if (tr) out.push({ k: k, id: 'sp:' + l + ':' + tr.id, t: e[0], who: e[1], uri: tr.uri, d: tr.duration_ms, img: cover(tr), s: e[2] });
+        return new Promise(function (ok) { setTimeout(ok, 250); }).then(function () { return one(i + 1); });
+      });
+    };
+    return one(0).catch(function () { /* on garde ce qui est trouvé */ }).then(function () {
+      var all = ls.get('gd_spot_lv') || {}; if (out.length) { all[l] = out; ls.set('gd_spot_lv', all); } lvBusy[l] = 0; lg('liste ' + l + ' : ' + out.length + ' morceaux');
+    });
+  }
+  function buildLevels() { return buildLevel('f').then(function () { return buildLevel('m'); }).then(function () { return buildLevel('d'); }); }
+  var byId = function (id) { var a = tracks().concat(lvList('f'), lvList('m'), lvList('d')); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; };
 
   // ---- où sort le son ? « Appli Spotify » (Spotify Connect : ton PC ou ton téléphone, fiable) ou « Ce navigateur » (lecteur intégré) ----
   var NOOP = function () { /* ignoré */ };
@@ -350,7 +386,7 @@
       return playSdk(tr, key, vol, n);
     }).catch(function () { st.busy = 0; st.cur = null; lg('lecture : erreur'); });
   }
-  function startPos(tr) { return Math.round(tr.d * (0.12 + Math.random() * 0.4)); }
+  function startPos(tr) { return tr.s != null ? tr.s * 1000 : Math.round(tr.d * (0.12 + Math.random() * 0.4)); }
   function playApp(d, tr, key, vol, n) {
     st.outName = d.name; st.outKind = 'app'; lg('son sur : ' + d.name + ' (' + d.type + ')');
     return api('/me/player/play?device_id=' + encodeURIComponent(d.id), { method: 'PUT', body: { uris: [tr.uri], position_ms: startPos(tr) } }).then(function (x) {
@@ -589,7 +625,7 @@
   // ---- démarrage ----------------------------------------------------------------------------------------------------
   wrapMel();
   document.addEventListener('DOMContentLoaded', wrapMel);
-  handleReturn().then(function () { if (enabled()) setTimeout(initPlayer, 1500); autoBuild(); draw(); cloudSync(); });
+  handleReturn().then(function () { if (enabled()) setTimeout(initPlayer, 1500); autoBuild(); setTimeout(buildLevels, 4000); draw(); cloudSync(); });
 
   root.SPOT = { pickerHost: pickerHost, pickerSum: pickerSum, link: cloudSync, boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle, _buildPool: buildPool };
 })(typeof window !== 'undefined' ? window : this);

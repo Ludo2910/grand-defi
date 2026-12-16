@@ -68,3 +68,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v121 : mode télécommande : choix des jeux en carrousel avec miniatures, Parcours au hasard (catégories + durée, ~6 min par jeu) et route animée (salle-choix.js). Écran des équipes : maquette en attente d'accord.
 - v122 : Parcours : la route revient entre chaque jeu et ne dévoile que le jeu atteint ; les mascottes de tous les joueurs connectés avancent à la place de la voiture.
 - v123 : avant chaque jeu (mode télécommande) rideau avec 3-2-1 et mascottes des joueurs ; réponses des questions sans symboles (couleurs seules).
+- v125 : Blind test (télécommande) : listes Facile/Moyen/Difficile (LV dans spotify.js) avec seconde de départ par morceau (approximative, à corriger à l'oreille). Écran difficulté+thèmes et équipes : maquettes en attente.

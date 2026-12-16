@@ -134,9 +134,10 @@
   // ---------------------------------------------------------------------------------------------------------------
   // Réglages avant le lancement (mêmes sujets, niveaux et difficultés que dans la salle de jeux)
   // ---------------------------------------------------------------------------------------------------------------
-  var KEYS = { 26: ['mat', 'niv', 'diff', 'n', 'sec'], 2: ['th', 'diff', 'nb', 'gap'], 7: ['th', 'diff', 'nb', 'sec'] };
+  var KEYS = { 26: ['mat', 'niv', 'diff', 'n', 'sec'], 2: ['th', 'diff', 'nb', 'gap'], 7: ['th', 'diff', 'nb', 'sec'], 4: ['lvl'] };
   var sc = function (a) { return a.map(function (x) { return { v: String(x), l: x + ' s' }; }); };
   var OWN = {
+    4: { lvl: { k: 'lvl', lab: 'Difficulté', choices: [{ v: 'f', l: 'Facile' }, { v: 'm', l: 'Moyen' }, { v: 'd', l: 'Difficile' }, { v: 's', l: 'Mes styles' }], def: 'm' } },
     26: { n: { k: 'n', lab: 'Nombre de questions', choices: ['6', '10', '15'], def: '10' }, sec: { k: 'sec', lab: 'Temps pour répondre', choices: sc([10, 15, 20, 30]), def: '15' } },
     2: { nb: { k: 'nb', lab: 'Nombre d\'énigmes', choices: ['4', '6', '8'], def: '6' }, gap: { k: 'gap', lab: 'Un nouvel indice toutes les', choices: sc([6, 9, 14]), def: '9' } },
     7: { nb: { k: 'nb', lab: 'Nombre de questions', choices: ['4', '6', '8'], def: '6' }, sec: { k: 'sec', lab: 'Temps pour répondre', choices: sc([20, 30, 45]), def: '30' } }
