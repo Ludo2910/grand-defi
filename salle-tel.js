@@ -295,6 +295,7 @@
     if (!p) return;
     p.last = now(); p.on = 1; p.bye = 0; p.skip = 0;
     if (m.t === 'bye') { p.on = 0; p.bye = 1; if (T.ph === 'lobby') renderLobby(); return; }
+    if (m.t === 'ans' && root.GD_PING) { try { root.GD_PING(); } catch (e) { /* ignoré */ } }
     if (m.t === 'ans' && T.ph === 'q' && !T.paused && m.qi === T.qi) {
       var r = T.def.answer(p, m.v, m);
       if (r) { r.t = 'ack'; r.pid = p.pid; r.qi = T.qi; send(r); updateCount(); }
@@ -1205,7 +1206,7 @@
     musicOff: function () { var Mu = root.SALLE_MUSIC; if (Mu) { try { Mu.apply({ on: false }); } catch (e) { /* ignoré */ } } },
     sfx: sfx, COL: COL
   };
-  root.SALLE_TEL = { open: open, close: close, active: function () { return !!T; }, _state: function () { return T; }, _games: GAMES, _api: api };
+  root.SALLE_TEL = { open: open, close: close, stop: function () { if (T) { endSession(); close(); } }, active: function () { return !!T; }, _state: function () { return T; }, _games: GAMES, _api: api };
   // fenêtre rouverte après un plantage : on revient directement à la partie en cours
   try {
     if (!/jouer/.test(location.pathname)) setTimeout(function () {
