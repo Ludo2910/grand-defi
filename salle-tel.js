@@ -182,7 +182,7 @@
     T.cfg[k] = String(v);
     if (k === 'st' && root.DZ) root.DZ.load(String(v));
     try { localStorage.setItem(cfgKey(T.setup), JSON.stringify(T.cfg)); } catch (e) { /* ignoré */ }
-    renderSetup();
+    renderSetup(); fit();
   }
   function visDefs(num) { return optDefs(num).filter(function (o) { return o.k !== 'niv' || /^ecole/.test((T.cfg && T.cfg.mat) || ''); }); }
   function reqOk(num) { return visDefs(num).every(function (o) { return o.area || !!(T.cfg && T.cfg[o.k]); }); }
@@ -715,7 +715,7 @@
     else if (+T.setup !== 4) txt = '';
     else if (D.failed(st)) txt = '⚠️ Deezer ne répond pas : le jeu utilisera les petites mélodies.';
     else if (!D.ready(st)) txt = '⏳ Chargement des musiques « ' + D.label(st) + ' » : environ 30 secondes la première fois. Attends que ce message disparaisse avant de lancer.';
-    if (d.textContent !== txt) d.textContent = txt;
+    if (d.textContent !== txt) { d.textContent = txt; fitSoon(); }
     d.style.display = txt ? 'block' : 'none';
   }
   function tick() {
@@ -809,7 +809,7 @@
       '.tv-chip.on{background:#ffd23f;border-color:#ffd23f;color:#14204d}',
       '.tv-cr{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden}.tv-cr i{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,#c9364a 0 4%,#a82a3d 4% 8%);transition:transform .9s ease-in-out}.tv-cr i:first-child{left:0}.tv-cr i:last-child{right:0}.tv-cr.go i:first-child{transform:translateX(-100%)}.tv-cr.go i:last-child{transform:translateX(100%)}',
       '.tv-stp{display:flex;gap:1.4cqw;align-items:flex-start}.tv-sn{flex:none;width:3cqw;height:3cqw;border-radius:50%;background:#ffd23f;color:#14204d;font:900 1.9cqw Montserrat,Inter,sans-serif;display:flex;align-items:center;justify-content:center;margin-top:.2cqh}.tv-sn.ok{background:#3ecf8e}.tv-sn.no{background:#3a4cc0;color:#cfd6ff;font-size:1.5cqw}.tv-sb{flex:1;min-width:0}.tv-gl{font:800 1.15cqw Montserrat,Inter,sans-serif;color:#8fa0ff;letter-spacing:.06em;margin:.6cqh 0 0 .4cqw}#telRoot .tv-btn.off{background:#2a3a9a;color:#7f8fe0;box-shadow:none}',
-      '.tv-dzw{position:absolute;left:50%;bottom:2.4cqh;transform:translateX(-50%);z-index:20;max-width:55cqw;text-align:center;box-shadow:0 .5cqh 0 #0003;background:#ffd23f;color:#14204d;border-radius:14px;padding:1.1cqh 1.6cqw;font:800 clamp(13px,1.6cqw,26px) Montserrat,Inter,sans-serif;display:none}',
+      '.tv-dzw{position:static;align-self:center;margin-top:.4cqh;max-width:60cqw;text-align:center;box-shadow:0 .5cqh 0 #0003;background:#ffd23f;color:#14204d;border-radius:14px;padding:1.1cqh 1.6cqw;font:800 clamp(13px,1.6cqw,26px) Montserrat,Inter,sans-serif;display:none}',
       '#telRoot .tv-chip{box-shadow:none;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}#telRoot .tv-chip.on{background:#ffd23f;border-color:#fff;color:#14204d;box-shadow:0 0 0 4px rgba(255,210,63,.35)}',
       '.tv-sel{width:100%;max-width:40cqw;background:#fff;color:#14204d;border:0;border-radius:1.4cqw;padding:1.2cqh 1.4cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif}',
       // menu
