@@ -6,7 +6,7 @@
   'use strict';
   if (typeof document === 'undefined') return;
 
-  var K = { cid: 'gd_spot_cid', tok: 'gd_spot_tok', pkce: 'gd_spot_pkce', pl: 'gd_spot_pl', tr: 'gd_spot_tr', use: 'gd_spot_use', me: 'gd_spot_me', mode: 'gd_spot_mode', gen: 'gd_spot_gen', dec: 'gd_spot_dec', tr2: 'gd_spot_tr2' };
+  var K = { cid: 'gd_spot_cid', tok: 'gd_spot_tok', pkce: 'gd_spot_pkce', pl: 'gd_spot_pl', tr: 'gd_spot_tr', use: 'gd_spot_use', me: 'gd_spot_me', mode: 'gd_spot_mode', gen: 'gd_spot_gen', dec: 'gd_spot_dec', tr2: 'gd_spot_tr2', out: 'gd_spot_out', dev: 'gd_spot_dev' };
   var SCOPES = 'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative';
   var AUTH = 'https://accounts.spotify.com/authorize', TOKEN = 'https://accounts.spotify.com/api/token', API = 'https://api.spotify.com/v1';
 
@@ -291,7 +291,7 @@
         var P = new root.Spotify.Player({ name: 'Le Grand Défi', getOAuthToken: function (cb) { token().then(cb).catch(function () { cb(''); }); }, volume: 0.5 });
         var done = false, fin = function (s, e) { if (done) return; done = true; st.state = s; if (e) { st.err = e; lg('lecteur : ' + e); toastE(e); } else lg('lecteur : ' + s); draw(); res(); };
         P.addListener('ready', function (d) { st.dev = d.device_id; st.player = P; fin('ready'); if (st.pend) { var p = st.pend; st.pend = null; spPlay(p.key, p.vol); } });
-        P.addListener('autoplay_failed', function () { lg('autoplay bloqué'); toastE('Clique une fois sur l\'écran pour autoriser le son'); });
+        P.addListener('autoplay_failed', function () { lg('autoplay bloqué'); st.needGesture = 1; toastE('Le navigateur bloque le son : clique une fois sur l\'écran'); });
         P.addListener('not_ready', function () { st.dev = null; st.state = 'starting'; draw(); });
         P.addListener('initialization_error', function () { fin('error', 'Ce navigateur ne peut pas lire Spotify (protection de contenu absente).'); });
         P.addListener('authentication_error', function () { fin('error', 'Spotify a refusé la connexion du lecteur. Reconnecte-toi.'); });
@@ -318,35 +318,89 @@
   }
   var byId = function (id) { var a = tracks(); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; };
 
+  // ---- où sort le son ? « Appli Spotify » (Spotify Connect : ton PC ou ton téléphone, fiable) ou « Ce navigateur » (lecteur intégré) ----
+  var NOOP = function () { /* ignoré */ };
+  function outMode() { var m = ls.get(K.out); return m === 'app' || m === 'sdk' ? m : 'auto'; }
+  function getDevs(force) {
+    if (!force && st.devs && Date.now() - (st.devsAt || 0) < 15000) return Promise.resolve(st.devs);
+    return api('/me/player/devices').then(function (x) { st.devs = (x && x.ok && x.j && x.j.devices) || []; st.devsAt = Date.now(); if (!force) lg('appareils Spotify : ' + (st.devs.map(function (d) { return d.name; }).join(', ') || 'aucun')); return st.devs; }).catch(function () { return st.devs || []; });
+  }
+  function appList(list) { return (list || []).filter(function (d) { return d.id !== st.dev && d.name !== 'Le Grand Défi' && !d.is_restricted; }); }
+  function pickApp(list) {
+    var c = appList(list), pref = ls.get(K.dev); if (!c.length) return null;
+    var f = function (fn) { for (var i = 0; i < c.length; i++) if (fn(c[i])) return c[i]; return null; };
+    return (pref && (f(function (d) { return d.id === pref.id; }) || f(function (d) { return d.name === pref.name; }))) || f(function (d) { return /computer/i.test(d.type) && d.is_active; }) || f(function (d) { return /computer/i.test(d.type); }) || f(function (d) { return d.is_active; }) || c[0];
+  }
+  function route() {
+    var m = outMode(); if (m === 'sdk') return Promise.resolve({ k: 'sdk' });
+    if (m === 'auto' && Date.now() - (st.appBad || 0) < 120000) return Promise.resolve({ k: 'sdk' });
+    return getDevs(false).then(function (l) { var d = pickApp(l); if (d) return { k: 'app', d: d }; return { k: m === 'app' ? 'none' : 'sdk' }; });
+  }
   function spPlay(key, vol, n) {
     var id = String(key).split(',')[0], tr = byId(id);
     if (!tr) return;
     if (st.cur === key) return;
     if (st.live && key.indexOf('trial') < 0 && st.lastId === id && Date.now() - (st.lastAt || 0) < 25000) { st.cur = key; lg('relance ignorée (même morceau)'); return; }
-    if (!ready()) { st.pend = { key: key, vol: vol }; lg('musique en attente : lecteur pas prêt (' + st.state + ')'); initPlayer(); setTimeout(function () { if (st.pend && st.pend.key === key && !ready()) toastE('Spotify : le lecteur n\'est pas prêt' + (st.err ? ' (' + st.err + ')' : '')); }, 6000); return; }
     if (st.busy) { st.nx = [key, vol, n]; return; }
     st.busy = 1; st.cur = key; st.lastId = id; st.lastAt = Date.now();
-    var pos = Math.round(tr.d * (0.12 + Math.random() * 0.4));
-    try { st.player.setVolume(Math.max(0.2, Math.min(1, vol || 0.6))); } catch (e) { /* ignoré */ }
-    api('/me/player/play?device_id=' + encodeURIComponent(st.dev), { method: 'PUT', body: { uris: [tr.uri], position_ms: pos } }).then(function (x) {
-      st.busy = 0; var q = st.nx; st.nx = null; if (q && q[0] !== key) { if (st.cur === key) st.cur = null; setTimeout(function () { spPlay(q[0], q[1], q[2]); }, 300); return; }
-      if (x && !x.ok && x.status !== 204) {
-        var why = x.j && x.j.error && x.j.error.message ? ' ' + x.j.error.message : '';
-        lg('lecture refusée ' + x.status + why); st.cur = null;
-        if ((x.status === 404 || x.status === 502 || x.status === 429) && (n || 0) < 3) setTimeout(function () { spPlay(key, vol, (n || 0) + 1); }, x.status === 429 ? 2500 : 900);
-        else { st.err = 'Spotify refuse de lancer le morceau (' + x.status + ').'; toastE(st.err + why); }
-      } else {
-        lg('lecture lancée'); st.live = true; if (st.cur !== key) { if (!st.cur) spStop(1); return; }
-        setTimeout(function () {
-          if (st.cur !== key || !st.player || !st.player.getCurrentState) return;
-          st.player.getCurrentState().then(function (z) {
-            if (st.cur !== key) return;
-            if (!z) { lg('rien ne joue → nouvel essai'); if ((n || 0) < 3) { st.cur = null; spPlay(key, vol, (n || 0) + 1); } }
-            else lg('ça joue');
-          }).catch(function () { /* ignoré */ });
-        }, 2500);
-      }
-    }).catch(function (e) { st.busy = 0; st.cur = null; lg('lecture : erreur réseau'); });
+    route().then(function (r) {
+      if (st.cur !== key) { st.busy = 0; return; }
+      if (r.k === 'none') { st.busy = 0; st.cur = null; st.outName = ''; st.err = 'Aucun appareil Spotify trouvé : ouvre l\'appli Spotify sur ton PC ou ton téléphone.'; toastE(st.err); draw(); return; }
+      if (r.k === 'app') return playApp(r.d, tr, key, vol, n);
+      return playSdk(tr, key, vol, n);
+    }).catch(function () { st.busy = 0; st.cur = null; lg('lecture : erreur'); });
+  }
+  function startPos(tr) { return Math.round(tr.d * (0.12 + Math.random() * 0.4)); }
+  function playApp(d, tr, key, vol, n) {
+    st.outName = d.name; st.outKind = 'app'; lg('son sur : ' + d.name + ' (' + d.type + ')');
+    return api('/me/player/play?device_id=' + encodeURIComponent(d.id), { method: 'PUT', body: { uris: [tr.uri], position_ms: startPos(tr) } }).then(function (x) {
+      if (x && (x.ok || x.status === 204)) st.liveApp = d.id; else if (x && x.status === 404) { st.devsAt = 0; if ((n || 0) >= 1 && outMode() === 'auto') st.appBad = Date.now(); }
+      afterPlay(x, key, vol, n, function () {
+        api('/me/player').then(function (z) {
+          if (st.cur !== key) return;
+          if (z && z.j && z.j.is_playing) { lg('ça joue sur ' + d.name); draw(); return; }
+          lg('rien ne joue sur ' + d.name);
+          if ((n || 0) < 2) { st.cur = null; st.devsAt = 0; spPlay(key, vol, (n || 0) + 1); }
+          else if (outMode() === 'auto') { st.appBad = Date.now(); st.cur = null; spPlay(key, vol, 0); }
+          else { st.err = 'L\'appli Spotify ne joue pas : ouvre-la sur ' + d.name + ' puis réessaie.'; toastE(st.err); draw(); }
+        }).catch(NOOP);
+      });
+    }).catch(function () { st.busy = 0; st.cur = null; lg('lecture : erreur réseau'); });
+  }
+  function playSdk(tr, key, vol, n) {
+    if (!ready()) { st.busy = 0; st.cur = null; st.pend = { key: key, vol: vol }; lg('musique en attente : lecteur pas prêt (' + st.state + ')'); initPlayer(); setTimeout(function () { if (st.pend && st.pend.key === key && !ready()) toastE('Spotify : le lecteur n\'est pas prêt' + (st.err ? ' (' + st.err + ')' : '') + '. Ouvre l\'appli Spotify sur ton PC et choisis « Appli Spotify » dans les Réglages.'); }, 6000); return; }
+    st.outName = 'ce navigateur'; st.outKind = 'sdk'; st.liveApp = null;
+    try { st.player.setVolume(Math.max(0.2, Math.min(1, vol || 0.6))); st.player.activateElement && st.player.activateElement(); } catch (e) { /* ignoré */ }
+    return api('/me/player/play?device_id=' + encodeURIComponent(st.dev), { method: 'PUT', body: { uris: [tr.uri], position_ms: startPos(tr) } }).then(function (x) {
+      afterPlay(x, key, vol, n, function () {
+        if (st.cur !== key || !st.player || !st.player.getCurrentState) return;
+        st.player.getCurrentState().then(function (z) {
+          if (st.cur !== key) return;
+          if (!z) { lg('rien ne joue → nouvel essai'); if ((n || 0) < 3) { st.cur = null; spPlay(key, vol, (n || 0) + 1); } return; }
+          if (z.paused) {
+            lg('lecteur en pause (son bloqué ?) → reprise'); try { st.player.activateElement && st.player.activateElement(); } catch (e) { /* ignoré */ }
+            st.player.resume().then(function () { return new Promise(function (r) { setTimeout(r, 1200); }); }).then(function () { return st.player.getCurrentState(); }).then(function (z2) {
+              if (st.cur !== key) return;
+              if (z2 && !z2.paused) { lg('ça joue (reprise)'); return; }
+              lg('son bloqué par le navigateur'); st.needGesture = 1; return getDevs(true).then(function (l) { if (pickApp(l)) { st.appBad = 0; st.cur = null; ls.get(K.out) !== 'sdk' && spPlay(key, vol, 0); toastE('Le navigateur bloque le son : bascule sur l\'appli Spotify'); } else toastE('Le navigateur bloque le son : clique sur l\'écran, ou ouvre l\'appli Spotify sur ton PC'); });
+            }).catch(NOOP);
+          } else lg('ça joue');
+        }).catch(NOOP);
+      });
+    }).catch(function () { st.busy = 0; st.cur = null; lg('lecture : erreur réseau'); });
+  }
+  function afterPlay(x, key, vol, n, verify) {
+    st.busy = 0; var q = st.nx; st.nx = null;
+    if (q && q[0] !== key) { if (st.cur === key) st.cur = null; setTimeout(function () { spPlay(q[0], q[1], q[2]); }, 300); return; }
+    if (x && !x.ok && x.status !== 204) {
+      var why = x.j && x.j.error && x.j.error.message ? ' ' + x.j.error.message : '';
+      lg('lecture refusée ' + x.status + why); st.cur = null;
+      if ((x.status === 404 || x.status === 502 || x.status === 429) && (n || 0) < 3) setTimeout(function () { spPlay(key, vol, (n || 0) + 1); }, x.status === 429 ? 2500 : 900);
+      else { st.err = 'Spotify refuse de lancer le morceau (' + x.status + ').'; toastE(st.err + why); }
+      return;
+    }
+    lg('lecture lancée'); st.live = true; if (st.cur !== key) { if (!st.cur) spStop(1); return; }
+    setTimeout(verify, 2500);
   }
   function spStop(force) {
     st.pend = null;
@@ -354,6 +408,7 @@
     st.cur = null;
     if (!st.live) return;
     st.live = false;
+    if (st.liveApp) { var dv = st.liveApp; st.liveApp = null; api('/me/player/pause?device_id=' + encodeURIComponent(dv), { method: 'PUT' }).catch(NOOP); }
     try { if (st.player) st.player.pause().catch(function () { /* rien ne jouait */ }); } catch (e) { /* ignoré */ }
   }
   // Le jeu parle toujours à « SALLE_MEL.sync » : on y branche Spotify pour les morceaux « sp: »
@@ -367,7 +422,8 @@
     };
   }
   // les navigateurs veulent un geste de l'utilisateur avant de laisser jouer du son
-  document.addEventListener('pointerdown', function () { if (st.player && st.player.activateElement) { try { st.player.activateElement(); } catch (e) { /* ignoré */ } } }, true);
+  var unlock = function () { if (st.player && st.player.activateElement) { try { st.player.activateElement(); } catch (e) { /* ignoré */ } } if (st.needGesture && st.player && st.live) { st.needGesture = 0; try { st.player.resume().catch(NOOP); } catch (e) { /* ignoré */ } } };
+  ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
 
   // ---- encart dans les Réglages ----------------------------------------------------------------------------------
   function toast(t) {
@@ -378,7 +434,7 @@
   var btn = function (a, l, cls, v) { return '<button type="button" class="spot-b ' + (cls || '') + '" data-spot="' + a + '"' + (v != null ? ' data-v="' + esc(v) + '"' : '') + '>' + l + '</button>'; };
   function boxInner() {
     var cid = clientId(), h = '<b class="rgt">Spotify · Blind test avec de vraies musiques</b>';
-    h += '<p class="spot-p">Utilise ton compte Spotify Premium : le Blind test joue des extraits de ta playlist, directement depuis ce navigateur.</p>';
+    h += '<p class="spot-p">Utilise ton compte Spotify Premium : le Blind test joue des extraits de ta playlist, sur ton appli Spotify (PC ou téléphone) ou dans ce navigateur.</p>';
     var okHost = location.protocol === 'https:' || location.hostname === '127.0.0.1';
     if (!okHost) h += '<p class="spot-e">Spotify n\'accepte la connexion que depuis une adresse https (ou 127.0.0.1). Ouvre l\'appli depuis son adresse en ligne.</p>';
     if (!connected()) {
@@ -407,10 +463,21 @@
       h += '<div class="spot-row"><span>Blind test avec Spotify :</span>' + btn('use1', 'Oui', use ? 'on' : '') + btn('use0', 'Non (mélodies)', use ? '' : 'on') + '</div>';
       var s = st.state === 'ready' ? '<span class="spot-g">Lecteur prêt ✓</span>' : st.state === 'starting' ? 'Lecteur en démarrage…' : st.state === 'error' ? '<span class="spot-w">Lecteur indisponible</span>' : 'Lecteur arrêté';
       h += '<div class="spot-row"><span>' + s + '</span>' + btn('player', 'Démarrer le lecteur') + (n ? btn('test', '▶ Écouter un extrait') : '') + btn('logout', 'Déconnecter', 'ghost') + '</div>';
-      h += trialHTML();
+      h += outHTML() + trialHTML();
     }
     if (st.loading) h += '<p class="spot-p">Chargement de la playlist…</p>';
     if (st.err) h += '<p class="spot-e">' + esc(st.err) + '</p>'; else if (st.msg) h += '<p class="spot-m">' + esc(st.msg) + '</p>';
+    return h;
+  }
+  // ---- choix de la sortie du son (Réglages) ----------------------------------------------------------------------
+  function outHTML() {
+    var m = outMode(), pref = ls.get(K.dev), L = appList(st.devs);
+    var h = '<div class="spot-sep"></div><b class="rgt">Où sort le son ?</b><div class="spot-row">' + btn('out_auto', 'Automatique', m === 'auto' ? 'on' : '') + btn('out_app', 'Appli Spotify', m === 'app' ? 'on' : '') + btn('out_sdk', 'Ce navigateur', m === 'sdk' ? 'on' : '') + '</div>';
+    if (m !== 'sdk') {
+      if (L.length) h += '<div class="spot-row"><select class="spot-i" id="spotDev">' + L.map(function (d) { var cur = pickApp(st.devs); return '<option value="' + esc(d.id) + '"' + (cur && cur.id === d.id ? ' selected' : '') + '>' + esc(d.name) + ' (' + esc(d.type) + ')</option>'; }).join('') + '</select>' + btn('devs', '↻ Chercher') + '</div>';
+      else h += '<p class="spot-p">Aucun appareil Spotify trouvé. Ouvre l\'appli Spotify sur ton PC ou ton téléphone, puis ' + btn('devs', '↻ Chercher') + '</p>';
+    }
+    if (st.outName) h += '<p class="spot-p">Dernier son envoyé sur : <b>' + esc(st.outName) + '</b></p>';
     return h;
   }
   // ---- mode essai : tester la musique et l'écran de réponse sans lancer une vraie partie ----------------------------
@@ -448,6 +515,7 @@
   function boxHTML() {
     css();
     autoBuild();
+    if (connected() && !st.devs && !st.devLoad) { st.devLoad = 1; getDevs(true).then(function () { st.devLoad = 0; draw(); }); }
     if (connected() && st.pls == null && !st.loadingInfo) { st.loadingInfo = true; refreshInfo().then(function () { st.loadingInfo = false; draw(); }); }
     return '<div class="sl-card" data-spot-box>' + boxInner() + '</div>';
   }
@@ -490,6 +558,8 @@
       ls.set(kk, cur); ls.set(K.mode, 'st'); draw(); planBuild(1000);
     }
     else if (a === 'again') { clearTimeout(st.bt); buildPool(); }
+    else if (a === 'out_auto' || a === 'out_app' || a === 'out_sdk') { ls.set(K.out, a.slice(4)); st.appBad = 0; st.cur = null; getDevs(true).then(draw); draw(); }
+    else if (a === 'devs') { st.msg = 'Recherche des appareils…'; draw(); getDevs(true).then(function () { st.msg = ''; draw(); }); }
     else if (a === 'use1') { ls.set(K.use, 1); initPlayer(); draw(); }
     else if (a === 'use0') { ls.set(K.use, 0); spStop(); draw(); }
     else if (a === 'player') { initPlayer(); try { if (st.player && st.player.activateElement) st.player.activateElement(); } catch (e) { /* ignoré */ } }
@@ -501,6 +571,7 @@
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-spot]'); if (b) act(b.getAttribute('data-spot'), b.getAttribute('data-v'), b); });
   document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'spotDev' && e.target.value) { var dv = appList(st.devs).filter(function (d) { return d.id === e.target.value; })[0]; if (dv) { ls.set(K.dev, { id: dv.id, name: dv.name }); st.cur = null; draw(); } return; }
     if (e.target && e.target.id === 'spotPl' && e.target.value) { var o = e.target.options[e.target.selectedIndex]; loadTracks(e.target.value, o ? o.textContent.replace(/\s*\(\d+\)$/, '') : ''); }
   });
 
