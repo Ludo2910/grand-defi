@@ -304,7 +304,7 @@
     T.gst = {};
     def.prep();
     T.say = ''; T.cb = 0;
-    T.ph = 'intro'; T.cb = null; T.introEnd = now() + 7000;
+    T.ph = 'intro'; T.cb = null; T.introEnd = now() + 8300;
     music('lobby', 0.2);
     broadcast(); render();
   }
@@ -556,7 +556,7 @@
     }
     if (gone.length) { pauseGame(gone); return; }
     if (T.ph === 'intro') {
-      var left = T.introEnd - t, ir = left > 5600 ? null : left > 4500 ? 3 : left > 3400 ? 2 : left > 2300 ? 1 : 0;
+      var left = T.introEnd - t, ir = left > 6900 ? null : left > 5800 ? 3 : left > 4700 ? 2 : left > 3600 ? 1 : 0;
       if (ir !== null && ir !== T.cb) { T.cb = ir; sfx(ir ? 'beep' : 'go'); updateIntro(ir); }
       if (t >= T.introEnd) { nextQuestion(); return; }
     }
@@ -625,9 +625,10 @@
       '.tv-opts{display:flex;flex-direction:column;gap:2.2cqh;overflow:hidden;padding-right:.6cqw;min-height:0}',
       '.tv-opt .spot-row{margin:.4cqh 0}.tv-opt .spot-b{min-height:0;padding:.7cqh 1.6cqw;font-size:clamp(12px,1.4cqw,24px)}.tv-opt .spot-g4{grid-template-columns:repeat(6,minmax(0,1fr));gap:.9cqh .8cqw;margin:.6cqh 0}.tv-opt .spot-t{height:auto;min-height:0;padding:1cqh .4cqw;gap:.3cqh;font-size:clamp(10px,1.15cqw,20px);border-radius:1.2cqh}.tv-opt .spot-t svg{width:2.2cqw;height:2.2cqw;min-width:18px;min-height:18px}.tv-opt .spot-t .ck{width:1.5cqw;height:1.5cqw;min-width:14px;min-height:14px;top:.4cqh;right:.4cqw}.tv-opt .spot-g7{gap:.8cqw;margin:.6cqh 0}.tv-opt .spot-d{height:auto;padding:.6cqh .2cqw}.tv-opt .spot-d b{font-size:clamp(14px,2cqw,34px)}.tv-opt .spot-d.l4 b{font-size:clamp(12px,1.7cqw,28px)}.tv-opt .spot-d span:not(.ck){font-size:clamp(9px,.95cqw,16px);margin-top:.2cqh}',
       '.tv-ol{font:800 clamp(13px,1.5cqw,25px) Montserrat,Inter,sans-serif;color:#b9c6ff;margin-bottom:.9cqh}',
-      '.tv-chips{display:flex;flex-wrap:wrap;gap:1cqh 1cqw}',
+      '.tv-chips{display:flex;flex-wrap:wrap;gap:1cqh 1cqw;padding:5px}',
       '.tv-chip{border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:.9cqh 2cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif;cursor:pointer}',
       '.tv-chip.on{background:#ffd23f;border-color:#ffd23f;color:#14204d}',
+      '#telRoot .tv-chip{box-shadow:none;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}#telRoot .tv-chip.on{background:#ffd23f;border-color:#fff;color:#14204d;box-shadow:0 0 0 4px rgba(255,210,63,.35)}',
       '.tv-sel{width:100%;max-width:40cqw;background:#fff;color:#14204d;border:0;border-radius:1.4cqw;padding:1.2cqh 1.4cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif}',
       // menu
       '.tv-menu{flex:1;min-height:0;overflow:hidden;padding:1cqh 0 2cqh}.tv-menu h2{font:900 clamp(22px,3cqw,50px) Montserrat,Inter,sans-serif;margin-bottom:2cqh}',

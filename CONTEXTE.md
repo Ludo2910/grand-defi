@@ -76,3 +76,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - Scripts de index.html et jouer.html appelés avec ?v=NNN : à monter à chaque version avec le nom du cache de sw.js (sinon le navigateur garde d'anciens fichiers jusqu'à 10 min et mélange les versions).
 - v131 : Blind test ne rejoue jamais un morceau déjà joué (mémoire gd_dz_seen) ; Parcours sans route animée (score de manche direct) ; pause de déconnexion après 11 s.
 - v132 : route du Parcours avec mascottes remise (retirée par erreur en v131).
+- v133 : choix actifs des réglages visibles (la skin ciel écrasait .tv-chip.on) ; affiche du rideau visible 3,6 s avant le jeu.
