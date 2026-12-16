@@ -1140,10 +1140,11 @@
       localStorage.setItem(RUN, JSON.stringify({ at: now(), T: plain(T, []) }));
     } catch (e) { /* ignoré */ }
   }
+  function actOk() { try { var a = JSON.parse(localStorage.getItem('gdefi_act')); return typeof a === 'number' && Date.now() - a < 600000; } catch (e) { return false; } }
   function loadRun() {
     try {
       var sv = JSON.parse(localStorage.getItem(RUN));
-      if (sv && sv.T && sv.T.code && sv.T.order && now() - sv.at < 10 * 60 * 1000) return sv;
+      if (sv && sv.T && sv.T.code && sv.T.order && now() - sv.at < 10 * 60 * 1000 && actOk()) return sv;
     } catch (e) { /* ignoré */ }
     return null;
   }

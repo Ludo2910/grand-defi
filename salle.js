@@ -188,11 +188,12 @@
   }
 
   // Les temps d'une partie sont gardés dans S.tm ; après un rechargement on les décale pour reprendre là où on s'est arrêté.
+  function idleOk() { var a = lsGet('act'); return typeof a === 'number' && Date.now() - a < 600000; }
   function resume() {
     var s = lsGet('salle');
     if (!s || !s.num || !G[s.num]) return;
-    // partie laissée depuis plus de 10 minutes : on repart de zéro
-    if (Date.now() - (s.saved || 0) > 600000) { lsSet('salle', null); lsSet('salle_par', null); PAR = null; return; }
+    // personne n'a touché à l'appareil depuis plus de 10 minutes (la partie, elle, se sauvegarde toute seule) : on repart de zéro
+    if (!idleOk()) { lsSet('salle', null); lsSet('salle_par', null); PAR = null; return; }
     var dt = Date.now() - (s.saved || Date.now());
     Object.keys(s.tm || {}).forEach(function (k) { if (typeof s.tm[k] === 'number') s.tm[k] += dt; });
     if (s.sj) { s.sj.t0 += dt; s.sj.end += dt; }
@@ -1762,7 +1763,7 @@
   // ---- Parcours (équipes, buzzers ou écran seul) : plusieurs jeux tirés au hasard, les points s'additionnent -----------------------
   // Chaque manche donne des points selon le rang (10, 7, 5, 3, 2, 1) : les jeux n'ont pas tous la même échelle de score.
   var PAR = lsGet('salle_par') || null;
-  if (PAR && Date.now() - (PAR.at || 0) > 600000) { PAR = null; lsSet('salle_par', null); }
+  if (PAR && !idleOk()) { PAR = null; lsSet('salle_par', null); }
   var PAR_PTS = [10, 7, 5, 3, 2, 1];
   function parGames() { return Object.keys(G).filter(function (k) { return k !== 'P' && G[k]; }).map(Number).sort(function (a, b) { return a - b; }); }
   function parCfgGet() {
