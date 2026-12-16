@@ -92,6 +92,13 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 .padg button:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
 .padg[data-off] button{opacity:.35}
 .dots{display:flex;gap:8px;justify-content:center;margin-top:10px;flex:none}.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:#ffd23f}
+.dw{align-self:center;background:#fff;color:#14204d;border-radius:16px;padding:6px 16px;font:900 clamp(20px,6vw,28px)/1.1 M;margin:10px 0 8px;flex:none;max-width:100%;text-align:center;word-break:break-word}
+.dwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#dcv{background:#fff;border-radius:18px;touch-action:none;display:block;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.dtools{display:flex;gap:10px;justify-content:center;align-items:center;flex:none;margin-top:10px;height:52px}
+.dtools button{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.55);font-size:21px;line-height:1;padding:0;background:rgba(255,255,255,.14);color:#fff}
+.dtools button.on{border-color:#ffd23f;transform:scale(1.15)}
+.dtools .sp{width:2px;height:30px;background:rgba(255,255,255,.3);border-radius:2px}
 .secret{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
 .secret .w{background:#fff;color:#14204d;border-radius:24px;padding:22px 18px;font:900 clamp(30px,10vw,44px)/1.1 M;max-width:100%;word-break:break-word}
 .secret .t{font:800 17px M;color:#c4d0ff}.secret .l{background:rgba(0,0,0,.25);border-radius:14px;padding:9px 14px;font:700 15px I}
@@ -102,10 +109,10 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=171"></script>
-<script>window.GD_VERSION=171</script><script src="maj.js?v=171"></script>
-<script src="mascottes.js?v=171"></script><script src="mascottes3d.js?v=171"></script>
-<script src="tel-bus.js?v=171"></script>
+<script src="config.js?v=172"></script>
+<script>window.GD_VERSION=172</script><script src="maj.js?v=172"></script>
+<script src="mascottes.js?v=172"></script><script src="mascottes3d.js?v=172"></script>
+<script src="tel-bus.js?v=172"></script>
 <script>
 (function () {
   'use strict';
@@ -227,6 +234,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   function render() {
     var ae = document.activeElement, id = ae && ae.tagName === 'INPUT' ? ae.id : '', sg = sig();
     if (id && S.lastSig === sg && $('#' + id)) return;
+    if (S.lastSig === sg && $('#dcv')) return;
     var pos = id ? ae.selectionStart : 0, val = id ? ae.value : '';
     S.lastSig = sg;
     renderMain();
@@ -290,7 +298,10 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   function renderQ(st) {
     var head = '<div class="bar"><span>' + (st.par ? 'Manche ' + st.par.m + '/' + st.par.N + ' · ' : '') + (st.lab ? esc(st.lab) : 'Question ' + (st.qi + 1) + '/' + st.n) + '</span><span>' + (S.tot || 0) + ' pts</span></div><div class="timer"><i></i></div>';
     var a = S.ack, h, pv = S.priv && S.priv.qi === st.qi ? S.priv : null;
-    if (pv && pv.screen === 'secret') {
+    if (pv && pv.screen === 'draw') {
+      var cols = ['#111111', '#e63946', '#2a6fdb', '#2da44e', '#f4b400'];
+      h = head + '<div class="dw">' + esc(pv.big || '') + '</div><div class="dwrap" id="dwrap"><canvas id="dcv"></canvas></div><div class="dtools">' + cols.map(function (c, i) { return '<button data-d="c" data-v="' + c + '" style="background:' + c + '"' + (S.dc === c || (!S.dc && !i) ? ' class="on"' : '') + '></button>'; }).join('') + '<i class="sp"></i><button data-d="e"' + (S.dc === 'e' ? ' class="on"' : '') + '>🧽</button><button data-d="x">🗑</button></div>';
+    } else if (pv && pv.screen === 'secret') {
       var okb = pv.btn && !(a && a.locked);
       h = head + '<div class="secret"><div class="t">' + esc(pv.title || '') + '</div><div class="w">' + esc(pv.big || '') + '</div>' + (pv.lines || []).map(function (l) { return '<div class="l">' + esc(l) + '</div>'; }).join('') + (pv.note ? '<p class="small">' + esc(pv.note) + '</p>' : '') + (a && a.locked ? '<p class="small">C\'est noté, on attend les autres…</p>' : '') + '</div>' + (okb ? '<button class="go" data-a="secret">' + esc(pv.btn) + '</button>' : '');
     } else if (st.kind === 'word') {
@@ -336,8 +347,64 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     }
     shell('', '<div style="display:flex;flex-direction:column;flex:1;min-height:0">' + h + '</div>');
     timerLoop();
+    if ($('#dcv')) initDraw(st.qi);
     var t = $('#txt'); if (t) { t.oninput = function () { S.txt = t.value; }; }
   }
+
+  // ---- dessin sur le téléphone (jeu « Dessin ») : traits en coordonnées 0..1, envoyés à l'écran par petits paquets ----------------------
+  function fitDraw() {
+    var w = $('#dwrap'), c = $('#dcv'); if (!w || !c) return;
+    var sz = Math.max(120, Math.floor(Math.min(w.clientWidth, w.clientHeight))), d = window.devicePixelRatio || 1;
+    c.style.width = c.style.height = sz + 'px'; c.width = c.height = Math.round(sz * d);
+    redrawAll();
+  }
+  function seg(ctx, W, st, a, b) {
+    ctx.strokeStyle = st.c; ctx.lineWidth = Math.max(1, st.w * W); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(a[0] * W, a[1] * W); ctx.lineTo(b[0] * W, b[1] * W); ctx.stroke();
+  }
+  function redrawAll() {
+    var c = $('#dcv'); if (!c) return; var ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
+    (S.dst || []).forEach(function (st) {
+      if (st.p.length === 1) seg(ctx, c.width, st, st.p[0], [st.p[0][0] + 0.0005, st.p[0][1]]);
+      for (var i = 1; i < st.p.length; i++) seg(ctx, c.width, st, st.p[i - 1], st.p[i]);
+    });
+  }
+  function initDraw(qi) {
+    var c = $('#dcv'); if (!c) return;
+    if (S.dq !== qi) { S.dq = qi; S.dst = []; S.dn = 0; S.dc = '#111111'; }
+    fitDraw();
+    var cur = null, pend = [], timer = 0;
+    function pt(e) { var r = c.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))].map(function (v) { return Math.round(v * 1000) / 1000; }); }
+    function flush() {
+      timer = 0; if (!cur || !pend.length) return;
+      send({ t: 'draw', qi: qi, i: cur.i, c: cur.c, w: cur.w, p: pend }); pend = [cur.p[cur.p.length - 1]];
+    }
+    c.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (x) { /* ignoré */ }
+      var er = S.dc === 'e', q = pt(e);
+      cur = { i: S.dn++, c: er ? '#ffffff' : (S.dc || '#111111'), w: er ? 0.06 : 0.012, p: [q] }; S.dst.push(cur);
+      var ctx = c.getContext('2d'); seg(ctx, c.width, cur, q, [q[0] + 0.0005, q[1]]);
+      pend = [q]; flush(); pend = [q];
+    });
+    c.addEventListener('pointermove', function (e) {
+      if (!cur) return; e.preventDefault();
+      var q = pt(e), l = cur.p[cur.p.length - 1]; if (Math.abs(q[0] - l[0]) + Math.abs(q[1] - l[1]) < 0.002) return;
+      cur.p.push(q); pend.push(q); seg(c.getContext('2d'), c.width, cur, l, q);
+      if (!timer) timer = setTimeout(flush, 70);
+    });
+    function up() { if (!cur) return; clearTimeout(timer); flush(); cur = null; pend = []; }
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    c.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+    $('#app').querySelectorAll('[data-d]').forEach(function (b) {
+      b.onclick = function () {
+        var d = b.getAttribute('data-d');
+        if (d === 'x') { S.dst = []; redrawAll(); send({ t: 'draw', qi: qi, clr: 1 }); return; }
+        S.dc = d === 'e' ? 'e' : b.getAttribute('data-v');
+        $('#app').querySelectorAll('.dtools button').forEach(function (o) { o.classList.toggle('on', o === b); });
+      };
+    });
+  }
+  window.addEventListener('resize', function () { setTimeout(fitDraw, 80); });
 
   // ---- actions -----------------------------------------------------------------------------------------------------
   document.addEventListener('click', function (e) {

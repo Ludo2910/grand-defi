@@ -243,13 +243,13 @@
     item: function () { var t = T(); return t.items[t.qi % t.items.length]; },
     start: function (w) {
       var dp = describer(T().qi), ms = (+T().cfg.sec || 60) * 1000;
-      dp.priv = { screen: 'secret', title: 'Dessine :', big: String(w).toUpperCase(), lines: [], note: 'Dessine sur une feuille ou au tableau. Sans parler, sans écrire de lettres !' };
+      dp.priv = { screen: 'draw', title: 'Dessine :', big: String(w).toUpperCase() };
       return { ans: w, oks: [w], ms: ms, total: ms, dpid: dp.pid, m: { q: dp.name + ' dessine un mot !', hint: String(w).length + ' lettres', lab: 'Manche ' + (T().qi + 1) + ' / ' + T().n } };
     },
     pts: function (f) { return speed(f); },
     qView: function () {
       var c = T().cur, dp = T().players[c.dpid]; if (!dp) return null;
-      return mask(dp.mk, 150) + '<div class="tv-big" style="font-size:clamp(28px,4.4cqw,80px)">' + esc(dp.name) + ' dessine !</div><div class="tv-mid">Sur une feuille ou au tableau · les autres tapent leur idée sur leur téléphone</div>' + stageFound;
+      return '<div style="display:flex;align-items:center;gap:2cqw;flex:none">' + mask(dp.mk, 84) + '<div class="tv-big" style="font-size:clamp(24px,3.6cqw,64px)">' + esc(dp.name) + ' dessine !</div></div><canvas id="tvDraw" width="720" height="720" style="height:min(57cqh,60cqw);aspect-ratio:1;background:#fff;border-radius:2cqw;flex:none;box-shadow:0 .6cqw 0 rgba(0,0,0,.25)"></canvas>' + stageFound;
     },
     reveal: function (w) { return { ans: w, pic: '🎨' }; }
   });

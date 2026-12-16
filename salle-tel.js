@@ -304,11 +304,43 @@
     if (!p) return;
     p.last = now(); p.on = 1; p.bye = 0; p.skip = 0;
     if (m.t === 'bye') { p.on = 0; p.bye = 1; if (T.ph === 'lobby') renderLobby(); return; }
+    if (m.t === 'draw') { if (T.ph === 'q' && T.cur && T.cur.dpid === p.pid && m.qi === T.qi) drawIn(m); return; }
     if (m.t === 'ans' && root.GD_PING) { try { root.GD_PING(); } catch (e) { /* ignoré */ } }
     if (m.t === 'ans' && T.ph === 'q' && !T.paused && m.qi === T.qi) {
       var r = T.def.answer(p, m.v, m);
       if (r) { r.t = 'ack'; r.pid = p.pid; r.qi = T.qi; send(r); updateCount(); }
     }
+  }
+  // Dessin en direct : le dessinateur trace sur son téléphone, l'écran rejoue les traits (coordonnées de 0 à 1).
+  function drawLine(ctx, W, st, a, b) {
+    ctx.strokeStyle = st.c; ctx.lineWidth = Math.max(1, st.w * W); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(a[0] * W, a[1] * W); ctx.lineTo(b[0] * W, b[1] * W); ctx.stroke();
+  }
+  function drawIn(m) {
+    if (!T.dr || T.dr.qi !== m.qi) T.dr = { qi: m.qi, s: {} };
+    if (m.clr) { T.dr.s = {}; }
+    else if (m.p && m.p.length) {
+      var st = T.dr.s[m.i] || (T.dr.s[m.i] = { c: m.c || '#111', w: m.w || 0.012, p: [] }), from = st.p.length;
+      m.p.forEach(function (q) { st.p.push(q); });
+      var cv = el && el.querySelector('#tvDraw');
+      if (cv) {
+        var ctx = cv.getContext('2d');
+        if (st.p.length === 1) { var q0 = st.p[0]; drawLine(ctx, cv.width, st, q0, [q0[0] + 0.0005, q0[1]]); }
+        for (var j = Math.max(1, from); j < st.p.length; j++) drawLine(ctx, cv.width, st, st.p[j - 1], st.p[j]);
+        return;
+      }
+    }
+    replayDraw();
+  }
+  function replayDraw() {
+    var cv = el && el.querySelector('#tvDraw'); if (!cv) return;
+    var ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height);
+    if (!T.dr || T.dr.qi !== T.qi) return;
+    Object.keys(T.dr.s).forEach(function (k) {
+      var st = T.dr.s[k], i;
+      if (st.p.length === 1) drawLine(ctx, cv.width, st, st.p[0], [st.p[0][0] + 0.0005, st.p[0][1]]);
+      for (i = 1; i < st.p.length; i++) drawLine(ctx, cv.width, st, st.p[i - 1], st.p[i]);
+    });
   }
   function ackOf(p) {
     if (T.def.ack) { var a = T.def.ack(p) || { locked: p.ans ? 1 : 0 }; return Object.assign({ t: 'ack', pid: p.pid, qi: T.qi }, a); }
@@ -1013,7 +1045,7 @@
       inner = '<div class="tv-q">' + metaRow() + '<div class="tv-qbox" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,4.4cqw,80px)">' + esc(m.q) + '</div>' + (m.unit ? '<div class="tv-ans" style="color:#c4d0ff;font-size:clamp(18px,2.6cqw,44px)">Réponds en ' + esc(m.unit) + '</div>' : '') + timerHTML() + '</div>';
     }
     chrome(inner, '<div class="tv-info">' + (d.hint ? d.hint : d.kind === 'txt' ? 'Un nouvel indice tombe toutes les ' + (T.gap / 1000) + ' secondes' : 'Réponds sur ton téléphone') + '</div><button class="tv-btn ghost" data-t="next">Passer ▶</button>');
-    updateTimer(); updateCount(); updateFound();
+    updateTimer(); updateCount(); updateFound(); replayDraw();
   }
   function updateTimer() {
     var b = el && el.querySelector('#tvTb');
