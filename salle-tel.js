@@ -268,7 +268,7 @@
   // Messages vers les téléphones
   // ---------------------------------------------------------------------------------------------------------------
   function stMsg() {
-    var o = { t: 'st', ph: T.ph === 'menu2' || T.ph === 'par2' ? 'menu' : T.ph, n: plist().length, N: plist().length, pause: T.paused ? (T.paused.manual ? [] : pausedNames()) : null };
+    var o = { t: 'st', ph: T.ph === 'menu2' || T.ph === 'par2' || T.ph === 'road' ? 'menu' : T.ph, n: plist().length, N: plist().length, pause: T.paused ? (T.paused.manual ? [] : pausedNames()) : null };
     if (T.ph === 'intro') { o.g = T.g; o.title = T.def.title; o.par = T.par ? { m: T.par.m + 1, N: T.par.N } : null; }
     if (T.ph === 'q') {
       var rem = Math.max(0, T.qEnd - now());
@@ -351,36 +351,30 @@
   // ---- le Parcours : plusieurs jeux tirés au hasard, les points s'additionnent, classement final -----------------------
   var PAR_SAVE = 'gd_tel_par';
   function parDefault() {
-    var d = { sel: Object.keys(GAMES).map(Number).filter(function (n) { return !GAMES[n].noPar; }), N: 5, per: 5 };
-    try { var sv = JSON.parse(localStorage.getItem(PAR_SAVE)); if (sv) { if (Array.isArray(sv.sel)) { var ok = sv.sel.filter(function (n) { return GAMES[n] && !GAMES[n].noPar; }); if (ok.length) d.sel = ok; } if ([3, 5, 7, 10].indexOf(+sv.N) >= 0) d.N = +sv.N; if ([3, 5, 8].indexOf(+sv.per) >= 0) d.per = +sv.per; } } catch (e) { /* ignoré */ }
+    var all = cxCats(parOk).map(function (x) { return x.k; }), d = { cats: all, min: 30 };
+    try { var sv = JSON.parse(localStorage.getItem(PAR_SAVE)); if (sv) { var ok = (sv.cats || []).filter(function (k) { return all.indexOf(k) >= 0; }); if (ok.length) d.cats = ok; if ([15, 30, 45, 60].indexOf(+sv.min) >= 0) d.min = +sv.min; } } catch (e) { /* ignoré */ }
     return d;
   }
   function openPar() {
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
-    T.parCfg = parDefault(); T.ph = 'par2'; render(); broadcast();
+    T.parCfg = parDefault(); T.parList = parDraw(); T.ph = 'par2'; render(); broadcast();
   }
   function parSet(k, v) {
     var c = T.parCfg;
-    if (k === 'g') { var n = +v, i = c.sel.indexOf(n); if (i >= 0) { if (c.sel.length > 1) c.sel.splice(i, 1); } else c.sel.push(n); }
-    else c[k] = +v;
+    if (k === 'cat') { var i = c.cats.indexOf(v); if (i >= 0) { if (c.cats.length > 1) c.cats.splice(i, 1); } else c.cats.push(v); }
+    else c.min = +v;
     try { localStorage.setItem(PAR_SAVE, JSON.stringify(c)); } catch (e) { /* ignoré */ }
-    renderParSetup();
+    T.parList = parDraw(); renderParSetup();
   }
-  function parSeq(sel, N) {
-    var seq = [], bag = [];
-    while (seq.length < N) {
-      if (!bag.length) { bag = U.shuffle(sel.slice()); if (seq.length && bag.length > 1 && bag[0] === seq[seq.length - 1]) bag.push(bag.shift()); }
-      seq.push(bag.shift());
-    }
-    return seq;
+  function openRoad() {
+    if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
+    T.ph = 'road'; render(); broadcast();
   }
   function startPar() {
-    var c = T.parCfg || parDefault();
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
-    T.parCfg = c;
-    var pool = c.sel.filter(function (n) { return GAMES[n] && (!GAMES[n].min || GAMES[n].min <= online().length); });
-    if (!pool.length) pool = [26];
-    T.par = { sel: c.sel.slice(), N: c.N, per: c.per, seq: parSeq(pool, c.N), m: 0 };
+    var seq = (T.parList || []).slice();
+    if (!seq.length) return;
+    T.par = { sel: seq.slice(), N: seq.length, per: 5, seq: seq, m: 0 };
     plist().forEach(function (p) { p.score = 0; p.rk = 0; });
     startGame(T.par.seq[0], true);
   }
@@ -511,7 +505,8 @@
     if (!T || T.paused) return;
     if (T.ph === 'menu2') { if (!cfgOk(T.setup)) return; T.cfgNum = T.setup; startGame(T.setup); }
     else if (T.ph === 'lobby') { if (online().length) toMenu(); else toastText('Attends qu\'un joueur se connecte'); }
-    else if (T.ph === 'par2') startPar();
+    else if (T.ph === 'par2') openRoad();
+    else if (T.ph === 'road') startPar();
     else if (T.ph === 'mid') nextManche();
     else if (T.ph === 'q') reveal();
     else if (T.ph === 'rev') nextQuestion();
@@ -704,7 +699,7 @@
     css();
     fitSoon();
     if (T.paused) setTimeout(showPause, 0);
-    ({ lobby: renderLobby, menu: renderMenu, menu2: renderSetup, par2: renderParSetup, mid: renderMid, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd }[T.ph] || renderLobby)();
+    ({ lobby: renderLobby, menu: renderMenu, menu2: renderSetup, par2: renderParSetup, road: renderRoad, mid: renderMid, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd }[T.ph] || renderLobby)();
   }
   function renderLobby() {
     var ps = plist(), n = online().length;
@@ -714,30 +709,34 @@
     chrome(inner, '<div class="tv-info">Touche un joueur pour le retirer</div><button class="tv-btn" data-t="menu"' + (n ? '' : ' disabled') + '>Choisir un jeu ▶</button>');
     T.fresh = {};
   }
-  function renderMenu() {
-    var meta = (root.SALLE_META || []), acc = { 8: ['#2f6fe4', '#1b3f9a'], 26: ['#8a4ff0', '#4b1fa8'], 2: ['#f0883a', '#a8501a'], 5: ['#ff6b57', '#b03a2e'], 7: ['#33b5e5', '#17789c'], 6: ['#c0304f', '#701a2e'], 15: ['#19b8a6', '#0e6f66'] };
-    var rdy = meta.filter(function (m) { return GAMES[m.num]; }), soon = meta.filter(function (m) { return !GAMES[m.num]; });
-    var tile = function (m) {
-      var ok = !!GAMES[m.num], pad = String(m.num).padStart(2, '0'), a = acc[m.num] || (ok && GAMES[m.num].col) || ['#6b7bd6', '#3a4694'], sImg = /^(2|5|6|7|8|15|26)$/.test(m.num);
-      return '<button class="tv-tile' + (ok ? '' : ' soon') + '" style="--gc:' + a[0] + '" data-t="game" data-v="' + m.num + '"><img src="jeux/' + (sImg ? 's' : '') + pad + '.jpg" alt="" loading="lazy"><span class="tb"><b>' + esc(m.titre) + '</b><span>' + (ok ? esc(GAMES[m.num].tag || m.accroche) : 'Bientôt sur téléphone') + '</span></span></button>';
-    };
-    var par = '<button class="tv-tile par" data-t="par"><span class="tb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/></svg><b>Parcours</b><span>Des jeux au hasard · les points s\'additionnent · un grand classement final</span></span></button>';
-    var FM = (root.SALLE && root.SALLE.fams) || {}, ck = Object.keys(FM).filter(function (k) { return rdy.some(function (m) { return m.fam === k; }); }), cat = T.menuCat && ck.indexOf(T.menuCat) >= 0 ? T.menuCat : (ck[0] || 'all');
-    // une catégorie à la fois : tout tient à l'écran, quelle que soit la taille de la fenêtre
-    var chips = '<div class="tv-chips tv-cats">' + ck.map(function (k) { return '<button class="tv-chip' + (cat === k ? ' on' : '') + '" style="--c:' + FM[k][1] + '" data-t="cat" data-v="' + k + '">' + esc(FM[k][0]) + '</button>'; }).join('') + '</div>';
-    var body = '<div class="tv-grid">' + par + rdy.filter(function (m) { return !ck.length || m.fam === cat; }).map(tile).join('') + '</div>';
-    var inner = '<div class="tv-menu"><h2>Touche un jeu pour le lancer</h2>' + chips + body + '</div>';
-    chrome(inner, '<button class="tv-btn ghost" data-t="lobby">← Retour au salon</button><div class="tv-info">' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + ' connecté' + (online().length > 1 ? 's' : '') + '</div>');
+  // ---- choix des jeux : carrousel, parcours et route (salle-choix.js) -------------------------------------------------
+  function cxCats(ok) {
+    var FM = (root.SALLE && root.SALLE.fams) || {}, meta = root.SALLE_META || [];
+    return Object.keys(FM).map(function (k) {
+      return { k: k, n: FM[k][0], c: FM[k][1], g: meta.filter(function (m) { return GAMES[m.num] && m.fam === k && (!ok || ok(m.num)); }).map(function (m) { return { id: m.num, n: m.titre }; }) };
+    }).filter(function (c) { return c.g.length; });
   }
-
+  function cxBase() { return { T: T, code: T.code, n: online().length, ask: T.askQuit }; }
+  function cxTitle(n) { var m = (root.SALLE_META || []).filter(function (x) { return x.num === +n; })[0]; return m ? m.titre : (GAMES[n] ? GAMES[n].title : ''); }
+  function renderMenu() { var o = cxBase(); o.cats = cxCats(); root.GD_CHOIX.menu(el, o); }
+  function parOk(n) { var g = GAMES[n]; return !g.noPar && (!g.min || g.min <= online().length); }
+  // environ 6 minutes par jeu ; les catégories choisies alternent
+  function parDraw() {
+    var c = T.parCfg, piles = U.shuffle(cxCats(parOk).filter(function (x) { return c.cats.indexOf(x.k) >= 0; }).map(function (x) { return U.shuffle(x.g.map(function (g) { return g.id; })); }));
+    var want = Math.round(c.min / 6), out = [], i = 0;
+    var total = piles.reduce(function (a, p) { return a + p.length; }, 0);
+    if (!total) return [26];
+    var base = piles.map(function (p) { return p.slice(); });
+    while (out.length < want) {
+      if (!piles.some(function (p) { return p.length; })) piles = base.map(function (p) { return U.shuffle(p.slice()); });
+      var p = piles[i++ % piles.length]; if (p.length) out.push(p.pop());
+    }
+    return out;
+  }
   function renderParSetup() {
-    var c = T.parCfg, ids = Object.keys(GAMES).map(Number).filter(function (n) { return !GAMES[n].noPar; });
-    var gch = ids.map(function (n) { return '<button class="tv-chip' + (c.sel.indexOf(n) >= 0 ? ' on' : '') + '" data-t="pset" data-k="g" data-v="' + n + '">' + esc(GAMES[n].title) + '</button>'; }).join('');
-    var ch = function (k, arr, lab) { return '<div class="tv-opt"><div class="tv-ol">' + lab + '</div><div class="tv-chips">' + arr.map(function (x) { return '<button class="tv-chip' + (c[k] === x ? ' on' : '') + '" data-t="pset" data-k="' + k + '" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div></div>'; };
-    var inner = '<div class="tv-setup"><div class="tv-sh par"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/></svg><div><h2>Parcours</h2><p>Des jeux tirés au hasard, un seul classement</p></div></div><div class="tv-opts">' +
-      '<div class="tv-opt"><div class="tv-ol">Les jeux dans le tirage</div><div class="tv-chips">' + gch + '</div></div>' + ch('N', [3, 5, 7, 10], 'Nombre de manches') + ch('per', [3, 5, 8], 'Questions par manche') + '</div></div>';
-    chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn" data-t="plaunch">Lancer le parcours ▶</button>');
+    var o = cxBase(); o.cats = cxCats(parOk); o.on = T.parCfg.cats; o.min = T.parCfg.min; o.list = T.parList; root.GD_CHOIX.config(el, o);
   }
+  function renderRoad() { var o = cxBase(); o.list = T.parList; o.title = cxTitle; o.tick = function () { sfx('next'); }; root.GD_CHOIX.road(el, o); }
   function renderMid() {
     var P = T.par, rk = ranked(), mr = plist().slice().sort(function (a, b) { return a.mrk - b.mrk; });
     var left = mr.slice(0, 6).map(function (p) { var g = p.score - p.mstart; return '<div class="tv-row"><i>' + p.mrk + '</i>' + mask(p.mk, 44, g > 0 ? 'joie' : 'triste') + '<span>' + esc(p.name) + '</span><b>+' + g + '</b></div>'; }).join('');
@@ -861,11 +860,15 @@
     if (a === 'menu') { if (T.ph === 'lobby' && !online().length) return toastText('Attends qu\'un joueur se connecte'); toMenu(); }
     else if (a === 'lobby') toLobby();
     else if (a === 'cat') { T.menuCat = v; render(); }
-    else if (a === 'game') openSetup(+v);
+    else if (a === 'game') { var cc = cxCats().filter(function (c) { return c.k === T.menuCat; })[0]; root.GD_CHOIX.wipe(+v, cxTitle(v), cc && cc.c); openSetup(+v); }
+    else if (a === 'cmove') root.GD_CHOIX.move(+v);
+    else if (a === 'cfoc') root.GD_CHOIX.focus(v);
     else if (a === 'launch') { if (!cfgOk(T.setup)) return; T.cfgNum = T.setup; startGame(T.setup); }
     else if (a === 'par') openPar();
-    else if (a === 'pset') parSet(b.getAttribute('data-k'), v);
-    else if (a === 'plaunch') startPar();
+    else if (a === 'pcat') parSet('cat', v);
+    else if (a === 'pmin') parSet('min', v);
+    else if (a === 'plaunch') openRoad();
+    else if (a === 'pgo') startPar();
     else if (a === 'opt') setOpt(b.getAttribute('data-k'), v);
     else if (a === 'next') { if (T.ph === 'q') reveal(); else primary(); }
     else if (a === 'kick') {
@@ -885,7 +888,8 @@
     el.addEventListener('click', onClick);
     keyFn = function (e) {
       if (!T) return;
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); primary(); }
+      if (T.ph === 'menu' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) root.GD_CHOIX.move(e.key === 'ArrowRight' ? 1 : -1);
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); primary(); }
       else if ((e.key === 'p' || e.key === 'P') && /^(intro|q|rev)$/.test(T.ph) && !T.paused) pauseManual();
       else if ((e.key === 'p' || e.key === 'P') && T.paused && T.paused.manual) resumeGame();
       else if (e.key === 'Escape') { T.askQuit ? quitTel() : (T.askQuit = 1, render()); }
