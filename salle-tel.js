@@ -158,7 +158,8 @@
     try { saved = JSON.parse(localStorage.getItem(cfgKey(num))) || {}; } catch (e) { saved = {}; }
     defs.forEach(function (o) {
       if (o.area) { cfg[o.k] = String(saved[o.k] != null ? saved[o.k] : (d[o.k] != null ? d[o.k] : (o.def || ''))); return; }
-      var ok = function (v) { return v != null && o.choices.some(function (c) { return chV(c) === String(v); }); };
+      var has = function (v) { return o.choices.some(function (c) { return chV(c) === String(v); }); };
+      var ok = function (v) { return v != null && (has(v) || (o.k === 'st' && String(v).split('|').length === 2 && String(v).split('|').every(has))); };
       var own = OWN[num] && OWN[num][o.k];
       cfg[o.k] = ok(saved[o.k]) ? String(saved[o.k]) : (!own && ok(d[o.k])) ? String(d[o.k]) : String(o.def);
     });
@@ -192,8 +193,16 @@
     var chips = function (d) { return '<div class="tv-chips">' + d.choices.map(function (c) { return '<button class="tv-chip' + (chV(c) === T.cfg[d.k] ? ' on' : '') + '" data-t="opt" data-k="' + d.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div>'; };
     var step = function (i, k, q, body) { var ok = !!T.cfg[k]; return '<div class="tv-stp"><div class="tv-sn' + (ok ? ' ok' : '') + '">' + (ok ? '✓' : i) + '</div><div class="tv-sb"><div class="tv-ol">' + q + '</div>' + body + '</div></div>'; };
     var S = (root.DZ && root.DZ.styles) || [], by = {}; S.forEach(function (x) { by[x.v] = x; });
+    // époque et genre se combinent (ex. 2010 + Pop) ; chaque pastille porte la valeur obtenue en cliquant dessus
+    var ERA = ['y60', 'y70', 'y80', 'y90', 'y00', 'y10'], MIX = ['top', 'all'], cur = String(T.cfg.st || '').split('|'), ce = '', cg = '', cm = '';
+    cur.forEach(function (x) { if (ERA.indexOf(x) >= 0) ce = x; else if (MIX.indexOf(x) >= 0) cm = x; else if (x) cg = x; });
+    var nextSt = function (k) {
+      if (MIX.indexOf(k) >= 0) return k;
+      if (ERA.indexOf(k) >= 0) return ce === k ? (cg || k) : (cg ? k + '|' + cg : k);
+      return cg === k ? (ce || k) : (ce ? ce + '|' + k : k);
+    };
     var grp = function (t, ids) {
-      var cs = ids.filter(function (k) { return by[k]; }).map(function (k) { var l = by[k].l.replace(/^Années /, ''); return '<button class="tv-chip' + (T.cfg.st === k ? ' on' : '') + '" data-t="opt" data-k="st" data-v="' + k + '">' + esc(l) + '</button>'; }).join('');
+      var cs = ids.filter(function (k) { return by[k]; }).map(function (k) { var l = by[k].l.replace(/^Années /, ''); return '<button class="tv-chip' + (k === ce || k === cg || k === cm ? ' on' : '') + '" data-t="opt" data-k="st" data-v="' + nextSt(k) + '">' + esc(l) + '</button>'; }).join('');
       return '<div class="tv-gl">' + t + '</div><div class="tv-chips">' + cs + '</div>';
     };
     var mix = ['top', 'all'], ep = ['y60', 'y70', 'y80', 'y90', 'y00', 'y10'], ge = S.map(function (x) { return x.v; }).filter(function (k) { return mix.indexOf(k) < 0 && ep.indexOf(k) < 0; });
@@ -713,7 +722,7 @@
     var st = T.cfg && T.cfg.st || 'all', txt = '';
     if (!reqOk(T.setup)) txt = 'Choisis tous les réglages pour lancer';
     else if (+T.setup !== 4) txt = '';
-    else if (D.failed(st)) txt = '⚠️ Deezer ne répond pas : le jeu utilisera les petites mélodies.';
+    else if (D.failed(st)) txt = st.indexOf('|') > 0 ? '⚠️ Pas assez de morceaux pour cette combinaison : choisis un autre style.' : '⚠️ Deezer ne répond pas : le jeu utilisera les petites mélodies.';
     else if (!D.ready(st)) txt = '⏳ Chargement des musiques « ' + D.label(st) + ' » : environ 30 secondes la première fois. Attends que ce message disparaisse avant de lancer.';
     if (d.textContent !== txt) { d.textContent = txt; fitSoon(); }
     d.style.display = txt ? 'block' : 'none';
