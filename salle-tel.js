@@ -168,7 +168,7 @@
     if (!GAMES[num]) { toastText('Ce jeu arrive bientôt sur téléphone'); return; }
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
     T.setup = num; T.cfg = defCfg(num);
-    if (+num === 4) { T.cfg.n = ''; T.cfg.lvl = ''; T.cfg.st = ''; }
+    optDefs(num).forEach(function (o) { if (!o.area) T.cfg[o.k] = ''; });
     T.ph = 'menu2'; render(); broadcast();
   }
   function cfgOk(num) {
@@ -184,7 +184,9 @@
     try { localStorage.setItem(cfgKey(T.setup), JSON.stringify(T.cfg)); } catch (e) { /* ignoré */ }
     renderSetup();
   }
-  function dz4Ok() { var c = T.cfg || {}; return !!(c.n && c.lvl && c.st); }
+  function visDefs(num) { return optDefs(num).filter(function (o) { return o.k !== 'niv' || /^ecole/.test((T.cfg && T.cfg.mat) || ''); }); }
+  function reqOk(num) { return visDefs(num).every(function (o) { return o.area || !!(T.cfg && T.cfg[o.k]); }); }
+  function stepHTML(i, o, body) { var ok = !!T.cfg[o.k]; return '<div class="tv-stp"><div class="tv-sn' + (ok ? ' ok' : '') + '">' + (ok ? '✓' : i) + '</div><div class="tv-sb"><div class="tv-ol">' + esc(o.lab) + '</div>' + body + '</div></div>'; }
   function renderSetup4() {
     var o = {}; optDefs(4).forEach(function (d) { o[d.k] = d; });
     var chips = function (d) { return '<div class="tv-chips">' + d.choices.map(function (c) { return '<button class="tv-chip' + (chV(c) === T.cfg[d.k] ? ' on' : '') + '" data-t="opt" data-k="' + d.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div>'; };
@@ -197,29 +199,31 @@
     var mix = ['top', 'all'], ep = ['y60', 'y70', 'y80', 'y90', 'y00', 'y10'], ge = S.map(function (x) { return x.v; }).filter(function (k) { return mix.indexOf(k) < 0 && ep.indexOf(k) < 0; });
     var rows = step(1, 'n', 'Combien de morceaux ?', chips(o.n)) + step(2, 'lvl', 'Quelle difficulté ?', chips(o.lvl)) +
       step(3, 'st', 'Quelle musique ?', grp('POUR TOUT MÉLANGER', mix) + grp('PAR ÉPOQUE', ep) + grp('PAR GENRE', ge)) +
-      (o.sec ? '<div class="tv-stp"><div class="tv-sn no">⏱</div><div class="tv-sb"><div class="tv-ol">Temps pour trouver</div>' + chips(o.sec) + '</div></div>' : '');
+      (o.sec ? step(4, 'sec', 'Temps pour trouver', chips(o.sec)) : '');
     var def = GAMES[4];
     var inner = '<div class="tv-setup"><div class="tv-sh"><img src="jeux/04.jpg" alt=""><div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + '<div class="tv-dzw" id="tvDzw"></div></div></div>';
-    chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn' + (dz4Ok() ? '' : ' off') + '" data-t="launch">Lancer ▶</button>');
+    chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn' + (reqOk(4) ? '' : ' off') + '" data-t="launch">Lancer ▶</button>');
     updateDzw();
   }
   function renderSetup() {
     if (+T.setup === 4) return renderSetup4();
     var num = T.setup, def = GAMES[num], meta = (root.SALLE_META || []).filter(function (m) { return m.num === num; })[0] || {};
-    var defs = optDefs(num).filter(function (o) { return o.k !== 'niv' || /^ecole/.test(T.cfg.mat || ''); });
+    var defs = visDefs(num), idx = 0;
     var rows = defs.map(function (o) {
-      var cur = T.cfg[o.k], big = o.choices && o.choices.length > 6 && o.k !== 'st';
+      var cur = T.cfg[o.k], big = o.choices && o.choices.length > 6;
       if (o.area) {
         var inf = o.info ? o.info(T.cfg) : '';
         return '<div class="tv-opt"><div class="tv-ol">' + esc(o.lab) + '</div><textarea class="tv-area" data-k="' + o.k + '" placeholder="' + esc(o.ph || '') + '" rows="6">' + esc(cur) + '</textarea><div class="tv-ainfo" id="tvAi">' + esc(inf) + '</div></div>';
       }
-      var ctl = big ? '<select class="tv-sel" data-k="' + o.k + '">' + o.choices.map(function (c) { return '<option value="' + esc(chV(c)) + '"' + (chV(c) === cur ? ' selected' : '') + '>' + esc(chL(c)) + '</option>'; }).join('') + '</select>'
+      idx++;
+      var ctl = big ? '<select class="tv-sel" data-k="' + o.k + '"><option value=""' + (cur ? '' : ' selected') + '>Choisir…</option>' + o.choices.map(function (c) { return '<option value="' + esc(chV(c)) + '"' + (chV(c) === cur ? ' selected' : '') + '>' + esc(chL(c)) + '</option>'; }).join('') + '</select>'
         : '<div class="tv-chips">' + o.choices.map(function (c) { return '<button class="tv-chip' + (chV(c) === cur ? ' on' : '') + '" data-t="opt" data-k="' + o.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div>';
-      return '<div class="tv-opt"><div class="tv-ol">' + esc(o.lab) + '</div>' + ctl + '</div>';
+      return stepHTML(idx, o, ctl);
     }).join('');
     var pad = String(num).padStart(2, '0');
-    var inner = '<div class="tv-setup"><div class="tv-sh"><img src="jeux/' + (/^(2|5|6|7|8|15|26)$/.test(num) ? 's' : '') + pad + '.jpg" alt=""><div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + (+num === 4 ? '<div class="tv-dzw" id="tvDzw"></div>' : '') + '</div></div>';
-    chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn" data-t="launch">Lancer ▶</button>');
+    var inner = '<div class="tv-setup"><div class="tv-sh"><img src="jeux/' + (/^(2|5|6|7|8|15|26)$/.test(num) ? 's' : '') + pad + '.jpg" alt=""><div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + '<div class="tv-dzw" id="tvDzw"></div></div></div>';
+    chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn' + (reqOk(num) ? '' : ' off') + '" data-t="launch">Lancer ▶</button>');
+    updateDzw();
     el.querySelectorAll('.tv-sel').forEach(function (s) { s.onchange = function () { setOpt(s.getAttribute('data-k'), s.value); }; });
     el.querySelectorAll('.tv-area').forEach(function (a) {
       a.oninput = function () {
@@ -317,7 +321,11 @@
       if (!root.DZ.ready(dst)) { root.DZ.load(dst); toastText('Les musiques se chargent : réessaie dans quelques secondes'); return; }
     }
     if (!par) T.par = null;
-    if (par) { T.cfg = defCfg(num); T.cfg[T.cfg.n != null ? 'n' : 'nb'] = String(T.par.per); }
+    if (par) {
+      T.cfg = defCfg(num); T.cfg[T.cfg.n != null ? 'n' : 'nb'] = String(T.par.per);
+      var pd = T.par.diff;
+      if (pd) { if ('diff' in T.cfg) T.cfg.diff = pd; if ('lvl' in T.cfg) T.cfg.lvl = { Facile: 'f', Moyen: 'm', Difficile: 'd' }[pd] || 'm'; }
+    }
     else if (!T.cfg || T.cfgNum !== num) { T.cfg = T.cfg && T.setup === num ? T.cfg : defCfg(num); }
     if (!par || T.par.m === 0) { T.t0 = now(); T.recorded = 0; }
     T.cfgNum = num; T.g = num; T.def = def; T.n = def.calcN ? def.calcN(T.cfg) : (+(T.cfg.n || T.cfg.nb) || def.n); T.gap = (+T.cfg.gap || 9) * 1000; T.qi = -1; T.used = {}; T.items = null; T.cls = null;
@@ -385,7 +393,7 @@
   // ---- le Parcours : plusieurs jeux tirés au hasard, les points s'additionnent, classement final -----------------------
   var PAR_SAVE = 'gd_tel_par';
   function parDefault() {
-    var all = cxCats(parOk).map(function (x) { return x.k; }), d = { cats: all, min: 30 };
+    var all = cxCats(parOk).map(function (x) { return x.k; }), d = { cats: all, min: 30, diff: '' };
     try { var sv = JSON.parse(localStorage.getItem(PAR_SAVE)); if (sv) { var ok = (sv.cats || []).filter(function (k) { return all.indexOf(k) >= 0; }); if (ok.length) d.cats = ok; if ([15, 30, 45, 60].indexOf(+sv.min) >= 0) d.min = +sv.min; } } catch (e) { /* ignoré */ }
     return d;
   }
@@ -396,8 +404,9 @@
   function parSet(k, v) {
     var c = T.parCfg;
     if (k === 'cat') { var i = c.cats.indexOf(v); if (i >= 0) { if (c.cats.length > 1) c.cats.splice(i, 1); } else c.cats.push(v); }
+    else if (k === 'diff') c.diff = String(v);
     else c.min = +v;
-    try { localStorage.setItem(PAR_SAVE, JSON.stringify(c)); } catch (e) { /* ignoré */ }
+    try { localStorage.setItem(PAR_SAVE, JSON.stringify({ cats: c.cats, min: c.min })); } catch (e) { /* ignoré */ }
     T.parList = parDraw(); renderParSetup();
   }
   function openRoad() {
@@ -408,7 +417,7 @@
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
     var seq = (T.parList || []).slice();
     if (!seq.length) return;
-    T.par = { sel: seq.slice(), N: seq.length, per: 5, seq: seq, m: 0 };
+    T.par = { sel: seq.slice(), N: seq.length, per: 5, seq: seq, m: 0, diff: (T.parCfg || {}).diff || '' };
     plist().forEach(function (p) { p.score = 0; p.rk = 0; });
     startGame(T.par.seq[0], true);
     if (T.ph === 'road') T.par = null; // lancement refusé : on pourra réessayer
@@ -578,9 +587,10 @@
   }
 
   function updateDzw() {
-    var d = el && el.querySelector('#tvDzw'), D = root.DZ; if (!d || !D) return;
+    var d = el && el.querySelector('#tvDzw'), D = root.DZ || { failed: function () { return false; }, ready: function () { return true; } }; if (!d) return;
     var st = T.cfg && T.cfg.st || 'all', txt = '';
-    if (!dz4Ok()) txt = 'Choisis les 3 réglages pour lancer';
+    if (!reqOk(T.setup)) txt = 'Choisis tous les réglages pour lancer';
+    else if (+T.setup !== 4) txt = '';
     else if (D.failed(st)) txt = '⚠️ Deezer ne répond pas : le jeu utilisera les petites mélodies.';
     else if (!D.ready(st)) txt = '⏳ Chargement des musiques « ' + D.label(st) + ' » : environ 30 secondes la première fois. Attends que ce message disparaisse avant de lancer.';
     if (d.textContent !== txt) d.textContent = txt;
@@ -588,7 +598,7 @@
   }
   function tick() {
     if (!T) return;
-    if (T.ph === 'menu2' && +T.setup === 4) updateDzw();
+    if (T.ph === 'menu2') updateDzw();
     var t = now(), changed = false;
     plist().forEach(function (p) { var on = !p.bye && t - p.last < 11000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
     var gone = /^(intro|q|rev|mid)$/.test(T.ph) ? plist().filter(function (p) { return !p.on && !p.skip; }) : [];
@@ -813,7 +823,7 @@
     return out;
   }
   function renderParSetup() {
-    var o = cxBase(); o.cats = cxCats(parOk); o.on = T.parCfg.cats; o.min = T.parCfg.min; o.list = T.parList; root.GD_CHOIX.config(el, o);
+    var o = cxBase(); o.cats = cxCats(parOk); o.on = T.parCfg.cats; o.min = T.parCfg.min; o.diff = T.parCfg.diff; o.list = T.parList; root.GD_CHOIX.config(el, o);
   }
   function renderRoad() {
     var o = cxBase(); o.done = T.par ? T.par.m + 1 : 0; o.list = T.par ? T.par.seq : T.parList; o.title = cxTitle;
@@ -947,11 +957,12 @@
     else if (a === 'game') { var cc = cxCats().filter(function (c) { return c.k === T.menuCat; })[0]; root.GD_CHOIX.wipe(+v, cxTitle(v), cc && cc.c); openSetup(+v); }
     else if (a === 'cmove') root.GD_CHOIX.move(+v);
     else if (a === 'cfoc') root.GD_CHOIX.focus(v);
-    else if (a === 'launch') { if (+T.setup === 4 && !dz4Ok()) return toastText('Choisis d\'abord les 3 réglages'); if (!cfgOk(T.setup)) return; T.cfgNum = T.setup; startGame(T.setup); }
+    else if (a === 'launch') { if (!reqOk(T.setup)) return toastText('Choisis d\'abord tous les réglages'); if (!cfgOk(T.setup)) return; T.cfgNum = T.setup; startGame(T.setup); }
     else if (a === 'par') openPar();
     else if (a === 'pcat') parSet('cat', v);
     else if (a === 'pmin') parSet('min', v);
-    else if (a === 'plaunch') openRoad();
+    else if (a === 'pdiff') parSet('diff', v);
+    else if (a === 'plaunch') { if (!T.parCfg.diff) return toastText('Choisis d\'abord la difficulté'); openRoad(); }
     else if (a === 'pgo') roadGo();
     else if (a === 'opt') setOpt(b.getAttribute('data-k'), v);
     else if (a === 'next') { if (T.ph === 'q') reveal(); else primary(); }

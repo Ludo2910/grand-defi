@@ -66,13 +66,13 @@ function css(){
 .cx .cx-tabs button.on{background:var(--c);color:#fff;transform:translateY(-10px)}
 .cx .cx-back{position:absolute;left:40px;top:28px;width:96px;height:66px;border-radius:20px;font-size:40px;box-shadow:0 6px 0 #0002;z-index:9}
 .cx-cfg h1,.cx-menu h1{left:164px}
-.cx-cats{position:absolute;left:44px;right:44px;top:124px;display:flex;gap:16px}
-.cx .cx-cats button{flex:1;height:120px;border-radius:26px;font-size:24px;padding:0 8px;box-shadow:0 7px 0 #0002;opacity:.55;transition:.2s}
+.cx-cats{position:absolute;left:44px;right:44px;top:112px;display:flex;gap:16px}
+.cx .cx-cats button{flex:1;height:100px;border-radius:26px;font-size:24px;padding:0 8px;box-shadow:0 7px 0 #0002;opacity:.55;transition:.2s}
 .cx .cx-cats button.on{background:var(--c);color:#fff;opacity:1;transform:translateY(-6px)}
-.cx-dur{position:absolute;left:0;right:0;top:282px;display:flex;justify-content:center;gap:20px}
-.cx .cx-dur button{width:190px;height:96px;border-radius:26px;font-size:38px;box-shadow:0 7px 0 #0002}.cx .cx-dur button.on{background:#1F3A5F;color:#fff}
-.cx-sel{position:absolute;left:44px;right:44px;top:406px;height:236px;display:flex;flex-wrap:wrap;gap:14px;align-content:center;justify-content:center}
-.cx-sel div{display:flex;align-items:center;justify-content:center;background:#fff;font-size:52px;width:164px;height:102px;border-radius:16px;overflow:hidden;box-shadow:0 5px 0 #0002;animation:cxpop .4s cubic-bezier(.2,.9,.3,1.4) both}
+.cx-dur{position:absolute;left:0;right:0;top:226px;display:flex;justify-content:center;gap:20px}.cx-dif{position:absolute;left:0;right:0;top:344px;display:flex;justify-content:center;gap:20px}.cx-cap{position:absolute;left:0;right:0;top:312px;text-align:center;font-size:22px;font-weight:800;color:#1F3A5F}
+.cx .cx-dur button,.cx .cx-dif button{width:190px;height:76px;border-radius:24px;font-size:32px;box-shadow:0 7px 0 #0002}.cx .cx-dur button.on,.cx .cx-dif button.on{background:#1F3A5F;color:#fff}.cx .cx-dif button{width:230px}:root .cx button.cx-go.off{background:#9fb3d6;color:#eef4ff;box-shadow:none}
+.cx-sel{position:absolute;left:44px;right:44px;top:444px;height:190px;display:flex;flex-wrap:wrap;gap:14px;align-content:center;justify-content:center}
+.cx-sel div{display:flex;align-items:center;justify-content:center;background:#fff;font-size:52px;width:130px;height:80px;border-radius:16px;overflow:hidden;box-shadow:0 5px 0 #0002;animation:cxpop .4s cubic-bezier(.2,.9,.3,1.4) both}
 .cx-sel svg,.cx-stop svg{width:100%;height:100%;display:block}
 .cx-foot{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;align-items:center;gap:36px;font-size:34px}
 .cx-road>svg{position:absolute;inset:0;width:1366px;height:768px}
@@ -150,8 +150,9 @@ function menu(el,o){
 function config(el,o){
   var cats=o.cats.map(function(c){return '<button style="--c:'+c.c+'" class="'+(o.on.indexOf(c.k)>=0?'on':'')+'" data-t="pcat" data-v="'+c.k+'">'+esc(c.n)+'</button>'}).join('');
   var dur=[15,30,45,60].map(function(m){return '<button class="'+(m===o.min?'on':'')+'" data-t="pmin" data-v="'+m+'">'+(m<60?m+' min':'1 h')+'</button>'}).join('');
+  var dif=['Facile','Moyen','Difficile'].map(function(d){return '<button class="'+(d===o.diff?'on':'')+'" data-t="pdiff" data-v="'+d+'">'+d+'</button>'}).join('');
   var sel=o.list.map(function(n,k){return '<div style="animation-delay:'+(k*.05)+'s">?</div>'}).join('');
-  frame(el,'cfg','<button class="cx-back" data-t="menu">‹</button><h1>Parcours au hasard</h1>'+top(o)+'<div class="cx-cats">'+cats+'</div><div class="cx-dur">'+dur+'</div><div class="cx-sel">'+sel+'</div><div class="cx-foot"><span>'+o.list.length+' jeux · environ '+(o.list.length*6)+' min</span><button class="cx-go" data-t="plaunch">C\'est parti</button></div>');
+  frame(el,'cfg','<button class="cx-back" data-t="menu">‹</button><h1>Parcours au hasard</h1>'+top(o)+'<div class="cx-cats">'+cats+'</div><div class="cx-dur">'+dur+'</div><div class="cx-cap">Difficulté de tous les jeux</div><div class="cx-dif">'+dif+'</div><div class="cx-sel">'+sel+'</div><div class="cx-foot"><span>'+(o.diff?o.list.length+' jeux · environ '+(o.list.length*6)+' min':'Choisis la difficulté')+'</span><button class="cx-go'+(o.diff?'':' off')+'" data-t="plaunch">C\'est parti</button></div>');
 }
 /* ---- la route ---- */
 var D='M-60 650C120 690 330 690 390 560S250 400 170 330S150 150 330 180S520 340 640 300S690 130 870 150S1080 180 1190 250S1270 430 1120 440S860 370 750 460S760 650 940 640S1150 560 1240 620';
