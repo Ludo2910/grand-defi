@@ -933,6 +933,7 @@
     if (T) return;
     css();
     el = document.createElement('div'); el.id = 'telRoot'; document.body.appendChild(el);
+    document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
     if (root.DZ) setTimeout(function () { root.DZ.load(defCfg(4).st); }, 500);
     var code = TB.newCode();
     T = { code: code, players: {}, order: [], ph: 'lobby', g: null, fresh: {} };
@@ -961,6 +962,7 @@
     try { T.bus.close(); } catch (e) { /* ignoré */ }
     var Mu = root.SALLE_MUSIC; if (Mu) { try { Mu.apply({ on: false }); } catch (e) { /* ignoré */ } }
     if (el && el.parentNode) el.parentNode.removeChild(el);
+    document.documentElement.style.overflow = ''; document.body.style.overflow = '';
     el = null; T = null;
   }
 
