@@ -1686,7 +1686,7 @@
 
   // ---- onglet « Joueurs » : profils, mascottes et statistiques -----------------------------------------------------
   var DJ = { 8: 'Course au podium', 26: 'Jeux éclair', 2: 'Indices qui tombent', 5: 'Mot mystère', 7: 'Estimation', 6: 'Enchères', 15: 'Patate chaude' };
-  function gameName(n) { if (n === 'P') return 'Parcours'; var m = meta(+n); return m ? m.titre : (DJ[n] || 'Jeu ' + n); }
+  function gameName(n) { if (n === 'P') return 'Parcours'; if (n === 'S') return 'Bilan de séance'; var m = meta(+n); return m ? m.titre : (DJ[n] || 'Jeu ' + n); }
   function fmtWhen(at) { var d = new Date(at); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h '); }
   function ordn(r) { return r === 1 ? '1er' : r + 'e'; }
 
@@ -1698,6 +1698,7 @@
     var h = lsGet(K('salle_hist')) || [], now = Date.now(), n = o.rows.length;
     h.unshift({ at: now, num: o.num, mode: o.mode, sub: o.sub || null, dur: o.dur || 0, rk: o.rows.map(function (r) { return [r.nom, r.sc]; }), pl: [] });
     lsSet(K('salle_hist'), h.slice(0, 300));
+    if (o.bilan) return;   // le bilan de séance reste dans l'historique mais ne change pas les statistiques des joueurs
     var lg = logGet(), reg = players();
     o.rows.forEach(function (r) {
       var rp = reg.filter(function (p) { return nrm(p.nom) === nrm(r.nom); })[0];
@@ -1715,7 +1716,7 @@
     if (!H.length && !L.length) return h + '<div class="sl-card"><b>Aucune partie pour l\'instant.</b><p class="mut small" style="margin:6px 0 0">Joue une partie : elle apparaîtra ici avec le classement, et les statistiques de chaque joueur se rempliront toutes seules.</p></div></div>';
     var sec = 0; L.forEach(function (e) { sec += e.dur || 0; });
     var pk = {}; L.forEach(function (e) { pk[e.pid] = 1; });
-    h += '<div class="pl-tiles"><div><b>' + H.length + '</b><span>Parties</span></div><div><b>' + Object.keys(pk).length + '</b><span>Joueurs</span></div><div><b>' + (sec >= 3600 ? Math.floor(sec / 3600) + ' h ' + String(Math.round(sec % 3600 / 60)).padStart(2, '0') : Math.round(sec / 60) + ' min') + '</b><span>De jeu</span></div></div>';
+    h += '<div class="pl-tiles"><div><b>' + H.filter(function (x) { return x.num !== 'S'; }).length + '</b><span>Parties</span></div><div><b>' + Object.keys(pk).length + '</b><span>Joueurs</span></div><div><b>' + (sec >= 3600 ? Math.floor(sec / 3600) + ' h ' + String(Math.round(sec % 3600 / 60)).padStart(2, '0') : Math.round(sec / 60) + ' min') + '</b><span>De jeu</span></div></div>';
     // statistiques par joueur
     var by = {};
     L.forEach(function (e) {
