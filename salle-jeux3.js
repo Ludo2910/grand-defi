@@ -241,12 +241,14 @@
   ident(4, {
     title: 'Blind test', unit: 'Morceau', units: 'morceaux', say: '<b>La mélodie tourne en boucle sur l\'écran.</b>',
     opts: [{ k: 'n', lab: 'Nombre de morceaux', choices: ['5', '8', '11'], def: '8' },
+      { k: 'lvl', lab: 'Difficulté', choices: [{ v: 'f', l: 'Facile' }, { v: 'm', l: 'Moyen' }, { v: 'd', l: 'Difficile' }], def: 'm' },
+      { k: 'st', lab: 'Style de musique', choices: [{ v: 'all', l: 'Tous les styles' }, { v: 'pop', l: 'Pop' }, { v: 'rock', l: 'Rock' }, { v: 'rap', l: 'Rap' }, { v: 'fr', l: 'Chanson française' }, { v: 'elec', l: 'Électro' }, { v: 'rnb', l: 'R&B / Soul' }, { v: 'disco', l: 'Disco / Funk' }, { v: 'reggae', l: 'Reggae' }, { v: 'latino', l: 'Latino' }, { v: 'metal', l: 'Metal' }, { v: 'jazz', l: 'Jazz' }, { v: 'films', l: 'Films' }], def: 'all' },
       { k: 'sec', lab: 'Temps pour trouver', choices: [{ v: '30', l: '30 s' }, { v: '45', l: '45 s' }, { v: '60', l: '60 s' }], def: '45' }],
-    items: function (S) { var src = (root.SPOT && root.SPOT.tunes && root.SPOT.tunes()) || TUNES; var got = U.drawN(4, src, Math.min(+S.cfg.n || 8, src.length), function (x) { return x.id; }); if (root.SPOT && root.SPOT.prepare) root.SPOT.prepare(got); return got; },
+    items: function (S) { var dz = root.DZ && root.DZ.tracks(S.cfg.st || 'all', S.cfg.lvl || 'm'), src = dz && dz.length >= 11 ? dz : TUNES; if (root.DZ && src === TUNES) root.DZ.load(S.cfg.st || 'all'); var got = U.drawN(4, src, Math.min(+S.cfg.n || 8, src.length), function (x) { return x.id; }); if (root.DZ) root.DZ.prepare(got); return got; },
     showMs: function (S) { return (+S.cfg.sec || 45) * 1000; },
     pts: function (S) { return S.fz <= 10000 ? 3 : 2; }, ansOf: function (it) { return it.t; }, sub: function (it) { return it.who; },
     avg: function (c) { return (+c.sec || 45) * 0.5 + 20; },
-    pub: function (it, ph) { return { id: it.id, t: ph === 'rev' ? it.t : null, who: ph === 'rev' ? it.who : null }; },
+    pub: function (it, ph) { return { id: it.id, t: ph === 'rev' ? it.t : null, who: ph === 'rev' ? it.who : null, img: ph === 'rev' ? it.img : null }; },
     screen: function (s) {
       var eq = '<div class="bt-eq">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return '<i style="animation-delay:-' + (i * 0.17).toFixed(2) + 's"></i>'; }).join('') + '</div>';
       if (s.ph === 'rev') {
