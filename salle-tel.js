@@ -399,6 +399,7 @@
   }
   function openPar() {
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
+    if (root.DZ) root.DZ.load('all');
     T.parCfg = parDefault(); T.parList = parDraw(); T.ph = 'par2'; render(); broadcast();
   }
   function parSet(k, v) {
@@ -443,6 +444,17 @@
     if (root.SALLE_MEL) { try { root.SALLE_MEL.sync(null); } catch (e) { /* ignoré */ } }
     music('lobby', 0.05, 0); sfx('bad');
     broadcast(); showPause();
+  }
+  // Blind test : l'extrait est mauvais (coupé, pub, mauvaise version) → un autre morceau, la question repart
+  function badExtract() {
+    if (!T || T.ph !== 'q' || +T.g !== 4 || T.paused || !root.DZ || !T.items) return;
+    var pool = root.DZ.tracks(T.cfg.st, T.cfg.lvl) || [], have = {};
+    T.items.forEach(function (i) { if (i) have[i.id] = 1; });
+    var cand = pool.filter(function (x) { return !have[x.id]; });
+    if (!cand.length) { toastText('Plus d\'autre morceau disponible'); return; }
+    T.items[T.qi] = cand[Math.floor(Math.random() * cand.length)];
+    try { root.DZ.prepare(T.items); } catch (e) { /* ignoré */ }
+    T.qi--; nextQuestion();
   }
   function pauseManual() {
     if (!T || T.paused || !/^(intro|q|rev)$/.test(T.ph)) return;
@@ -766,7 +778,7 @@
   var shortUrl = function () { var u = TB.joinUrl(T.code).replace(/^https?:\/\//, '').replace(/\?.*$/, '').replace(/\.html$/, ''); return u; };
 
   function chrome(inner, bottom, topExtra) {
-    el.innerHTML = '<div class="tv-top"><div class="tv-brand">Le Grand <span>Défi</span></div><div class="tv-tag">' + (topExtra || '') + '<b>Code ' + esc(T.code) + '</b><b>' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + '</b>' + (/^(intro|q|rev)$/.test(T.ph) ? '<button class="tv-x" data-t="pause">⏸ Pause</button><button class="tv-x" data-t="skipg">' + (T.askSkip ? 'Confirmer : passer' : '⏭ Passer le jeu') + '</button>' : '') + '<button class="tv-x" data-t="quit">' + (T.askQuit ? 'Confirmer : quitter' : '✕ Quitter') + '</button></div></div>' +
+    el.innerHTML = '<div class="tv-top"><div class="tv-brand">Le Grand <span>Défi</span></div><div class="tv-tag">' + (topExtra || '') + '<b>Code ' + esc(T.code) + '</b><b>' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + '</b>' + (+T.g === 4 && T.ph === 'q' && !T.paused ? '<button class="tv-x" data-t="badx">🎵 Autre extrait</button>' : '') + (/^(intro|q|rev)$/.test(T.ph) ? '<button class="tv-x" data-t="pause">⏸ Pause</button><button class="tv-x" data-t="skipg">' + (T.askSkip ? 'Confirmer : passer' : '⏭ Passer le jeu') + '</button>' : '') + '<button class="tv-x" data-t="quit">' + (T.askQuit ? 'Confirmer : quitter' : '✕ Quitter') + '</button></div></div>' +
       '<div class="tv-main">' + inner + '<div class="tv-toasts" id="tvToasts"></div></div><div class="tv-bot">' + bottom + '</div>';
   }
   function pill(p, cls) { return '<div class="tv-p ' + (cls || '') + (p.on ? '' : ' off') + '" data-t="kick" data-v="' + esc(p.pid) + '">' + mask(p.mk, 52) + '<span>' + esc(p.name) + '</span></div>'; }
@@ -963,6 +975,7 @@
     else if (a === 'pcat') parSet('cat', v);
     else if (a === 'pmin') parSet('min', v);
     else if (a === 'pdiff') parSet('diff', v);
+    else if (a === 'badx') badExtract();
     else if (a === 'plaunch') { if (!T.parCfg.diff) return toastText('Choisis d\'abord la difficulté'); openRoad(); }
     else if (a === 'pgo') roadGo();
     else if (a === 'opt') setOpt(b.getAttribute('data-k'), v);

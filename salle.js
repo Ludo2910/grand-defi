@@ -1136,6 +1136,7 @@
   }
   function heroHTML(num) {
     var g = G[num], m = meta(num);
+    if (num === 4 && root.DZ) { try { root.DZ.load((UI.setup && UI.setup.opts && UI.setup.opts.st) || 'all'); } catch (e) { /* ignoré */ } }
     return '<div class="sl-hero"><img src="' + thumb(num) + '" alt=""><div><h2>' + esc(m.titre) + '</h2><p class="tags">' + (g.min || 2) + ' à ' + (g.max || 5) + ' équipes · ' + esc(famLab(m)) + '</p>' + btn('Voir la règle', 'open:' + num, 'ghost') + '</div></div>';
   }
 
