@@ -1729,7 +1729,7 @@ function qBody(c,o,priv){
   };
 }
 function renderQ(){
-  const g=CUR,o=O();if(!o){$('ov').classList.remove('on');document.body.style.overflow='';return}
+  const g=CUR,o=O();if(!o||!$('home').hidden){$('ov').classList.remove('on');document.body.style.overflow='';return}
   const c=g.cells[o.k],solo=SOLO(),b=qBody(c,o,false);
   $('ov').querySelector('.ovin').style.setProperty('--mc',MCOL[c.m]||'#ffd23f');
   $('ov').classList.toggle('regie',!solo);
@@ -2097,7 +2097,7 @@ function maybeResume(){
 }
 $('resume').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.id==='resGo'){$('resume').hidden=true;render();if(stageOn&&stageOn())try{wake()}catch(x){}}
+  if(b.id==='resGo'){$('resume').hidden=true;render();if(CUR&&CUR.open)renderQ();if(stageOn&&stageOn())try{wake()}catch(x){}}
   else if(b.id==='resNew'){
     if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Confirmer : abandonner la partie en cours';b.classList.add('bad');$('resMsg').textContent='Les points de cette partie ne seront pas enregistrés dans l\'historique.';return}
     if(CUR&&CUR.open)closeQ();CUR=null;SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();SU.step=0;V='jouer';$('resume').hidden=true;render();
@@ -2111,7 +2111,7 @@ function chooseMode(m,force){
   MODE=m;$('home').hidden=true;V=ESP()==='fam'?'salle':'jouer';render();liveChanged();maybeResume();
 }
 function finClear(){if(!SCR.fin)return;SCR.fin=null;SCR.mode='auto';saveScr()}
-function goHome(){if(!PROJ)finClear();if(PROJ){lsSet('mode2',null);location.href=location.pathname}else{if(O())closeQ();closeSheet();showHome('esp')}}
+function goHome(){if(!PROJ)finClear();if(PROJ){lsSet('mode2',null);try{sessionStorage.removeItem('gd_nav')}catch(e){}location.href=location.pathname}else{if(O())closeQ();closeSheet();showHome('esp')}}
 $('hSet').addEventListener('click',e=>{e.stopPropagation();FROMHOME=1;$('home').hidden=true;V='reglages';render()});
 $('home').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -2735,15 +2735,29 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.instbtn,#
 /* ---------- démarrage ---------- */
 ST=normStore(lsGet('store'));lsSet('store',ST);
 if(lsGet('mode')==='ecran'){lsSet('mode','');lsSet('mode2','ecran')}
-PROJ=new URLSearchParams(location.search).has('ecran');MODE=PROJ?'ecran':lsGet('mode2');
+const BOOTQ=location.search;PROJ=new URLSearchParams(BOOTQ).has('ecran');MODE=PROJ?'ecran':lsGet('mode2');
 if(new URLSearchParams(location.search).has('admin')){lsSet('mode2','regie');MODE='regie';history.replaceState(null,'',location.pathname)}
 {const L=new URLSearchParams(location.search).get('lien');if(L&&!PROJ){try{sessionStorage.setItem('gd_lien',L)}catch(e){}lsSet('mode2','regie');MODE='regie';history.replaceState(null,'',location.pathname)}}
 if(!PROJ&&MODE==='ecran')location.replace(location.pathname+'?ecran');
-if(PROJ){lsSet('mode2','ecran');projBoot()}else if(MODE!=='regie'&&MODE!=='solo'){MODE=null;showHome()}
+/* NAV : où on en était dans cet onglet. Vide à une nouvelle ouverture (→ choix du mode), rempli après un rechargement (→ on reprend). */
+let NAV=null;try{NAV=JSON.parse(sessionStorage.getItem('gd_nav'))}catch(e){}
+const DIRECT=/[?&](admin|lien)\b/.test(BOOTQ);
+if(PROJ){lsSet('mode2','ecran');projBoot()}
+else if(!DIRECT){if(NAV&&NAV.m&&!NAV.h){MODE=NAV.m}else{MODE=null;showHome(NAV&&NAV.h||'esp')}}
 SNAP=lsGet('cur');
 if(window.SALLE&&!PROJ){SALLE.resume();if(!SALLE.running()&&SCR.salle&&SCR.salle.on){SCR.salle={on:0};lsSet('scr',SCR)}}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});GAMES=lsGet('games')||[];CUR=lsGet('cur');
 if(GAMES.map(migrate).some(Boolean))saveGames();if(migrate(CUR))lsSet('cur',CUR);instRefresh();
+if(!PROJ){
+  if(NAV&&!DIRECT){
+    if(NAV.su)Object.assign(SU,NAV.su);
+    if(NAV.v)V=NAV.v==='resultat'?'jouer':NAV.v==='bilan'?'eleves':NAV.v;
+    FROMHOME=NAV.fh||0;
+    if(MODE&&$('home').hidden){RES_DONE=true;render();if(CUR&&CUR.open&&V==='jouer')renderQ()}
+  }
+  const saveNav=()=>{try{sessionStorage.setItem('gd_nav',JSON.stringify({m:MODE,v:V,fh:FROMHOME,h:$('home').hidden?null:$('home').dataset.step||'esp',su:SU}))}catch(e){}};
+  setInterval(saveNav,400);addEventListener('pagehide',saveNav);
+}
 render();
 async function loadRemote(){
   setSync('slow');
@@ -2777,8 +2791,7 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
   if(window.__NOAUTH===true||!C.url||C.url==='A_REMPLIR'){setSync('local');showLogin(false);maybeResume();return}
   if(!window.supabase){if(PROJ){showLogin(false);return}showLogin(true,'Pas de connexion Internet : impossible de se connecter. Vérifie ton réseau puis recharge la page.');$('lgForm').querySelectorAll('input,button').forEach(e=>{e.disabled=true});return}
   try{localStorage.removeItem('grand-defi-auth')}catch(e){}
-  /* un rechargement de la page (F5) redemande la connexion ; passer à l'écran projeté et revenir, non */
-  try{const nv=performance.getEntriesByType('navigation')[0];if(!PROJ&&nv&&nv.type==='reload')sessionStorage.removeItem('grand-defi-auth')}catch(e){}
+  /* un rechargement de la page garde la session : on reprend où on en était */
   sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth',storage:window.sessionStorage}});
   if(PROJ){CUR=null;SCR.salle=null;showLogin(false);startProj();render();return}
   const applyLien=()=>{let L=null;try{L=sessionStorage.getItem('gd_lien');sessionStorage.removeItem('gd_lien')}catch(e){}if(!L)return;const[c,pr]=L.split('.');PAIRTOK=pr||null;MODE='regie';lsSet('mode2','regie');$('home').hidden=true;linkScreen(c)};

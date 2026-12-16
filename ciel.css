@@ -117,3 +117,6 @@
 }
 
 @media(max-width:700px){.home .hstep[data-step=esp]{padding-top:84px}}
+
+/* pas de rechargement en tirant la page vers le bas */
+html,body{overscroll-behavior-y:contain}
