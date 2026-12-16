@@ -167,7 +167,9 @@
   function openSetup(num) {
     if (!GAMES[num]) { toastText('Ce jeu arrive bientôt sur téléphone'); return; }
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
-    T.setup = num; T.cfg = defCfg(num); T.ph = 'menu2'; render(); broadcast();
+    T.setup = num; T.cfg = defCfg(num);
+    if (+num === 4) { T.cfg.n = ''; T.cfg.lvl = ''; T.cfg.st = ''; }
+    T.ph = 'menu2'; render(); broadcast();
   }
   function cfgOk(num) {
     var g = root.SALLE._games && root.SALLE._games[num], msg = '';
@@ -182,7 +184,27 @@
     try { localStorage.setItem(cfgKey(T.setup), JSON.stringify(T.cfg)); } catch (e) { /* ignoré */ }
     renderSetup();
   }
+  function dz4Ok() { var c = T.cfg || {}; return !!(c.n && c.lvl && c.st); }
+  function renderSetup4() {
+    var o = {}; optDefs(4).forEach(function (d) { o[d.k] = d; });
+    var chips = function (d) { return '<div class="tv-chips">' + d.choices.map(function (c) { return '<button class="tv-chip' + (chV(c) === T.cfg[d.k] ? ' on' : '') + '" data-t="opt" data-k="' + d.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div>'; };
+    var step = function (i, k, q, body) { var ok = !!T.cfg[k]; return '<div class="tv-stp"><div class="tv-sn' + (ok ? ' ok' : '') + '">' + (ok ? '✓' : i) + '</div><div class="tv-sb"><div class="tv-ol">' + q + '</div>' + body + '</div></div>'; };
+    var S = (root.DZ && root.DZ.styles) || [], by = {}; S.forEach(function (x) { by[x.v] = x; });
+    var grp = function (t, ids) {
+      var cs = ids.filter(function (k) { return by[k]; }).map(function (k) { var l = by[k].l.replace(/^Années /, ''); return '<button class="tv-chip' + (T.cfg.st === k ? ' on' : '') + '" data-t="opt" data-k="st" data-v="' + k + '">' + esc(l) + '</button>'; }).join('');
+      return '<div class="tv-gl">' + t + '</div><div class="tv-chips">' + cs + '</div>';
+    };
+    var mix = ['top', 'all'], ep = ['y60', 'y70', 'y80', 'y90', 'y00', 'y10'], ge = S.map(function (x) { return x.v; }).filter(function (k) { return mix.indexOf(k) < 0 && ep.indexOf(k) < 0; });
+    var rows = step(1, 'n', 'Combien de morceaux ?', chips(o.n)) + step(2, 'lvl', 'Quelle difficulté ?', chips(o.lvl)) +
+      step(3, 'st', 'Quelle musique ?', grp('POUR TOUT MÉLANGER', mix) + grp('PAR ÉPOQUE', ep) + grp('PAR GENRE', ge)) +
+      (o.sec ? '<div class="tv-stp"><div class="tv-sn no">⏱</div><div class="tv-sb"><div class="tv-ol">Temps pour trouver</div>' + chips(o.sec) + '</div></div>' : '');
+    var def = GAMES[4];
+    var inner = '<div class="tv-setup"><div class="tv-sh"><img src="jeux/04.jpg" alt=""><div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + '<div class="tv-dzw" id="tvDzw"></div></div></div>';
+    chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn' + (dz4Ok() ? '' : ' off') + '" data-t="launch">Lancer ▶</button>');
+    updateDzw();
+  }
   function renderSetup() {
+    if (+T.setup === 4) return renderSetup4();
     var num = T.setup, def = GAMES[num], meta = (root.SALLE_META || []).filter(function (m) { return m.num === num; })[0] || {};
     var defs = optDefs(num).filter(function (o) { return o.k !== 'niv' || /^ecole/.test(T.cfg.mat || ''); });
     var rows = defs.map(function (o) {
@@ -558,10 +580,11 @@
   function updateDzw() {
     var d = el && el.querySelector('#tvDzw'), D = root.DZ; if (!d || !D) return;
     var st = T.cfg && T.cfg.st || 'all', txt = '';
-    if (D.failed(st)) txt = '⚠️ Deezer ne répond pas : le jeu utilisera les petites mélodies.';
+    if (!dz4Ok()) txt = 'Choisis les 3 réglages pour lancer';
+    else if (D.failed(st)) txt = '⚠️ Deezer ne répond pas : le jeu utilisera les petites mélodies.';
     else if (!D.ready(st)) txt = '⏳ Chargement des musiques « ' + D.label(st) + ' » : environ 30 secondes la première fois. Attends que ce message disparaisse avant de lancer.';
     if (d.textContent !== txt) d.textContent = txt;
-    d.style.display = txt ? '' : 'none';
+    d.style.display = txt ? 'block' : 'none';
   }
   function tick() {
     if (!T) return;
@@ -651,6 +674,7 @@
       '.tv-chip{border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:.9cqh 2cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif;cursor:pointer}',
       '.tv-chip.on{background:#ffd23f;border-color:#ffd23f;color:#14204d}',
       '.tv-cr{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden}.tv-cr i{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,#c9364a 0 4%,#a82a3d 4% 8%);transition:transform .9s ease-in-out}.tv-cr i:first-child{left:0}.tv-cr i:last-child{right:0}.tv-cr.go i:first-child{transform:translateX(-100%)}.tv-cr.go i:last-child{transform:translateX(100%)}',
+      '.tv-stp{display:flex;gap:1.4cqw;align-items:flex-start}.tv-sn{flex:none;width:3cqw;height:3cqw;border-radius:50%;background:#ffd23f;color:#14204d;font:900 1.9cqw Montserrat,Inter,sans-serif;display:flex;align-items:center;justify-content:center;margin-top:.2cqh}.tv-sn.ok{background:#3ecf8e}.tv-sn.no{background:#3a4cc0;color:#cfd6ff;font-size:1.5cqw}.tv-sb{flex:1;min-width:0}.tv-gl{font:800 1.15cqw Montserrat,Inter,sans-serif;color:#8fa0ff;letter-spacing:.06em;margin:.6cqh 0 0 .4cqw}#telRoot .tv-btn.off{background:#2a3a9a;color:#7f8fe0;box-shadow:none}',
       '.tv-dzw{position:absolute;left:50%;bottom:2.4cqh;transform:translateX(-50%);z-index:20;max-width:55cqw;text-align:center;box-shadow:0 .5cqh 0 #0003;background:#ffd23f;color:#14204d;border-radius:14px;padding:1.1cqh 1.6cqw;font:800 clamp(13px,1.6cqw,26px) Montserrat,Inter,sans-serif;display:none}',
       '#telRoot .tv-chip{box-shadow:none;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}#telRoot .tv-chip.on{background:#ffd23f;border-color:#fff;color:#14204d;box-shadow:0 0 0 4px rgba(255,210,63,.35)}',
       '.tv-sel{width:100%;max-width:40cqw;background:#fff;color:#14204d;border:0;border-radius:1.4cqw;padding:1.2cqh 1.4cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif}',
@@ -923,7 +947,7 @@
     else if (a === 'game') { var cc = cxCats().filter(function (c) { return c.k === T.menuCat; })[0]; root.GD_CHOIX.wipe(+v, cxTitle(v), cc && cc.c); openSetup(+v); }
     else if (a === 'cmove') root.GD_CHOIX.move(+v);
     else if (a === 'cfoc') root.GD_CHOIX.focus(v);
-    else if (a === 'launch') { if (!cfgOk(T.setup)) return; T.cfgNum = T.setup; startGame(T.setup); }
+    else if (a === 'launch') { if (+T.setup === 4 && !dz4Ok()) return toastText('Choisis d\'abord les 3 réglages'); if (!cfgOk(T.setup)) return; T.cfgNum = T.setup; startGame(T.setup); }
     else if (a === 'par') openPar();
     else if (a === 'pcat') parSet('cat', v);
     else if (a === 'pmin') parSet('min', v);
@@ -943,7 +967,7 @@
     css();
     el = document.createElement('div'); el.id = 'telRoot'; document.body.appendChild(el);
     document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
-    if (root.DZ) setTimeout(function () { root.DZ.load(defCfg(4).st); }, 500);
+    if (root.DZ) setTimeout(function () { root.DZ.load('top'); }, 500);
     var code = TB.newCode();
     T = { code: code, players: {}, order: [], ph: 'lobby', g: null, fresh: {} };
     T.bus = TB.open(code, onMsg, function (s) { if (s === 'ok' && T) { send(stMsg()); } if (T && s === 'off') toastText('Connexion perdue…'); });
