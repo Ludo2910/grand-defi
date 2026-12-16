@@ -1143,7 +1143,7 @@
   function loadRun() {
     try {
       var sv = JSON.parse(localStorage.getItem(RUN));
-      if (sv && sv.T && sv.T.code && sv.T.order && now() - sv.at < 6 * 3600 * 1000) return sv;
+      if (sv && sv.T && sv.T.code && sv.T.order && now() - sv.at < 10 * 60 * 1000) return sv;
     } catch (e) { /* ignoré */ }
     return null;
   }

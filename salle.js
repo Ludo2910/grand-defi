@@ -191,6 +191,8 @@
   function resume() {
     var s = lsGet('salle');
     if (!s || !s.num || !G[s.num]) return;
+    // partie laissée depuis plus de 10 minutes : on repart de zéro
+    if (Date.now() - (s.saved || 0) > 600000) { lsSet('salle', null); lsSet('salle_par', null); PAR = null; return; }
     var dt = Date.now() - (s.saved || Date.now());
     Object.keys(s.tm || {}).forEach(function (k) { if (typeof s.tm[k] === 'number') s.tm[k] += dt; });
     if (s.sj) { s.sj.t0 += dt; s.sj.end += dt; }
@@ -1760,6 +1762,7 @@
   // ---- Parcours (équipes, buzzers ou écran seul) : plusieurs jeux tirés au hasard, les points s'additionnent -----------------------
   // Chaque manche donne des points selon le rang (10, 7, 5, 3, 2, 1) : les jeux n'ont pas tous la même échelle de score.
   var PAR = lsGet('salle_par') || null;
+  if (PAR && Date.now() - (PAR.at || 0) > 600000) { PAR = null; lsSet('salle_par', null); }
   var PAR_PTS = [10, 7, 5, 3, 2, 1];
   function parGames() { return Object.keys(G).filter(function (k) { return k !== 'P' && G[k]; }).map(Number).sort(function (a, b) { return a - b; }); }
   function parCfgGet() {
@@ -1806,7 +1809,7 @@
     PAR = { sel: pr.sel, N: pr.N, dur: pr.dur, seq: pr.seq, m: 0, tot: {}, rows: [], t0: Date.now(), anim: S.cfg.anim || null,
       teams: S.teams.map(function (t) { return { bz: t.bz, name: t.name, m: (t.m || []).slice(), mm: (t.mm || []).slice() }; }), roster: (S.roster || []).slice() };
     PAR.teams.forEach(function (t) { PAR.tot[t.bz] = 0; });
-    lsSet('salle_par', PAR);
+    PAR.at = Date.now(); lsSet('salle_par', PAR);
     refresh();
   }
   function parLaunch() {
@@ -1823,7 +1826,7 @@
     rk.forEach(function (t, i) { var pts = PAR_PTS[rkn[i] - 1] || 1; gain[t.bz] = pts; PAR.tot[t.bz] = (PAR.tot[t.bz] || 0) + pts; });
     PAR.rows.push({ num: S.num, gain: gain });
     PAR.m++;
-    lsSet('salle_par', PAR);
+    PAR.at = Date.now(); lsSet('salle_par', PAR);
     var fin = PAR.m >= PAR.N;
     S = { num: 'P', id: 'p' + Date.now().toString(36), ph: fin ? 'end' : 'inter', cfg: {}, par: 1, nskip: 1, space: space(), roster: PAR.roster.slice(), lock: {}, buzz: null, tm: {}, fx: null, start: Date.now(), est: null,
       teams: PAR.teams.map(function (t) { return { bz: t.bz, name: t.name, sc: PAR.tot[t.bz] || 0, out: 0, m: t.m.slice(), mm: t.mm.slice() }; }) };
