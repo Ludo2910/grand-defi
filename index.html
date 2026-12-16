@@ -2458,8 +2458,7 @@ function soloHTML(){
 function projBoot(){
   document.body.classList.add('ecran');
   const lf=$('lgForm');if(lf){lf.querySelector('p.mut').innerHTML='<b style="color:var(--ink)">Écran élèves.</b> Tape ton code d\'accès, le même que sur ton téléphone. Il n\'est demandé qu\'une fois sur cet ordinateur.';lf.querySelector('button.pri').textContent='Relier cet écran'}
-  const s=document.createElement('div');s.id='pStart';s.innerHTML=`<div><div class="pmasc" id="pMasc"></div><div class="ptitle">Le Grand <span>Défi</span></div><button class="pri">Démarrer</button><div class="instbox" hidden><button class="ghost instbtn">Installer l'application sur cet ordinateur</button><p class="small insthelp" hidden></p></div></div>`;
-  try{const ids=['hibou','grenouille','poulpe','chat','dino','lapin'];if(window.SALLE_MASC)s.querySelector('#pMasc').innerHTML=ids.map((id,k)=>`<span class="hm" style="--i:${k}">${SALLE_MASC.svg(id,220)}</span>`).join('')}catch(e){}
+  const s=document.createElement('div');s.id='pStart';s.innerHTML=`<div><div class="ptitle">Le Grand <span>Défi</span></div><button class="pri">Démarrer</button><div class="instbox" hidden><button class="ghost instbtn">Installer l'application sur cet ordinateur</button><p class="small insthelp" hidden></p></div></div>`;
   document.body.appendChild(s);instRefresh();
   s.addEventListener('click',e=>{if(e.target.closest('.instbox'))return;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}beep(660,0,.12);wake();s.remove()});
   setInterval(()=>{const c=$('pClock');if(c)c.textContent=hhmm();const p=$('pBig');if(p)p.textContent=hhmm()},5000);
