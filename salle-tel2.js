@@ -379,8 +379,11 @@
     answer: function (p, v) {
       var t = T();
       if (p.ans || typeof v !== 'number' || v < 0 || v >= t.cur.ch.length) return null;
-      p.ans = { v: v, t: now(), k: t.cur.k }; return { locked: 1 };
+      p.ans = { v: v, t: now(), k: t.cur.k };
+      // mauvais suspect : hors jeu pour cette affaire, 0 point, il le sait tout de suite ; les autres continuent
+      return v === t.cur.cor ? { locked: 1 } : { locked: 1, ok: false, msg: 'Raté !' };
     },
+    ack: function (p) { var c = T().cur; return p.ans ? (c && p.ans.v !== c.cor ? { locked: 1, ok: false, msg: 'Raté !' } : { locked: 1 }) : { locked: 0 }; },
     tick: function (t) {
       var T_ = T(), c = T_.cur, g = T_.gst;
       if (c.k < c.C && t >= g.nextAt) {

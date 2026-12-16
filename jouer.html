@@ -102,10 +102,10 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=170"></script>
-<script>window.GD_VERSION=170</script><script src="maj.js?v=170"></script>
-<script src="mascottes.js?v=170"></script><script src="mascottes3d.js?v=170"></script>
-<script src="tel-bus.js?v=170"></script>
+<script src="config.js?v=171"></script>
+<script>window.GD_VERSION=171</script><script src="maj.js?v=171"></script>
+<script src="mascottes.js?v=171"></script><script src="mascottes3d.js?v=171"></script>
+<script src="tel-bus.js?v=171"></script>
 <script>
 (function () {
   'use strict';
@@ -314,6 +314,8 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
       var chs = pv && pv.ch ? pv.ch : st.ch;
       if (st.needPriv && !(pv && pv.ch)) {
         h = head + '<div class="sent"><div class="big">…</div><p class="sub">Chargement de ton vote</p></div>';
+      } else if (a && a.locked && a.ok === false) {
+        h = head + '<div class="sent"><div class="big">' + esc(a.msg || 'Raté !') + '</div><div class="pts" style="font-size:44px">0 point</div><p class="sub">Tu ne peux plus voter pour cette affaire.<br>Regarde l\'écran : les autres continuent.</p></div>';
       } else if (a && a.locked) {
         h = head + '<div class="sent"><div class="pick k' + (S.pick == null ? 0 : S.pick % 4) + '">' + shape(S.pick || 0) + '</div><div class="big">Réponse envoyée !</div><p class="sub">On attend les autres…</p></div>';
       } else {
