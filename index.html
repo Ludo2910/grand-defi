@@ -499,7 +499,7 @@ body:has(.wz) .scrfab{bottom:96px}
 #cdown{position:fixed;inset:0;z-index:46;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle,rgba(10,14,42,.55),rgba(10,14,42,.85))}
 #cdown span{font-size:min(38vh,30vw);font-weight:900;color:#ffd23f;text-shadow:0 10px 0 rgba(0,0,0,.35),0 0 80px rgba(255,210,63,.6);animation:cdpop .8s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes cdpop{0%{transform:scale(2.4);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.6);opacity:0}}
-.q.typing::after{content:'';display:inline-block;width:.08em;height:.9em;margin-left:.06em;background:#ffd23f;vertical-align:-.08em;animation:caret .5s steps(2) infinite}
+.rvh{visibility:hidden}.q.typing::after{display:none!important}.q.typing::after{content:'';display:inline-block;width:.08em;height:.9em;margin-left:.06em;background:#ffd23f;vertical-align:-.08em;animation:caret .5s steps(2) infinite}
 @keyframes caret{50%{opacity:0}}
 body.ecran.hurry::after{content:'';position:fixed;inset:0;z-index:44;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(255,40,60,0);animation:hurry 1s ease-out infinite}
 @keyframes hurry{0%{box-shadow:inset 0 0 120px 40px rgba(255,40,60,.75)}60%{box-shadow:inset 0 0 40px 0 rgba(255,40,60,.1)}100%{box-shadow:inset 0 0 0 0 rgba(255,40,60,0)}}
@@ -511,6 +511,7 @@ body.ecran.timeup .pq .ovin,body.ecran.timeup .ov .ovin{animation:shake .6s ease
 .streak span{display:inline-block;animation:flick .4s ease-in-out infinite alternate}
 @keyframes flick{to{transform:scale(1.2) rotate(-6deg)}}
 .splash.lead .sbig{color:#ffd23f}
+.splash.hold{background:rgba(8,10,16,.93);z-index:60}.splash.hold .spin{max-width:min(1200px,92vw);padding:0 2vw}.splash.hold .lab{font-size:clamp(26px,5vh,58px)}.splash.hold .sbig{font-size:clamp(96px,26vh,300px);line-height:1}.splash.hold .swho{font-size:clamp(34px,7vh,80px);margin:.1em 0 .3em}.splash.hold .sans{font-size:clamp(28px,6vh,66px);margin:.2em 0}.splash.hold .sans b{color:#ffd23f}.splash.hold .sexp{font-size:clamp(20px,3.6vh,38px);color:#cfd6e8;line-height:1.35;max-width:46ch;margin:.5em auto 0}.splash.hold .streak{font-size:clamp(20px,3.4vh,36px)}
 body.ecran .team.fire{box-shadow:0 0 30px rgba(255,140,40,.55)}
 body.ecran .team.fire b::after{content:' 🔥';display:inline-block;animation:flick .4s ease-in-out infinite alternate}
 .fwork{position:fixed;inset:0;z-index:58;pointer-events:none}
@@ -953,7 +954,7 @@ body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;
  body:not(.ecran):has(#main>.wz) .wzpick{flex:none;overflow:visible;max-height:none}
 }
 </style>
-<link rel="stylesheet" href="ciel.css?v=164">
+<link rel="stylesheet" href="ciel.css?v=165">
 </head>
 <body>
 <button id="gback" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
@@ -1078,17 +1079,17 @@ body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>try{var __e=new URLSearchParams(location.search).get('esp');if(__e==='col'||__e==='fam')localStorage.setItem('gdefi_espace',JSON.stringify(__e))}catch(e){}</script>
-<script src="config.js?v=164"></script>
-<script>window.GD_VERSION=164</script><script src="maj.js?v=164"></script>
-<script src="gm.js?v=164"></script>
-<script src="buzzers.js?v=164"></script>
-<script src="mascottes.js?v=164"></script><script src="mascottes3d.js?v=164"></script><script src="salle-themes.js?v=164"></script><script src="salle-themes2.js?v=164"></script><script src="salle-data.js?v=164"></script><script src="salle-data-plus.js?v=164"></script><script src="salle-meta.js?v=164"></script><script src="salle-q.js?v=164"></script><script src="salle-gen.js?v=164"></script><script src="salle-bank.js?v=164"></script><script src="jeux-meta.js?v=164"></script><script src="salle.js?v=164"></script><script src="salle-jeux.js?v=164"></script><script src="salle-jeux2.js?v=164"></script>
-<script src="roue.js?v=164"></script><script src="course.js?v=164"></script><script src="tests.js?v=164"></script><script src="salle-jeux3.js?v=164"></script><script src="photos-data.js?v=164"></script><script src="photos.js?v=164"></script><script src="salle-jeux4.js?v=164"></script><script src="salle-jeux5.js?v=164"></script><script src="salle-scenes.js?v=164"></script><script src="salle-fx.js?v=164"></script><script src="salle-music.js?v=164"></script><script src="tel-bus.js?v=164"></script><script src="qr.js?v=164"></script><script src="salle-deezer.js?v=164"></script><script src="salle-choix.js?v=164"></script><script src="salle-tel.js?v=164"></script><script src="salle-tel2.js?v=164"></script>
-<script src="qimg.js?v=164"></script><script src="qtri.js?v=164"></script><script src="qx6.js?v=164"></script><script src="qx5.js?v=164"></script><script src="qx4.js?v=164"></script><script src="qx3.js?v=164"></script>
-<script src="q5a.js?v=164"></script><script src="q5b.js?v=164"></script><script src="q5c.js?v=164"></script>
-<script src="q4a.js?v=164"></script><script src="q4b.js?v=164"></script><script src="q4c.js?v=164"></script>
-<script src="q3a.js?v=164"></script><script src="q3b.js?v=164"></script><script src="q3c.js?v=164"></script>
-<script src="q6a.js?v=164"></script><script src="q6b.js?v=164"></script><script src="q6c.js?v=164"></script>
+<script src="config.js?v=165"></script>
+<script>window.GD_VERSION=165</script><script src="maj.js?v=165"></script>
+<script src="gm.js?v=165"></script>
+<script src="buzzers.js?v=165"></script>
+<script src="mascottes.js?v=165"></script><script src="mascottes3d.js?v=165"></script><script src="salle-themes.js?v=165"></script><script src="salle-themes2.js?v=165"></script><script src="salle-data.js?v=165"></script><script src="salle-data-plus.js?v=165"></script><script src="salle-meta.js?v=165"></script><script src="salle-q.js?v=165"></script><script src="salle-gen.js?v=165"></script><script src="salle-bank.js?v=165"></script><script src="jeux-meta.js?v=165"></script><script src="salle.js?v=165"></script><script src="salle-jeux.js?v=165"></script><script src="salle-jeux2.js?v=165"></script>
+<script src="roue.js?v=165"></script><script src="course.js?v=165"></script><script src="tests.js?v=165"></script><script src="salle-jeux3.js?v=165"></script><script src="photos-data.js?v=165"></script><script src="photos.js?v=165"></script><script src="salle-jeux4.js?v=165"></script><script src="salle-jeux5.js?v=165"></script><script src="salle-scenes.js?v=165"></script><script src="salle-fx.js?v=165"></script><script src="salle-music.js?v=165"></script><script src="tel-bus.js?v=165"></script><script src="qr.js?v=165"></script><script src="salle-deezer.js?v=165"></script><script src="salle-choix.js?v=165"></script><script src="salle-tel.js?v=165"></script><script src="salle-tel2.js?v=165"></script>
+<script src="qimg.js?v=165"></script><script src="qtri.js?v=165"></script><script src="qx6.js?v=165"></script><script src="qx5.js?v=165"></script><script src="qx4.js?v=165"></script><script src="qx3.js?v=165"></script>
+<script src="q5a.js?v=165"></script><script src="q5b.js?v=165"></script><script src="q5c.js?v=165"></script>
+<script src="q4a.js?v=165"></script><script src="q4b.js?v=165"></script><script src="q4c.js?v=165"></script>
+<script src="q3a.js?v=165"></script><script src="q3b.js?v=165"></script><script src="q3c.js?v=165"></script>
+<script src="q6a.js?v=165"></script><script src="q6b.js?v=165"></script><script src="q6c.js?v=165"></script>
 <script>
 {
 const MATS=['Maths','Français','Histoire-Géo-EMC','SVT','Physique-Chimie','Technologie','Anglais','Culture générale'];
@@ -1562,12 +1563,13 @@ function rvState(k,full){
   const n=Math.floor((dt-CDMS)/TYPMS);
   return n>=full.length?{txt:full}:{txt:full.slice(0,n),typing:1,n};
 }
+function rvHTML(k,full){const st=rvState(k,full);if(st.txt===full)return esc(full);return esc(st.txt)+'<span class="rvh">'+esc(full.slice(st.txt.length))+'</span>'}
 function startReveal(k,delay){REVEAL={k,t0:Date.now()+(delay||0)};requestAnimationFrame(revealLoop)}
 function revealLoop(){
   const o=O();
   if(!REVEAL||!o||o.k!==REVEAL.k){const cd=$('cdown');if(cd)cd.remove();return}
   const c=CUR.cells[o.k],st=rvState(o.k,c.q),el=document.querySelector(PROJ?'.pq .q':'#ov.on #qText');
-  if(el&&el.textContent!==st.txt)el.textContent=st.txt;
+  if(el){const h=rvHTML(o.k,c.q);if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
   if(el)el.classList.toggle('typing',!!st.typing);
   let cd=$('cdown');
   if(st.cd){
@@ -2352,6 +2354,9 @@ function runFx(f){
   }
 }
 function resInfo(b,evs){
+  const R=resInfo0(b,evs);if(R){const m=evs.find(e=>e.k&&!e.link),c=m&&b.cells[m.k];R.exp=c&&c.x?`<p class="sexp">${esc(c.x)}</p>`:''}return R;
+}
+function resInfo0(b,evs){
   const main=evs.find(e=>e.k&&!e.link)||evs.find(e=>!e.link)||evs[0];if(!main||main.final)return null;
   const c=main.k&&b.cells[main.k];
   const who=main.t!=null&&b.equipes?b.equipes[main.t].nom:main.e?nameOf(b,main.e):'';
@@ -2377,7 +2382,7 @@ function holdSync(){
   if(old)old.remove();
   const R=resInfo(g,g.events.slice(Math.max(0,g.events.length-g.hold.n)));if(!R)return;
   try{if(window.ROUE)ROUE.stop(true)}catch(e){}
-  const s=document.createElement('div');s.id='holdCard';s.dataset.id=g.hold.id;s.className='splash '+R.kind+((window.COURSE&&COURSE.on())?' cr':'');s.innerHTML=`<div class="spin">${R.html}</div>`;document.body.appendChild(s);
+  const s=document.createElement('div');s.id='holdCard';s.dataset.id=g.hold.id;s.className='splash hold '+R.kind;s.innerHTML=`<div class="spin">${R.html}${R.exp||''}</div>`;const sb=!PROJ?document.querySelector('.sbar'):null;if(sb)s.style.bottom=Math.max(0,Math.ceil(innerHeight-sb.getBoundingClientRect().top))+'px';document.body.appendChild(s);
 }
 function clearHold(){const g=CUR;if(!g||!g.hold)return;delete g.hold;checkMT(g);saveCur();render();if(Object.values(g.cells).every(x=>x.done))askFinal()}
 function projEffects(a,b){
@@ -2496,7 +2501,7 @@ function pqHTML(g){
   if(o.vis===false||o.go===false||(o.empty&&!o.ack))return`<div class="pq themed">${pqBg(c)}<div class="ovin annonce" style="--mc:${MCOL[c.m]}">${head}<div class="aico">${window.ROUE&&ROUE.icon(c.m)||MICO[c.m]||''}</div><div class="acat">${esc(c.m)}</div><div class="apts">${pts} points</div>${o.sp?`<div class="spbox big">Case surprise : ${esc(SPEC[o.sp].nom)} !</div>`:''}<p class="pwait">Préparez-vous…</p></div></div>`;
   const AL=aLeft(o);
   const L=tLeft(o),ring=AL!=null?`<div class="ringw ansring"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="aringFill" style="stroke-dashoffset:${(326.7*(1-AL/ADUR)).toFixed(1)}"/></svg><span class="clock" id="aclock">${Math.ceil(AL)}</span><small>correction</small></div>`:o.dur?`<div class="ringw"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="52" class="rbg"/><circle cx="60" cy="60" r="52" class="rfg" id="ringFill" style="stroke-dashoffset:${(326.7*(1-L/o.dur)).toFixed(1)}"/></svg><span class="clock" id="clock">${Math.ceil(L)}</span></div>`:'';
-  return`<div class="pq themed">${pqBg(c)}<div class="ovin" style="--mc:${MCOL[c.m]}">${head}${b.img}<div class="qrow"><h2 class="q">${esc(rvState(o.k,c.q).txt)}</h2>${ring}</div>${b.hint}${b.ans}${o.to?'<p class="pwait">Question suivante dans quelques secondes…</p>':''}</div></div>`;
+  return`<div class="pq themed">${pqBg(c)}<div class="ovin" style="--mc:${MCOL[c.m]}">${head}${b.img}<div class="qrow"><h2 class="q" data-h="${esc(rvHTML(o.k,c.q))}">${rvHTML(o.k,c.q)}</h2>${ring}</div>${b.hint}${b.ans}${o.to?'<p class="pwait">Question suivante dans quelques secondes…</p>':''}</div></div>`;
 }
 function projHTML(){
   if(SCR.salle&&SCR.salle.on&&window.SALLE)return SALLE.screenHTML(SCR.salle)+`<div class="pexit"><button class="ghost" id="pFull">Plein écran</button><button class="ghost" id="pNew">Nouveau code</button><button class="ghost" id="pHome">Changer de mode</button></div>`;
