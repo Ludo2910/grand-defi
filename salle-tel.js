@@ -134,10 +134,11 @@
   // ---------------------------------------------------------------------------------------------------------------
   // Réglages avant le lancement (mêmes sujets, niveaux et difficultés que dans la salle de jeux)
   // ---------------------------------------------------------------------------------------------------------------
-  var KEYS = { 26: ['mat', 'niv', 'diff', 'n', 'sec'], 2: ['th', 'diff', 'nb', 'gap'], 7: ['th', 'diff', 'nb', 'sec'], 4: ['lvl'] };
+  var KEYS = { 26: ['mat', 'niv', 'diff', 'n', 'sec'], 2: ['th', 'diff', 'nb', 'gap'], 7: ['th', 'diff', 'nb', 'sec'], 4: ['lvl', 'st'] };
   var sc = function (a) { return a.map(function (x) { return { v: String(x), l: x + ' s' }; }); };
   var OWN = {
-    4: { lvl: { k: 'lvl', lab: 'Difficulté', choices: [{ v: 'f', l: 'Facile' }, { v: 'm', l: 'Moyen' }, { v: 'd', l: 'Difficile' }, { v: 's', l: 'Mes styles' }], def: 'm' } },
+    4: { lvl: { k: 'lvl', lab: 'Difficulté', choices: [{ v: 'f', l: 'Facile' }, { v: 'm', l: 'Moyen' }, { v: 'd', l: 'Difficile' }], def: 'm' },
+      st: { k: 'st', lab: 'Style de musique', choices: (root.DZ && root.DZ.styles) || [{ v: 'all', l: 'Tous les styles' }], def: 'all' } },
     26: { n: { k: 'n', lab: 'Nombre de questions', choices: ['6', '10', '15'], def: '10' }, sec: { k: 'sec', lab: 'Temps pour répondre', choices: sc([10, 15, 20, 30]), def: '15' } },
     2: { nb: { k: 'nb', lab: 'Nombre d\'énigmes', choices: ['4', '6', '8'], def: '6' }, gap: { k: 'gap', lab: 'Un nouvel indice toutes les', choices: sc([6, 9, 14]), def: '9' } },
     7: { nb: { k: 'nb', lab: 'Nombre de questions', choices: ['4', '6', '8'], def: '6' }, sec: { k: 'sec', lab: 'Temps pour répondre', choices: sc([20, 30, 45]), def: '30' } }
@@ -177,6 +178,7 @@
   function setOpt(k, v) {
     if (!T.cfg) return;
     T.cfg[k] = String(v);
+    if (k === 'st' && root.DZ) root.DZ.load(String(v));
     try { localStorage.setItem(cfgKey(T.setup), JSON.stringify(T.cfg)); } catch (e) { /* ignoré */ }
     renderSetup();
   }
@@ -193,7 +195,6 @@
         : '<div class="tv-chips">' + o.choices.map(function (c) { return '<button class="tv-chip' + (chV(c) === cur ? ' on' : '') + '" data-t="opt" data-k="' + o.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div>';
       return '<div class="tv-opt"><div class="tv-ol">' + esc(o.lab) + '</div>' + ctl + '</div>';
     }).join('');
-    if (num === 4 && root.SPOT && root.SPOT.pickerHost) rows += '<div class="tv-opt"><div class="tv-ol">Musique</div>' + root.SPOT.pickerHost() + '</div>';
     var pad = String(num).padStart(2, '0');
     var inner = '<div class="tv-setup"><div class="tv-sh"><img src="jeux/' + (/^(2|5|6|7|8|15|26)$/.test(num) ? 's' : '') + pad + '.jpg" alt=""><div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + '</div></div>';
     chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn" data-t="launch">Lancer ▶</button>');
@@ -289,6 +290,10 @@
     if (!def) { toastText('Ce jeu arrive bientôt sur téléphone'); return; }
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
     if (def.min && online().length < def.min) { toastText('Il faut au moins ' + def.min + ' joueurs pour « ' + def.title + ' »'); return; }
+    if (num === 4 && root.DZ) {
+      var dst = defCfg(4).st;
+      if (!root.DZ.ready(dst)) { root.DZ.load(dst); toastText('Les musiques se chargent : réessaie dans quelques secondes'); return; }
+    }
     if (!par) T.par = null;
     if (par) { T.cfg = defCfg(num); T.cfg[T.cfg.n != null ? 'n' : 'nb'] = String(T.par.per); }
     else if (!T.cfg || T.cfgNum !== num) { T.cfg = T.cfg && T.setup === num ? T.cfg : defCfg(num); }
@@ -377,6 +382,7 @@
     T.par = { sel: seq.slice(), N: seq.length, per: 5, seq: seq, m: 0 };
     plist().forEach(function (p) { p.score = 0; p.rk = 0; });
     startGame(T.par.seq[0], true);
+    if (T.ph === 'road') T.par = null; // lancement refusé : on pourra réessayer
   }
   function toMid(rk) {
     var P = T.par, res = {};
@@ -910,6 +916,7 @@
     if (T) return;
     css();
     el = document.createElement('div'); el.id = 'telRoot'; document.body.appendChild(el);
+    if (root.DZ) setTimeout(function () { root.DZ.load(defCfg(4).st); }, 500);
     var code = TB.newCode();
     T = { code: code, players: {}, order: [], ph: 'lobby', g: null, fresh: {} };
     T.bus = TB.open(code, onMsg, function (s) { if (s === 'ok' && T) { send(stMsg()); } if (T && s === 'off') toastText('Connexion perdue…'); });
