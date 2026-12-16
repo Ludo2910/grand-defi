@@ -1014,20 +1014,14 @@ body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;
 
 <div class="resume" id="resume" hidden><div class="resin" id="resIn"></div></div>
 <div class="home" id="home" hidden>
-  <div class="hstep" data-step="start">
-    <div class="hmasc" id="hMasc"></div>
-    <div class="htitle">Le Grand <span>Défi</span></div>
-    <button class="hgo" id="hStart">Démarrer</button>
-    <button class="hset" id="hSet" aria-label="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/></svg>Réglages</button>
-    <div class="instbox" id="instBox" hidden><button class="pri" id="instBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Installer l'application</button><p class="small" id="instHelp" hidden></p></div>
-  </div>
-  <div class="hstep" data-step="esp" hidden>
-    <button class="hback" data-back="1"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
+  <div class="hstep" data-step="esp">
     <div class="hpair" id="espBox">
       <button class="hbig col" data-esp="col"><svg viewBox="0 0 48 48" class="hic"><path d="M24 8 3 19l21 11 21-11z"/><path d="M11 25v10c0 3 6 6 13 6s13-3 13-6V25"/><path d="M45 19v14"/></svg><b>Collège</b></button>
       <button class="hbig fam" data-esp="fam"><svg viewBox="0 0 48 48" class="hic"><path d="M6 24 24 7l18 17"/><path d="M11 21v20h26V21"/><path d="M24 36s-8-5-8-10a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 32 26c0 5-8 10-8 10z"/></svg><b>Famille et amis</b></button>
     </div>
     <button class="hlink" data-mode="ecran" id="hProj"><svg viewBox="0 0 48 48" class="hic"><rect x="4" y="7" width="40" height="27" rx="4"/><path d="M17 42h14M24 34v8"/></svg><span>Écran de projection</span></button>
+    <button class="hset" id="hSet" aria-label="Réglages"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0"/></svg>Réglages</button>
+    <div class="instbox" id="instBox" hidden><button class="pri" id="instBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Installer l'application</button><p class="small" id="instHelp" hidden></p></div>
   </div>
   <div class="hstep" data-step="fam" hidden>
     <button class="hback" data-back="1"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
@@ -2083,9 +2077,8 @@ let MODE=null,SNAP=null;
 const SOLO=()=>!PROJ&&(MODE==='solo'||!!window.__GDTESTSTAGE);
 const MCOL={'Maths':'#4f8cff','Français':'#ff6b8b','Histoire-Géo-EMC':'#f5a524','SVT':'#34c77b','Physique-Chimie':'#a46bff','Technologie':'#22c3d6','Anglais':'#ff7a45','Culture générale':'#ffd23f'};
 const MICO={'Maths':'📐','Français':'📚','Histoire-Géo-EMC':'🌍','SVT':'🌱','Physique-Chimie':'⚗️','Technologie':'⚙️','Anglais':'💬','Culture générale':'💡'};
-function homeStep(n){const h=$('home');h.dataset.step=n;h.querySelectorAll('.hstep').forEach(x=>x.hidden=x.dataset.step!==n);if(n==='start')homeMasc()}
-function homeMasc(){const el=$('hMasc');if(!el||el.dataset.done||!window.SALLE_MASC)return;const ids=['hibou','grenouille','poulpe','chat','dino','lapin'];el.innerHTML=ids.map((id,k)=>`<span class="hm" style="--i:${k}">${SALLE_MASC.svg(id,190)}</span>`).join('');el.dataset.done=1}
-function showHome(step){FROMHOME=0;homeStep(step||'start');$('home').hidden=false;espFix()}
+function homeStep(n){const h=$('home');h.dataset.step=n;h.querySelectorAll('.hstep').forEach(x=>x.hidden=x.dataset.step!==n)}
+function showHome(step){FROMHOME=0;homeStep(step||'esp');$('home').hidden=false;espFix()}
 /* reprise d'une partie en cours */
 let RES_DONE=false,SEC_F=null;
 function maybeResume(){
@@ -2117,12 +2110,12 @@ function chooseMode(m,force){
   if(m==='ecran'){location.href=location.pathname+'?ecran';return}
   MODE=m;$('home').hidden=true;V=ESP()==='fam'?'salle':'jouer';render();liveChanged();maybeResume();
 }
-function goHome(){if(PROJ){lsSet('mode2',null);location.href=location.pathname}else{if(O())closeQ();closeSheet();showHome('esp')}}
+function finClear(){if(!SCR.fin)return;SCR.fin=null;SCR.mode='auto';saveScr()}
+function goHome(){if(!PROJ)finClear();if(PROJ){lsSet('mode2',null);location.href=location.pathname}else{if(O())closeQ();closeSheet();showHome('esp')}}
 $('hSet').addEventListener('click',e=>{e.stopPropagation();FROMHOME=1;$('home').hidden=true;V='reglages';render()});
 $('home').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.id==='hStart'){homeStep('esp');return}
-  if(b.dataset.back){homeStep(b.closest('.hstep').dataset.step==='fam'?'esp':'start');return}
+  if(b.dataset.back){homeStep('esp');return}
   if(b.dataset.esp){lsSet('espace',b.dataset.esp);if(b.dataset.esp==='col')chooseMode('regie',1);else homeStep('fam');return}
   if(b.dataset.mode)chooseMode(b.dataset.mode);
 });
@@ -2281,7 +2274,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='shCod
 function normLive(d){if(d&&d.live===2)return d;return{live:2,g:d||null,scr:null,sent:Date.now()}}
 async function applyLive(raw){
   if(raw&&raw.rank)XR=raw.rank;if(raw&&raw.sent)CLKOFF=Date.now()-raw.sent;
-  const d=normLive(raw),key=JSON.stringify([d.g,d.scr]);if(key===lastLive)return;lastLive=key;
+  const d=normLive(raw),key=JSON.stringify([d.g,d.scr]);if(key===lastLive)return;
+  if(!CUR&&!lastLive&&d.sent&&Date.now()-d.sent>600000){CLKOFF=0;render();return}
+  lastLive=key;
   const before=CUR,g=d.g;
   if(g&&g.open&&g.open.run)g.open._run=Date.now()-Math.max(0,(d.sent||Date.now())-g.open.run);
   if(g&&g.round&&g.round.end)g.round._end=Date.now()+(g.round.end-(d.sent||Date.now()));
@@ -2349,7 +2344,7 @@ function projEffects(a,b){
     if(b.round&&b.round.type&&(!a.round||a.round.type!==b.round.type)){SNDX.roll();const R=RND[b.round.type];setTimeout(()=>splash(`<div class="sbig sm">${R.ico}</div><p class="lab">${esc(R.nom)}</p>`,'surp',2400),150)}
     if(b.round&&b.round.stage==='fin'&&a.round&&a.round.stage!=='fin'){if(/\+/.test(b.round.msg||''))SNDX.good();else SNDX.bad()}
   }
-  if(a&&!b&&SCR.fin&&SCR.fin.id===a.id)endShow(SCR.fin);
+  if(a&&!b&&SCR.fin&&SCR.fin.id===a.id){FINSEEN=a.id;endShow(SCR.fin)}
   if(b&&(!a||a.id!==b.id)&&a!==undefined){SNDX.open()}
 }
 
@@ -2359,9 +2354,7 @@ function rankData(){if(PROJ)return XR?{S:{label:XR.label},list:XR.list}:{S:{labe
 function qrSvgS(url){try{const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+c+' '+r+'h1v1h-1z';return'<svg viewBox="-2 -2 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><rect x="-2" y="-2" width="'+(n+4)+'" height="'+(n+4)+'" fill="#fff"/><path d="'+d+'" fill="#111"/></svg>'}catch(e){return''}}
 function pairHTML(){if(!SESS)return'';const url=location.origin+location.pathname.replace(/[^/]*$/,'')+'?lien='+SESS+'.'+getPair();return`<div class="pair"><div class="pqr">${qrSvgS(url)}</div><b>${fmtCode(SESS)}</b></div>`}
 function accueilHTML(){
-  const SR=rankData(),top=SR.list.filter(r=>r.p>0).slice(0,5);
   return`<div class="pacc"><div class="ptitle">Le Grand <span>Défi</span></div><p class="psub">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p>
-  ${top.length?`<div class="prank"><h3>Classement du ${esc(SR.S.label)}</h3><ol>${top.map((r,i)=>`<li><span class="rk">${i+1}</span><span class="nm">${esc(r.nom)}</span><span class="pt">${r.p} pts</span></li>`).join('')}</ol></div>`:''}
   ${TELES?`<div class="linkok"><span class="ldot on"></span>En attente du jeu…</div>`:pairHTML()}</div>`;
 }
 function rankBig(){
@@ -2431,7 +2424,7 @@ function boardBig(g,clickable){
   return`<div class="game"><div class="gmain">${g.equipes?`<div class="turnbar"><span>Au tour des <b><span class="dot" style="background:${TCOL[g.turn]}"></span> ${esc(g.equipes[g.turn].nom)}</b>${g.equipes[g.turn].niveau?` <span class="tag2">${esc(g.equipes[g.turn].niveau)}</span>`:''}</span>${g.rep?`<span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span>${repTag(g)}</span>`:''}</div>`:(g.rep?`<div class="turnbar"><span>Répond : <span class="rep" style="--pc:${pcol(g,g.rep)}"><i class="dot" style="background:${pcol(g,g.rep)}"></i>${esc(nameOf(g,g.rep))}</span></span></div>`:'')}${boardHTML(g,!!clickable)}</div><aside class="gside">${scoreSide(g)}</aside></div>`;
 }
 function pqBg(c){return window.ROUE?`<div class="pqbg">${ROUE.bg(c.m)}</div>`:''}
-let WHEELK='';
+let WHEELK='',FINSEEN=null;
 function pqHTML(g){
   const o=g.open,c=g.cells[o.k],b=qBody(c,o,false),pts=(o.hint?VALS[c.d-1]/2:VALS[c.d-1])*(o.sp==='double'?2:1);
   const head=`<div class="row" style="justify-content:space-between"><span class="tag">${esc(c.m)} · ${LVN[c.d-1]}</span><span class="pts">${pts} points${o.sp==='double'?' (doublés)':''}</span></div>${o.who?`<p class="pwho">Répond : <b style="color:${pcol(g,o.who)}"><i class="dot" style="background:${pcol(g,o.who)}"></i>${esc(nameOf(g,o.who))}</b></p>`:''}`;
@@ -2447,7 +2440,7 @@ function projHTML(){
   if(m==='msg')body=`<div class="pmsg">${esc(SCR.msg||'')}</div>`;
   else if(m==='pause')body=`<div class="ppause"><div class="pbigclock" id="pBig">${hhmm()}</div><p>Pause</p></div>`;
   else if(m==='classement')body=rankBig();
-  else if(m==='accueil'||(!g&&!SCR.fin)){body=accueilHTML();top=null}
+  else if(m==='accueil'||(!g&&(!SCR.fin||SCR.fin.id!==FINSEEN))){body=accueilHTML();top=null}
   else if(!g)body=podiumBig(SCR.fin);
   else if(m==='scores')body=scoresBig(g);
   else if(g.final)body=finalBig(g);
@@ -2700,7 +2693,7 @@ $('main').addEventListener('click',e=>{
     else if(false)armBtn(b,'Confirmer : partie perdue ?',()=>{CUR=null;SCR.fin=null;SCR.mode='auto';lsSet('scr',SCR);saveCur();render()});
     return;
   }
-  if(V==='resultat'){if(b.id==='rNew'){V='jouer';render()}else if(b.id==='rHist'){V='histo';render()}return}
+  if(V==='resultat'){if(b.id==='rNew'){finClear();V='jouer';render()}else if(b.id==='rHist'){V='histo';render()}return}
   if(V==='eleves'){bindEleves(b);return}
   if(V==='bilan'){bindBilan(b);return}
   if(V==='histo'&&b.classList.contains('hDel'))armBtn(b,'Confirmer la suppression ?',()=>{delGame(b.dataset.id);render()});
