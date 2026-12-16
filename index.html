@@ -454,6 +454,39 @@ body.ecran .lab{color:var(--mut)}
 .wzfoot{justify-content:center}.wzfoot .pri{margin:0 auto;max-width:480px;width:100%}
 .asgn{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}.asrow{padding:6px 10px!important;min-height:0!important}.tcard{padding:10px 12px!important}
 .htabs{margin:0 0 12px}.htabs button{min-height:40px;padding:0 18px}
+/* assistant de partie en 3 écrans : le choix en cours se voit toujours (bleu plein + coche), dans tous les habillages */
+:root .wz .wzdots{display:flex;gap:7px;margin-left:auto}:root .wz .wzdots i{width:10px;height:10px;border-radius:6px;background:var(--line);transition:width .2s}:root .wz .wzdots i.on{background:var(--acc);width:26px}
+:root .wz .wzseg{display:flex;gap:10px;align-items:stretch}
+:root .wz .wzseg .grp{display:flex;gap:10px;flex:2.2}
+:root .wz .wzseg>button,:root .wz .wzseg .grp>button{flex:1;min-height:54px;padding:0 6px;border:0;border-radius:18px;background:var(--surf);color:var(--ink);font-size:18px;font-weight:900;box-shadow:0 5px 0 var(--sh,rgba(0,0,0,.28))}
+:root .wz .wzseg>button.wide{flex:1.6;font-size:16px}
+:root .wz .wzseg.five>button{min-height:50px;font-size:16px;padding:0 2px}
+:root .wz .wzseg.nbrow{justify-content:center;align-items:center}:root .wz .wzseg.nbrow>button{flex:none;width:64px}:root .wz .wzseg.nbrow .nbv{min-width:60px}
+:root .wz .wzdur{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+:root .wz .wzdur button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;padding:6px;border:0;border-radius:18px;background:var(--surf);color:var(--ink);box-shadow:0 5px 0 var(--sh,rgba(0,0,0,.28))}
+:root .wz .wzdur b{font-size:26px;color:inherit}:root .wz .wzdur span{font-size:14px;font-weight:800;color:var(--mut)}
+:root .wz .wzdur button.on span{color:inherit;opacity:.8}
+:root .wz .wzpick{grid-template-columns:repeat(3,1fr);gap:10px;align-content:start}
+:root .wz .pick2{min-height:62px;padding:6px;border:0;border-radius:18px;background:var(--surf);color:var(--ink);align-items:center;justify-content:center;text-align:center;gap:0;box-shadow:0 5px 0 var(--sh,rgba(0,0,0,.28))}
+:root .wz .pick2 b{font-size:18px;color:inherit}:root .wz .pick2 small{font-size:11px;color:inherit;opacity:.65}
+:root .wz .wzpick.dense{grid-template-columns:repeat(3,1fr);gap:8px}:root .wz .wzpick.dense .pick2{min-height:50px}
+:root .wz .pick2.on::after{content:"✓";position:absolute;top:2px;right:9px;font-size:15px;font-weight:900}
+:root .wz .wzf{display:flex;gap:8px;flex-wrap:wrap}:root .wz .wzf .chip{min-height:40px;padding:0 16px;border:0;border-radius:99px;background:var(--surf);color:var(--ink);font-weight:900;box-shadow:0 4px 0 var(--sh,rgba(0,0,0,.28))}
+:root .wz button.on:not([data-mc]):not(.tchip):not(.tmm){background:var(--acc);color:var(--on);border-color:var(--acc);box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 62%,#000)}
+:root .wz button.on:not([data-mc]) b,:root .wz button.on:not([data-mc]) span{color:inherit}
+:root .wz .wzlinks{display:flex;flex-wrap:wrap;gap:4px 18px}:root .wz .wzlinks .link{min-height:36px;padding:0;background:none;box-shadow:none;border:0;color:var(--acc);text-decoration:underline;font-weight:800;font-size:15px}
+:root .wz .tms{display:flex;flex-direction:column;gap:10px}
+:root .wz .tm{border-radius:20px;background:var(--surf);padding:10px 12px;border-left:10px solid var(--c);box-shadow:0 5px 0 var(--sh,rgba(0,0,0,.28))}
+:root .wz .tmh{display:flex;align-items:center;gap:10px}
+:root .wz .tmm{width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:var(--c);box-shadow:none;display:grid;place-items:center;overflow:hidden}
+:root .wz .tmh input.tname{flex:1;min-width:0;border:0;background:transparent;box-shadow:none;color:var(--ink);font-size:19px;font-weight:900;padding:4px 0}
+:root .wz .tmh svg{width:16px;height:16px;flex:none;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root .wz .tmc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;min-height:36px}
+:root .wz .tchip{min-height:36px;padding:0 14px;border:0;border-radius:99px;background:var(--c);color:#0B1020;font-size:16px;font-weight:900;box-shadow:none}
+:root .wz .tchip:active{transform:scale(.95)}
+:root .wz .tms.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}:root .wz .tms.g2 .tmh svg{display:none}:root .wz .tms.g2 .tm{padding:8px 10px}:root .wz .tms.g2 .tmc{gap:5px;min-height:0}:root .wz .tms.g2 .tchip{min-height:30px;padding:0 10px;font-size:14px}
+@media(max-height:780px){:root .wz .tms{gap:6px}:root .wz .tm{padding:6px 10px;border-left-width:8px}:root .wz .tmm{width:32px;height:32px;min-height:32px}:root .wz .tmh input.tname{font-size:17px;padding:2px 0}:root .wz .tmc{gap:6px;margin-top:4px;min-height:30px}:root .wz .tchip{min-height:30px;padding:0 11px;font-size:14px}:root .wz .wzseg>button,:root .wz .wzseg .grp>button{min-height:46px}:root .wz .wzdur button{min-height:64px}:root .wz .pick2{min-height:52px}}
+
 
 body:has(.wz) .scrfab{bottom:96px}
 @media(max-width:700px),(max-height:500px) and (orientation:landscape) and (max-width:950px){body:has(.wz) .scrfab{bottom:150px}}
@@ -915,7 +948,7 @@ body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;
  body:not(.ecran):has(#main>.wz) .wzpick{flex:none;overflow:visible;max-height:none}
 }
 </style>
-<link rel="stylesheet" href="ciel.css?v=160">
+<link rel="stylesheet" href="ciel.css?v=161">
 </head>
 <body>
 <button id="gback" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
@@ -1040,16 +1073,16 @@ body:not(.ecran):has(#main>.wz) .trs{display:grid;grid-template-columns:1fr 1fr;
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>try{var __e=new URLSearchParams(location.search).get('esp');if(__e==='col'||__e==='fam')localStorage.setItem('gdefi_espace',JSON.stringify(__e))}catch(e){}</script>
-<script src="config.js?v=160"></script>
-<script src="gm.js?v=160"></script>
-<script src="buzzers.js?v=160"></script>
-<script src="mascottes.js?v=160"></script><script src="mascottes3d.js?v=160"></script><script src="salle-themes.js?v=160"></script><script src="salle-themes2.js?v=160"></script><script src="salle-data.js?v=160"></script><script src="salle-data-plus.js?v=160"></script><script src="salle-meta.js?v=160"></script><script src="salle-q.js?v=160"></script><script src="salle-gen.js?v=160"></script><script src="salle-bank.js?v=160"></script><script src="jeux-meta.js?v=160"></script><script src="salle.js?v=160"></script><script src="salle-jeux.js?v=160"></script><script src="salle-jeux2.js?v=160"></script>
-<script src="roue.js?v=160"></script><script src="course.js?v=160"></script><script src="tests.js?v=160"></script><script src="salle-jeux3.js?v=160"></script><script src="photos-data.js?v=160"></script><script src="photos.js?v=160"></script><script src="salle-jeux4.js?v=160"></script><script src="salle-jeux5.js?v=160"></script><script src="salle-scenes.js?v=160"></script><script src="salle-fx.js?v=160"></script><script src="salle-music.js?v=160"></script><script src="tel-bus.js?v=160"></script><script src="qr.js?v=160"></script><script src="salle-deezer.js?v=160"></script><script src="salle-choix.js?v=160"></script><script src="salle-tel.js?v=160"></script><script src="salle-tel2.js?v=160"></script>
-<script src="qimg.js?v=160"></script><script src="qtri.js?v=160"></script><script src="qx6.js?v=160"></script><script src="qx5.js?v=160"></script><script src="qx4.js?v=160"></script><script src="qx3.js?v=160"></script>
-<script src="q5a.js?v=160"></script><script src="q5b.js?v=160"></script><script src="q5c.js?v=160"></script>
-<script src="q4a.js?v=160"></script><script src="q4b.js?v=160"></script><script src="q4c.js?v=160"></script>
-<script src="q3a.js?v=160"></script><script src="q3b.js?v=160"></script><script src="q3c.js?v=160"></script>
-<script src="q6a.js?v=160"></script><script src="q6b.js?v=160"></script><script src="q6c.js?v=160"></script>
+<script src="config.js?v=161"></script>
+<script src="gm.js?v=161"></script>
+<script src="buzzers.js?v=161"></script>
+<script src="mascottes.js?v=161"></script><script src="mascottes3d.js?v=161"></script><script src="salle-themes.js?v=161"></script><script src="salle-themes2.js?v=161"></script><script src="salle-data.js?v=161"></script><script src="salle-data-plus.js?v=161"></script><script src="salle-meta.js?v=161"></script><script src="salle-q.js?v=161"></script><script src="salle-gen.js?v=161"></script><script src="salle-bank.js?v=161"></script><script src="jeux-meta.js?v=161"></script><script src="salle.js?v=161"></script><script src="salle-jeux.js?v=161"></script><script src="salle-jeux2.js?v=161"></script>
+<script src="roue.js?v=161"></script><script src="course.js?v=161"></script><script src="tests.js?v=161"></script><script src="salle-jeux3.js?v=161"></script><script src="photos-data.js?v=161"></script><script src="photos.js?v=161"></script><script src="salle-jeux4.js?v=161"></script><script src="salle-jeux5.js?v=161"></script><script src="salle-scenes.js?v=161"></script><script src="salle-fx.js?v=161"></script><script src="salle-music.js?v=161"></script><script src="tel-bus.js?v=161"></script><script src="qr.js?v=161"></script><script src="salle-deezer.js?v=161"></script><script src="salle-choix.js?v=161"></script><script src="salle-tel.js?v=161"></script><script src="salle-tel2.js?v=161"></script>
+<script src="qimg.js?v=161"></script><script src="qtri.js?v=161"></script><script src="qx6.js?v=161"></script><script src="qx5.js?v=161"></script><script src="qx4.js?v=161"></script><script src="qx3.js?v=161"></script>
+<script src="q5a.js?v=161"></script><script src="q5b.js?v=161"></script><script src="q5c.js?v=161"></script>
+<script src="q4a.js?v=161"></script><script src="q4b.js?v=161"></script><script src="q4c.js?v=161"></script>
+<script src="q3a.js?v=161"></script><script src="q3b.js?v=161"></script><script src="q3c.js?v=161"></script>
+<script src="q6a.js?v=161"></script><script src="q6b.js?v=161"></script><script src="q6c.js?v=161"></script>
 <script>
 {
 const MATS=['Maths','Français','Histoire-Géo-EMC','SVT','Physique-Chimie','Technologie','Anglais','Culture générale'];
@@ -1284,7 +1317,7 @@ function weakMats(ids){
   return Object.entries(agg).filter(([m,a])=>a.q>=2).sort((a,b)=>a[1].ok/a[1].q-b[1].ok/b[1].q).slice(0,4).map(x=>x[0]);
 }
 function lvlSelect(cls,id,val,label){return`<select class="${cls}" data-id="${esc(id)}" aria-label="${esc(label)}" style="width:76px;min-height:38px;padding:4px 8px">${NIVS.map(n=>`<option ${n===val?'selected':''}>${n}</option>`).join('')}</select>`}
-function wzSteps(){return['eleves','jeu','go']}
+function wzSteps(){return['eleves','equipes','jeu']}
 const chSec=()=>SU.chrono==='auto'?28:SU.chrono==='0'?90:(+SU.chrono||90);
 function durInfo(k){return{q:Math.max(1,Math.floor(+k*60/(chSec()+30))),l:durLab(k)}}
 function mixTiers(Rn){
@@ -1328,13 +1361,13 @@ function setupHTML(){
   let title='',sub='',body='',next='Suivant',nextOk=true,extra='';
   if(key==='eleves'){
     const cl=classesList(),vis=ST.eleves.filter(e=>match(e,SU.q,SU.f)).sort(byName);
-    title='Qui joue ?';
+    title='Qui joue ?';sub='';
     const LS=lsGet('lastSetup');if(LS&&(LS.sel||[]).length&&LS.sel.every(id=>stu(id))){const nm=LS.sel.map(id=>stu(id).nom);body+=`<button class="again" id="suAgain"><b>Rejouer comme la dernière fois</b><span>${esc(nm.slice(0,4).join(', '))}${nm.length>4?' +'+(nm.length-4):''} · ${LS.mode==='equipes'?LS.nb+' équipes':'chacun pour soi'} · ${durLab(LS.dureeP||'60')}</span></button>`}
     if(ST.eleves.length){
       if(ST.eleves.length>8)body+=`<input id="suQ" type="search" placeholder="Rechercher un élève" value="${esc(SU.q)}">`;
       if(cl.length>1)body+=`<div class="row wzf" id="suF"><button class="chip ${SU.f?'':'on'}" data-f="">Toutes</button>${cl.map(c=>`<button class="chip ${SU.f===c?'on':''}" data-f="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
-      body+=`<div class="wzpick${vis.length>16?' dense':''}" id="suList">${vis.map(e=>`<button class="pick2 ${SU.sel[e.id]?'on':''}" data-id="${esc(e.id)}" aria-pressed="${SU.sel[e.id]?'true':'false'}"><span class="ck">${SU.sel[e.id]?'✓':''}</span><b>${esc(e.nom)}</b><small>${esc(e.classe||'')} · ${esc(e.niveau)}</small></button>`).join('')||'<p class="mut">Aucun élève ne correspond.</p>'}</div>`;
-      body+=`<div class="row" style="margin-top:6px"><button class="ghost" id="suAll">Tout sélectionner</button>${pres.length?'<button class="ghost" id="suNone">Tout désélectionner</button>':''}</div>`;
+      body+=`<div class="wzpick${vis.length>16?' dense':''}" id="suList">${vis.map(e=>`<button class="pick2 ${SU.sel[e.id]?'on':''}" data-id="${esc(e.id)}" aria-pressed="${SU.sel[e.id]?'true':'false'}"><b>${esc(e.nom)}</b>${!SU.f&&cl.length>1&&e.classe?`<small>${esc(e.classe)}</small>`:''}</button>`).join('')||'<p class="mut">Aucun élève ne correspond.</p>'}</div>`;
+      body+=`<div class="wzlinks"><button class="link" id="suAll">Tout sélectionner</button>${pres.length?'<button class="link" id="suNone">Tout désélectionner</button>':''}</div>`;
     }
     body+=`<details class="wzadd" id="suAddBox" ${SU.addOpen||!ST.eleves.length?'open':''}><summary>+ Ajouter un élève</summary><div class="wzform"><input id="qaNom" placeholder="Prénom" maxlength="40"><input id="qaCl" placeholder="Classe (ex. 5E)" maxlength="12" list="dlCl">${lvlSelect('qaNiv','',SU.niveau,'Niveau')}<button class="blu" id="qaGo">Ajouter</button></div><datalist id="dlCl">${cl.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></details>`;
     nextOk=pres.length>0;next=pres.length?`Suivant · ${pres.length} élève${pres.length>1?'s':''}`:'Choisis au moins un élève';
@@ -1353,58 +1386,46 @@ function setupHTML(){
     <div class="mqg">${SALLE_MASC.list.map(x=>`<button class="${cur&&cur.m===x.id?'on':''} ${E.some(e=>e!==cur&&e.m===x.id)?'pris':''}" data-mm="${x.id}" aria-label="${esc(x.nom)}">${mkM(x.id,46)}</button>`).join('')}</div>
     <div class="mqc">${PCOL.map(c=>`<button class="${cur&&cur.c===c?'on':''}" data-mc="${c}" style="background:${c}" aria-label="couleur"></button>`).join('')}</div>`;
   }
-  else if(key==='jeu'){
-    title='Comment jouer ?';
-    const TT=SU.mode==='equipes'?SU.nb:1;
-    if(pres.length>MAXSOLO&&SU.mode==='solo')SU.mode='equipes';
-    const CH=[['30','30 s'],['45','45 s'],['60','1 min'],['90','1 min 30'],['auto','Auto']];
-    body=`<div class="wzbig two" id="suM"><button class="${SU.mode==='equipes'?'on':''}" data-m="equipes"><b>En équipes</b></button><button class="${SU.mode==='solo'?'on':''}" data-m="solo" ${pres.length>MAXSOLO?'disabled':''}><b>Chacun pour soi</b></button></div>`
-    +(SU.mode==='equipes'?`<p class="wzlab">Équipes</p><div class="seg big" id="suNb">${[2,3,4].map(x=>`<button class="${x===SU.nb?'on':''}" data-n="${x}">${x}</button>`).join('')}</div>`:(!pres.length?`<p class="wzlab">Joueurs</p><div class="row"><button class="nbm" data-d="-1">−</button><b class="nbv">${SU.nbJ}</b><button class="nbm" data-d="1">+</button></div>`:''))
-    +(!pres.length?`<p class="wzlab">Programme</p><div class="wzbig four" id="suN">${NIVS.map(x=>`<button class="${x===SU.niveau?'on':''}" data-n="${x}"><b>${x}</b></button>`).join('')}</div>`:'')
-    +`<p class="wzlab">Temps pour répondre</p><div class="wzbig five" id="suChB">${CH.map(([v,l])=>`<button class="${SU.chrono===v?'on':''}" data-c="${v}"><b>${l}</b></button>`).join('')}</div><p class="wzlab">Durée de la partie</p><div class="wzbig dur9" id="suDur">${DUREES.map(k=>{const d=durInfo(k),n=Math.max(1,Math.floor(d.q/TT));return`<button class="${SU.dureeP===k?'on':''}" data-d="${k}"><b>${d.l}</b><span>${TT>1?n+' q. / équipe':d.q+' questions'}</span></button>`}).join('')}</div>`;
-  }
   else if(key==='equipes'){
+    const TT=SU.mode==='equipes';
+    if(pres.length>MAXSOLO&&SU.mode==='solo')SU.mode='equipes';
+    const E=mEnts();
+    title=SU.mode==='equipes'?'Les équipes':'Les joueurs';
+    body=`<div class="wzseg" id="suM"><button class="${SU.mode==='equipes'?'on':''}" data-m="equipes">En équipes</button><button class="${SU.mode==='solo'?'on':''}" data-m="solo" ${pres.length>MAXSOLO?'disabled':''}>Chacun pour soi</button></div>`;
     if(SU.mode==='equipes'){
-      title='Les équipes';
-      body=`<div class="row" style="gap:8px"><button class="ghost" id="suIdeas">Idées de noms</button><button class="ghost" id="suDefN">Noms par défaut (couleurs)</button></div>
-      <div class="teams">${Array.from({length:SU.nb},(_,i)=>`<div class="tcard" style="border-top-color:${TCOL[i]}"><label class="tlab2" for="tn${i}"><span class="dot" style="background:${TCOL[i]}"></span>Nom de l'équipe ${i+1}</label><div class="tnw"><input id="tn${i}" data-t="${i}" class="tname" maxlength="24" value="${esc(SU.noms[i])}" placeholder="${esc(TNOM[i])}" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></div><p class="tlab2" style="margin:10px 0 6px">Niveau des questions</p><div class="seg tniv" data-t="${i}">${NIVS.map(n=>`<button class="${teamLv(i)===n?'on':''}" data-tn="${n}">${n}</button>`).join('')}</div>${pres.length&&SU.equipes?`<p class="tcount">${SU.equipes[i].length} élève${SU.equipes[i].length>1?'s':''}</p><div class="tmem">${SU.equipes[i].map(id=>esc(stu(id).nom)).join(', ')||'<span class="mut">Personne pour l\'instant</span>'}</div>`:''}</div>`).join('')}</div>
-      ${pres.length?`<p class="wzlab" style="margin-top:16px">Qui va dans quelle équipe ?</p>
-      <div class="asgn">${pres.slice().sort((a,b)=>stu(a).nom.localeCompare(stu(b).nom,'fr')).map(id=>{const t=SU.equipes.findIndex(x=>x.includes(id));return`<div class="asrow"><b>${esc(stu(id).nom)}</b><div class="asbt">${Array.from({length:SU.nb},(_,i)=>`<button class="as ${i===t?'on':''}" data-as="${esc(id)}" data-t="${i}" style="--tc:${TCOL[i]}" aria-pressed="${i===t}" aria-label="${esc(stu(id).nom)} dans ${esc(SU.noms[i]||TNOM[i])}">${esc((SU.noms[i]||TNOM[i]).slice(0,10))}</button>`).join('')}</div></div>`}).join('')}</div>
-      <div class="row" style="margin-top:12px"><button id="suShuf">Répartir au hasard</button>${lastTeamsOk(pres)?'<button id="suLast">Mêmes équipes que la dernière fois</button>':''}</div>`:''}`;
-    if(pres.length&&SU.equipes&&SU.equipes.some(x=>!x.length)){nextOk=false;next='Chaque équipe doit avoir au moins un élève'}
+      body+=`<div class="wzseg"><div class="grp" id="suNb">${[2,3,4].map(x=>`<button class="${x===SU.nb?'on':''}" data-n="${x}">${x}</button>`).join('')}</div>${pres.length?'<button id="suShuf" class="wide">🎲 Au hasard</button>':''}</div>`;
+      body+=`<div class="tms${SU.nb>=3?' g2':''}">${Array.from({length:SU.nb},(_,i)=>{const e=E[i]||{m:'',c:PCOL[i]};
+        return`<div class="tm" style="--c:${e.c}"><div class="tmh"><button class="tmm" data-tm="${i}" aria-label="Mascotte de l'équipe ${i+1}">${e.m?mkM(e.m,30):''}</button><input id="tn${i}" data-t="${i}" class="tname" maxlength="24" value="${esc(SU.noms[i])}" placeholder="${esc(TNOM[i])}" autocomplete="off" aria-label="Nom de l'équipe ${i+1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></div>${pres.length?`<div class="tmc">${(SU.equipes&&SU.equipes[i]||[]).map(id=>`<button class="tchip" data-mv="${esc(id)}" data-t="${i}" aria-label="${esc(stu(id).nom)} : changer d'équipe">${esc(stu(id).nom)}</button>`).join('')}</div>`:''}</div>`}).join('')}</div>`;
+      if(pres.length)body+=`<div class="wzlinks">${lastTeamsOk(pres)?'<button class="link" id="suLast">Mêmes équipes que la dernière fois</button>':''}<button class="link" id="suIdeas">Idées de noms</button><button class="link" id="suDefN">Noms par défaut</button></div>`;
+      if(pres.length&&SU.equipes&&SU.equipes.some(x=>!x.length)){nextOk=false;next='Chaque équipe doit avoir au moins un élève'}
+    }else if(pres.length){
+      body+=`<div class="tms"><div class="tm" style="--c:${E[0]?E[0].c:PCOL[0]}"><div class="tmc" style="margin-top:0">${E.map((e,i)=>`<button class="tchip" data-tm="${i}" style="--c:${e.c}" aria-label="${esc(e.nom)} : mascotte">${esc(e.nom)}</button>`).join('')}</div></div></div>`;
     }else{
       for(let i=0;i<SU.nbJ;i++)if(SU.nomsJ[i]==null)SU.nomsJ[i]='Joueur '+(i+1);
-      title='Les joueurs';
-      body=`<p class="wzlab">Nombre de joueurs</p><div class="row"><button class="nbm" data-d="-1">−</button><b class="nbv">${SU.nbJ}</b><button class="nbm" data-d="1">+</button></div><div class="wzlist">${Array.from({length:SU.nbJ},(_,i)=>`<div class="wzrow"><input class="jname" data-i="${i}" maxlength="24" value="${esc(SU.nomsJ[i])}" aria-label="Nom du joueur ${i+1}"></div>`).join('')}</div>`;
+      body+=`<div class="wzseg nbrow"><button class="nbm" data-d="-1">−</button><b class="nbv">${SU.nbJ}</b><button class="nbm" data-d="1">+</button></div><div class="wzlist">${Array.from({length:SU.nbJ},(_,i)=>`<div class="wzrow"><input class="jname" data-i="${i}" maxlength="24" value="${esc(SU.nomsJ[i])}" aria-label="Nom du joueur ${i+1}"></div>`).join('')}</div>`;
     }
   }
   else{
     const nc=nbCases();
-    title='Prêt à jouer ?';
-    const who=pres.length?pres.map(id=>esc(stu(id).nom)).join(', '):(SU.mode==='equipes'?'Sans fiches élèves':SU.nomsJ.slice(0,SU.nbJ).map(esc).join(', '));
-    const how=SU.mode==='equipes'?`${SU.nb} équipes : ${Array.from({length:SU.nb},(_,i)=>`${esc((SU.noms[i]||'').trim()||TNOM[i])} (${teamLv(i)})`).join(', ')}`:'Chacun pour soi';
-    const eqTxt=SU.mode==='equipes'?Array.from({length:SU.nb},(_,i)=>`${esc((SU.noms[i]||'').trim()||TNOM[i])}${pres.length?' ('+SU.equipes[i].length+')':''}`).join(' · '):(pres.length?'':SU.nomsJ.slice(0,SU.nbJ).map(esc).join(', '));
-    const chTxt=SU.chrono==='0'?'sans chrono':SU.chrono==='auto'?'chrono auto':mmss(+SU.chrono);
-    body=`<div class="recap">
-      <button class="rline" data-go="eleves"><span>Élèves</span><b>${who}</b><i>Modifier</i></button>
-      ${pres.length?`<button class="rline" data-go="niveaux"><span>Niveaux</span><b>${esc(lvls({eleves:pres.map(stu)}))}</b><i>Modifier</i></button>`:''}
-      ${eqTxt?`<button class="rline" data-go="equipes"><span>${SU.mode==='equipes'?'Équipes':'Joueurs'}</span><b>${eqTxt}</b><i>Modifier</i></button>`:''}
-      <button class="rline" data-go="mascottes"><span>Mascottes</span><b class="rmq">${mEnts().slice(0,6).map(e=>`<em style="--c:${e.c}">${mkM(e.m,26)}</em>`).join('')}</b><i>Choisir</i></button>
-      <button class="rline" data-go="jeu"><span>Jeu</span><b>${SU.mode==='equipes'?'En équipes':'Chacun pour soi'} · ${durLab(SU.dureeP||'60')} · ${nc} questions · ${chTxt}</b><i>Modifier</i></button>
-      ${SU.theme.trim()?`<div class="rline"><span>Thème</span><b>${esc(SU.theme)}</b></div>`:''}
-    </div>
-    <p class="wzlab">Programme travaillé</p><div class="trs" id="suTr">${[1,2,3].map(t=>`<button class="trb ${SU.trims.length<3&&SU.trims.includes(t)?'on':''}" data-t="${t}">${t===1?'1er':t+'e'} trimestre</button>`).join('')}<button class="trb ${SU.trims.length===3?'on':''}" data-t="0">Toute l'année</button></div>
+    title='La partie';
+    const TT=SU.mode==='equipes'?SU.nb:1;
+    const DL=[['15','courte'],['30','classique'],['60','longue']];
+    if(SU.dureeP&&!DL.some(x=>x[0]===SU.dureeP))DL.push([SU.dureeP,'']);
+    const CH=[['30','30 s'],['45','45 s'],['60','1 min'],['90','1m30'],['auto','Auto']];
+    body=`<p class="wzlab">Durée</p><div class="wzdur" id="suDur">${DL.map(([k,t])=>`<button class="${SU.dureeP===k?'on':''}" data-d="${k}"><b>${durLab(k)}</b>${t?`<span>${t}</span>`:''}</button>`).join('')}</div>
+    <p class="wzlab">Temps pour répondre</p><div class="wzseg five" id="suChB">${CH.map(([v,l])=>`<button class="${SU.chrono===v?'on':''}" data-c="${v}">${l}</button>`).join('')}</div>`
+    +(!pres.length?`<p class="wzlab">Programme</p><div class="wzseg" id="suN">${NIVS.map(x=>`<button class="${x===SU.niveau?'on':''}" data-n="${x}">${x}</button>`).join('')}</div>`:'')
+    +`<div class="wzlinks"><button class="link" data-go="mascottes">Mascottes et couleurs</button>${pres.length?'<button class="link" data-go="niveaux">Niveau de chacun</button>':''}</div>
     <details class="wzadd" ${SU.advOpen?'open':''} id="suAdv"><summary>Réglages avancés (facultatif)</summary><div class="adv">
+      <p class="wzlab">Programme travaillé</p><div class="trs" id="suTr">${[1,2,3].map(t=>`<button class="trb ${SU.trims.length<3&&SU.trims.includes(t)?'on':''}" data-t="${t}">${t===1?'1er':t+'e'} trimestre</button>`).join('')}<button class="trb ${SU.trims.length===3?'on':''}" data-t="0">Toute l'année</button></div>
       <p class="wzlab">Thème de révision</p><input id="suTh" type="search" value="${esc(SU.theme)}" placeholder="Un mot : Pythagore, Révolution, cellule…">
-      <p class="wzlab">Chrono par question</p><select id="suChr"><option value="90" ${SU.chrono==='90'?'selected':''}>1 min 30 (recommandé)</option><option value="60" ${SU.chrono==='60'?'selected':''}>1 minute</option><option value="45" ${SU.chrono==='45'?'selected':''}>45 secondes</option><option value="30" ${SU.chrono==='30'?'selected':''}>30 secondes</option><option value="auto" ${SU.chrono==='auto'?'selected':''}>Selon la difficulté (20 s à 60 s)</option><option value="0" ${SU.chrono==='0'?'selected':''}>Pas de chrono</option></select>
       <label class="row" style="margin-top:12px"><input type="checkbox" id="suMal" style="width:22px;min-height:22px" ${SU.malus?'checked':''}> Retirer des points en cas de mauvaise réponse</label>
     </div></details><p class="small" id="suErr" style="color:var(--bad)"></p>`;
     next='Lancer la partie';nextOk=nc>0;
   }
-  const pct=SU.side?100:Math.round((SU.step+1)/n*100);
-  return`<div class="wz"><div class="wzhead"><div class="wzprog"><i style="width:${pct}%"></i></div></div>
+  return`<div class="wz"><div class="wzhead"><div class="wzdots">${steps.map((_,i)=>`<i class="${i===SU.step?'on':''}"></i>`).join('')}</div></div>
   <h1>${title}</h1>${sub?`<p class="wzsub">${sub}</p>`:''}<div class="wzbody">${body}</div>${extra&&!SU.side?`<div class="wzextra">${extra}</div>`:''}
-  <div class="wzfoot">${SU.side?'<button class="pri" id="wzOk">OK</button>':next?`<button class="pri" id="${key==='go'?'suGo':'wzNext'}" ${nextOk?'':'disabled'}>${next}${key==='go'?'':' →'}</button>`:''}</div></div>`;
+  <div class="wzfoot">${SU.side?'<button class="pri" id="wzOk">OK</button>':next?`<button class="pri" id="${key==='jeu'?'suGo':'wzNext'}" ${nextOk?'':'disabled'}>${next}${key==='jeu'?'':' →'}</button>`:''}</div></div>`;
 }
 function startGame(){
   SU.mats=MATS.slice();SU.tiers=[0,1,2];
@@ -1464,7 +1485,9 @@ function bindSetup(e){
   if(b.id==='wzOk'){SU.side=null;render();return}
   if(b.id==='suAgain'){const L=lsGet('lastSetup');SU.sel={};L.sel.forEach(id=>SU.sel[id]=1);Object.assign(SU,{mode:L.mode,nb:L.nb,noms:L.noms,nbJ:L.nbJ,nomsJ:L.nomsJ,niveau:L.niveau,dureeP:L.dureeP||'60',chrono:L.chrono,malus:!!L.malus,theme:'',equipes:L.equipes,side:null});startGame();return}
   if(b.id==='wzAnon'){SU.sel={};go(1);return}
-  if(b.dataset.go){const k=b.dataset.go;if(k==='niveaux'||k==='equipes'||k==='mascottes'){SU.side=k}else{SU.side=null;SU.step=wzSteps().indexOf(k)}render();return}
+  if(b.dataset.go){const k=b.dataset.go;if(k==='niveaux'||k==='mascottes'){SU.side=k}else{SU.side=null;SU.step=wzSteps().indexOf(k)}render();return}
+  if(b.dataset.tm!=null){SU.mi=+b.dataset.tm;SU.side='mascottes';render();return}
+  if(b.dataset.mv){const id=b.dataset.mv,cur=+b.dataset.t,to=(cur+1)%SU.nb;SU.equipes=SU.equipes.map(t=>t.filter(x=>x!==id));SU.equipes[to].push(id);render();return}
   if(b.closest('#suAdv summary')){SU.advOpen=!b.closest('details').open;return}
   if(b.classList.contains('nbm')){SU.nbJ=Math.max(2,Math.min(MAXSOLO,SU.nbJ+ +b.dataset.d));render();return}
   if(b.dataset.mi!=null&&b.closest('.mqe')){SU.mi=+b.dataset.mi;render();return}
