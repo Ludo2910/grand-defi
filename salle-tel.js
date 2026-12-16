@@ -347,7 +347,7 @@
     }
     else if (!T.cfg || T.cfgNum !== num) { T.cfg = T.cfg && T.setup === num ? T.cfg : defCfg(num); }
     if (!par || T.par.m === 0) { T.t0 = now(); T.recorded = 0; T.sessDone = 0; }
-    T.cfgNum = num; T.g = num; T.def = def; T.n = def.calcN ? def.calcN(T.cfg) : (+(T.cfg.n || T.cfg.nb) || def.n); T.gap = (+T.cfg.gap || 9) * 1000; T.qi = -1; T.used = {}; T.items = null; T.cls = null;
+    T.ab = 0; T.cfgNum = num; T.g = num; T.def = def; T.n = def.calcN ? def.calcN(T.cfg) : (+(T.cfg.n || T.cfg.nb) || def.n); T.gap = (+T.cfg.gap || 9) * 1000; T.qi = -1; T.used = {}; T.items = null; T.cls = null;
     if (par && T.par.m > 0) ranked();
     plist().forEach(function (p) { if (!par) p.score = 0; p.rkS = p.rk || 0; p.mstart = p.score; p.streak = 0; p.res = null; p.ans = null; p.prev = p.score; p.priv = null; });
     T.gst = {};
@@ -568,7 +568,16 @@
     if (!T || T.paused || !/^(intro|q|rev)$/.test(T.ph)) return;
     T.askSkip = 0;
     if (root.SALLE_MEL) { try { root.SALLE_MEL.sync(null); } catch (e) { /* ignoré */ } }
-    if (T.par) finish(); else toMenu();
+    if (T.par) finish(); else abandonGame();
+  }
+  // Abandon en pleine partie : classement final du jeu (ou du parcours), puis retour au choix des jeux
+  function abandonGame() {
+    T.askQuit = 0; T.askSkip = 0; T.paused = null;
+    if (root.SALLE_MEL) { try { root.SALLE_MEL.sync(null); } catch (e) { /* ignoré */ } }
+    if (!plist().some(function (p) { return p.score > 0; })) { toMenu(); toastText('Jeu abandonné'); return; }
+    if (T.par) { T.par.N = T.par.m + 1; T.par.seq = T.par.seq.slice(0, T.par.m + 1); }
+    T.ab = 1;
+    finish();
   }
   function resumeGame() {
     var dt = now() - T.paused.at;
@@ -695,7 +704,7 @@
     else if (T.ph === 'mid') nextManche();
     else if (T.ph === 'q') reveal();
     else if (T.ph === 'rev') nextQuestion();
-    else if (T.ph === 'end') { if (T.par) startPar(); else startGame(T.g); }
+    else if (T.ph === 'end') { if (T.ab) toMenu(); else if (T.par) startPar(); else startGame(T.g); }
   }
 
   function updateDzw() {
@@ -900,7 +909,7 @@
   var shortUrl = function () { var u = TB.joinUrl(T.code).replace(/^https?:\/\//, '').replace(/\?.*$/, '').replace(/\.html$/, ''); return u; };
 
   function chrome(inner, bottom, topExtra) {
-    el.innerHTML = '<div class="tv-top"><div class="tv-brand">Le Grand <span>Défi</span></div><div class="tv-tag">' + (topExtra || '') + '<b>Code ' + esc(T.code) + '</b><b>' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + '</b>' + (+T.g === 4 && T.ph === 'q' && !T.paused ? '<button class="tv-x" data-t="badx">🎵 Autre extrait</button>' : '') + (/^(intro|q|rev)$/.test(T.ph) ? '<button class="tv-x" data-t="pause">⏸ Pause</button><button class="tv-x" data-t="skipg">' + (T.askSkip ? 'Confirmer : passer' : '⏭ Passer le jeu') + '</button>' : '') + '<button class="tv-x" data-t="quit">' + (T.askQuit ? 'Confirmer : quitter' : '✕ Quitter') + '</button></div></div>' +
+    el.innerHTML = '<div class="tv-top"><div class="tv-brand">Le Grand <span>Défi</span></div><div class="tv-tag">' + (topExtra || '') + '<b>Code ' + esc(T.code) + '</b><b>' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + '</b>' + (+T.g === 4 && T.ph === 'q' && !T.paused ? '<button class="tv-x" data-t="badx">🎵 Autre extrait</button>' : '') + (/^(intro|q|rev)$/.test(T.ph) ? '<button class="tv-x" data-t="pause">⏸ Pause</button>' + (T.par ? '<button class="tv-x" data-t="skipg">' + (T.askSkip ? 'Confirmer : passer' : '⏭ Passer le jeu') + '</button>' : '') : '') + '<button class="tv-x" data-t="quit">' + (/^(intro|q|rev|mid)$/.test(T.ph) ? (T.askQuit ? 'Confirmer : abandonner' : (T.par ? '✕ Abandonner le parcours' : '✕ Abandonner')) : (T.askQuit ? 'Confirmer : quitter' : '✕ Quitter')) + '</button></div></div>' +
       '<div class="tv-main">' + inner + '<div class="tv-toasts" id="tvToasts"></div></div><div class="tv-bot">' + bottom + '</div>';
   }
   function pill(p, cls) { return '<div class="tv-p ' + (cls || '') + (p.on ? '' : ' off') + '" data-t="kick" data-v="' + esc(p.pid) + '">' + mask(p.mk, 52) + '<span>' + esc(p.name) + '</span></div>'; }
@@ -974,7 +983,7 @@
   function updateIntro(n) { root.GD_CHOIX.introStep(el, n); }
   function renderIntro() {
     var m = (root.SALLE_META || []).filter(function (x) { return x.num === T.g; })[0], fam = m && root.SALLE && root.SALLE.fams && root.SALLE.fams[m.fam];
-    root.GD_CHOIX.intro(el, { key: T.g + '-' + (T.par ? T.par.m : 'x'), num: T.g, title: cxTitle(T.g), col: fam ? fam[1] : '#3b82f6', ask: T.askQuit, askSkip: T.askSkip,
+    root.GD_CHOIX.intro(el, { key: T.g + '-' + (T.par ? T.par.m : 'x'), num: T.g, title: cxTitle(T.g), col: fam ? fam[1] : '#3b82f6', ask: T.askQuit, askSkip: T.askSkip, par: !!T.par,
       step: T.cb, pawns: [] });
   }
   function timerHTML() { return '<div class="tv-tb"><i id="tvTb"></i></div>'; }
@@ -1046,9 +1055,10 @@
     var rk = ranked(), top = rk.filter(function (p) { return p.rk <= 3; }).slice(0, 6), seq = top.length <= 3 ? [1, 0, 2] : top.map(function (p, i) { return i; }), hs = ['19cqh', '13cqh', '9cqh'], cl = ['#ffd23f', '#cfd6e6', '#d9965b'];
     var conf = ''; for (var i = 0; i < 26; i++) conf += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + ['#ffd23f', '#ff5d6c', '#3b82f6', '#3ddc84', '#fff'][i % 5] + ';animation-duration:' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:-' + (Math.random() * 5).toFixed(1) + 's"></i>';
     var pod = seq.map(function (k) { var p = top[k]; if (!p) return ''; var lv = Math.min(2, p.rk - 1); return '<div class="tv-pc" style="animation-delay:' + (lv === 0 ? .9 : lv === 1 ? .3 : .6) + 's">' + mask(p.mk, top.length > 3 ? 90 : 118, lv === 0 ? 'joie' : '') + '<div class="nm">' + esc(p.name) + '</div><div class="pt">' + p.score + ' pts</div><div class="col" style="height:' + hs[lv] + ';background:' + cl[lv] + '">' + p.rk + '</div></div>'; }).join('');
-    var rest = rk.slice(3, 11).map(function (p) { return '<div class="tv-p"><b style="color:#ffd23f">' + p.rk + '</b>' + mask(p.mk, 36) + '<span>' + esc(p.name) + '</span></div>'; }).join('');
-    var inner = '<div class="tv-end"><h2>' + (T.par ? 'Parcours · Le podium' : esc(T.def.title) + ' · Le podium') + '</h2>' + (T.say ? '<div class="tv-say big">' + esc(T.say) + '</div>' : '') + '<div class="tv-pod">' + pod + '</div><div class="tv-rest">' + rest + '</div></div><div class="tv-conf">' + conf + '</div>';
-    chrome(inner, '<button class="tv-btn ghost" data-t="lobby">Salon</button><div style="display:flex;gap:1.6cqw"><button class="tv-btn ghost" data-t="menu">Autre jeu</button><button class="tv-btn" data-t="next">Rejouer ▶</button></div>');
+    var rest = rk.filter(function (p) { return p.rk > 3; }).slice(0, 8).map(function (p) { return '<div class="tv-p"><b style="color:#ffd23f">' + p.rk + '</b>' + mask(p.mk, 36) + '<span>' + esc(p.name) + '</span></div>'; }).join('');
+    var inner = '<div class="tv-end"><h2>' + (T.par ? 'Parcours' : esc(T.def.title)) + (T.ab ? ' · Classement final' : ' · Le podium') + '</h2>' + (T.say ? '<div class="tv-say big">' + esc(T.say) + '</div>' : '') + '<div class="tv-pod">' + pod + '</div><div class="tv-rest">' + rest + '</div></div><div class="tv-conf">' + conf + '</div>';
+    if (T.ab) chrome(inner, '<div></div><div style="display:flex;gap:1.6cqw"><button class="tv-btn ghost" data-t="next">Rejouer</button><button class="tv-btn" data-t="menu">Choisir un jeu ▶</button></div>');
+    else chrome(inner, '<button class="tv-btn ghost" data-t="lobby">Salon</button><div style="display:flex;gap:1.6cqw"><button class="tv-btn ghost" data-t="menu">Autre jeu</button><button class="tv-btn" data-t="next">Rejouer ▶</button></div>');
   }
 
   // ---- bulles « X a rejoint la session » -------------------------------------------------------------------------
@@ -1171,6 +1181,7 @@
   }
   // « Quitter » pendant une partie : on ferme la télécommande puis on revient au choix du mode
   function quitTel() {
+    if (T && /^(intro|q|rev|mid)$/.test(T.ph)) return abandonGame();
     if (T && T.sess && T.sess.games.length && !T.bilanSeen && T.ph !== 'bilan') return toBilan();
     endSession(); close(); var AP = root.SALLE_APP; if (AP && AP.goHome) AP.goHome();
   }

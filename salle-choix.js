@@ -213,7 +213,7 @@ function intro(el,o){
     el.querySelector('.cx-intro').setAttribute('data-k',o.key);
     if(o.step!=null){if(o.step)introStep(el,o.step);else el.querySelector('.cx-intro').classList.add('open')}
   }
-  el.querySelector('.cx-intro .cx-top').innerHTML='<button data-t="pause">⏸ Pause</button><button data-t="skipg">'+(o.askSkip?'Confirmer : passer':'⏭ Passer le jeu')+'</button><button data-t="quit">'+(o.ask?'Confirmer : quitter':'✕ Quitter')+'</button>';
+  el.querySelector('.cx-intro .cx-top').innerHTML='<button data-t="pause">⏸ Pause</button>'+(o.par?'<button data-t="skipg">'+(o.askSkip?'Confirmer : passer':'⏭ Passer le jeu')+'</button>':'')+'<button data-t="quit">'+(o.ask?'Confirmer : abandonner':(o.par?'✕ Abandonner le parcours':'✕ Abandonner'))+'</button>';
 }
 /* transition de lancement d'un jeu */
 function wipe(num,title,col){css();var d=document.createElement('div');d.className='cx-wipe';d.style.background=col||'#1F3A5F';d.innerHTML=safe(num)+'<b>'+esc(title)+'</b>';document.body.appendChild(d);setTimeout(function(){d.remove()},1350)}
