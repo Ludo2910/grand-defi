@@ -66,3 +66,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - 2026-12-16 : un rechargement de la page admin reprend où on en était (session gardée, sessionStorage gd_nav : mode, page, préparation, partie et question ouverte) ; tirer vers le bas ne recharge plus. Le mode télécommande (joueurs sur téléphones) n'est pas encore repris après rechargement ; sw gd-v119.
 - 2026-12-16 : plus de mascottes sur l'écran « Démarrer » de l'écran projeté ; sw gd-v120. Équipes en mode télécommande (couleurs, mascottes, noms, répartition avant le choix du jeu) : maquette proposée, pas codé.
 - v121 : mode télécommande : choix des jeux en carrousel avec miniatures, Parcours au hasard (catégories + durée, ~6 min par jeu) et route animée (salle-choix.js). Écran des équipes : maquette en attente d'accord.
+- v122 : Parcours : la route revient entre chaque jeu et ne dévoile que le jeu atteint ; les mascottes de tous les joueurs connectés avancent à la place de la voiture.

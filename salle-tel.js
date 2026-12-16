@@ -379,12 +379,12 @@
     startGame(T.par.seq[0], true);
   }
   function toMid(rk) {
-    var P = T.par, res = {}, next = P.seq[P.m + 1];
+    var P = T.par, res = {};
     var mr = plist().slice().sort(function (a, b) { return (b.score - b.mstart) - (a.score - a.mstart) || a.joined - b.joined; });
     mr.forEach(function (p, i) { p.mrk = i + 1; });
     rk.forEach(function (p) { res[p.pid] = { rk: p.rk, tot: p.score, gain: p.score - p.mstart, mrk: p.mrk }; });
     T.say = phraseMid(rk, mr);
-    T.mmsg = { ph: 'mid', m: P.m + 1, N: P.N, next: GAMES[next].title, res: res, say: T.say };
+    T.mmsg = { ph: 'mid', m: P.m + 1, N: P.N, res: res, say: T.say };
     T.ph = 'mid';
     music('lobby', 0.3, 0); sfx('next');
     broadcast(); render();
@@ -434,7 +434,12 @@
     d.innerHTML = '<div class="tv-pbox"><h2>Pause</h2><div class="tv-pw">' + who.map(function (p) { return '<div>' + mask(p.mk, 84) + '<b>' + esc(p.name) + '</b></div>'; }).join('') + '</div><p>' + (who.length > 1 ? 'Ces joueurs sont déconnectés.' : 'Ce joueur est déconnecté.') + '<br>La partie reprend toute seule dès qu\'' + (who.length > 1 ? 'ils reviennent' : 'il revient') + '.</p><div class="tv-pq"><div class="tv-qr">' + qrSvg(TB.joinUrl(T.code)) + '</div><div class="tv-code"><small>Pour revenir : scanne le QR code<br>ou va sur ' + esc(shortUrl()) + '</small><b>' + esc(T.code) + '</b></div></div><button class="tv-btn ghost" data-t="skip">Continuer sans ' + (who.length > 1 ? 'eux' : 'lui') + '</button></div>';
     el.appendChild(d);
   }
-  function nextManche() { T.par.m++; startGame(T.par.seq[T.par.m], true); }
+  function nextManche() { T.ph = 'road'; render(); broadcast(); }
+  function roadGo() {
+    if (!T.par) return startPar();
+    T.par.m++; startGame(T.par.seq[T.par.m], true);
+    if (T.ph === 'road') T.par.m--; // lancement refusé (pas assez de joueurs)
+  }
 
   // ---- les petites phrases de l'animateur ------------------------------------------------------------------------------
   var pick1 = function (a) { return a[Math.floor(Math.random() * a.length)]; };
@@ -506,7 +511,7 @@
     if (T.ph === 'menu2') { if (!cfgOk(T.setup)) return; T.cfgNum = T.setup; startGame(T.setup); }
     else if (T.ph === 'lobby') { if (online().length) toMenu(); else toastText('Attends qu\'un joueur se connecte'); }
     else if (T.ph === 'par2') openRoad();
-    else if (T.ph === 'road') startPar();
+    else if (T.ph === 'road') { if (el.querySelector('[data-t=pgo]')) roadGo(); }
     else if (T.ph === 'mid') nextManche();
     else if (T.ph === 'q') reveal();
     else if (T.ph === 'rev') nextQuestion();
@@ -736,11 +741,13 @@
   function renderParSetup() {
     var o = cxBase(); o.cats = cxCats(parOk); o.on = T.parCfg.cats; o.min = T.parCfg.min; o.list = T.parList; root.GD_CHOIX.config(el, o);
   }
-  function renderRoad() { var o = cxBase(); o.list = T.parList; o.title = cxTitle; o.tick = function () { sfx('next'); }; root.GD_CHOIX.road(el, o); }
+  function renderRoad() {
+    var o = cxBase(); o.done = T.par ? T.par.m + 1 : 0; o.list = T.par ? T.par.seq : T.parList; o.title = cxTitle;
+    o.pawns = online().map(function (p) { return mask(p.mk, 90, 'joie'); }); o.tick = function () { sfx('next'); }; root.GD_CHOIX.road(el, o); }
   function renderMid() {
     var P = T.par, rk = ranked(), mr = plist().slice().sort(function (a, b) { return a.mrk - b.mrk; });
     var left = mr.slice(0, 6).map(function (p) { var g = p.score - p.mstart; return '<div class="tv-row"><i>' + p.mrk + '</i>' + mask(p.mk, 44, g > 0 ? 'joie' : 'triste') + '<span>' + esc(p.name) + '</span><b>+' + g + '</b></div>'; }).join('');
-    var inner = '<div class="tv-q"><div class="tv-meta"><span>Manche ' + (P.m + 1) + ' / ' + P.N + ' terminée</span><span>Ensuite : ' + esc(GAMES[P.seq[P.m + 1]].title) + '</span></div><div class="tv-rv"><div class="tv-board"><h3>' + esc(GAMES[P.seq[P.m]].title) + ' · la manche</h3>' + left + '</div>' + boardHTML(false).replace('>Classement<', '>Classement général<') + '</div></div>';
+    var inner = '<div class="tv-q"><div class="tv-meta"><span>Manche ' + (P.m + 1) + ' / ' + P.N + ' terminée</span></div><div class="tv-rv"><div class="tv-board"><h3>' + esc(GAMES[P.seq[P.m]].title) + ' · la manche</h3>' + left + '</div>' + boardHTML(false).replace('>Classement<', '>Classement général<') + '</div></div>';
     chrome(inner, sayHTML() + '<button class="tv-btn" data-t="next">Manche suivante ▶</button>');
   }
   function sayHTML() { return T.say ? '<div class="tv-say" key="' + Math.random().toString(36).slice(2, 6) + '">' + esc(T.say) + '</div>' : '<div class="tv-info"></div>'; }
@@ -868,7 +875,7 @@
     else if (a === 'pcat') parSet('cat', v);
     else if (a === 'pmin') parSet('min', v);
     else if (a === 'plaunch') openRoad();
-    else if (a === 'pgo') startPar();
+    else if (a === 'pgo') roadGo();
     else if (a === 'opt') setOpt(b.getAttribute('data-k'), v);
     else if (a === 'next') { if (T.ph === 'q') reveal(); else primary(); }
     else if (a === 'kick') {

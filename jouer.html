@@ -213,7 +213,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
       if (d.mrk) h += '<p class="sub">Cette manche : <b>' + d.mrk + (d.mrk === 1 ? 'er' : 'ᵉ') + '</b>' + (d.gain ? ' (+' + d.gain + ')' : '') + '</p>';
       if (d.rk) h += '<div class="pts">' + d.rk + (d.rk === 1 ? 'er' : 'ᵉ') + '</div><div class="rk">' + d.tot + ' points au total</div>';
       if (st.say) h += '<div class="say">' + esc(st.say) + '</div>';
-      return shell('', h + '<p class="sub">Ensuite : <b>' + esc(st.next) + '</b></p></div>');
+      return shell('', h + (st.next ? '<p class="sub">Ensuite : <b>' + esc(st.next) + '</b></p>' : '') + '</div>');
     }
     if (st.ph === 'end') {
       var e = (st.res || {})[P.pid] || {};

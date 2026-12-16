@@ -72,14 +72,16 @@ function css(){
 .cx-dur{position:absolute;left:0;right:0;top:282px;display:flex;justify-content:center;gap:20px}
 .cx .cx-dur button{width:190px;height:96px;border-radius:26px;font-size:38px;box-shadow:0 7px 0 #0002}.cx .cx-dur button.on{background:#1F3A5F;color:#fff}
 .cx-sel{position:absolute;left:44px;right:44px;top:406px;height:236px;display:flex;flex-wrap:wrap;gap:14px;align-content:center;justify-content:center}
-.cx-sel div{width:164px;height:102px;border-radius:16px;overflow:hidden;box-shadow:0 5px 0 #0002;animation:cxpop .4s cubic-bezier(.2,.9,.3,1.4) both}
+.cx-sel div{display:flex;align-items:center;justify-content:center;background:#fff;font-size:52px;width:164px;height:102px;border-radius:16px;overflow:hidden;box-shadow:0 5px 0 #0002;animation:cxpop .4s cubic-bezier(.2,.9,.3,1.4) both}
 .cx-sel svg,.cx-stop svg{width:100%;height:100%;display:block}
 .cx-foot{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;align-items:center;gap:36px;font-size:34px}
 .cx-road>svg{position:absolute;inset:0;width:1366px;height:768px}
 .cx-stop{position:absolute;width:172px;height:116px;margin:-58px 0 0 -86px;border-radius:20px;background:#fff;box-shadow:0 8px 0 #0003;display:flex;align-items:center;justify-content:center;font-size:56px;padding:6px;box-sizing:border-box;z-index:3}
 .cx-stop svg{border-radius:15px}
 .cx-stop.on{animation:cxflip .6s ease both}
-.cx-pawn{position:absolute;left:0;top:0;width:76px;height:76px;margin:-66px 0 0 -38px;z-index:8;filter:drop-shadow(0 8px 4px #0005)}
+.cx-pawn{position:absolute;left:0;top:0;filter:drop-shadow(0 6px 3px #0005)}.cx-pawn svg{width:100%;height:100%;display:block}.cx-pawn.go{transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.cx-stop.done{opacity:.75}
+.cx .cx-quit{position:absolute;right:40px;top:28px;z-index:40;font-size:24px;border-radius:18px;padding:13px 22px;box-shadow:0 6px 0 #0002}
 .cx-name{position:absolute;left:50%;top:26px;transform:translateX(-50%);background:#1F3A5F;color:#fff;border-radius:22px;padding:12px 40px;font-size:40px;white-space:nowrap;z-index:9}
 .cx-road .cx-go{position:absolute;right:40px;bottom:30px;z-index:9;animation:cxpop .5s both}
 .cx .tv-toasts{position:absolute;left:0;right:0;bottom:110px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
@@ -133,33 +135,51 @@ function menu(el,o){
 function config(el,o){
   var cats=o.cats.map(function(c){return '<button style="--c:'+c.c+'" class="'+(o.on.indexOf(c.k)>=0?'on':'')+'" data-t="pcat" data-v="'+c.k+'">'+esc(c.n)+'</button>'}).join('');
   var dur=[15,30,45,60].map(function(m){return '<button class="'+(m===o.min?'on':'')+'" data-t="pmin" data-v="'+m+'">'+(m<60?m+' min':'1 h')+'</button>'}).join('');
-  var sel=o.list.map(function(n,k){return '<div style="animation-delay:'+(k*.05)+'s">'+safe(n)+'</div>'}).join('');
+  var sel=o.list.map(function(n,k){return '<div style="animation-delay:'+(k*.05)+'s">?</div>'}).join('');
   frame(el,'cfg','<button class="cx-back" data-t="menu">‹</button><h1>Parcours au hasard</h1>'+top(o)+'<div class="cx-cats">'+cats+'</div><div class="cx-dur">'+dur+'</div><div class="cx-sel">'+sel+'</div><div class="cx-foot"><span>'+o.list.length+' jeux · environ '+(o.list.length*6)+' min</span><button class="cx-go" data-t="plaunch">C\'est parti</button></div>');
 }
 /* ---- la route ---- */
 var D='M-60 650C120 690 330 690 390 560S250 400 170 330S150 150 330 180S520 340 640 300S690 130 870 150S1080 180 1190 250S1270 430 1120 440S860 370 750 460S760 650 940 640S1150 560 1240 620';
 function road(el,o){
-  if(el.querySelector('.cx-road'))return;
+  if(el.querySelector('.cx-road[data-m="'+o.done+'"]'))return;
   var trees=[[70,90],[560,120],[480,700],[660,560],[1300,80],[1310,540],[880,300],[60,500],[470,430],[1010,70]].map(function(p,k){return '<g transform="translate('+p[0]+' '+p[1]+')"><ellipse cy="30" rx="34" ry="10" fill="#0002"/><rect x="-5" y="20" width="10" height="16" fill="#8a5a3b"/><circle r="'+(24+k%3*7)+'" fill="'+(k%2?'#4f9e52':'#5fb060')+'"/></g>'}).join('');
-  frame(el,'road','<svg viewBox="0 0 1366 768">'+trees+'<ellipse cx="520" cy="560" rx="70" ry="40" fill="#7cc4ee"/><ellipse cx="1000" cy="330" rx="56" ry="32" fill="#7cc4ee"/><path d="'+D+'" fill="none" stroke="#f4e7c5" stroke-width="86" stroke-linecap="round"/><path d="'+D+'" fill="none" stroke="#59657a" stroke-width="68" stroke-linecap="round"/><path class="cx-way" d="'+D+'" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="20 22"/></svg><button class="cx-back" data-t="par">‹</button><div class="cx-name">C\'est parti</div>','road');
-  var v=el.querySelector('.cx-road'),path=v.querySelector('.cx-way'),len=path.getTotalLength(),list=o.list,n=list.length;
+  frame(el,'road','<svg viewBox="0 0 1366 768">'+trees+'<ellipse cx="520" cy="560" rx="70" ry="40" fill="#7cc4ee"/><ellipse cx="1000" cy="330" rx="56" ry="32" fill="#7cc4ee"/><path d="'+D+'" fill="none" stroke="#f4e7c5" stroke-width="86" stroke-linecap="round"/><path d="'+D+'" fill="none" stroke="#59657a" stroke-width="68" stroke-linecap="round"/><path class="cx-way" d="'+D+'" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="20 22"/></svg>'+(o.done?'<button class="cx-quit" data-t="quit">'+(o.ask?'Confirmer : quitter':'✕ Quitter')+'</button>':'<button class="cx-back" data-t="par">‹</button>')+'<div class="cx-name">'+(o.done?'Et maintenant ?':'C\'est parti')+'</div>','road');
+  var v=el.querySelector('.cx-road'),path=v.querySelector('.cx-way'),len=path.getTotalLength(),list=o.list,n=list.length,m=o.done;
+  v.setAttribute('data-m',m);
   var at=list.map(function(g,k){return len*(.09+(n>1?k*.89/(n-1):.45))});
-  var stops=at.map(function(s){var p=path.getPointAtLength(s),d=document.createElement('div');d.className='cx-stop';d.style.left=p.x+'px';d.style.top=p.y+'px';d.textContent='?';v.appendChild(d);return d});
-  var pawn=document.createElement('img');pawn.className='cx-pawn';pawn.src='jeux/img/racing-car.webp';v.appendChild(pawn);
-  var nm=v.querySelector('.cx-name'),k=0,pos=0,p0=path.getPointAtLength(0);pawn.style.transform='translate('+p0.x+'px,'+p0.y+'px)';
-  function next(){
-    if(!v.isConnected)return;
-    if(k===n){var b=document.createElement('button');b.className='cx-go';b.setAttribute('data-t','pgo');b.textContent='Jouer';v.appendChild(b);nm.textContent=n+' jeux à la suite';return}
-    var from=pos,to=at[k],dur=Math.max(700,(to-from)*2.6),t0=Date.now();
+  /* seuls les jeux déjà atteints sont découverts */
+  var stops=at.map(function(s,k){var p=path.getPointAtLength(s),d=document.createElement('div');d.className='cx-stop'+(k<m?' done':'');d.style.left=p.x+'px';d.style.top=p.y+'px';d.innerHTML=k<m?safe(list[k]):'?';v.appendChild(d);return d});
+  /* toutes les mascottes en jeu, à la file sur la route puis regroupées à l'étape */
+  var np=o.pawns.length,size=np<=4?84:np<=8?70:np<=16?54:40,gap=Math.max(9,Math.min(size*.7,520/np));
+  var pawns=o.pawns.map(function(h,i){var d=document.createElement('div');d.className='cx-pawn';d.style.width=d.style.height=size+'px';d.style.margin=(-size*.8)+'px 0 0 '+(-size/2)+'px';d.style.zIndex=8+np-i;d.innerHTML=h;v.appendChild(d);return d});
+  /* rassemblement : une grille sous (ou au-dessus de) la carte de l'étape */
+  function camp(s){
+    var p=path.getPointAtLength(s),cols=Math.min(np,np>20?12:8),cell=size*.9,rows=Math.ceil(np/cols),w=cols*cell;
+    var x0=Math.max(8,Math.min(1358-w,p.x-w/2)),y0=p.y<520?p.y+76+size*.8:p.y-72-(rows-1)*cell-size*.2;
+    return pawns.map(function(d,i){var r=Math.floor(i/cols),inRow=Math.min(cols,np-r*cols);return{x:x0+(w-inRow*cell)/2+(i%cols+.5)*cell,y:y0+r*cell}});
+  }
+  function put(d,x,y,flip){d.style.transform='translate('+x+'px,'+y+'px) scaleX('+(flip?-1:1)+')'}
+  var from=m?at[m-1]:0,to=at[m],start=m?camp(from):null;
+  function file(pos,i,u){
+    var s=Math.max(0,pos-i*gap),p=path.getPointAtLength(s),q=path.getPointAtLength(s+4),side=np>6?(i%2?14:-14):0;
+    return{x:p.x,y:p.y+side-Math.abs(Math.sin(u*16+i))*9,flip:q.x<p.x};
+  }
+  pawns.forEach(function(d,i){var p=start?start[i]:file(from,i,0);put(d,p.x,p.y)});
+  var nm=v.querySelector('.cx-name'),dur=Math.max(1600,(to-from)*4),t0;
+  setTimeout(function(){
+    if(!v.isConnected)return;t0=Date.now();
     var tm=setInterval(function(){
       if(!v.isConnected){clearInterval(tm);return}
-      var u=Math.min(1,(Date.now()-t0)/dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u);pos=from+(to-from)*e;
-      var p=path.getPointAtLength(pos),q=path.getPointAtLength(pos+4);
-      pawn.style.transform='translate('+p.x+'px,'+(p.y-Math.abs(Math.sin(u*14))*5)+'px) scaleX('+(q.x<p.x?1:-1)+')';
-      if(u>=1){clearInterval(tm);var s=stops[k];s.innerHTML=safe(list[k]);s.classList.add('on');nm.textContent=o.title(list[k]);if(o.tick)o.tick();k++;setTimeout(next,1100)}
+      var u=Math.min(1,(Date.now()-t0)/dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u),pos=from+(to-from)*e;
+      var k=Math.min(1,u*5);
+      pawns.forEach(function(d,i){var p=file(pos,i,u);if(start&&k<1){p.x=start[i].x+(p.x-start[i].x)*k;p.y=start[i].y+(p.y-start[i].y)*k}put(d,p.x,p.y,p.flip)});
+      if(u>=1){
+        clearInterval(tm);var s=stops[m];s.innerHTML=safe(list[m]);s.classList.add('on');nm.textContent=o.title(list[m]);if(o.tick)o.tick();
+        var c=camp(to);pawns.forEach(function(d,i){d.classList.add('go');put(d,c[i].x,c[i].y)});
+        var b=document.createElement('button');b.className='cx-go';b.setAttribute('data-t','pgo');b.textContent='Jouer';v.appendChild(b);
+      }
     },16);
-  }
-  setTimeout(next,700);
+  },600);
 }
 /* transition de lancement d'un jeu */
 function wipe(num,title,col){css();var d=document.createElement('div');d.className='cx-wipe';d.style.background=col||'#1F3A5F';d.innerHTML=safe(num)+'<b>'+esc(title)+'</b>';document.body.appendChild(d);setTimeout(function(){d.remove()},1350)}
