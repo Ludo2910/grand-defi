@@ -21,7 +21,7 @@ latino:['Latino',['latino hits','reggaeton hits','salsa','musique latine','latin
 metal:['Metal',['metal classics','heavy metal','hard rock','metal hits','rock metal','metal années 80']],
 jazz:['Jazz',['jazz classics','jazz standards','jazz vocal','swing jazz','jazz hits','jazz manouche']],
 films:['Films',['musiques de films','bandes originales','film soundtracks','bo films cultes','musiques de films cultes','disney','musiques de séries']]};
-try{Object.keys(localStorage).forEach(function(k){if(/^gd_dz[12]?_/.test(k)&&k!=='gd_dz_seen')localStorage.removeItem(k)})}catch(e){}
+try{Object.keys(localStorage).forEach(function(k){if(/^gd_dz[123]?_/.test(k)&&k!=='gd_dz_seen')localStorage.removeItem(k)})}catch(e){}
 var pool=[],heard=(function(){try{var a=JSON.parse(localStorage.getItem('gd_dz_seen'))||[],o={};a.forEach(function(i){o[i]=1});return o}catch(e){return {}}})(),mem={},busy={},failed={},items={},cbn=0;
 function raw(path){return new Promise(function(res,rej){var n='dzcb'+(++cbn),s=document.createElement('script'),to=setTimeout(function(){end();rej(new Error('délai'))},9000);
   function end(){clearTimeout(to);try{delete root[n]}catch(e){}s.remove()}
@@ -33,18 +33,18 @@ function dz(path,tries){tries=tries||0;return new Promise(function(res,rej){var 
   setTimeout(function(){raw(path).then(res,function(e){if(tries<2&&e.message==='refus')setTimeout(function(){dz(path,tries+1).then(res,rej)},2500);else rej(e)})},at-n)})}
 function norm(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\(.*?\)|\[.*?\]| - .*$/g,'').replace(/[^a-z0-9]/g,'')}
 function clean(t){return String(t).replace(/\s*[\(\[][^)\]]*[\)\]]/g,'').replace(/\s+-\s+.*(remaster|version|edit|live|mix).*$/i,'').trim()||String(t)}
-function stored(k){if(mem[k])return mem[k];try{var v=JSON.parse(localStorage.getItem('gd_dz3_'+k));if(v&&Date.now()-v.at<14*864e5&&v.l.length>=30)return mem[k]=v.l}catch(e){}return null}
+function stored(k){if(mem[k])return mem[k];try{var v=JSON.parse(localStorage.getItem('gd_dz4_'+k));if(v&&Date.now()-v.at<14*864e5&&v.l.length>=30)return mem[k]=v.l}catch(e){}return null}
 /* beaucoup de playlists par style, lues par paquets de 6 en parallèle : le plus de morceaux possible sans doublons */
 function load(k){k=STY[k]?k:'all';if(stored(k))return Promise.resolve();if(busy[k])return busy[k];
   var seen={},art={},out=[],bad=0,qs=STY[k][1],chain=Promise.resolve();
   function add(r){(r.data||[]).forEach(function(t){if(!t.preview||t.explicit_lyrics||!t.artist)return;var title=clean(t.title_short||t.title),a=norm(t.artist.name),key=norm(title)+'|'+a;
-    if(seen[key]||(art[a]||0)>=5)return;seen[key]=1;art[a]=(art[a]||0)+1;out.push([t.id,title,t.artist.name,t.rank||0])})}
+    if(seen[key]){seen[key][4]++;return}if((art[a]||0)>=5)return;art[a]=(art[a]||0)+1;seen[key]=[t.id,title,t.artist.name,t.rank||0,1];out.push(seen[key])})}
   qs.forEach(function(q){chain=chain.then(function(){return dz('search/playlist?q='+encodeURIComponent(q)+'&limit=30').then(function(j){
     var ids=(j.data||[]).filter(function(x){return x.nb_tracks>=8}).slice(0,14).map(function(x){return x.id}),p=Promise.resolve();
     for(var i=0;i<ids.length;i+=6)(function(g){p=p.then(function(){return Promise.all(g.map(function(id){return dz('playlist/'+id+'/tracks?limit=300').then(add,function(){bad++})}))})})(ids.slice(i,i+6));
     return p},function(){bad++})})});
   return busy[k]=chain.then(function(){busy[k]=0;if(out.length<30){failed[k]=Date.now();return}
-    out.sort(function(a,b){return b[3]-a[3]});out=out.slice(0,1800);mem[k]=out;if(!bad)try{localStorage.setItem('gd_dz3_'+k,JSON.stringify({at:Date.now(),l:out}))}catch(e){}})}
+    if(k==='top'){var big=out.filter(function(e){return e[4]>=2});if(big.length>=300)out=big;out.sort(function(a,b){return b[4]-a[4]||b[3]-a[3]});out=out.slice(0,1500)}else{out.sort(function(a,b){return b[3]-a[3]});out=out.slice(0,1800)}mem[k]=out;if(!bad)try{localStorage.setItem('gd_dz4_'+k,JSON.stringify({at:Date.now(),l:out}))}catch(e){}})}
 /* prêt, ou Deezer injoignable (le jeu garde alors son ancienne source) */
 function ready(k){k=STY[k]?k:'all';return !!stored(k)||(!!failed[k]&&Date.now()-failed[k]<60000)}
 /* mémoire des morceaux déjà joués (sur cet appareil) : jamais deux fois, tant qu'il en reste assez dans la liste */
