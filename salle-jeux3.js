@@ -242,7 +242,7 @@
     title: 'Blind test', unit: 'Morceau', units: 'morceaux', say: '<b>La mélodie tourne en boucle sur l\'écran.</b>',
     opts: [{ k: 'n', lab: 'Nombre de morceaux', choices: ['5', '8', '11'], def: '8' },
       { k: 'sec', lab: 'Temps pour trouver', choices: [{ v: '30', l: '30 s' }, { v: '45', l: '45 s' }, { v: '60', l: '60 s' }], def: '45' }],
-    items: function (S) { var src = (root.SPOT && root.SPOT.tunes && root.SPOT.tunes()) || TUNES; return U.drawN(4, src, Math.min(+S.cfg.n || 8, src.length), function (x) { return x.id; }); },
+    items: function (S) { var src = (root.SPOT && root.SPOT.tunes && root.SPOT.tunes()) || TUNES; var got = U.drawN(4, src, Math.min(+S.cfg.n || 8, src.length), function (x) { return x.id; }); if (root.SPOT && root.SPOT.prepare) root.SPOT.prepare(got); return got; },
     showMs: function (S) { return (+S.cfg.sec || 45) * 1000; },
     pts: function (S) { return S.fz <= 10000 ? 3 : 2; }, ansOf: function (it) { return it.t; }, sub: function (it) { return it.who; },
     avg: function (c) { return (+c.sec || 45) * 0.5 + 20; },

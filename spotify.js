@@ -351,6 +351,35 @@
       var all = ls.get('gd_spot_lv') || {}; if (out.length) { all[l] = out; ls.set('gd_spot_lv', all); } lvBusy[l] = 0; lg('liste ' + l + ' : ' + out.length + ' morceaux');
     });
   }
+  // ---- repérage du refrain : paroles minutées de LRCLIB (gratuit, sans clé) ----------------------------------------
+  // on démarre 6 s avant le premier passage dont les phrases reviennent le plus dans la chanson
+  function chorusAt(lrc) {
+    var L = [];
+    String(lrc || '').split('\n').forEach(function (l) { var m = /^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/.exec(l.trim()); if (m && norm(m[3])) L.push({ t: +m[1] * 60 + +m[2], x: norm(m[3]) }); });
+    var n = {}; L.forEach(function (l) { n[l.x] = (n[l.x] || 0) + 1; });
+    var w = L.map(function (l, i) { if (n[l.x] < 2) return 0; var v = 0; for (var k = i; k < i + 4 && k < L.length; k++) if (n[L[k].x] > 1) v += n[L[k].x]; return v; });
+    var max = Math.max.apply(null, w.concat(0));
+    if (!max) return -1;
+    for (var i = 0; i < L.length; i++) if (w[i] >= max * 0.75) return Math.max(0, Math.round(L[i].t - 6));
+    return -1;
+  }
+  function chorus(list) {
+    var todo = (list || []).map(function (x) { return byId(x.id); }).filter(function (tr) { return tr && (ls.get('gd_spot_at') || {})[tr.uri] === undefined; });
+    var one = function (i) {
+      if (i >= todo.length) return Promise.resolve();
+      var tr = todo[i];
+      return fetch('https://lrclib.net/api/search?track_name=' + encodeURIComponent(tr.t) + '&artist_name=' + encodeURIComponent(String(tr.who).split(', ')[0]))
+        .then(function (r) { if (!r.ok) throw new Error('lrclib ' + r.status); return r.json(); })
+        .then(function (j) {
+          // la version la plus proche en durée de celle de Spotify, sinon les minutages seraient décalés
+          var v = (j || []).filter(function (x) { return x.syncedLyrics && Math.abs(x.duration - tr.d / 1000) <= 4; }).sort(function (a, b) { return Math.abs(a.duration - tr.d / 1000) - Math.abs(b.duration - tr.d / 1000); })[0];
+          var all = ls.get('gd_spot_at') || {}; all[tr.uri] = v ? chorusAt(v.syncedLyrics) : -1; ls.set('gd_spot_at', all);
+          lg('refrain ' + tr.t + ' : ' + all[tr.uri] + ' s');
+        }).catch(function (e) { lg('refrain introuvable : ' + (e && e.message)); })
+        .then(function () { return one(i + 1); });
+    };
+    return one(0);
+  }
   function buildLevels() { return buildLevel('f').then(function () { return buildLevel('m'); }).then(function () { return buildLevel('d'); }); }
   var byId = function (id) { var a = tracks().concat(lvList('f'), lvList('m'), lvList('d')); for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; };
 
@@ -386,7 +415,7 @@
       return playSdk(tr, key, vol, n);
     }).catch(function () { st.busy = 0; st.cur = null; lg('lecture : erreur'); });
   }
-  function startPos(tr) { return tr.s != null ? tr.s * 1000 : Math.round(tr.d * (0.12 + Math.random() * 0.4)); }
+  function startPos(tr) { var c = (ls.get('gd_spot_at') || {})[tr.uri]; if (c >= 0) return Math.min(c * 1000, tr.d - 30000); return tr.s != null ? tr.s * 1000 : Math.round(tr.d * (0.12 + Math.random() * 0.4)); }
   function playApp(d, tr, key, vol, n) {
     st.outName = d.name; st.outKind = 'app'; lg('son sur : ' + d.name + ' (' + d.type + ')');
     return api('/me/player/play?device_id=' + encodeURIComponent(d.id), { method: 'PUT', body: { uris: [tr.uri], position_ms: startPos(tr) } }).then(function (x) {
@@ -627,5 +656,5 @@
   document.addEventListener('DOMContentLoaded', wrapMel);
   handleReturn().then(function () { if (enabled()) setTimeout(initPlayer, 1500); autoBuild(); setTimeout(buildLevels, 4000); draw(); cloudSync(); });
 
-  root.SPOT = { pickerHost: pickerHost, pickerSum: pickerSum, link: cloudSync, boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle, _buildPool: buildPool };
+  root.SPOT = { pickerHost: pickerHost, pickerSum: pickerSum, link: cloudSync, boxHTML: boxHTML, tunes: tunes, enabled: enabled, ready: ready, redirectUri: redirectUri, _st: st, _k: K, _wrap: wrapMel, _track: byId, _cleanTitle: cleanTitle, _buildPool: buildPool, prepare: chorus, _chorusAt: chorusAt };
 })(typeof window !== 'undefined' ? window : this);
