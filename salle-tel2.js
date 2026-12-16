@@ -100,15 +100,15 @@
   // ---- 3. Image qui se dévoile -------------------------------------------------------------------------------------
   G[3] = race({
     num: 3, title: 'Image qui se dévoile', tag: 'Floue, puis nette : trouve avant les autres', col: ['#ff8a3d', '#b0420f'], n: 6, unit: 'images', hint: 'Écris ce que tu vois sur ton téléphone',
-    prep: function () { var t = T(); orderedItems(3, GEN.img || [], function (x) { return x.id; }, +t.cfg.n || 6); },
+    prep: function () { var t = T(); orderedItems(3, (GEN.imgSrc ? GEN.imgSrc() : GEN.img) || [], function (x) { return x.id; }, +t.cfg.n || 6); if (root.SALLE_PHOTO) root.SALLE_PHOTO.preload(t.items); },
     item: function () { var t = T(); return t.items[t.qi]; },
-    start: function (it) { var ms = (+T().cfg.sec || 25) * 1000; return { ans: it.r, oks: [it.r], ms: ms, total: ms + 6000, m: { q: 'Qu\'est-ce que c\'est ?', hint: '', look: '👀 Regarde l\'écran', cat: it.h, lab: 'Image ' + (T().qi + 1) + ' / ' + T().n } }; },
+    start: function (it) { var ms = (+T().cfg.sec || 25) * 1000; return { ans: it.r, oks: [it.r].concat(it.ok || []), ms: ms, total: ms + 6000, m: { q: 'Qu\'est-ce que c\'est ?', hint: '', look: '👀 Regarde l\'écran', cat: it.h, lab: 'Image ' + (T().qi + 1) + ' / ' + T().n } }; },
     pts: function (f) { return f < 0.34 ? 1000 : f < 0.67 ? 700 : 400; },
-    qView: function (m) { var c = T().cur.it; var P = root.SALLE_PIC; if (!P) return '<div class="tv-emoji" id="tvEm" style="filter:blur(40px)">' + c.e + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; return '<div class="im-pic">' + P.img(c.e, 'filter:' + P.blur(1)).replace('<img class="im-img"', '<img class="im-img" id="tvEm"').replace('<span class="im-e"', '<span class="im-e" id="tvEm"') + P.tiles(c.ms, '') + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; },
+    qView: function (m) { var c = T().cur.it; var P = root.SALLE_PIC; if (!P) return '<div class="tv-emoji" id="tvEm" style="filter:blur(40px)">' + c.e + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; return '<div class="im-pic">' + P.img(c.e, 'filter:' + P.blur(1, P.isPh(c.e) ? 26 : 14)).replace('<img class="im-img"', '<img class="im-img" id="tvEm"').replace('<span class="im-e"', '<span class="im-e" id="tvEm"') + P.tiles(c.ms, '') + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; },
     live: function (t) {
       var e = document.getElementById('tvEm'), c = T().cur; if (!e || !c) return;
       var f = Math.max(0, Math.min(1, (t - T().qStart) / c.ms));
-      e.style.filter = root.SALLE_PIC ? root.SALLE_PIC.blur(1 - f) : 'blur(' + ((1 - f) * 40).toFixed(1) + 'px) saturate(' + (0.4 + 0.6 * f).toFixed(2) + ')';
+      e.style.filter = root.SALLE_PIC ? root.SALLE_PIC.blur(1 - f, root.SALLE_PIC.isPh(c.it.e) ? 26 : 14) : 'blur(' + ((1 - f) * 40).toFixed(1) + 'px) saturate(' + (0.4 + 0.6 * f).toFixed(2) + ')';
       var tl = document.querySelector('.im-tiles'); if (tl && root.SALLE_PIC) root.SALLE_PIC.cover(tl, f);
     },
     reveal: function (it) { return { ans: it.r, pic: it.e, sub: it.h }; }
