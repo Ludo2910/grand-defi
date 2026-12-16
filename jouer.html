@@ -53,6 +53,15 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 .bl .g2 div{background:#14204d;border:2px solid #3a4cc0;border-radius:14px;padding:6px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:0}
 .bl .g2 b{font:900 clamp(26px,5.4vh,36px) M}.bl .g2 span{font:700 12px I;color:#9fb0ff;margin-top:2px}
 .bl .pr{background:#2a3a9a;border:2px solid #ffd23f;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;font:800 15px I}.bl .pr i{font-style:normal;font-size:22px}
+.who{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}.who .sub{margin-top:-4px}
+.inp2{width:100%;background:#fff;color:#14204d;border:0;border-radius:16px;padding:14px 16px;font:800 19px I;outline:none;-webkit-user-select:text;user-select:text}
+.pl2{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.pr2{flex:1;min-height:0;max-height:76px;display:flex;align-items:center;gap:12px;background:#14204d;border:2px solid #3a4cc0;border-radius:16px;padding:6px 12px;color:#fff;text-align:left;font:800 21px M}
+.pr2 svg{height:100%;max-height:50px;width:auto;flex:none}.pr2 .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pr2 small{display:block;font:700 12px I;color:#9fb0ff}
+.pr2.dis{opacity:.45}.pr2.dis small{color:#ffd23f}.pmore{text-align:center;font:700 14px I;color:#c4d0ff;padding:4px}
+.psheet{position:absolute;inset:0;background:rgba(6,10,40,.75);display:flex;align-items:center;padding:0 22px;z-index:5}
+.pcard{background:#14204d;border:3px solid #ffd23f;border-radius:24px;padding:24px 20px;text-align:center;width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.pcard b{font:900 32px M}.pcard span{font:700 14px I;color:#9fb0ff}.pcard .go{margin-top:6px}.pno{background:none;border:0;color:#cfd6ff;font:800 16px I;padding:8px}
 .big{font:900 clamp(30px,9vw,40px) M}
 .pts{font:900 clamp(48px,15vw,68px) M;color:#ffd23f}
 .say{background:#ffd23f;color:#14204d;border-radius:18px;padding:10px 16px;font:800 16px M;max-width:92%;margin-top:6px;animation:sayin .4s cubic-bezier(.2,1.4,.4,1) both}@keyframes sayin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
@@ -93,9 +102,9 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=152"></script>
-<script src="mascottes.js?v=152"></script><script src="mascottes3d.js?v=152"></script>
-<script src="tel-bus.js?v=152"></script>
+<script src="config.js?v=153"></script>
+<script src="mascottes.js?v=153"></script><script src="mascottes3d.js?v=153"></script>
+<script src="tel-bus.js?v=153"></script>
 <script>
 (function () {
   'use strict';
@@ -113,6 +122,42 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   function vib(n) { try { if (navigator.vibrate) navigator.vibrate(n || 25); } catch (e) { /* ignoré */ } }
   function send(m) { m.pid = P.pid; if (S.bus) S.bus.send(m); }
 
+  // ---- choix du profil : liste des profils de la salle, reçue de l'écran avant de rejoindre ----------------------------
+  var nrmP = function (t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  function closeProfs() { clearInterval(S.pT); clearTimeout(S.pT2); if (S.pbus) { try { S.pbus.close(); } catch (e) { /* ignoré */ } S.pbus = null; } }
+  function toName() { closeProfs(); S.step = 'name'; render(); }
+  function loadProfs() {
+    closeProfs(); S.profs = null; S.q = ''; S.pending = null; S.claim = 0;
+    var tries = 0, ask = function () { try { if (S.pbus) S.pbus.send({ t: 'profs?', pid: P.pid }); } catch (e) { /* ignoré */ } };
+    S.pbus = TELBUS.open(S.code, function (m) {
+      if (m && m.t === 'profs' && m.pid === P.pid && S.step === 'who') { S.profs = m.list || []; clearInterval(S.pT); if (!S.profs.length) toName(); else render(); }
+    }, function (s) {
+      if (s === 'ok') { setTimeout(ask, 50); clearInterval(S.pT); S.pT = setInterval(function () { if (S.profs != null || S.step !== 'who') { clearInterval(S.pT); return; } if (++tries > 3) { clearInterval(S.pT); toName(); return; } ask(); }, 1200); }
+    });
+    S.pT2 = setTimeout(function () { if (S.step === 'who' && S.profs == null) toName(); }, 5000);
+  }
+  function profRow(p) {
+    var small = p.off ? 'déjà connecté' : (p.n ? p.n + ' partie' + (p.n > 1 ? 's' : '') + (p.win ? ' · ' + p.win + ' victoire' + (p.win > 1 ? 's' : '') : '') : 'profil enregistré');
+    var mk = MASC.some(function (m) { return m.id === p.mk; }) ? p.mk : (MASC[0] || {}).id;
+    return '<button class="pr2' + (p.off ? ' dis' : '') + '" data-a="pickp" data-v="' + esc(p.id) + '"' + (p.off ? ' disabled' : '') + '>' + (window.SALLE_MASC && mk ? SALLE_MASC.svg(mk, 46) : '') + '<span class="n">' + esc(p.nom) + '<small>' + small + '</small></span></button>';
+  }
+  function profList() {
+    var q = nrmP(S.q), all = S.profs || [], hit = all;
+    if (q) hit = all.filter(function (p) { return nrmP(p.nom).indexOf(q) >= 0; }).sort(function (a, b) { return (nrmP(b.nom).indexOf(q) === 0) - (nrmP(a.nom).indexOf(q) === 0); });
+    var h = hit.slice(0, 5).map(profRow).join('');
+    if (!hit.length) h = '<div class="pmore">Aucun profil trouvé</div>';
+    else if (hit.length > 5) h += '<div class="pmore">+ ' + (hit.length - 5) + ' autres : ' + (q ? 'précise ton prénom' : 'tape ton prénom') + '</div>';
+    return h;
+  }
+  function whoHTML() {
+    if (S.profs == null) return '<div class="c"><h1>Qui es-tu ?</h1><p class="sub">Recherche des profils…</p></div>';
+    var pd = S.pending ? S.profs.filter(function (p) { return p.id === S.pending; })[0] : null, sheet = '';
+    if (pd) {
+      var mk = MASC.some(function (m) { return m.id === pd.mk; }) ? pd.mk : (MASC[0] || {}).id;
+      sheet = '<div class="psheet"><div class="pcard">' + (window.SALLE_MASC && mk ? SALLE_MASC.svg(mk, 120) : '') + '<b>Tu es ' + esc(pd.nom) + ' ?</b>' + (pd.n ? '<span>Tes statistiques seront retrouvées</span>' : '') + '<button class="go" data-a="pyes">Oui, c\'est moi</button><button class="pno" data-a="pno">Non, retour</button></div></div>';
+    }
+    return '<div class="who"><h1>Qui es-tu ?</h1><p class="sub">Touche ton nom pour retrouver ton profil</p><input class="inp2" id="q" placeholder="Tape ton prénom" autocomplete="off" value="' + esc(S.q) + '"><div id="pl" class="pl2">' + profList() + '</div><button class="go ghost" data-a="newp" style="margin-top:0">Je suis nouveau</button></div>' + sheet;
+  }
   // ---- connexion ---------------------------------------------------------------------------------------------------
   function connect() {
     if (S.bus) { try { S.bus.close(); } catch (e) { /* ignoré */ } }
@@ -124,7 +169,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     var tries = 0;
     var go = function () {
       if (S.joined && S.st) { send({ t: 'ping' }); return; }
-      tries++; send({ t: 'join', name: S.name, mk: S.mk });
+      tries++; send({ t: 'join', name: S.name, mk: S.mk, claim: S.claim ? 1 : 0 });
       if (tries > 4 && !S.joined) { S.err = 'Salon introuvable : vérifie le code ou attends que l\'écran soit prêt.'; render(); }
     };
     go(); helloTimer = setInterval(function () { go(); if (S.hostSeen && Date.now() - S.hostSeen > 30000 && !S.offline) { S.offline = true; render(); } }, 5000);
@@ -193,6 +238,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     if (S.step === 'kicked') return shell('', '<div class="c"><h1>Tu as été retiré de la partie</h1><p class="sub">Demande à l\'animateur si c\'est une erreur.</p><button class="go" data-a="again">Rejoindre à nouveau</button></div>');
     if (!S.joined || !st) {
       if (S.step === 'choose') return shell('', '<div class="c"><div class="me">' + me(170) + '</div><div class="nm">' + esc(S.name) + '</div><p class="sub">Salon ' + esc(S.code) + '</p></div><button class="go" data-a="keep">Continuer en tant que ' + esc(S.name) + '</button><button class="go ghost" data-a="fresh" style="margin-top:10px">Nouveau profil</button>');
+      if (S.step === 'who') return shell('', whoHTML());
       if (S.step === 'code' && !S.code) return shell('', '<div class="c"><h1>Rejoindre une partie</h1><p class="sub">Tape le code affiché sur l\'écran</p><input class="inp" id="code" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off"><div class="err">' + esc(S.err) + '</div></div><button class="go" data-a="code">Suivant →</button>');
       if (S.step === 'code' || S.step === 'name') { S.step = 'name'; return shell('', '<div class="c"><h1>Bienvenue !</h1><p class="sub">Comment tu t\'appelles ?</p><input class="inp" id="name" maxlength="14" placeholder="Ton prénom" autocomplete="off" value="' + esc(S.name) + '"></div><button class="go" data-a="name">Suivant →</button>'); }
       if (S.step === 'mascot') {
@@ -294,7 +340,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
     var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
-    if (a === 'code') { var c = TELBUS.cleanCode($('#code').value); if (c.length !== 4) { S.err = 'Le code a 4 chiffres.'; return render(); } S.code = c; S.err = ''; S.step = 'name'; render(); }
+    if (a === 'code') { var c = TELBUS.cleanCode($('#code').value); if (c.length !== 4) { S.err = 'Le code a 4 chiffres.'; return render(); } S.code = c; S.err = ''; S.step = 'who'; render(); loadProfs(); }
     else if (a === 'name') { var n = $('#name').value.replace(/\s+/g, ' ').trim().slice(0, 14); if (!n) { $('#name').focus(); return; } S.name = n; S.step = 'mascot'; save(); render(); }
     else if (a === 'mk') { S.mk = v; vib(15); render(); }
     else if (a === 'mascot') { if (!S.mk) return; save(); S.step = 'join'; render(); connect(); }
@@ -305,7 +351,11 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     else if (a === 'key') { if (S.ack && S.ack.locked) return; if (v === '⌫') S.num = S.num.slice(0, -1); else if (v === ',') { if (S.num && S.num.indexOf(',') < 0) S.num += ','; } else if (S.num.length < 12) S.num += v; vib(8); render(); }
     else if (a === 'num') { if (!S.num) return; vib(30); send({ t: 'ans', qi: S.qi, v: S.num }); S.ack = { locked: true, qi: S.qi }; render(); }
     else if (a === 'keep') { try { sessionStorage.setItem('gdj_ok_' + S.code, '1'); } catch (e2) { /* ignoré */ } S.step = 'join'; render(); connect(); }
-    else if (a === 'fresh') { try { sessionStorage.setItem('gdj_ok_' + S.code, '1'); } catch (e2) { /* ignoré */ } P = { pid: 'p' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3) }; S.name = ''; S.mk = ''; S.step = 'name'; render(); }
+    else if (a === 'fresh') { try { sessionStorage.setItem('gdj_ok_' + S.code, '1'); } catch (e2) { /* ignoré */ } P = { pid: 'p' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3) }; S.name = ''; S.mk = ''; S.step = 'who'; render(); loadProfs(); }
+    else if (a === 'pickp') { S.pending = v; render(); }
+    else if (a === 'pno') { S.pending = null; render(); }
+    else if (a === 'newp') { S.name = ''; S.mk = ''; toName(); }
+    else if (a === 'pyes') { var pp = (S.profs || []).filter(function (x) { return x.id === S.pending; })[0]; if (!pp) return; S.name = pp.nom; S.mk = MASC.some(function (m) { return m.id === pp.mk; }) ? pp.mk : (MASC[0] || {}).id; S.claim = 1; S.pending = null; closeProfs(); try { sessionStorage.setItem('gdj_ok_' + S.code, '1'); } catch (e2) { /* ignoré */ } save(); S.step = 'join'; render(); connect(); }
     else if (a === 'bclose') { S.bclosed = 1; render(); }
     else if (a === 'again') { S.code = ''; S.step = 'code'; S.joined = false; S.st = null; S.err = ''; render(); }
   });
@@ -340,6 +390,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   window.addEventListener('orientationchange', function () { setTimeout(fitApp, 200); });
   if (window.visualViewport) window.visualViewport.addEventListener('scroll', function () { window.scrollTo(0, 0); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = $('.go:not([disabled])'); if (b && document.activeElement && document.activeElement.tagName === 'INPUT') b.click(); } });
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'q') { S.q = e.target.value; var pl = $('#pl'); if (pl) pl.innerHTML = profList(); } });
   window.addEventListener('pagehide', function () { try { send({ t: 'bye' }); } catch (e) { /* ignoré */ } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.bus && S.joined) { send({ t: 'ping' }); } });
 
@@ -348,7 +399,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   var okSess = false; try { var nv = (performance.getEntriesByType('navigation')[0] || {}).type; okSess = !!sessionStorage.getItem('gdj_ok_' + S.code) && (nv === 'reload' || nv === 'back_forward'); } catch (e) { /* ignoré */ }
   if (S.code && S.name && S.mk && qs.get('c') && !qs.get('pid') && !okSess) { S.step = 'choose'; render(); }
   else if (S.code && S.name && S.mk && qs.get('c')) { S.step = 'join'; render(); connect(); }
-  else if (S.code && qs.get('c')) { S.step = 'name'; render(); }
+  else if (S.code && qs.get('c')) { S.step = 'who'; render(); loadProfs(); }
   else { S.step = 'code'; render(); }
 })();
 </script>

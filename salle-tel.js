@@ -258,11 +258,29 @@
   function onMsg(m) {
     if (!T || !m || !m.t || !m.pid && m.t !== 'x') return;
     var p = T.players[m.pid];
+    if (m.t === 'profs?') {
+      var taken = plist().filter(function (x) { return x.on; }).map(function (x) { return x.name.toLowerCase(); }), list = [];
+      try { list = (U.profiles && U.profiles()) || []; } catch (e) { list = []; }
+      send({ t: 'profs', pid: m.pid, list: list.map(function (x) { return { id: x.id, nom: x.nom, mk: x.mk, n: x.n, win: x.win, off: taken.indexOf(String(x.nom).toLowerCase()) >= 0 ? 1 : 0 }; }) });
+      return;
+    }
     if (m.t === 'join') {
+      if (!p && m.claim) {
+        // profil retrouvé depuis un autre téléphone : on reprend la place laissée par ce joueur (score et statistiques de la séance)
+        var cn = cleanName(m.name).toLowerCase(), old = plist().filter(function (x) { return !x.on && x.name.toLowerCase() === cn; })[0];
+        if (old) {
+          var oldPid = old.pid;
+          delete T.players[oldPid]; T.order = T.order.map(function (id) { return id === oldPid ? m.pid : id; });
+          old.pid = m.pid; T.players[m.pid] = p = old;
+          if (T.sess && T.sess.st[oldPid]) { T.sess.st[m.pid] = T.sess.st[oldPid]; delete T.sess.st[oldPid]; }
+        }
+      }
       if (!p) {
         if (T.order.length >= MAX_PLAYERS) return;
-        p = T.players[m.pid] = { pid: m.pid, name: uniqueName(cleanName(m.name), m.pid), mk: validMk(m.mk), score: 0, streak: 0, on: 1, last: now(), joined: now(), res: null, ans: null };
+        var want = cleanName(m.name);
+        p = T.players[m.pid] = { pid: m.pid, name: uniqueName(want, m.pid), mk: validMk(m.mk), score: 0, streak: 0, on: 1, last: now(), joined: now(), res: null, ans: null };
         T.order.push(m.pid);
+        if (want && p.name === want) { try { U.profileAdd && U.profileAdd(p.name, p.mk); } catch (e) { /* ignoré */ } }
         toast(p);
         sfx('join');
       } else { p.on = 1; p.last = now(); p.bye = 0; p.skip = 0; }
