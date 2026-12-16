@@ -70,3 +70,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v123 : avant chaque jeu (mode télécommande) rideau avec 3-2-1 et mascottes des joueurs ; réponses des questions sans symboles (couleurs seules).
 - v125 : Blind test (télécommande) : listes Facile/Moyen/Difficile (LV dans spotify.js) avec seconde de départ par morceau (approximative, à corriger à l'oreille). Écran difficulté+thèmes et équipes : maquettes en attente.
 - v126 : Blind test : départ calculé sur le refrain (paroles minutées LRCLIB, 6 s avant), sinon minutage de la liste ou hasard. Non testé en réel. 100 morceaux par style et niveau : proposé, pas fait.
+- essai-extraits.html : page d'essai des extraits Deezer (10 extraits, bon/raté ; adopter si 8/10 ou plus). Jeu inchangé.
