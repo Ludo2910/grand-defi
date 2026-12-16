@@ -33,7 +33,7 @@ function dz(path,tries){tries=tries||0;return new Promise(function(res,rej){var 
   setTimeout(function(){raw(path).then(res,function(e){if(tries<2&&e.message==='refus')setTimeout(function(){dz(path,tries+1).then(res,rej)},2500);else rej(e)})},at-n)})}
 function norm(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\(.*?\)|\[.*?\]| - .*$/g,'').replace(/[^a-z0-9]/g,'')}
 function clean(t){return String(t).replace(/\s*[\(\[][^)\]]*[\)\]]/g,'').replace(/\s+-\s+.*(remaster|version|edit|live|mix).*$/i,'').trim()||String(t)}
-function stored(k){if(mem[k])return mem[k];try{var v=JSON.parse(localStorage.getItem('gd_dz4_'+k));if(v&&Date.now()-v.at<14*864e5&&v.l.length>=30)return mem[k]=v.l}catch(e){}return null}
+function stored(k){if(mem[k])return mem[k];try{var v=JSON.parse(localStorage.getItem('gd_dz4_'+k));if(v&&Date.now()-v.at<365*864e5&&v.l.length>=30)return mem[k]=v.l}catch(e){}return null}
 /* beaucoup de playlists par style, lues par paquets de 6 en parallèle : le plus de morceaux possible sans doublons */
 function load(k){k=STY[k]?k:'all';if(stored(k))return Promise.resolve();if(busy[k])return busy[k];
   var seen={},art={},out=[],bad=0,qs=STY[k][1],chain=Promise.resolve();

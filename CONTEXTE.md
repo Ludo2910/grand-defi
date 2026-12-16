@@ -82,3 +82,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v137 : Deezer : appels espacés (limite 50 req/5 s), listes jusqu'à 1800 morceaux par style (1er chargement ~20 s, préchargé), cache gd_dz3_.
 - v138 : style « Tubes universels » (plus gros titres, tous styles confondus).
 - v139 : Tubes universels classés par nombre de listes où le titre apparaît (célébrité durable), pas par popularité du moment ; cache gd_dz4_.
+- v140 : listes Deezer gardées 1 an sur l'appareil (au lieu de 14 jours).
