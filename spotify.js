@@ -291,7 +291,7 @@
         var P = new root.Spotify.Player({ name: 'Le Grand Défi', getOAuthToken: function (cb) { token().then(cb).catch(function () { cb(''); }); }, volume: 0.5 });
         var done = false, fin = function (s, e) { if (done) return; done = true; st.state = s; if (e) { st.err = e; lg('lecteur : ' + e); toastE(e); } else lg('lecteur : ' + s); draw(); res(); };
         P.addListener('ready', function (d) { st.dev = d.device_id; st.player = P; fin('ready'); if (st.pend) { var p = st.pend; st.pend = null; spPlay(p.key, p.vol); } });
-        P.addListener('autoplay_failed', function () { lg('autoplay bloqué'); st.needGesture = 1; toastE('Le navigateur bloque le son : clique une fois sur l\'écran'); });
+        P.addListener('autoplay_failed', function () { lg('autoplay bloqué'); st.needGesture = 1; unlockBtn(); });
         P.addListener('not_ready', function () { st.dev = null; st.state = 'starting'; draw(); });
         P.addListener('initialization_error', function () { fin('error', 'Ce navigateur ne peut pas lire Spotify (protection de contenu absente).'); });
         P.addListener('authentication_error', function () { fin('error', 'Spotify a refusé la connexion du lecteur. Reconnecte-toi.'); });
@@ -320,7 +320,7 @@
 
   // ---- où sort le son ? « Appli Spotify » (Spotify Connect : ton PC ou ton téléphone, fiable) ou « Ce navigateur » (lecteur intégré) ----
   var NOOP = function () { /* ignoré */ };
-  function outMode() { var m = ls.get(K.out); return m === 'app' || m === 'sdk' ? m : 'auto'; }
+  function outMode() { return ls.get(K.out) === 'app' ? 'app' : 'sdk'; }
   function getDevs(force) {
     if (!force && st.devs && Date.now() - (st.devsAt || 0) < 15000) return Promise.resolve(st.devs);
     return api('/me/player/devices').then(function (x) { st.devs = (x && x.ok && x.j && x.j.devices) || []; st.devsAt = Date.now(); if (!force) lg('appareils Spotify : ' + (st.devs.map(function (d) { return d.name; }).join(', ') || 'aucun')); return st.devs; }).catch(function () { return st.devs || []; });
@@ -382,7 +382,7 @@
             st.player.resume().then(function () { return new Promise(function (r) { setTimeout(r, 1200); }); }).then(function () { return st.player.getCurrentState(); }).then(function (z2) {
               if (st.cur !== key) return;
               if (z2 && !z2.paused) { lg('ça joue (reprise)'); return; }
-              lg('son bloqué par le navigateur'); st.needGesture = 1; return getDevs(true).then(function (l) { if (pickApp(l)) { st.appBad = 0; st.cur = null; ls.get(K.out) !== 'sdk' && spPlay(key, vol, 0); toastE('Le navigateur bloque le son : bascule sur l\'appli Spotify'); } else toastE('Le navigateur bloque le son : clique sur l\'écran, ou ouvre l\'appli Spotify sur ton PC'); });
+              lg('son bloqué par le navigateur'); st.needGesture = 1; unlockBtn(); return getDevs(true).then(function (l) { if (pickApp(l)) { st.appBad = 0; st.cur = null; ls.get(K.out) !== 'sdk' && spPlay(key, vol, 0); toastE('Le navigateur bloque le son : bascule sur l\'appli Spotify'); } else toastE('Le navigateur bloque le son : clique sur l\'écran, ou ouvre l\'appli Spotify sur ton PC'); });
             }).catch(NOOP);
           } else lg('ça joue');
         }).catch(NOOP);
@@ -424,6 +424,17 @@
   // les navigateurs veulent un geste de l'utilisateur avant de laisser jouer du son
   var unlock = function () { if (st.player && st.player.activateElement) { try { st.player.activateElement(); } catch (e) { /* ignoré */ } } if (st.needGesture && st.player && st.live) { st.needGesture = 0; try { st.player.resume().catch(NOOP); } catch (e) { /* ignoré */ } } };
   ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+  // bouton bien visible quand le navigateur refuse de lancer le son sans clic : un seul clic suffit, ensuite tout le Blind test sonne
+  function unlockBtn() {
+    if (document.getElementById('spUnlock')) return;
+    var b = document.createElement('button'); b.id = 'spUnlock'; b.type = 'button'; b.textContent = '🔊 Activer le son';
+    b.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;padding:16px 28px;border:0;border-radius:18px;background:#F2B01E;color:#1F3A5F;font:700 22px Lilita One,Nunito,sans-serif;box-shadow:0 5px 0 #b9820f,0 10px 24px rgba(0,0,0,.3);cursor:pointer';
+    b.addEventListener('click', function () {
+      st.needGesture = 0; try { st.player && st.player.activateElement && st.player.activateElement(); st.player && st.player.resume().catch(NOOP); } catch (e) { /* ignoré */ }
+      lg('bouton « Activer le son » cliqué'); b.remove(); st.cur = null;
+    });
+    document.body.appendChild(b); setTimeout(function () { b.remove(); }, 20000);
+  }
 
   // ---- encart dans les Réglages ----------------------------------------------------------------------------------
   function toast(t) {
@@ -434,7 +445,7 @@
   var btn = function (a, l, cls, v) { return '<button type="button" class="spot-b ' + (cls || '') + '" data-spot="' + a + '"' + (v != null ? ' data-v="' + esc(v) + '"' : '') + '>' + l + '</button>'; };
   function boxInner() {
     var cid = clientId(), h = '<b class="rgt">Spotify · Blind test avec de vraies musiques</b>';
-    h += '<p class="spot-p">Utilise ton compte Spotify Premium : le Blind test joue des extraits de ta playlist, sur ton appli Spotify (PC ou téléphone) ou dans ce navigateur.</p>';
+    h += '<p class="spot-p">Utilise ton compte Spotify Premium : le Blind test joue des extraits de ta playlist, dans ce navigateur, où que tu sois (ou sur ton appli Spotify si tu préfères).</p>';
     var okHost = location.protocol === 'https:' || location.hostname === '127.0.0.1';
     if (!okHost) h += '<p class="spot-e">Spotify n\'accepte la connexion que depuis une adresse https (ou 127.0.0.1). Ouvre l\'appli depuis son adresse en ligne.</p>';
     if (!connected()) {
@@ -472,7 +483,7 @@
   // ---- choix de la sortie du son (Réglages) ----------------------------------------------------------------------
   function outHTML() {
     var m = outMode(), pref = ls.get(K.dev), L = appList(st.devs);
-    var h = '<div class="spot-sep"></div><b class="rgt">Où sort le son ?</b><div class="spot-row">' + btn('out_auto', 'Automatique', m === 'auto' ? 'on' : '') + btn('out_app', 'Appli Spotify', m === 'app' ? 'on' : '') + btn('out_sdk', 'Ce navigateur', m === 'sdk' ? 'on' : '') + '</div>';
+    var h = '<div class="spot-sep"></div><b class="rgt">Où sort le son ?</b><div class="spot-row">' + btn('out_sdk', 'Ce navigateur (partout)', m === 'sdk' ? 'on' : '') + btn('out_app', 'Appli Spotify (PC ou téléphone)', m === 'app' ? 'on' : '') + '</div>';
     if (m !== 'sdk') {
       if (L.length) h += '<div class="spot-row"><select class="spot-i" id="spotDev">' + L.map(function (d) { var cur = pickApp(st.devs); return '<option value="' + esc(d.id) + '"' + (cur && cur.id === d.id ? ' selected' : '') + '>' + esc(d.name) + ' (' + esc(d.type) + ')</option>'; }).join('') + '</select>' + btn('devs', '↻ Chercher') + '</div>';
       else h += '<p class="spot-p">Aucun appareil Spotify trouvé. Ouvre l\'appli Spotify sur ton PC ou ton téléphone, puis ' + btn('devs', '↻ Chercher') + '</p>';
@@ -558,7 +569,7 @@
       ls.set(kk, cur); ls.set(K.mode, 'st'); draw(); planBuild(1000);
     }
     else if (a === 'again') { clearTimeout(st.bt); buildPool(); }
-    else if (a === 'out_auto' || a === 'out_app' || a === 'out_sdk') { ls.set(K.out, a.slice(4)); st.appBad = 0; st.cur = null; getDevs(true).then(draw); draw(); }
+    else if (a === 'out_app' || a === 'out_sdk') { ls.set(K.out, a.slice(4)); st.appBad = 0; st.cur = null; getDevs(true).then(draw); draw(); }
     else if (a === 'devs') { st.msg = 'Recherche des appareils…'; draw(); getDevs(true).then(function () { st.msg = ''; draw(); }); }
     else if (a === 'use1') { ls.set(K.use, 1); initPlayer(); draw(); }
     else if (a === 'use0') { ls.set(K.use, 0); spStop(); draw(); }

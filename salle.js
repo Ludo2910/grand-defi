@@ -1511,6 +1511,7 @@
   }
   // filet de sécurité : si l'écran de jeu a disparu (changement de page), la musique s'arrête
   if (hasDom) setInterval(function () { if (root.SALLE_MUSIC && root.SALLE_MUSIC.isOn() && !document.querySelector('.sl-scr')) musicSync(null); }, 1200);
+  var melDom = false;
   function tickers() {
     if (!hasDom) return;
     var t = now();
@@ -1545,8 +1546,11 @@
       if (root.SALLE_PIC) root.SALLE_PIC.cover(e, Math.max(0, Math.min(1, el / +p[1])));
     });
     if (root.SALLE_MEL) {
-      var me = document.querySelector('[data-mel]');
-      root.SALLE_MEL.sync(me && (isProj() || isSolo()) && !(A().sound && !A().sound()) && rg('vol') > 0 ? me.getAttribute('data-mel') : null, t, 0.5 * rg('vol') / 100);
+      // On ne pilote la musique d'ici que pour les écrans qui la portent (data-mel). Quand il n'y en a pas (mode télécommande), c'est le jeu lui-même
+      // qui la pilote : lui envoyer « stop » 10 fois par seconde coupait Spotify (et hachait les mélodies) juste après le départ.
+      var me = document.querySelector('[data-mel]'), mk = me && (isProj() || isSolo()) && !(A().sound && !A().sound()) && rg('vol') > 0 ? me.getAttribute('data-mel') : null;
+      if (mk) { melDom = true; root.SALLE_MEL.sync(mk, t, 0.5 * rg('vol') / 100); }
+      else if (melDom) { melDom = false; root.SALLE_MEL.sync(null, t, 0); }
     }
     document.querySelectorAll('[data-lit]').forEach(function (e) {
       var p = e.getAttribute('data-lit').split(','), k = Math.max(0, Math.floor((t - +p[0]) / +p[1]));
