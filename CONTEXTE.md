@@ -85,3 +85,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v140 : listes Deezer gardées 1 an sur l'appareil (au lieu de 14 jours).
 - v141 : message d'attente sur l'écran de réglages du Blind test pendant le chargement des musiques (et alerte si Deezer ne répond pas).
 - v142 : plus de barre de défilement derrière la télécommande (page verrouillée pendant la partie).
+- v143 : Blind test sans affiche, le rideau s'ouvre directement sur la musique.
