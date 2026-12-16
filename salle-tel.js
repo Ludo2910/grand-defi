@@ -7,8 +7,7 @@
   var U = root.SALLE.u, esc = U.esc, TB = root.TELBUS, MAX_PLAYERS = 40;
   var T = null, el = null, timerId = 0, keyFn = null, cssDone = false;
   var COL = ['#e8505b', '#3b82f6', '#e5a300', '#22a861'];
-  var SH = ['<circle cx="12" cy="12" r="9"/>', '<path d="M12 3 22 21H2z"/>', '<rect x="4" y="4" width="16" height="16" rx="1"/>', '<path d="M12 1 23 12 12 23 1 12z"/>'];
-  var shape = function (i) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + SH[i % 4] + '</svg>'; };
+  var shape = function () { return ''; }; // réponses : couleurs seules, sans symboles
   var now = function () { return Date.now(); };
   var M = function () { return root.SALLE_FILTRE; };
   var pickL = function (num, list, cfg, need) { return M() ? M().pick(num, list, cfg, need) : (list || []); };
@@ -299,7 +298,7 @@
     T.gst = {};
     def.prep();
     T.say = ''; T.cb = 0;
-    T.ph = 'intro'; T.introEnd = now() + 3200;
+    T.ph = 'intro'; T.cb = null; T.introEnd = now() + 7000;
     music('lobby', 0.2);
     broadcast(); render();
   }
@@ -532,9 +531,9 @@
     }
     if (gone.length) { pauseGame(gone); return; }
     if (T.ph === 'intro') {
-      var ir = Math.ceil((T.introEnd - t) / 1000);
-      if (ir >= 1 && ir <= 3 && ir !== T.cb) { T.cb = ir; sfx('beep'); updateIntro(ir); }
-      if (t >= T.introEnd) { sfx('go'); nextQuestion(); return; }
+      var left = T.introEnd - t, ir = left > 5600 ? null : left > 4500 ? 3 : left > 3400 ? 2 : left > 2300 ? 1 : 0;
+      if (ir !== null && ir !== T.cb) { T.cb = ir; sfx(ir ? 'beep' : 'go'); updateIntro(ir); }
+      if (t >= T.introEnd) { nextQuestion(); return; }
     }
     if (T.ph === 'q') {
       var def = T.def;
@@ -751,9 +750,12 @@
     chrome(inner, sayHTML() + '<button class="tv-btn" data-t="next">Manche suivante ▶</button>');
   }
   function sayHTML() { return T.say ? '<div class="tv-say" key="' + Math.random().toString(36).slice(2, 6) + '">' + esc(T.say) + '</div>' : '<div class="tv-info"></div>'; }
-  function updateIntro(n) { var c = el && el.querySelector('#tvCd'); if (c) { c.textContent = n; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } }
+  // rideau : 3, 2, 1 devant le rideau, puis il s'ouvre sur le jeu (T.cb = dernier chiffre affiché, 0 = ouvert)
+  function updateIntro(n) { root.GD_CHOIX.introStep(el, n); }
   function renderIntro() {
-    chrome('<div class="tv-intro">' + (T.par ? '<p class="mn">Manche ' + (T.par.m + 1) + ' / ' + T.par.N + '</p>' : '<p>Prépare-toi !</p>') + '<h1>' + esc(T.def.title) + '</h1><p>' + T.n + (T.def.unit ? ' ' + T.def.unit : T.def.kind === 'txt' ? ' énigmes' : ' questions') + ' · réponds sur ton téléphone</p><div class="tv-cd" id="tvCd"></div></div>', '<div></div>');
+    var m = (root.SALLE_META || []).filter(function (x) { return x.num === T.g; })[0], fam = m && root.SALLE && root.SALLE.fams && root.SALLE.fams[m.fam];
+    root.GD_CHOIX.intro(el, { key: T.g + '-' + (T.par ? T.par.m : 'x'), num: T.g, title: cxTitle(T.g), col: fam ? fam[1] : '#3b82f6', ask: T.askQuit, askSkip: T.askSkip,
+      step: T.cb, pawns: online().map(function (p) { return mask(p.mk, 150, 'joie'); }) });
   }
   function timerHTML() { return '<div class="tv-tb"><i id="tvTb"></i></div>'; }
   function metaRow() { return '<div class="tv-meta"><span>' + (T.par ? 'Manche ' + (T.par.m + 1) + '/' + T.par.N + ' · ' : '') + esc(T.def.title) + '</span><span>' + (T.qmsg && T.qmsg.lab ? esc(T.qmsg.lab) : (T.def.kind === 'txt' ? 'Énigme ' : 'Question ') + (T.qi + 1) + ' / ' + T.n) + '</span><span id="tvCnt"' + (T.ph === 'q' ? '' : ' hidden') + '></span></div>'; }

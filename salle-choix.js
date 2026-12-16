@@ -88,6 +88,21 @@ function css(){
 .cx .tv-toast{display:flex;align-items:center;gap:10px;background:#1F3A5F;color:#fff;border-radius:18px;padding:10px 24px;font-size:20px;animation:cxpop .3s}.cx .tv-toast svg{width:36px;height:36px}
 .cx-wipe{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;color:#fff;font:400 7vmin Lilita,sans-serif;pointer-events:none;animation:cxwipe 1.3s cubic-bezier(.6,0,.2,1) both}
 .cx-wipe svg{width:min(70vw,100vh);aspect-ratio:8/5;border-radius:30px;box-shadow:0 14px 0 #0003}
+.cx.cu{background:radial-gradient(circle at 50% 40%,#3d5f8f,#1F3A5F 70%)}
+.cu-floor{position:absolute;left:-600px;right:-600px;top:660px;height:600px;background:#b9784b;border-top:10px solid #d39a6b}
+.cu-curt{position:absolute;top:-500px;width:1290px;height:1800px;background:repeating-linear-gradient(90deg,#c9364a 0 55px,#a82a3d 55px 100px);transition:transform .9s ease-in-out;z-index:5}
+.cu-curt.l{right:682px}.cu-curt.r{left:682px}
+.cx-intro.open .cu-curt.l{transform:translateX(-640px)}.cx-intro.open .cu-curt.r{transform:translateX(640px)}
+.cu-card{position:absolute;left:403px;top:110px;width:560px;border-radius:34px;overflow:hidden;box-shadow:0 14px 0 #0003;background:var(--c);opacity:0;transform:scale(.6);transition:transform .9s cubic-bezier(.3,1.35,.5,1) .3s,opacity .1s}
+.cu-card svg{width:560px;height:350px;display:block}.cu-card b{display:block;font-weight:400;font-size:50px;color:#fff;text-align:center;padding:18px}
+.cx-intro.open .cu-card{opacity:1;transform:none}
+.cu-num{position:absolute;left:583px;top:220px;width:200px;height:200px;border-radius:50%;background:#F2B01E;font-size:140px;display:flex;align-items:center;justify-content:center;z-index:9;box-shadow:0 12px 0 #0003;transform:scale(0)}
+.cu-num.pop{transform:none;animation:cunum .45s cubic-bezier(.3,1.35,.5,1)}
+.cu-m{position:absolute;z-index:8;animation:cuup .6s cubic-bezier(.3,1.35,.5,1) both,cuhop .55s ease-in-out infinite alternate}.cu-m canvas,.cu-m svg{width:100%!important;height:100%!important}
+.cx-intro .cx-top button{font-size:24px}
+@keyframes cunum{from{transform:scale(1.6) rotate(-25deg)}}
+@keyframes cuup{from{transform:translateY(220px)}}
+@keyframes cuhop{to{translate:0 -24px}}
 @keyframes cxwipe{0%{clip-path:circle(0 at 50% 75%)}35%,75%{clip-path:circle(150% at 50% 75%);opacity:1}100%{clip-path:circle(150% at 50% 75%);opacity:0}}
 @keyframes cxin{from{opacity:0;transform:scale(1.06)}}
 @keyframes cxpop{from{opacity:0;transform:scale(.5)}}
@@ -181,7 +196,25 @@ function road(el,o){
     },16);
   },600);
 }
+/* avant le jeu : rideau, compte à rebours, mascottes des joueurs */
+function introStep(el,n){
+  var v=el.querySelector('.cx-intro');if(!v)return;var num=v.querySelector('.cu-num');
+  if(n){v.classList.remove('open');num.textContent=n;num.classList.remove('pop');void num.offsetWidth;num.classList.add('pop')}
+  else{num.classList.remove('pop');v.classList.add('open')}
+}
+function intro(el,o){
+  var was=el.querySelector('.cx-intro');
+  if(!(was&&was.getAttribute('data-k')===o.key)){
+    var np=o.pawns.length,rows=np>14?2:1,per=Math.ceil(np/rows),cell=Math.min(165,1300/per),size=Math.min(160,cell*1.08);
+    var masc=o.pawns.map(function(h,i){var r=Math.floor(i/per),inRow=Math.min(per,np-r*per),x=683-inRow*cell/2+(i%per+.5)*cell-size/2,y=768-size-14-(rows-1-r)*size*.6;
+      return '<div class="cu-m" style="left:'+x+'px;top:'+y+'px;width:'+size+'px;height:'+size+'px;animation-delay:'+(i*.08)+'s,'+(1.2+i*.09)+'s">'+h+'</div>'}).join('');
+    frame(el,'intro','<div class="cu-floor"></div><div class="cu-card" style="--c:'+o.col+'">'+safe(o.num)+'<b>'+esc(o.title)+'</b></div><div class="cu-curt l"></div><div class="cu-curt r"></div>'+masc+'<div class="cu-num"></div><div class="cx-top"></div>','cu');
+    el.querySelector('.cx-intro').setAttribute('data-k',o.key);
+    if(o.step!=null){if(o.step)introStep(el,o.step);else el.querySelector('.cx-intro').classList.add('open')}
+  }
+  el.querySelector('.cx-intro .cx-top').innerHTML='<button data-t="pause">⏸ Pause</button><button data-t="skipg">'+(o.askSkip?'Confirmer : passer':'⏭ Passer le jeu')+'</button><button data-t="quit">'+(o.ask?'Confirmer : quitter':'✕ Quitter')+'</button>';
+}
 /* transition de lancement d'un jeu */
 function wipe(num,title,col){css();var d=document.createElement('div');d.className='cx-wipe';d.style.background=col||'#1F3A5F';d.innerHTML=safe(num)+'<b>'+esc(title)+'</b>';document.body.appendChild(d);setTimeout(function(){d.remove()},1350)}
-root.GD_CHOIX={menu:menu,config:config,road:road,wipe:wipe,move:move,focus:focus,mini:safe};
+root.GD_CHOIX={intro:intro,introStep:introStep,menu:menu,config:config,road:road,wipe:wipe,move:move,focus:focus,mini:safe};
 })(window);
