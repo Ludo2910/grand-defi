@@ -659,7 +659,7 @@
   // ====================================================================================================================
   var K = A.KEYS, O = A.OWN;
   K[3] = ['n', 'sec']; O[3] = { n: opt('n', 'Nombre d\'images', ['5', '6', '8', '12'], '6'), sec: opt('sec', 'Temps pour qu\'elle devienne nette', sec([15, 25, 40]), '25') };
-  K[4] = ['n', 'sec']; O[4] = { n: opt('n', 'Nombre de morceaux', ['4', '6', '8', '11'], '6'), sec: opt('sec', 'Temps pour trouver', sec([30, 45, 60]), '45') };
+  K[4] = ['n', 'lvl', 'st', 'sec']; O[4] = { lvl: O[4].lvl, st: O[4].st, n: opt('n', 'Nombre de morceaux', ['4', '6', '8', '11'], '6'), sec: opt('sec', 'Temps pour trouver', sec([30, 45, 60]), '45') };
   K[5] = ['th', 'diff', 'nb', 'gap']; O[5] = { nb: opt('nb', 'Nombre de mots', ['4', '6', '8'], '6'), gap: opt('gap', 'Une nouvelle lettre toutes les', sec([3, 5, 8]), '5') };
   K[9] = ['n', 'sec']; O[9] = { n: opt('n', 'Nombre de manches', ['4', '6', '10'], '6'), sec: opt('sec', 'Temps par manche', sec([30, 45, 60]), '45') };
   K[10] = ['n', 'diff', 'sec']; O[10] = { n: opt('n', 'Nombre de manches', ['4', '6', '10'], '6'), diff: opt('diff', 'Difficulté des mots', ['Facile', 'Moyen', 'Difficile', 'Mélangé'], 'Mélangé'), sec: opt('sec', 'Temps par manche', sec([45, 60, 90]), '60') };
