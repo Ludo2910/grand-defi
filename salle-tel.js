@@ -196,7 +196,7 @@
       return '<div class="tv-opt"><div class="tv-ol">' + esc(o.lab) + '</div>' + ctl + '</div>';
     }).join('');
     var pad = String(num).padStart(2, '0');
-    var inner = '<div class="tv-setup"><div class="tv-sh"><img src="jeux/' + (/^(2|5|6|7|8|15|26)$/.test(num) ? 's' : '') + pad + '.jpg" alt=""><div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + '</div></div>';
+    var inner = '<div class="tv-setup"><div class="tv-sh"><img src="jeux/' + (/^(2|5|6|7|8|15|26)$/.test(num) ? 's' : '') + pad + '.jpg" alt=""><div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + (+num === 4 ? '<div class="tv-dzw" id="tvDzw"></div>' : '') + '</div></div>';
     chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn" data-t="launch">Lancer ▶</button>');
     el.querySelectorAll('.tv-sel').forEach(function (s) { s.onchange = function () { setOpt(s.getAttribute('data-k'), s.value); }; });
     el.querySelectorAll('.tv-area').forEach(function (a) {
@@ -548,8 +548,17 @@
     else if (T.ph === 'end') { if (T.par) startPar(); else startGame(T.g); }
   }
 
+  function updateDzw() {
+    var d = el && el.querySelector('#tvDzw'), D = root.DZ; if (!d || !D) return;
+    var st = T.cfg && T.cfg.st || 'all', txt = '';
+    if (D.failed(st)) txt = '⚠️ Deezer ne répond pas : le jeu utilisera les petites mélodies.';
+    else if (!D.ready(st)) txt = '⏳ Chargement des musiques « ' + D.label(st) + ' » : environ 30 secondes la première fois. Attends que ce message disparaisse avant de lancer.';
+    if (d.textContent !== txt) d.textContent = txt;
+    d.style.display = txt ? '' : 'none';
+  }
   function tick() {
     if (!T) return;
+    if (T.ph === 'menu2' && +T.setup === 4) updateDzw();
     var t = now(), changed = false;
     plist().forEach(function (p) { var on = !p.bye && t - p.last < 11000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
     var gone = /^(intro|q|rev|mid)$/.test(T.ph) ? plist().filter(function (p) { return !p.on && !p.skip; }) : [];
@@ -634,6 +643,7 @@
       '.tv-chips{display:flex;flex-wrap:wrap;gap:1cqh 1cqw;padding:5px}',
       '.tv-chip{border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:.9cqh 2cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif;cursor:pointer}',
       '.tv-chip.on{background:#ffd23f;border-color:#ffd23f;color:#14204d}',
+      '.tv-dzw{margin-top:1.2cqh;background:#ffd23f;color:#14204d;border-radius:14px;padding:1.1cqh 1.6cqw;font:800 clamp(13px,1.6cqw,26px) Montserrat,Inter,sans-serif;display:none}',
       '#telRoot .tv-chip{box-shadow:none;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}#telRoot .tv-chip.on{background:#ffd23f;border-color:#fff;color:#14204d;box-shadow:0 0 0 4px rgba(255,210,63,.35)}',
       '.tv-sel{width:100%;max-width:40cqw;background:#fff;color:#14204d;border:0;border-radius:1.4cqw;padding:1.2cqh 1.4cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif}',
       // menu

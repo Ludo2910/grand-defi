@@ -83,3 +83,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v138 : style « Tubes universels » (plus gros titres, tous styles confondus).
 - v139 : Tubes universels classés par nombre de listes où le titre apparaît (célébrité durable), pas par popularité du moment ; cache gd_dz4_.
 - v140 : listes Deezer gardées 1 an sur l'appareil (au lieu de 14 jours).
+- v141 : message d'attente sur l'écran de réglages du Blind test pendant le chargement des musiques (et alerte si Deezer ne répond pas).
