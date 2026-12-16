@@ -73,3 +73,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - essai-extraits.html : page d'essai des extraits Deezer (10 extraits, bon/raté ; adopter si 8/10 ou plus). Jeu inchangé.
 - v127 : Blind test télécommande sur Deezer (salle-deezer.js) : style + Facile/Moyen/Difficile (popularité), extraits 30 s, pochette à la réponse ; Spotify seulement en secours. Mode buzzers inchangé.
 - v130 : Blind test mode écran/buzzers aussi sur Deezer (style + difficulté) ; Spotify n'est plus utilisé par le Blind test ; mélodies si Deezer injoignable.
+- Scripts de index.html et jouer.html appelés avec ?v=NNN : à monter à chaque version avec le nom du cache de sw.js (sinon le navigateur garde d'anciens fichiers jusqu'à 10 min et mélange les versions).
