@@ -75,3 +75,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v130 : Blind test mode écran/buzzers aussi sur Deezer (style + difficulté) ; Spotify n'est plus utilisé par le Blind test ; mélodies si Deezer injoignable.
 - Scripts de index.html et jouer.html appelés avec ?v=NNN : à monter à chaque version avec le nom du cache de sw.js (sinon le navigateur garde d'anciens fichiers jusqu'à 10 min et mélange les versions).
 - v131 : Blind test ne rejoue jamais un morceau déjà joué (mémoire gd_dz_seen) ; Parcours sans route animée (score de manche direct) ; pause de déconnexion après 11 s.
+- v132 : route du Parcours avec mascottes remise (retirée par erreur en v131).
