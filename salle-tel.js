@@ -50,7 +50,7 @@
           if (p.ans.v === C.cor) {
             var e = Math.min(1, Math.max(0, (p.ans.t - T.qStart) / T.T));
             p.streak++;
-            var base = Math.round((1000 - 500 * e) / 10) * 10 * C.pm, bonus = p.streak >= 2 ? Math.min(300, (p.streak - 1) * 100) : 0;
+            var base = Math.round(10 - 5 * e) * C.pm, bonus = p.streak >= 2 ? Math.min(3, p.streak - 1) : 0;
             p.res = { ok: 1, pts: base + bonus, st: p.streak };
           } else { p.streak = 0; p.res = { ok: 0, pts: 0 }; }
         });
@@ -79,7 +79,7 @@
         if (typeof v !== 'string' || p.found) return null;
         if (p.lockK === T.k) return { locked: 1, ok: false };
         var ok = TB.sameAnswer(v, [T.cur.it.r].concat(T.cur.it.ok || []));
-        if (ok) { var pts = (6 - T.k) * 200 * T.cur.pm; p.found = { k: T.k, pts: pts, t: now() }; p.ans = { v: v, t: now() }; return { ok: true, pts: pts, locked: 1 }; }
+        if (ok) { var pts = (6 - T.k) * 2 * T.cur.pm; p.found = { k: T.k, pts: pts, t: now() }; p.ans = { v: v, t: now() }; return { ok: true, pts: pts, locked: 1 }; }
         p.lockK = T.k; p.tries = (p.tries || 0) + 1;
         return { ok: false };
       },
@@ -122,7 +122,7 @@
         var best = rows.length ? rows[0].e : 0;
         plist().forEach(function (p) { p.res = { ok: null, pts: 0 }; });
         rows.forEach(function (r) {
-          var pts = Math.round(1000 * Math.max(0, 1 - r.e / 0.5) / 10) * 10 + (r.e === best ? 200 : 0);
+          var pts = Math.round(10 * Math.max(0, 1 - r.e / 0.5)) + (r.e === best ? 2 : 0);
           pts *= T.cur.pm;
           r.p.res = { ok: pts > 0 ? 1 : 0, pts: pts, g: r.g };
         });
@@ -441,55 +441,73 @@
   }
 
   // ---- les petites phrases de l'animateur ------------------------------------------------------------------------------
-  var pick1 = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  var pick1 = function (a) { // une phrase pas encore entendue, tant qu'il en reste
+    var seen = (T && (T.said = T.said || {})) || {}, free = a.filter(function (x) { return !seen[x]; }), t = (free.length ? free : a)[Math.floor(Math.random() * (free.length || a.length))];
+    seen[t] = 1; return t;
+  };
+  var fill = function (list, o) { return pick1(list).replace(/\{(\w)\}/g, function (m, k) { return o[k]; }); };
+  var PH = {
+    lead: ['{a} prend la tête !', '{a} passe devant tout le monde !', 'Nouveau patron : {a} !', '{a} vient de doubler tout le monde !', 'La couronne change de tête : {a} !', 'Attention, {a} est passé premier !'],
+    keep: ['{a} garde la tête !', '{a} est toujours devant, qui va l\'arrêter ?', 'Personne ne rattrape {a} pour l\'instant !', '{a} ne lâche rien !', 'Le trône reste à {a} !'],
+    tie: ['Égalité en tête entre {a} et {b} !', '{a} et {b} sont au coude à coude !', 'Impossible de départager {a} et {b} !'],
+    duel: ['Duel serré entre {a} et {b} : {n} point(s) d\'écart !', '{b} colle aux talons de {a} !', '{a}, regarde derrière toi : {b} arrive !'],
+    last: ['Courage {a}, rien n\'est joué !', 'Allez {a}, on croit en toi !', '{a}, c\'est le moment de se réveiller !', 'Ne lâche rien {a} !', '{a} prépare une remontée surprise… enfin on l\'espère !', 'Petit coup de mou pour {a}, ça va revenir !', '{a}, la prochaine est pour toi !', 'On encourage très fort {a} !', 'Dernier pour l\'instant, mais {a} n\'a pas dit son dernier mot !', '{a} garde des forces pour la fin !'],
+    hot: ['{a} est en feu : {n} d\'affilée !', '{n} de suite pour {a} !', '{a} ne s\'arrête plus !', 'Quelqu\'un peut arrêter {a} ?', '{a} est intouchable : {n} à la suite !'],
+    up: ['{a} remonte de {n} places !', 'Quelle remontée de {a} !', '{a} met le turbo : {n} places gagnées !'],
+    down: ['Aïe, {a} recule de {n} places !', '{a} glisse un peu, ça va remonter !', 'Coup dur pour {a} !'],
+    fast: ['{a} a répondu le plus vite !', '{a} dégaine en premier !', 'Des réflexes d\'éclair pour {a} !', '{a}, plus rapide que son ombre !'],
+    all: ['Tout le monde a trouvé !', 'Sans faute pour toute la salle !', 'Carton plein, bravo à tous !', 'Trop facile pour vous, apparemment !'],
+    none: ['Personne n\'a trouvé, quelle question !', 'Celle-là, elle a piégé tout le monde !', 'Zéro pointé pour la salle, on se reprend !', 'Même les meilleurs ont séché !'],
+    one: ['{a} est seul à trouver, chapeau !', 'Bravo {a}, bien vu !', 'Un seul cerveau allumé : {a} !'],
+    few: ['{n} bonnes réponses sur {m} !', '{n} joueurs marquent, les autres se réveillent quand ?', 'Ça marque chez certains !'],
+    near: ['{a} est le plus proche !', 'Le nez fin, c\'est {a} !', 'Presque parfait, {a} !'],
+    quick: ['{a} a deviné très tôt !', 'Un indice a suffi ou presque à {a} !'],
+    ok: ['{a} fait mouche !', 'Bien joué {a} !', 'Joli, {a} !', 'Continue comme ça {a} !'],
+    ko: ['Raté {a}, au suivant !', 'Pas grave {a}, on se rattrape !', '{a} retente sa chance !']
+  };
   function phraseRev(r0, rk) {
-    var n = rk.length, kind = T.def.kind, c = [], lead = rk[0], i;
+    var n = rk.length, kind = T.def.kind, c = [], lead = rk[0], last = rk[n - 1];
     if (!n) return '';
-    var add = function (pr, cat, txt) { c.push({ pr: pr, cat: cat, t: txt }); };
-    if (n > 1 && r0.lead && lead.pid !== r0.lead && lead.score > 0) add(9, 'lead', pick1([lead.name + ' prend la tête !', lead.name + ' passe devant tout le monde !', 'Changement en tête : ' + lead.name + ' est premier !']));
-    if (n > 1 && rk[1].score === lead.score && lead.score > 0) add(7, 'tie', 'Égalité en tête entre ' + lead.name + ' et ' + rk[1].name + ' !');
+    var add = function (pr, cat, o) { c.push({ pr: pr, cat: cat, o: o || {} }); };
+    var oks = rk.filter(function (p) { return p.res && p.res.ok === 1; });
+    if (n === 1) add(2, lead.res && lead.res.ok === 1 ? 'ok' : 'ko', { a: lead.name });
+    else {
+      if (lead.score > 0 && rk[1].score === lead.score) add(7, 'tie', { a: lead.name, b: rk[1].name });
+      else if (r0.lead && lead.pid !== r0.lead && lead.score > 0) add(9, 'lead', { a: lead.name });
+      else if (lead.score > 0 && T.qi >= 1) add(3, 'keep', { a: lead.name });
+      var gap = lead.score - rk[1].score;
+      if (T.qi >= 1 && gap > 0 && gap <= 2) add(5, 'duel', { a: lead.name, b: rk[1].name, n: gap });
+      var up = null, down = null;
+      rk.forEach(function (p) { var k = (r0.m[p.pid] || p.rk) - p.rk; if (k >= 2 && (!up || k > up.k)) up = { p: p, k: k }; if (k <= -2 && (!down || k < down.k)) down = { p: p, k: k }; });
+      if (up) add(7, 'up', { a: up.p.name, n: up.k });
+      if (down) add(4, 'down', { a: down.p.name, n: -down.k });
+      if (kind === 'qcm') {
+        var ok = oks.filter(function (p) { return p.ans; }).sort(function (a, b) { return a.ans.t - b.ans.t; });
+        if (ok.length >= 2) add(6, 'fast', { a: ok[0].name });
+        if (ok.length === n) add(6, 'all');
+      }
+      if (!oks.length && (kind === 'qcm' || kind === 'txt')) add(8, 'none');
+      if (oks.length === 1) add(6, 'one', { a: oks[0].name });
+      else if (oks.length) add(2, 'few', { n: oks.length, m: n });
+    }
     var hot = rk.filter(function (p) { return p.streak >= 3; }).sort(function (a, b) { return b.streak - a.streak; })[0];
-    if (hot) add(8, 'hot', pick1([hot.name + ' est en feu : ' + hot.streak + ' bonnes réponses d\'affilée !', hot.streak + ' d\'affilée pour ' + hot.name + ' !', hot.name + ' ne s\'arrête plus !']));
-    var best = null;
-    rk.forEach(function (p) { var k = (r0.m[p.pid] || p.rk) - p.rk; if (k >= 2 && p.res && p.res.ok && (!best || k > best.k)) best = { p: p, k: k }; });
-    if (best) add(7, 'up', best.p.name + ' remonte de ' + best.k + ' places !');
-    if (n > 1 && kind === 'qcm') {
-      var ok = rk.filter(function (p) { return p.res && p.res.ok === 1 && p.ans; }).sort(function (a, b) { return a.ans.t - b.ans.t; });
-      if (ok.length >= 2) add(6, 'fast', pick1([ok[0].name + ' a répondu le plus vite !', ok[0].name + ' dégaine en premier !']));
-      if (ok.length === n) add(4, 'all', pick1(['Tout le monde a trouvé !', 'Sans faute pour toute la salle !']));
+    if (hot) add(8, 'hot', { a: hot.name, n: hot.streak });
+    if (kind === 'txt') { var fs = rk.filter(function (p) { return p.found && p.found.k <= 2; })[0]; if (fs) add(7, 'quick', { a: fs.name }); }
+    if (kind === 'num' && n > 1) { var nr = rk.filter(function (p) { return p.res && p.res.pts > 0; }).sort(function (a, b) { return b.res.pts - a.res.pts; })[0]; if (nr) add(5, 'near', { a: nr.name }); }
+    var out = [];
+    if (c.length) { // au hasard parmi les évènements les plus marquants, sans répéter deux fois le même genre
+      var pool = c.filter(function (x) { return x.cat !== T.lastCat; }); if (!pool.length) pool = c;
+      pool.sort(function (a, b) { return (b.pr + Math.random() * 3) - (a.pr + Math.random() * 3); });
+      T.lastCat = pool[0].cat; out.push(fill(PH[pool[0].cat], pool[0].o));
     }
-    if (kind === 'txt') {
-      var fs = rk.filter(function (p) { return p.found; }).sort(function (a, b) { return a.found.k - b.found.k || a.found.t - b.found.t; });
-      if (fs.length && fs[0].found.k <= 2) add(7, 'quick', fs[0].name + ' a deviné dès le ' + (fs[0].found.k === 1 ? 'premier' : 'deuxième') + ' indice !');
-      if (!fs.length) add(6, 'none', 'Personne n\'a trouvé celle-là !');
-    }
-    if (kind === 'qcm' && n > 1 && !rk.some(function (p) { return p.res && p.res.ok === 1; })) add(6, 'none', pick1(['Personne n\'a trouvé, quelle question !', 'Aucun point cette fois : elle était difficile !']));
-    if (kind === 'num' && n > 1) { var nr = rk.filter(function (p) { return p.res && p.res.pts > 0; }).sort(function (a, b) { return b.res.pts - a.res.pts; })[0]; if (nr) add(5, 'near', nr.name + ' est le plus proche !'); }
-    if (n > 1 && T.qi >= 1 && lead.score - rk[1].score > 0 && lead.score - rk[1].score <= 100) add(5, 'duel', 'Duel serré entre ' + lead.name + ' et ' + rk[1].name + ' : ' + (lead.score - rk[1].score) + ' points d\'écart !');
-    if (n >= 3 && T.qi >= 1) { var last = rk[n - 1]; if (last.res && last.res.ok !== 1) add(3, 'last', pick1(['Courage ' + last.name + ', tout peut encore changer !', last.name + ' garde espoir, ça se joue vite !'])); }
-    if (!c.length) { // toujours une petite phrase, même seul ou sans événement marquant
-      var oks = rk.filter(function (p) { return p.res && p.res.ok === 1; }), nm0 = lead.name;
-      if (n === 1) {
-        if (lead.res && lead.res.ok === 1) add(2, 'ok', lead.streak >= 2 ? pick1([nm0 + ' enchaîne : ' + lead.streak + ' de suite !', nm0 + ' est lancé : ' + lead.streak + ' bonnes réponses !']) : pick1([nm0 + ' fait mouche !', 'Bien joué ' + nm0 + ' !', nm0 + ' ne se trompe pas !', 'Joli, ' + nm0 + ' !']));
-        else add(2, 'ko', pick1(['Raté ' + nm0 + ', au suivant !', 'Pas grave ' + nm0 + ', on se rattrape !', nm0 + ' retente sa chance !']));
-      } else if (oks.length === 1) add(2, 'one', pick1([oks[0].name + ' est le seul à trouver !', 'Bravo ' + oks[0].name + ', bien vu !']));
-      else if (oks.length) add(2, 'few', pick1([oks.length + ' bonnes réponses sur ' + n + ' !', 'Ça marque chez ' + oks.map(function (p) { return p.name; }).slice(0, 2).join(' et ') + ' !']));
-      else add(2, 'zero', pick1(['Personne ne marque cette fois !', 'Aucun point : on se reprend !']));
-    }
-    if (!c.length) return '';
-    c.sort(function (a, b) { return b.pr - a.pr; });
-    var ch = c[0];
-    if (ch.cat === T.lastCat) { if (c.length > 1) ch = c[1]; else if (ch.pr < 8 && n > 1) return ''; }
-    T.lastCat = ch.cat;
-    return ch.t;
+    if (n >= 3 && last.score < rk[n - 2].score && Math.random() < 0.6) out.push(fill(PH.last, { a: last.name }));
+    return out.join(' ');
   }
   function phraseMid(rk, mr) {
-    var out = [], w = mr[0], lead = rk[0];
-    if (w && w.score - w.mstart > 0) out.push(pick1([w.name + ' remporte la manche !', 'Belle manche de ' + w.name + ' !']));
-    var best = null;
-    rk.forEach(function (p) { var k = (p.rkS || p.rk) - p.rk; if (k >= 2 && (!best || k > best.k)) best = { p: p, k: k }; });
-    if (best) out.push(best.p.name + ' remonte de ' + best.k + ' places au général !');
-    else if (rk.length > 1 && lead.score > 0) out.push(lead.name + ' mène avec ' + lead.score + ' points.');
+    var out = [], w = mr[0], lead = rk[0], last = rk[rk.length - 1];
+    if (w && w.score - w.mstart > 0) out.push(fill(['{a} remporte la manche !', 'Belle manche de {a} !', 'Cette manche était pour {a} !', '{a} a tout donné sur ce jeu !'], { a: w.name }));
+    if (rk.length > 2 && last.score < rk[rk.length - 2].score) out.push(fill(PH.last, { a: last.name }));
+    else if (rk.length > 1 && lead.score > 0) out.push(fill(['{a} mène avec {n} points.', '{a} est devant avec {n} points !'], { a: lead.name, n: lead.score }));
     return out.join(' ');
   }
   function phraseEnd(rk) {
@@ -497,8 +515,8 @@
     var what = T.par ? 'le parcours' : 'la partie';
     if (n === 1) return 'Bravo ' + w.name + ' : ' + w.score + ' points !';
     var gap = w.score - rk[1].score, t = w.name + ' remporte ' + what + ' avec ' + w.score + ' points !';
-    if (gap <= 100) t += ' Quel suspense : seulement ' + gap + ' point' + (gap > 1 ? 's' : '') + ' d\'écart !';
-    else if (gap >= 1500) t += ' Une victoire écrasante !';
+    if (gap <= 2) t += ' Quel suspense : seulement ' + gap + ' point' + (gap > 1 ? 's' : '') + ' d\'écart !';
+    else if (gap >= 15) t += ' Une victoire écrasante !';
     else if (n >= 3) t += ' Bravo aussi à ' + rk[1].name + ' et ' + rk[2].name + ' !';
     return t;
   }
@@ -767,8 +785,8 @@
     } else if (d.kind === 'qcm') {
       inner = '<div class="tv-q">' + metaRow() + strip + (m.clues ? '<div class="tv-cl tv-cl2">' + m.clues.map(function (c, i) { return '<div><b>' + (i + 1) + '</b>' + esc(c) + '</div>'; }).join('') + '</div>' : '') + '<div class="tv-qbox">' + (m.img ? '<img class="tv-img" src="' + esc(m.img) + '" alt="">' : '') + esc(m.q) + '</div>' + timerHTML() + '<div class="tv-chs' + (m.ch.length === 2 ? ' two' : '') + (m.ch.length > 4 ? ' many' : '') + '">' + m.ch.map(function (c, i) { return '<div class="tv-ch k' + i + '">' + shape(i) + esc(c) + '</div>'; }).join('') + '</div></div>';
     } else if (d.kind === 'txt') {
-      inner = '<div class="tv-q">' + metaRow() + '<div class="tv-meta" style="justify-content:center"><span>' + esc(m.cat) + ' · une bonne réponse vaut ' + ((6 - T.k) * 200 * T.cur.pm) + ' points</span></div>' + timerHTML() + '<div class="tv-cl">' + [0, 1, 2, 3, 4].map(function (i) {
-        return i < T.k ? '<div><b>' + (i + 1) + '</b>' + esc(m.clues[i]) + '<i>' + ((5 - i) * 200 * T.cur.pm) + ' pts</i></div>' : '<div class="no"><b>' + (i + 1) + '</b>Indice à venir…<i style="color:#8ea0e0">' + ((5 - i) * 200 * T.cur.pm) + ' pts</i></div>';
+      inner = '<div class="tv-q">' + metaRow() + '<div class="tv-meta" style="justify-content:center"><span>' + esc(m.cat) + ' · une bonne réponse vaut ' + ((6 - T.k) * 2 * T.cur.pm) + ' points</span></div>' + timerHTML() + '<div class="tv-cl">' + [0, 1, 2, 3, 4].map(function (i) {
+        return i < T.k ? '<div><b>' + (i + 1) + '</b>' + esc(m.clues[i]) + '<i>' + ((5 - i) * 2 * T.cur.pm) + ' pts</i></div>' : '<div class="no"><b>' + (i + 1) + '</b>Indice à venir…<i style="color:#8ea0e0">' + ((5 - i) * 2 * T.cur.pm) + ' pts</i></div>';
       }).join('') + '</div><div class="tv-found" id="tvFound"></div></div>';
     } else {
       inner = '<div class="tv-q">' + metaRow() + '<div class="tv-qbox" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,4.4cqw,80px)">' + esc(m.q) + '</div>' + (m.unit ? '<div class="tv-ans" style="color:#c4d0ff;font-size:clamp(18px,2.6cqw,44px)">Réponds en ' + esc(m.unit) + '</div>' : '') + timerHTML() + '</div>';

@@ -9,7 +9,7 @@
   var GEN = root.SALLE.gen || {};
   var sec = function (a) { return a.map(function (x) { return { v: String(x), l: x + ' s' }; }); };
   var opt = function (k, lab, choices, def) { return { k: k, lab: lab, choices: choices, def: def }; };
-  var speed = function (e) { return Math.round((1000 - 500 * Math.min(1, Math.max(0, e))) / 10) * 10; };
+  var speed = function (e) { return Math.round(10 - 5 * Math.min(1, Math.max(0, e))); };
   var q0 = function (p) { if (!p.q) p.q = {}; return p.q; };
   var plus = function (n) { return (n > 0 ? '+' : '') + n; };
 
@@ -63,7 +63,7 @@
         if (typeof v !== 'string' || q.found || (t.cur.dpid && p.pid === t.cur.dpid)) return null;
         if (now() < (q.lock || 0)) return { ok: false, msg: 'Un instant…', wait: q.lock - now() + 100 };
         if (TB.sameAnswer(v, t.cur.oks)) {
-          var f = Math.min(1, (now() - t.qStart) / t.cur.ms), pts = Math.max(100, o.pts(f, t.cur, q) - (q.tries || 0) * 100);
+          var f = Math.min(1, (now() - t.qStart) / t.cur.ms), pts = Math.max(1, o.pts(f, t.cur, q) - (q.tries || 0));
           q.found = { pts: pts, t: now() }; p.ans = { v: v, t: now() };
           return { ok: true, pts: pts, locked: 1 };
         }
@@ -86,7 +86,7 @@
           if (q.found) { p.res = { ok: 1, pts: q.found.pts }; rows.push({ pid: p.pid, pts: q.found.pts, t: q.found.t }); } else p.res = { ok: q.tries ? 0 : null, pts: 0 };
         });
         rows.sort(function (a, b) { return b.pts - a.pts || a.t - b.t; });
-        if (dp && T().players[dp]) { var dd = T().players[dp], gain = Math.min(1000, rows.length * 250); dd.res = { ok: rows.length ? 1 : 0, pts: gain, msg: rows.length ? 'Tes copains ont trouvé !' : 'Personne n\'a trouvé…' }; }
+        if (dp && T().players[dp]) { var dd = T().players[dp], gain = Math.min(10, rows.length * 3); dd.res = { ok: rows.length ? 1 : 0, pts: gain, msg: rows.length ? 'Tes copains ont trouvé !' : 'Personne n\'a trouvé…' }; }
         var info = o.reveal(t.cur.it, t.cur);
         info.rows = rows.map(function (r) { return { pid: r.pid, pts: r.pts, tag: '' }; });
         info.title = 'Ont trouvé'; return info;
@@ -103,7 +103,7 @@
     prep: function () { var t = T(); orderedItems(3, (GEN.imgSrc ? GEN.imgSrc() : GEN.img) || [], function (x) { return x.id; }, +t.cfg.n || 6); if (root.SALLE_PHOTO) root.SALLE_PHOTO.preload(t.items); },
     item: function () { var t = T(); return t.items[t.qi]; },
     start: function (it) { var ms = (+T().cfg.sec || 25) * 1000; return { ans: it.r, oks: [it.r].concat(it.ok || []), ms: ms, total: ms + 6000, m: { q: 'Qu\'est-ce que c\'est ?', hint: '', look: '👀 Regarde l\'écran', cat: it.h, lab: 'Image ' + (T().qi + 1) + ' / ' + T().n } }; },
-    pts: function (f) { return f < 0.34 ? 1000 : f < 0.67 ? 700 : 400; },
+    pts: function (f) { return f < 0.34 ? 10 : f < 0.67 ? 7 : 4; },
     qView: function (m) { var c = T().cur.it; var P = root.SALLE_PIC; if (!P) return '<div class="tv-emoji" id="tvEm" style="filter:blur(40px)">' + c.e + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; return '<div class="im-pic">' + P.img(c.e, 'filter:' + P.blur(1, P.isPh(c.e) ? 26 : 14)).replace('<img class="im-img"', '<img class="im-img" id="tvEm"').replace('<span class="im-e"', '<span class="im-e" id="tvEm"') + P.tiles(c.ms, '') + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; },
     live: function (t) {
       var e = document.getElementById('tvEm'), c = T().cur; if (!e || !c) return;
@@ -123,7 +123,7 @@
       var ms = (+T().cfg.sec || 45) * 1000, al = (/«\s*(.+?)\s*»/.exec(it.who || '') || [])[1], oks = [it.t]; if (al) oks.push(al);
       return { ans: it.t, oks: oks, ms: ms, total: ms, m: { q: 'Quel est ce morceau ?', hint: '', look: '🎧 Écoute l\'écran', lab: 'Morceau ' + (T().qi + 1) + ' / ' + T().n } };
     },
-    pts: function (f, c) { return (f * c.ms) <= 10000 ? 1000 : f < 0.6 ? 700 : 450; },
+    pts: function (f, c) { return (f * c.ms) <= 10000 ? 10 : f < 0.6 ? 7 : 5; },
     qView: function () { return '<div class="tv-emoji" style="animation:tvPop 1s ease-in-out infinite alternate">🎵</div><div class="tv-mid">Quel est ce morceau ?</div>' + stageFound; },
     live: function (t) {
       var c = T().cur, M = root.SALLE_MEL; if (!c || !M) return;
@@ -159,7 +159,7 @@
       T().tmpCur = c;
       return { ans: w, oks: [w], ms: ms, total: ms, m: m };
     },
-    pts: function (f, c) { var g = T().gst5; return 200 + Math.round(800 * (g.cnt - g.shown) / g.cnt / 10) * 10; },
+    pts: function (f, c) { var g = T().gst5; return 2 + Math.round(8 * (g.cnt - g.shown) / g.cnt); },
     qView: function (m) {
       var g = T().gst5; if (!g) return null;
       return '<div class="tv-letters">' + g.letters.map(function (ch, i) { return /[A-Za-zÀ-ÿ0-9]/.test(ch) ? '<i class="' + (g.show[i] ? '' : 'h') + '">' + esc(ch) + '</i>' : '<i style="background:none;box-shadow:none;color:#fff">' + esc(ch) + '</i>'; }).join('') + '</div><div class="tv-mid">' + esc(T().cur.it[0]) + ' · ' + g.cnt + ' lettres</div>' + stageFound;
@@ -399,7 +399,7 @@
       plist().forEach(function (p) {
         if (!p.ans) { p.res = { ok: null, pts: 0 }; return; }
         cnt[p.ans.v]++;
-        if (p.ans.v === c.cor) p.res = { ok: 1, pts: Math.round((200 + 800 * (c.C - p.ans.k + 1) / c.C) / 10) * 10 }; else p.res = { ok: 0, pts: 0 };
+        if (p.ans.v === c.cor) p.res = { ok: 1, pts: Math.round(2 + 8 * (c.C - p.ans.k + 1) / c.C) }; else p.res = { ok: 0, pts: 0 };
       });
       return { ans: c.a, cor: c.cor, cnt: cnt, sub: c.it.c[c.C - 1] };
     }
@@ -461,8 +461,8 @@
       Object.keys(tally).forEach(function (k) { if (tally[k] > top) { top = tally[k]; acc = k; tie = false; } else if (tally[k] === top) tie = true; });
       var caught = !tie && acc === g.imp, imp = T().players[g.imp];
       pl.forEach(function (p) {
-        if (p.pid === g.imp) { p.res = caught ? { ok: 0, pts: 0, msg: 'Démasqué !' } : { ok: 1, pts: 1200, msg: 'Bien joué, imposteur !' }; return; }
-        if (caught && p.ans && p.ans.v === g.imp) p.res = { ok: 1, pts: 800, msg: 'Tu l\'as démasqué !' };
+        if (p.pid === g.imp) { p.res = caught ? { ok: 0, pts: 0, msg: 'Démasqué !' } : { ok: 1, pts: 12, msg: 'Bien joué, imposteur !' }; return; }
+        if (caught && p.ans && p.ans.v === g.imp) p.res = { ok: 1, pts: 8, msg: 'Tu l\'as démasqué !' };
         else p.res = { ok: caught ? 0 : null, pts: 0, msg: caught ? 'Raté, mais il est démasqué' : 'L\'imposteur s\'en sort…' };
       });
       var rows = pl.map(function (p) { return { pid: p.pid, tag: (tally[p.pid] || 0) + ' vote' + ((tally[p.pid] || 0) > 1 ? 's' : ''), pts: (p.res && p.res.pts) || 0, n: tally[p.pid] || 0 }; }).sort(function (a, b) { return b.n - a.n; });
@@ -489,12 +489,12 @@
       score: function () { return o.score(T(), T().gst); }
     };
   }
-  var RANKPTS = function (i) { return Math.max(100, 1000 - 150 * i); };
+  var RANKPTS = function (i) { return Math.max(1, 10 - 2 * i); };
   function reactScore(t, g, unitName) {
     var rows = [];
     plist().forEach(function (p) {
       if (!p.ans) { p.res = { ok: null, pts: 0 }; return; }
-      if (p.ans.fs) { p.res = { ok: 0, pts: -200, msg: 'Trop tôt ! −200' }; return; }
+      if (p.ans.fs) { p.res = { ok: 0, pts: -2, msg: 'Trop tôt ! −2' }; return; }
       rows.push(p);
     });
     rows.sort(function (a, b) { return a.ans.rt - b.ans.rt; });
@@ -575,7 +575,7 @@
     score: function (t, g) {
       var rows = plist().filter(function (p) { return p.q && p.q.cnt; }).sort(function (a, b) { return b.q.cnt - a.q.cnt; }), best = rows.length ? rows[0].q.cnt : 0;
       plist().forEach(function (p) { p.res = { ok: null, pts: 0 }; });
-      rows.forEach(function (p, i) { var pts = Math.round(1000 * p.q.cnt / best / 10) * 10; p.res = { ok: i === 0 ? 1 : null, pts: pts, msg: i === 0 ? 'Le roi de la montagne !' : p.q.cnt + ' appuis' }; });
+      rows.forEach(function (p, i) { var pts = Math.round(10 * p.q.cnt / best); p.res = { ok: i === 0 ? 1 : null, pts: pts, msg: i === 0 ? 'Le roi de la montagne !' : p.q.cnt + ' appuis' }; });
       return { ans: rows.length ? rows[0].name + ' : ' + best + ' appuis' : 'Personne n\'a appuyé', rows: rows.map(function (p) { return { pid: p.pid, pts: p.res.pts, tag: p.q.cnt + ' appuis' }; }), title: 'Les appuis', none: '', pic: '👑' };
     }
   });
@@ -596,7 +596,7 @@
     tick: function (t, T_, g) {
       if (g.boom) return;
       if (t >= g.nextAt) {
-        g.step++; g.pot = g.step * 100; g.nextAt = t + 520;
+        g.step++; g.pot = g.step; g.nextAt = t + 520;
         if (g.step >= g.boomAt) { g.boom = true; A.sfx('boom'); A.reveal(); return; }
         T_.qmsg.big = String(g.pot); A.broadcast(); A.rerender(); A.sfx('tick');
       }
@@ -612,7 +612,7 @@
         if (p.ans) { p.res = { ok: 1, pts: p.ans.pot, msg: 'Tu empoches ' + p.ans.pot }; rows.push(p); } else p.res = { ok: 0, pts: 0, msg: 'BOUM ! 💥 Rien du tout' };
       });
       rows.sort(function (a, b) { return b.ans.pot - a.ans.pot; });
-      return { ans: 'Explosion à ' + g.boomAt * 100 + ' points', rows: rows.map(function (p) { return { pid: p.pid, pts: p.ans.pot, tag: '' }; }), title: 'Ont arrêté à temps', none: 'Tout le monde a sauté…', pic: '💥' };
+      return { ans: 'Explosion à ' + g.boomAt + ' points', rows: rows.map(function (p) { return { pid: p.pid, pts: p.ans.pot, tag: '' }; }), title: 'Ont arrêté à temps', none: 'Tout le monde a sauté…', pic: '💥' };
     }
   });
 
