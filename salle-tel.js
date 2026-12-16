@@ -379,7 +379,7 @@
     if (def.min && online().length < def.min) { toastText('Il faut au moins ' + def.min + ' joueurs pour « ' + def.title + ' »'); return; }
     if (num === 4 && root.DZ) {
       var dst = defCfg(4).st;
-      if (!root.DZ.ready(dst)) { root.DZ.load(dst); toastText('Les musiques se chargent : réessaie dans quelques secondes'); return; }
+      if (!root.DZ.ready(dst)) { toastText('Pas assez de morceaux pour ce choix : prends un autre style'); return; }
     }
     if (!par) T.par = null;
     if (par) {
@@ -754,8 +754,7 @@
     var st = T.cfg && T.cfg.st || 'all', txt = '';
     if (!reqOk(T.setup)) txt = 'Choisis tous les réglages pour lancer';
     else if (+T.setup !== 4) txt = '';
-    else if (D.failed(st)) txt = st.indexOf('|') > 0 ? '⚠️ Pas assez de morceaux pour cette combinaison : choisis un autre style.' : '⚠️ Deezer ne répond pas : le jeu utilisera les petites mélodies.';
-    else if (!D.ready(st)) txt = '⏳ Chargement des musiques « ' + D.label(st) + ' » : environ 30 secondes la première fois. Attends que ce message disparaisse avant de lancer.';
+    else if (D.failed(st)) txt = '⚠️ Pas assez de morceaux pour cette combinaison : choisis un autre style.';
     if (d.textContent !== txt) { d.textContent = txt; fitSoon(); }
     d.style.display = txt ? 'block' : 'none';
   }
