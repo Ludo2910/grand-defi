@@ -120,3 +120,23 @@
 
 /* pas de rechargement en tirant la page vers le bas */
 html,body{overscroll-behavior-y:contain}
+
+/* ---------- accueil : les 4 modes sur un seul écran ---------- */
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,48px);width:min(1500px,92vw);height:min(66vh,700px);text-align:left}
+.hgrp{display:flex;flex-direction:column;gap:clamp(10px,1.6vw,22px);min-height:0}
+.hlab{display:flex;align-items:center;gap:10px;font:900 clamp(13px,1.3vw,22px) Nunito,Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1F3A5F}.hlab i{flex:none;width:.9em;height:.9em;border-radius:50%}
+:root .home .ht{flex:1;min-height:0;display:flex;align-items:center;gap:clamp(14px,2.2vw,36px);padding:0 clamp(18px,2.6vw,44px);border:0;border-radius:clamp(22px,2.6vw,48px);color:#fff;text-align:left;box-shadow:0 .9vw 0 rgba(0,0,0,.2);cursor:pointer;font-family:Lilita,system-ui,sans-serif;font-weight:400}
+:root .home .ht b{display:block;font:400 clamp(24px,3.2vw,64px)/1.05 Lilita,system-ui,sans-serif;color:inherit}
+:root .home .ht small{display:block;margin-top:.5vw;font:700 clamp(13px,1.45vw,26px)/1.25 Nunito,Inter,sans-serif;opacity:.92;color:inherit}
+.hti{flex:none;width:clamp(44px,6.4vw,120px);height:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+:root .home .ht.t1{background:#3B82F6}:root .home .ht.t2{background:#fff;color:#1F3A5F;box-shadow:0 .9vw 0 rgba(31,58,95,.18)}
+:root .home .ht.t3{background:#8E6BD1}:root .home .ht.t4{background:#F2B01E;color:#1F3A5F}
+:root .home .ht:hover{transform:translateY(-5px) scale(1.01)}:root .home .ht:active{transform:translateY(8px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+@media(max-width:760px){
+  .hgrid{grid-template-columns:1fr;grid-template-rows:1fr 1fr;height:auto;flex:1;min-height:0;max-height:none;gap:12px;margin-top:56px}
+  .hgrp{flex-direction:row;flex-wrap:wrap;align-content:stretch;gap:10px}.hlab{flex:0 0 100%;font-size:13px}
+  :root .home .ht{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:8px;border-radius:22px;box-shadow:0 7px 0 rgba(0,0,0,.2)}
+  :root .home .ht.t2{box-shadow:0 7px 0 rgba(31,58,95,.18)}
+  :root .home .ht b{font-size:clamp(20px,6vw,26px)}:root .home .ht small{font-size:12.5px;margin-top:2px}.hti{width:46px}
+}
+@media(max-height:520px) and (orientation:landscape){.hgrid{height:70vh}.hlab{font-size:12px}}
