@@ -600,6 +600,7 @@
     if (!T) return;
     if (T.ph === 'menu2') updateDzw();
     var t = now(), changed = false;
+    if (t - runAt > 1500) { runAt = t; saveRun(); }
     plist().forEach(function (p) { var on = !p.bye && t - p.last < 11000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
     var gone = /^(intro|q|rev|mid)$/.test(T.ph) ? plist().filter(function (p) { return !p.on && !p.skip; }) : [];
     if (T.paused) {
@@ -973,14 +974,48 @@
   }
 
   // ---- ouverture et fermeture --------------------------------------------------------------------------------------
+  // ---- sauvegarde de la partie : si la fenêtre se ferme ou plante, on reprend au même point ----------------------------
+  var RUN = 'gd_tel_run', runAt = 0;
+  function saveRun() {
+    if (!T || (!T.order.length && T.ph === 'lobby')) return;
+    try {
+      var plain = function (v, anc) {
+        if (typeof v === 'function') return undefined;
+        if (!v || typeof v !== 'object') return v;
+        if (anc.indexOf(v) >= 0) return undefined;
+        anc.push(v);
+        var o;
+        if (Array.isArray(v)) o = v.map(function (x) { var r = plain(x, anc); return r === undefined ? null : r; });
+        else { o = {}; Object.keys(v).forEach(function (k) { if (k === 'bus' || k === 'def') return; var r = plain(v[k], anc); if (r !== undefined) o[k] = r; }); }
+        anc.pop(); return o;
+      };
+      localStorage.setItem(RUN, JSON.stringify({ at: now(), T: plain(T, []) }));
+    } catch (e) { /* ignoré */ }
+  }
+  function loadRun() {
+    try {
+      var sv = JSON.parse(localStorage.getItem(RUN));
+      if (sv && sv.T && sv.T.code && sv.T.order && now() - sv.at < 6 * 3600 * 1000) return sv;
+    } catch (e) { /* ignoré */ }
+    return null;
+  }
+  function clearRun() { try { localStorage.removeItem(RUN); } catch (e) { /* ignoré */ } }
+  function restoreRun(sv) {
+    var t = sv.T; t.fresh = {}; t.bus = null;
+    t.def = (t.g != null && GAMES[t.g]) || null;
+    Object.keys(t.players || {}).forEach(function (k) { var p = t.players[k]; p.on = 0; p.last = 0; p.bye = 0; });
+    if (/^(intro|q|rev|mid)$/.test(t.ph) && t.def && !t.paused) t.paused = { at: sv.at, ids: '' };
+    else if (/^(intro|q|rev|mid)$/.test(t.ph) && !t.def) { t.ph = 'menu'; t.paused = null; }
+    return t;
+  }
   function open() {
     if (T) return;
     css();
     el = document.createElement('div'); el.id = 'telRoot'; document.body.appendChild(el);
     document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
     if (root.DZ) setTimeout(function () { root.DZ.load('top'); }, 500);
-    var code = TB.newCode();
-    T = { code: code, players: {}, order: [], ph: 'lobby', g: null, fresh: {} };
+    var sv = loadRun(), code = sv ? sv.T.code : TB.newCode();
+    T = sv ? restoreRun(sv) : { code: code, players: {}, order: [], ph: 'lobby', g: null, fresh: {} };
     T.bus = TB.open(code, onMsg, function (s) { if (s === 'ok' && T) { send(stMsg()); } if (T && s === 'off') toastText('Connexion perdue…'); });
     el.addEventListener('click', onClick);
     keyFn = function (e) {
@@ -1000,6 +1035,7 @@
   function quitTel() { close(); var AP = root.SALLE_APP; if (AP && AP.goHome) AP.goHome(); }
   function close() {
     if (!T) return;
+    clearRun();
     try { send({ t: 'st', ph: 'closed' }); } catch (e) { /* ignoré */ }
     clearInterval(timerId); document.removeEventListener('keydown', keyFn);
     if (root.SALLE_MEL) { try { root.SALLE_MEL.sync(null); } catch (e) { /* ignoré */ } }
@@ -1018,4 +1054,10 @@
     sfx: sfx, COL: COL
   };
   root.SALLE_TEL = { open: open, close: close, active: function () { return !!T; }, _state: function () { return T; }, _games: GAMES, _api: api };
+  // fenêtre rouverte après un plantage : on revient directement à la partie en cours
+  try {
+    if (!/jouer/.test(location.pathname)) setTimeout(function () {
+      if (!T && loadRun() && typeof root.chooseMode === 'function') { try { root.chooseMode('tel'); } catch (e) { /* ignoré */ } }
+    }, 1500);
+  } catch (e) { /* ignoré */ }
 })(typeof window !== 'undefined' ? window : this);

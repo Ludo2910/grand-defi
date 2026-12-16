@@ -92,3 +92,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v147 : plus de mascottes pendant le compte à rebours ; écran de réglages ajusté tout de suite (plus de saut), bandeau d'attente en surimpression.
 - v148 : écran de réglages du Blind test refait (3 étapes numérotées, rien de pré-choisi, Lancer grisé tant que tout n'est pas choisi, styles groupés mélange/époque/genre) ; bandeau d'attente enfin visible.
 - v149 : réglages numérotés et sans pré-choix pour TOUS les jeux (Lancer grisé tant que tout n'est pas choisi) ; Parcours : difficulté choisie avant de commencer, appliquée à tous les jeux.
+- v150 : sauvegarde automatique de la partie en mode télécommande (localStorage gd_tel_run, 6 h) ; à la réouverture : même code, même point, pause jusqu'à la reconnexion des joueurs puis reprise automatique.
