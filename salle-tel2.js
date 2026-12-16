@@ -212,16 +212,24 @@
   })();
 
   // ---- 9. Devine le mot et 10. Dessin ------------------------------------------------------------------------------------
-  function describer(n) { var pl = plist(); return pl[n % pl.length]; }
+  // Équité : chacun décrit / dessine / joue l'imposteur le même nombre de fois, sur toute la partie (et tout le parcours).
+  // Le nombre de manches est ramené à un multiple du nombre de joueurs ; le rôle va toujours à celui qui l'a le moins tenu (tirage au sort à égalité).
+  function evenN(base) { var N = online().length; return N < 2 ? base : N * Math.max(1, Math.round(base / N)); }
+  function pickRole(key, pool) {
+    var t = T(), pl = (pool || online()).slice(); if (!pl.length) pl = plist();
+    var c = (t.rc || (t.rc = {}))[key] || (t.rc[key] = {}), lo = Math.min.apply(null, pl.map(function (p) { return c[p.pid] || 0; }));
+    var cand = pl.filter(function (p) { return (c[p.pid] || 0) === lo; }), p = cand[Math.floor(Math.random() * cand.length)];
+    c[p.pid] = (c[p.pid] || 0) + 1; return p;
+  }
   G[9] = race({
     num: 9, title: 'Devine le mot', tag: 'Un joueur fait deviner, les autres tapent', col: ['#e8505b', '#8d2234'], n: 6, unit: 'manches', min: 2, describer: true, hint: 'Celui qui décrit lit son mot sur son téléphone',
-    calcN: function (c) { return +c.n || 6; },
+    calcN: function (c) { return evenN(+c.n || 6); },
     prep: function () {
       var t = T(), tb = (GEN.tabou || []).slice(); t.items = U.shuffle(tb);
     },
     item: function () { var t = T(); return t.items[t.qi % t.items.length]; },
     start: function (it) {
-      var dp = describer(T().qi), ms = (+T().cfg.sec || 45) * 1000;
+      var dp = pickRole('d'), ms = (+T().cfg.sec || 45) * 1000;
       dp.priv = { screen: 'secret', title: 'Fais deviner :', big: it.m.toUpperCase(), lines: ['Mots interdits : ' + it.i.join(', ')], note: 'Parle ! Sans dire le mot ni les mots interdits.' };
       return { ans: it.m, oks: [it.m], ms: ms, total: ms, dpid: dp.pid, m: { q: dp.name + ' fait deviner un mot !', hint: it.m.length + ' lettres', lab: 'Manche ' + (T().qi + 1) + ' / ' + T().n } };
     },
@@ -234,7 +242,7 @@
   });
   G[10] = race({
     num: 10, title: 'Dessin', tag: 'Un joueur dessine, les autres devinent', col: ['#19b8a6', '#0e6f66'], n: 6, unit: 'manches', min: 2, describer: true, hint: 'Celui qui dessine lit son mot sur son téléphone',
-    calcN: function (c) { return +c.n || 6; },
+    calcN: function (c) { return evenN(+c.n || 6); },
     prep: function () {
       var t = T(), D = GEN.dess || {}, lv = t.cfg.diff === 'Facile' ? [1] : t.cfg.diff === 'Moyen' ? [2] : t.cfg.diff === 'Difficile' ? [3] : [1, 2, 3], pool = [];
       lv.forEach(function (l) { pool = pool.concat(D[l] || []); });
@@ -242,7 +250,7 @@
     },
     item: function () { var t = T(); return t.items[t.qi % t.items.length]; },
     start: function (w) {
-      var dp = describer(T().qi), ms = (+T().cfg.sec || 60) * 1000;
+      var dp = pickRole('d'), ms = (+T().cfg.sec || 60) * 1000;
       dp.priv = { screen: 'draw', title: 'Dessine :', big: String(w).toUpperCase() };
       return { ans: w, oks: [w], ms: ms, total: ms, dpid: dp.pid, m: { q: dp.name + ' dessine un mot !', hint: String(w).length + ' lettres', lab: 'Manche ' + (T().qi + 1) + ' / ' + T().n } };
     },
@@ -413,14 +421,14 @@
   // ====================================================================================================================
   G[23] = {
     num: 23, title: 'L\'imposteur', tag: 'Un seul joueur a un mot différent', kind: 'qcm', col: ['#e5532d', '#8a2410'], n: 6, unit: 'phases', min: 3, own: true, quiet: true,
-    calcN: function (c) { return (+c.n || 3) * 2; },
+    calcN: function (c) { return evenN(+c.n || 3) * 2; },
     prep: function () { T().gst = { }; },
     ask: function () {
       var t = T(), g = t.gst, pl = online(), round = Math.floor(t.qi / 2) + 1, R = t.n / 2;
       resetQ();
       if (t.qi % 2 === 0) {
         var pair = U.pick(GEN.pairs || [['Plage', 'Piscine']]); if (Math.random() < 0.5) pair = [pair[1], pair[0]];
-        g.pair = pair; g.imp = U.pick(pl).pid;
+        g.pair = pair; g.imp = pickRole('i', pl).pid;
         pl.forEach(function (p) { p.priv = { screen: 'secret', title: 'Ton mot secret :', big: (p.pid === g.imp ? pair[1] : pair[0]).toUpperCase(), btn: 'J\'ai lu mon mot', note: 'Ne le montre à personne ! Tu devras le faire deviner sans le dire.' }; });
         setQ(25000); t.cur = { ph: 'deal', a: '' };
         return { kind: 'qcm', q: 'Regardez votre téléphone', ch: ['Lu', 'Lu'], lab: 'Manche ' + round + ' / ' + R + ' · mots secrets' };

@@ -251,7 +251,7 @@
   function plist() { return T.order.map(function (id) { return T.players[id]; }).filter(Boolean); }
   function online() { return plist().filter(function (p) { return p.on; }); }
   function ranked() {
-    var l = plist().slice().sort(function (a, b) { return b.score - a.score || a.joined - b.joined; });
+    var l = plist().slice().sort(function (a, b) { return b.score - a.score || (a.tb || 0) - (b.tb || 0); });
     l.forEach(function (p, i) { p.rk = i && l[i - 1].score === p.score ? l[i - 1].rk : i + 1; });
     return l;
   }
@@ -287,7 +287,7 @@
       if (!p) {
         if (T.order.length >= MAX_PLAYERS) return;
         var want = cleanName(m.name);
-        p = T.players[m.pid] = { pid: m.pid, name: uniqueName(want, m.pid), mk: validMk(m.mk), score: 0, streak: 0, on: 1, last: now(), joined: now(), res: null, ans: null };
+        p = T.players[m.pid] = { pid: m.pid, name: uniqueName(want, m.pid), mk: validMk(m.mk), score: 0, streak: 0, on: 1, last: now(), joined: now(), tb: Math.random(), res: null, ans: null };
         T.order.push(m.pid);
         if (want && p.name === want) { try { U.profileAdd && U.profileAdd(p.name, p.mk); } catch (e) { /* ignoré */ } }
         toast(p);
@@ -388,7 +388,7 @@
       if (pd) { if ('diff' in T.cfg) T.cfg.diff = pd; if ('lvl' in T.cfg) T.cfg.lvl = { Facile: 'f', Moyen: 'm', Difficile: 'd' }[pd] || 'm'; }
     }
     else if (!T.cfg || T.cfgNum !== num) { T.cfg = T.cfg && T.setup === num ? T.cfg : defCfg(num); }
-    if (!par || T.par.m === 0) { T.t0 = now(); T.recorded = 0; T.sessDone = 0; }
+    if (!par || T.par.m === 0) { T.t0 = now(); T.recorded = 0; T.sessDone = 0; T.rc = {}; }
     T.ab = 0; T.cfgNum = num; T.g = num; T.def = def; T.n = def.calcN ? def.calcN(T.cfg) : (+(T.cfg.n || T.cfg.nb) || def.n); T.gap = (+T.cfg.gap || 9) * 1000; T.qi = -1; T.used = {}; T.items = null; T.cls = null;
     if (par && T.par.m > 0) ranked();
     plist().forEach(function (p) { if (!par) p.score = 0; p.rkS = p.rk || 0; p.mstart = p.score; p.streak = 0; p.res = null; p.ans = null; p.prev = p.score; p.priv = null; });
@@ -567,8 +567,8 @@
   }
   function toMid(rk) {
     var P = T.par, res = {};
-    var mr = plist().slice().sort(function (a, b) { return (b.score - b.mstart) - (a.score - a.mstart) || a.joined - b.joined; });
-    mr.forEach(function (p, i) { p.mrk = i + 1; });
+    var mr = plist().slice().sort(function (a, b) { return (b.score - b.mstart) - (a.score - a.mstart) || (a.tb || 0) - (b.tb || 0); });
+    mr.forEach(function (p, i) { p.mrk = i && (mr[i - 1].score - mr[i - 1].mstart) === (p.score - p.mstart) ? mr[i - 1].mrk : i + 1; });
     rk.forEach(function (p) { res[p.pid] = { rk: p.rk, tot: p.score, gain: p.score - p.mstart, mrk: p.mrk }; });
     T.say = phraseMid(rk, mr);
     T.mmsg = { ph: 'mid', m: P.m + 1, N: P.N, res: res, say: T.say };
