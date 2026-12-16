@@ -373,7 +373,7 @@
   }
   function openRoad() {
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
-    T.ph = 'road'; render(); broadcast();
+    startPar();
   }
   function startPar() {
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
@@ -382,7 +382,7 @@
     T.par = { sel: seq.slice(), N: seq.length, per: 5, seq: seq, m: 0 };
     plist().forEach(function (p) { p.score = 0; p.rk = 0; });
     startGame(T.par.seq[0], true);
-    if (T.ph === 'road') T.par = null; // lancement refusé : on pourra réessayer
+    if (T.ph === 'par2') T.par = null; // lancement refusé : on pourra réessayer
   }
   function toMid(rk) {
     var P = T.par, res = {};
@@ -440,11 +440,11 @@
     d.innerHTML = '<div class="tv-pbox"><h2>Pause</h2><div class="tv-pw">' + who.map(function (p) { return '<div>' + mask(p.mk, 84) + '<b>' + esc(p.name) + '</b></div>'; }).join('') + '</div><p>' + (who.length > 1 ? 'Ces joueurs sont déconnectés.' : 'Ce joueur est déconnecté.') + '<br>La partie reprend toute seule dès qu\'' + (who.length > 1 ? 'ils reviennent' : 'il revient') + '.</p><div class="tv-pq"><div class="tv-qr">' + qrSvg(TB.joinUrl(T.code)) + '</div><div class="tv-code"><small>Pour revenir : scanne le QR code<br>ou va sur ' + esc(shortUrl()) + '</small><b>' + esc(T.code) + '</b></div></div><button class="tv-btn ghost" data-t="skip">Continuer sans ' + (who.length > 1 ? 'eux' : 'lui') + '</button></div>';
     el.appendChild(d);
   }
-  function nextManche() { T.ph = 'road'; render(); broadcast(); }
+  function nextManche() { roadGo(); }
   function roadGo() {
     if (!T.par) return startPar();
     T.par.m++; startGame(T.par.seq[T.par.m], true);
-    if (T.ph === 'road') T.par.m--; // lancement refusé (pas assez de joueurs)
+    if (T.ph === 'mid') T.par.m--; // lancement refusé (pas assez de joueurs)
   }
 
   // ---- les petites phrases de l'animateur ------------------------------------------------------------------------------
@@ -545,7 +545,7 @@
   function tick() {
     if (!T) return;
     var t = now(), changed = false;
-    plist().forEach(function (p) { var on = !p.bye && t - p.last < 14000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
+    plist().forEach(function (p) { var on = !p.bye && t - p.last < 11000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
     var gone = /^(intro|q|rev|mid)$/.test(T.ph) ? plist().filter(function (p) { return !p.on && !p.skip; }) : [];
     if (T.paused) {
       if (T.paused.manual) return;
