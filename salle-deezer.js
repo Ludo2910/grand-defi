@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 var STY={all:['Tous les styles',['top hits','tubes années 80','tubes années 90','tubes années 2000','hits 2010','chanson française','rock classics','disco funk','pop hits','rap hits','dance hits','soul classics','variété française']],
+top:['Tubes universels',['plus grands tubes de tous les temps','greatest hits of all time','best songs ever','tubes mondiaux','hits internationaux','chansons cultes','tubes que tout le monde connait','top 100 all time','global hits','tubes incontournables','hymnes de tous les temps']],
 y60:['Années 60',['tubes années 60','annees 60','hits années 60','chansons années 60','60s hits','sixties','yéyé','oldies 60s','rock années 60','soul années 60']],
 y70:['Années 70',['tubes années 70','hits années 70','annees 70','chansons années 70','70s hits','seventies','disco années 70','rock années 70']],
 y80:['Années 80',['tubes années 80','annees 80','hits années 80','chansons années 80','80s hits','eighties','pop années 80','rock années 80']],
