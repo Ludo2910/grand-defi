@@ -651,7 +651,7 @@
       '.tv-chip{border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:.9cqh 2cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif;cursor:pointer}',
       '.tv-chip.on{background:#ffd23f;border-color:#ffd23f;color:#14204d}',
       '.tv-cr{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden}.tv-cr i{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,#c9364a 0 4%,#a82a3d 4% 8%);transition:transform .9s ease-in-out}.tv-cr i:first-child{left:0}.tv-cr i:last-child{right:0}.tv-cr.go i:first-child{transform:translateX(-100%)}.tv-cr.go i:last-child{transform:translateX(100%)}',
-      '.tv-dzw{margin-top:1.2cqh;background:#ffd23f;color:#14204d;border-radius:14px;padding:1.1cqh 1.6cqw;font:800 clamp(13px,1.6cqw,26px) Montserrat,Inter,sans-serif;display:none}',
+      '.tv-dzw{position:absolute;left:50%;bottom:2.4cqh;transform:translateX(-50%);z-index:20;max-width:55cqw;text-align:center;box-shadow:0 .5cqh 0 #0003;background:#ffd23f;color:#14204d;border-radius:14px;padding:1.1cqh 1.6cqw;font:800 clamp(13px,1.6cqw,26px) Montserrat,Inter,sans-serif;display:none}',
       '#telRoot .tv-chip{box-shadow:none;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}#telRoot .tv-chip.on{background:#ffd23f;border-color:#fff;color:#14204d;box-shadow:0 0 0 4px rgba(255,210,63,.35)}',
       '.tv-sel{width:100%;max-width:40cqw;background:#fff;color:#14204d;border:0;border-radius:1.4cqw;padding:1.2cqh 1.4cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif}',
       // menu
@@ -754,6 +754,7 @@
     fitSoon();
     if (T.paused) setTimeout(showPause, 0);
     ({ lobby: renderLobby, menu: renderMenu, menu2: renderSetup, par2: renderParSetup, road: renderRoad, mid: renderMid, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd }[T.ph] || renderLobby)();
+    fit();
   }
   function renderLobby() {
     var ps = plist(), n = online().length;
@@ -805,7 +806,7 @@
   function renderIntro() {
     var m = (root.SALLE_META || []).filter(function (x) { return x.num === T.g; })[0], fam = m && root.SALLE && root.SALLE.fams && root.SALLE.fams[m.fam];
     root.GD_CHOIX.intro(el, { key: T.g + '-' + (T.par ? T.par.m : 'x'), num: T.g, title: cxTitle(T.g), col: fam ? fam[1] : '#3b82f6', ask: T.askQuit, askSkip: T.askSkip,
-      step: T.cb, pawns: online().map(function (p) { return mask(p.mk, 150, 'joie'); }) });
+      step: T.cb, pawns: [] });
   }
   function timerHTML() { return '<div class="tv-tb"><i id="tvTb"></i></div>'; }
   function metaRow() { return '<div class="tv-meta"><span>' + (T.par ? 'Manche ' + (T.par.m + 1) + '/' + T.par.N + ' · ' : '') + esc(T.def.title) + '</span><span>' + (T.qmsg && T.qmsg.lab ? esc(T.qmsg.lab) : (T.def.kind === 'txt' ? 'Énigme ' : 'Question ') + (T.qi + 1) + ' / ' + T.n) + '</span><span id="tvCnt"' + (T.ph === 'q' ? '' : ' hidden') + '></span></div>'; }

@@ -89,3 +89,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v144 : tous les jeux sans affiche, le rideau s'ouvre directement sur le jeu.
 - v145 : écran d'affiche supprimé, la partie démarre directement sur la première question.
 - v146 : rideau fermé + compte à rebours 3-2-1 sans affiche, puis le rideau s'ouvre directement sur le jeu.
+- v147 : plus de mascottes pendant le compte à rebours ; écran de réglages ajusté tout de suite (plus de saut), bandeau d'attente en surimpression.
