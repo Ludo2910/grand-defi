@@ -77,3 +77,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v131 : Blind test ne rejoue jamais un morceau déjà joué (mémoire gd_dz_seen) ; Parcours sans route animée (score de manche direct) ; pause de déconnexion après 11 s.
 - v132 : route du Parcours avec mascottes remise (retirée par erreur en v131).
 - v133 : choix actifs des réglages visibles (la skin ciel écrasait .tv-chip.on) ; affiche du rideau visible 3,6 s avant le jeu.
+- v134 : styles du Blind test en cases (plus de liste déroulante) + Années 60/70/80/90/2000/2010 ; égalités : même rang, podium et phrase d'égalité.

@@ -186,7 +186,7 @@
     var num = T.setup, def = GAMES[num], meta = (root.SALLE_META || []).filter(function (m) { return m.num === num; })[0] || {};
     var defs = optDefs(num).filter(function (o) { return o.k !== 'niv' || /^ecole/.test(T.cfg.mat || ''); });
     var rows = defs.map(function (o) {
-      var cur = T.cfg[o.k], big = o.choices && o.choices.length > 6;
+      var cur = T.cfg[o.k], big = o.choices && o.choices.length > 6 && o.k !== 'st';
       if (o.area) {
         var inf = o.info ? o.info(T.cfg) : '';
         return '<div class="tv-opt"><div class="tv-ol">' + esc(o.lab) + '</div><textarea class="tv-area" data-k="' + o.k + '" placeholder="' + esc(o.ph || '') + '" rows="6">' + esc(cur) + '</textarea><div class="tv-ainfo" id="tvAi">' + esc(inf) + '</div></div>';
@@ -217,7 +217,7 @@
   function online() { return plist().filter(function (p) { return p.on; }); }
   function ranked() {
     var l = plist().slice().sort(function (a, b) { return b.score - a.score || a.joined - b.joined; });
-    l.forEach(function (p, i) { p.rk = i + 1; });
+    l.forEach(function (p, i) { p.rk = i && l[i - 1].score === p.score ? l[i - 1].rk : i + 1; });
     return l;
   }
   function cleanName(n) { return String(n || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); }
@@ -521,6 +521,12 @@
     var n = rk.length, w = rk[0]; if (!w) return '';
     var what = T.par ? 'le parcours' : 'la partie';
     if (n === 1) return 'Bravo ' + w.name + ' : ' + w.score + ' points !';
+    var tie = rk.filter(function (p) { return p.score === w.score; });
+    if (tie.length > 1) {
+      if (!w.score) return 'Personne n\'a marqué de point cette fois. On remet ça ?';
+      var nm = tie.map(function (p) { return p.name; }), last = nm.pop();
+      return nm.join(', ') + ' et ' + last + ' sont à égalité avec ' + w.score + ' points !';
+    }
     var gap = w.score - rk[1].score, t = w.name + ' remporte ' + what + ' avec ' + w.score + ' points !';
     if (gap <= 2) t += ' Quel suspense : seulement ' + gap + ' point' + (gap > 1 ? 's' : '') + ' d\'écart !';
     else if (gap >= 15) t += ' Une victoire écrasante !';
@@ -849,9 +855,9 @@
     var c = el.querySelector('#tvCnt'); if (c) c.textContent = '';
   }
   function renderEnd() {
-    var rk = ranked(), top = rk.slice(0, 3), seq = [1, 0, 2], hs = ['19cqh', '13cqh', '9cqh'], cl = ['#ffd23f', '#cfd6e6', '#d9965b'];
+    var rk = ranked(), top = rk.filter(function (p) { return p.rk <= 3; }).slice(0, 6), seq = top.length <= 3 ? [1, 0, 2] : top.map(function (p, i) { return i; }), hs = ['19cqh', '13cqh', '9cqh'], cl = ['#ffd23f', '#cfd6e6', '#d9965b'];
     var conf = ''; for (var i = 0; i < 26; i++) conf += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + ['#ffd23f', '#ff5d6c', '#3b82f6', '#3ddc84', '#fff'][i % 5] + ';animation-duration:' + (3 + Math.random() * 3).toFixed(1) + 's;animation-delay:-' + (Math.random() * 5).toFixed(1) + 's"></i>';
-    var pod = seq.map(function (k) { var p = top[k]; if (!p) return ''; return '<div class="tv-pc" style="animation-delay:' + (k === 0 ? .9 : k === 1 ? .3 : .6) + 's">' + mask(p.mk, 118, k === 0 ? 'joie' : '') + '<div class="nm">' + esc(p.name) + '</div><div class="pt">' + p.score + ' pts</div><div class="col" style="height:' + hs[k] + ';background:' + cl[k] + '">' + (k + 1) + '</div></div>'; }).join('');
+    var pod = seq.map(function (k) { var p = top[k]; if (!p) return ''; var lv = Math.min(2, p.rk - 1); return '<div class="tv-pc" style="animation-delay:' + (lv === 0 ? .9 : lv === 1 ? .3 : .6) + 's">' + mask(p.mk, top.length > 3 ? 90 : 118, lv === 0 ? 'joie' : '') + '<div class="nm">' + esc(p.name) + '</div><div class="pt">' + p.score + ' pts</div><div class="col" style="height:' + hs[lv] + ';background:' + cl[lv] + '">' + p.rk + '</div></div>'; }).join('');
     var rest = rk.slice(3, 11).map(function (p) { return '<div class="tv-p"><b style="color:#ffd23f">' + p.rk + '</b>' + mask(p.mk, 36) + '<span>' + esc(p.name) + '</span></div>'; }).join('');
     var inner = '<div class="tv-end"><h2>' + (T.par ? 'Parcours · Le podium' : esc(T.def.title) + ' · Le podium') + '</h2>' + (T.say ? '<div class="tv-say big">' + esc(T.say) + '</div>' : '') + '<div class="tv-pod">' + pod + '</div><div class="tv-rest">' + rest + '</div></div><div class="tv-conf">' + conf + '</div>';
     chrome(inner, '<button class="tv-btn ghost" data-t="lobby">Salon</button><div style="display:flex;gap:1.6cqw"><button class="tv-btn ghost" data-t="menu">Autre jeu</button><button class="tv-btn" data-t="next">Rejouer ▶</button></div>');

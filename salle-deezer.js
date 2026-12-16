@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 var STY={all:['Tous les styles',['top hits','tubes années 80','tubes années 90','tubes années 2000','chanson française','rock classics','disco funk']],
+y60:['Années 60',['tubes années 60','annees 60','hits années 60']],y70:['Années 70',['tubes années 70','hits années 70','annees 70']],y80:['Années 80',['tubes années 80','annees 80','hits années 80']],y90:['Années 90',['tubes années 90','hits années 90','annees 90']],y00:['Années 2000',['tubes années 2000','hits années 2000','annees 2000']],y10:['Années 2010',['tubes années 2010','hits années 2010','annees 2010']],
 pop:['Pop',['pop hits']],rock:['Rock',['rock classics']],rap:['Rap',['rap français','hip hop hits']],fr:['Chanson française',['chanson française']],elec:['Électro',['electro hits']],
 rnb:['R&B / Soul',['soul classics','r&b hits']],disco:['Disco / Funk',['disco funk']],reggae:['Reggae',['reggae']],latino:['Latino',['latino hits']],metal:['Metal',['metal classics']],jazz:['Jazz',['jazz classics']],films:['Films',['musiques de films']]};
 var pool=[],heard=(function(){try{var a=JSON.parse(localStorage.getItem('gd_dz_seen'))||[],o={};a.forEach(function(i){o[i]=1});return o}catch(e){return {}}})(),mem={},busy={},failed={},items={},cbn=0;
