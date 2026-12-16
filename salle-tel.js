@@ -304,9 +304,8 @@
     T.gst = {};
     def.prep();
     T.say = ''; T.cb = 0;
-    T.ph = 'intro'; T.cb = null; T.introEnd = now() + 6800;
-    music('lobby', 0.2);
-    broadcast(); render();
+    T.cb = null;
+    nextQuestion();
   }
   function nextQuestion() {
     T.qi++;
