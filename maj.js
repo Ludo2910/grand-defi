@@ -8,6 +8,39 @@
   var $ = function (i) { return document.getElementById(i); };
   var lsG = function (k) { try { return JSON.parse(localStorage.getItem('gdefi_' + k)); } catch (e) { return null; } };
   var lsS = function (k, v) { try { localStorage.setItem('gdefi_' + k, JSON.stringify(v)); } catch (e) { /* ignoré */ } };
+  // journal d'erreurs : les 30 dernières erreurs de cet appareil (rien à l'écran). Pour le lire : toucher 3 fois le numéro de version.
+  var EK = 'gdefi_errlog';
+  function errAdd(m) {
+    try {
+      var a = JSON.parse(localStorage.getItem(EK) || '[]');
+      a.push({ t: new Date().toISOString().slice(0, 19).replace('T', ' '), v: V, p: (location.pathname.split('/').pop() || 'index'), m: String(m).slice(0, 300) });
+      localStorage.setItem(EK, JSON.stringify(a.slice(-30)));
+    } catch (e) { /* ignoré */ }
+  }
+  window.addEventListener('error', function (e) { if (e && e.message) errAdd(e.message + ' @' + String(e.filename || '').split('/').pop().split('?')[0] + ':' + (e.lineno || '')); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; errAdd('promesse : ' + ((r && r.message) || r)); });
+  window.GD_LOG = errAdd;
+  window.GD_ERRS = function () { try { return JSON.parse(localStorage.getItem(EK) || '[]'); } catch (e) { return []; } };
+  function errView() {
+    if ($('errBox')) return;
+    var l = window.GD_ERRS(), b = document.createElement('div'); b.id = 'errBox';
+    b.style.cssText = 'position:fixed;inset:0;z-index:9800;background:rgba(8,12,30,.92);color:#fff;font:12px/1.4 monospace;padding:14px;overflow:auto;white-space:pre-wrap';
+    b.textContent = 'Journal des erreurs (' + l.length + ')\n\n' + (l.length ? l.map(function (x) { return x.t + ' v' + x.v + ' ' + x.p + ' : ' + x.m; }).join('\n') : 'Aucune erreur enregistrée.');
+    var c = document.createElement('button'); c.textContent = 'Fermer'; c.style.cssText = 'display:block;margin:12px 0;padding:10px 18px;font:700 14px sans-serif';
+    c.onclick = function () { b.remove(); };
+    var v = document.createElement('button'); v.textContent = 'Vider'; v.style.cssText = c.style.cssText;
+    v.onclick = function () { try { localStorage.removeItem(EK); } catch (e) { /* ignoré */ } b.remove(); };
+    b.insertBefore(v, b.firstChild); b.insertBefore(c, b.firstChild); document.body.appendChild(b);
+  }
+  (function () {
+    var n = 0, t = 0;
+    document.addEventListener('click', function (e) {
+      if (!e.target || !e.target.closest || !e.target.closest('.vtag')) return;
+      var now = Date.now(); n = now - t < 1200 ? n + 1 : 1; t = now;
+      if (n >= 3) { n = 0; errView(); }
+    }, true);
+  })();
+  if (/[?&]log=1/.test(location.search)) setTimeout(function () { errView(); }, 800);
   var isIdx = !!$('home');
   var shown = false, cssOn = false;
 
