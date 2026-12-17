@@ -1,0 +1,11 @@
+-- Sécurité de la base Supabase (projet NOUSDEUX, partagé avec le Grand Défi) — appliqué le 2026-12-17.
+-- 1) plus aucune fonction SECURITY DEFINER appelable sans compte ; 2) déclencheurs et tâches planifiées non appelables par les comptes ;
+-- 3) chemin de recherche fixé sur nd_evkey, nd_kind, nd_next_occurrence, nd_page, nd_quand, nd_week_ok.
+-- Reste à faire à la main (tableau de bord Supabase > Authentication > Passwords) : activer « Leaked password protection ».
+-- Le Grand Défi n'utilise aucune de ces fonctions (il passe par la fonction de bord defi-compte).
+--
+-- POUR ANNULER (retour à l'état d'avant) :
+-- do $$ declare r record; begin
+--   for r in select p.oid::regprocedure as sig from pg_proc p where p.pronamespace='public'::regnamespace and p.prosecdef loop
+--     execute format('grant execute on function %s to public, anon, authenticated', r.sig);
+--   end loop; end $$;

@@ -1,1 +1,1 @@
-{"v": 176, "date": "2026-12-17", "notes": ["Journal d'erreurs caché pour retrouver la cause d'un problème.", "Tests automatiques et livraison simplifiée (rien ne change pour les joueurs)."]}
+{"v": 177, "date": "2026-12-17", "notes": ["Les réponses à choix unique sont renvoyées si la confirmation se perd.", "Si le réseau bloque le jeu, un message clair l'explique (écran et téléphone).", "Tests avec faux joueurs : tous les jeux jouent jusqu'au bout avec 1, 2, 5 et 15 joueurs, et reprennent après un plantage de l'écran."]}

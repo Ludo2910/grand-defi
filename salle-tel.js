@@ -320,6 +320,7 @@
     if (m.t === 'ans' && T.ph === 'q' && !T.paused && m.qi === T.qi) {
       var r = T.def.answer(p, m.v, m);
       if (r) { r.t = 'ack'; r.pid = p.pid; r.qi = T.qi; send(r); updateCount(); }
+      else if (p.ans && (T.def.kind === 'qcm' || T.def.kind === 'num') && now() - (p.ackAt || 0) > 1000) { p.ackAt = now(); send(ackOf(p)); }   // doublon : la confirmation s'est peut-être perdue
     }
   }
   // Dessin en direct : le dessinateur trace sur son téléphone, l'écran rejoue les traits (coordonnées de 0 à 1).
@@ -781,6 +782,7 @@
   }
   function tick() {
     if (!T) return;
+    if (!T.busOk && !T.netWarn && T.bus && T.bus.kind === 'sb' && now() - (T.openAt || now()) > 9000) { T.netWarn = 1; toastText('Pas de connexion au salon : le réseau bloque peut-être le jeu. Essaie un partage de connexion 4G/5G.'); }
     if (T.ph === 'menu2') updateDzw();
     var t = now(), changed = false;
     if (t - runAt > 1500) { runAt = t; saveRun(); }
@@ -1221,13 +1223,13 @@
   // ouverture du canal ; un salon neuf demande « y a-t-il déjà un écran avec ce code ? » et change de code si oui
   function busOpen() {
     T.bus = TB.open(T.code, onMsg, function (s) {
-      if (s === 'ok' && T) { send(stMsg()); if (!T.sv) send({ t: 'x', k: 'whois', id: T.hid }); }
+      if (s === 'ok' && T) { T.busOk = 1; send(stMsg()); if (!T.sv) send({ t: 'x', k: 'whois', id: T.hid }); }
       if (T && s === 'off') toastText('Connexion perdue…');
     });
   }
   function recode() {
     try { T.bus.close(); } catch (e) { /* ignoré */ }
-    T.codeTry++; T.code = TB.newCode(); busOpen(); if (T.ph === 'lobby') renderLobby();
+    T.codeTry++; T.code = TB.newCode(); T.busOk = 0; T.openAt = now(); busOpen(); if (T.ph === 'lobby') renderLobby();
   }
   function open() {
     if (T) return;
@@ -1238,7 +1240,7 @@
     var sv = loadRun(), code = sv ? sv.T.code : TB.newCode();
     T = sv ? restoreRun(sv) : { code: code, players: {}, order: [], ph: 'lobby', g: null, fresh: {} };
     if (!T.sess) T.sess = { t0: now(), games: [], st: {} };
-    T.hid = Math.random().toString(36).slice(2, 9); T.codeTry = 0; T.sv = sv ? 1 : 0;
+    T.hid = Math.random().toString(36).slice(2, 9); T.codeTry = 0; T.sv = sv ? 1 : 0; T.busOk = 0; T.openAt = now(); T.netWarn = 0;
     busOpen();
     el.addEventListener('click', onClick);
     keyFn = function (e) {
@@ -1278,7 +1280,7 @@
     T: function () { return T; }, plist: plist, online: online, ranked: ranked, send: send, broadcast: broadcast, sendPriv: sendPriv, toast: toastText,
     reveal: function () { reveal(); }, nextQ: function () { nextQuestion(); }, rerender: function () { if (T && T.ph === 'q') renderQ(); }, music: music,
     musicOff: function () { var Mu = root.SALLE_MUSIC; if (Mu) { try { Mu.apply({ on: false }); } catch (e) { /* ignoré */ } } },
-    sfx: sfx, COL: COL, fixNext: function (i) { fixNext(i); }
+    sfx: sfx, COL: COL, fixNext: function (i) { fixNext(i); }, startGame: function (n, par) { startGame(n, par); }, primary: function () { primary(); }
   };
   root.SALLE_TEL = { open: open, close: close, stop: function () { if (T) { endSession(); close(); } }, active: function () { return !!T; }, _state: function () { return T; }, _games: GAMES, _api: api };
   // fenêtre rouverte après un plantage : on revient directement à la partie en cours

@@ -109,10 +109,10 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=176"></script>
-<script>window.GD_VERSION=176</script><script src="maj.js?v=176"></script>
-<script src="mascottes.js?v=176"></script><script src="mascottes3d.js?v=176"></script>
-<script src="tel-bus.js?v=176"></script>
+<script src="config.js?v=177"></script>
+<script>window.GD_VERSION=177</script><script src="maj.js?v=177"></script>
+<script src="mascottes.js?v=177"></script><script src="mascottes3d.js?v=177"></script>
+<script src="tel-bus.js?v=177"></script>
 <script>
 (function () {
   'use strict';
@@ -169,9 +169,16 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   // ---- connexion ---------------------------------------------------------------------------------------------------
   function connect() {
     if (S.bus) { try { S.bus.close(); } catch (e) { /* ignoré */ } }
-    S.bus = TELBUS.open(S.code, onMsg, function (s) { S.offline = s !== 'ok'; if (s === 'ok') { sayHello(); } render(); });
+    S.bus = TELBUS.open(S.code, onMsg, function (s) { S.offline = s !== 'ok'; if (s === 'ok') { S.busOk = 1; sayHello(); } render(); });
   }
   window.GD_BUSY = function () { return !!(S.joined && S.st && !/^(lobby|menu|bilan|closed)$/.test(S.st.ph)); };
+  // réponse à choix unique : si l'écran ne confirme pas, on la renvoie quelques fois (un message peut se perdre) ; l'écran ignore les doublons
+  function sendOnce(m) { send(m); S.pend = { m: m, n: 0 }; }
+  setInterval(function () {
+    var p = S.pend; if (!p) return;
+    if (!S.st || S.st.ph !== 'q' || p.m.qi !== S.qi || ++p.n > 6) { S.pend = null; return; }
+    send(p.m);
+  }, 1500);
   var helloTimer = null;
   function sayHello() {
     clearInterval(helloTimer);
@@ -179,7 +186,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     var go = function () {
       if (S.joined && S.st) { send({ t: 'ping' }); return; }
       tries++; send({ t: 'join', name: S.name, mk: S.mk, claim: S.claim ? 1 : 0 });
-      if (tries > 4 && !S.joined && !S.full) { S.err = 'Salon introuvable : vérifie le code ou attends que l\'écran soit prêt.'; render(); }
+      if (tries > 4 && !S.joined && !S.full) { S.err = S.busOk ? 'Salon introuvable : vérifie le code ou attends que l\'écran soit prêt.' : 'Pas de connexion : ce réseau bloque peut-être le jeu. Essaie avec la 4G ou la 5G (coupe le Wi-Fi).'; render(); }
     };
     go(); helloTimer = setInterval(function () { go(); if (S.hostSeen && Date.now() - S.hostSeen > 30000 && !S.offline) { S.offline = true; render(); } }, 5000);
   }
@@ -205,6 +212,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     } else if (m.t === 'priv' && m.pid === P.pid) {
       S.priv = m.v; render();
     } else if (m.t === 'ack' && m.pid === P.pid) {
+      S.pend = null;
       if (m.qi === S.qi || m.qi == null) {
         S.ack = m; render();
         if (m.ok === false && S.st && S.st.kind === 'word') setTimeout(function () { if (S.ack === m) { S.ack = null; render(); } }, m.wait || 1400);
@@ -417,12 +425,12 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     else if (a === 'name') { var n = $('#name').value.replace(/\s+/g, ' ').trim().slice(0, 14); if (!n) { $('#name').focus(); return; } S.name = n; S.step = 'mascot'; save(); render(); }
     else if (a === 'mk') { S.mk = v; vib(15); render(); }
     else if (a === 'mascot') { if (!S.mk) return; save(); S.step = 'join'; render(); connect(); }
-    else if (a === 'pick') { if (S.ack && S.ack.locked) return; S.pick = +v; S.ack = { locked: true, qi: S.qi }; vib(30); send({ t: 'ans', qi: S.qi, v: +v }); render(); }
+    else if (a === 'pick') { if (S.ack && S.ack.locked) return; S.pick = +v; S.ack = { locked: true, qi: S.qi }; vib(30); sendOnce({ t: 'ans', qi: S.qi, v: +v }); render(); }
     else if (a === 'word') { var tw = $('#txt'), vw = tw ? tw.value.trim() : ''; if (!vw) return; S.txt = vw; vib(20); send({ t: 'ans', qi: S.qi, v: vw }); S.ack = { locked: true, qi: S.qi, wait: 1 }; render(); }
-    else if (a === 'secret') { if (S.ack && S.ack.locked) return; vib(25); send({ t: 'ans', qi: S.qi, v: 1 }); S.ack = { locked: true, qi: S.qi }; render(); }
+    else if (a === 'secret') { if (S.ack && S.ack.locked) return; vib(25); sendOnce({ t: 'ans', qi: S.qi, v: 1 }); S.ack = { locked: true, qi: S.qi }; render(); }
     else if (a === 'txt') { var t = $('#txt'); var val = t ? t.value.trim() : ''; if (!val) return; S.txt = val; vib(20); send({ t: 'ans', qi: S.qi, v: val, k: S.st && S.st.k }); S.ack = { locked: true, qi: S.qi, wait: 1 }; render(); }
     else if (a === 'key') { if (S.ack && S.ack.locked) return; if (v === '⌫') S.num = S.num.slice(0, -1); else if (v === ',') { if (S.num && S.num.indexOf(',') < 0) S.num += ','; } else if (S.num.length < 12) S.num += v; vib(8); render(); }
-    else if (a === 'num') { if (!S.num) return; vib(30); send({ t: 'ans', qi: S.qi, v: S.num }); S.ack = { locked: true, qi: S.qi }; render(); }
+    else if (a === 'num') { if (!S.num) return; vib(30); sendOnce({ t: 'ans', qi: S.qi, v: S.num }); S.ack = { locked: true, qi: S.qi }; render(); }
     else if (a === 'keep') { try { sessionStorage.setItem('gdj_ok_' + S.code, '1'); } catch (e2) { /* ignoré */ } S.step = 'join'; render(); connect(); }
     else if (a === 'fresh') { try { sessionStorage.setItem('gdj_ok_' + S.code, '1'); } catch (e2) { /* ignoré */ } P = { pid: 'p' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3) }; S.name = ''; S.mk = ''; S.step = 'who'; render(); loadProfs(); }
     else if (a === 'pickp') { S.pending = v; render(); }
