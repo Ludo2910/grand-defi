@@ -275,7 +275,7 @@
     if (m.t === 'profs?') {
       var taken = plist().filter(function (x) { return x.on; }).map(function (x) { return x.name.toLowerCase(); }), list = [];
       try { list = (U.profiles && U.profiles()) || []; } catch (e) { list = []; }
-      send({ t: 'profs', pid: m.pid, list: list.map(function (x) { return { id: x.id, nom: x.nom, mk: x.mk, n: x.n, win: x.win, off: taken.indexOf(String(x.nom).toLowerCase()) >= 0 ? 1 : 0 }; }) });
+      send({ t: 'profs', pid: m.pid, list: list.map(function (x) { return { id: x.id, nom: x.nom, mk: x.mk, n: x.n, win: x.win, last: x.last || 0, off: taken.indexOf(String(x.nom).toLowerCase()) >= 0 ? 1 : 0 }; }) });
       return;
     }
     if (m.t === 'join') {
@@ -292,6 +292,11 @@
       if (!p) {
         if (T.order.length >= MAX_PLAYERS) { send({ t: 'full', pid: m.pid }); return; }
         var want = cleanName(m.name);
+        if (m.nw && want) {   // « nouveau joueur » : jamais deux profils avec exactement le même nom
+          var wl = want.toLowerCase(), dupP = false;
+          try { dupP = !!(U.profileHas && U.profileHas(want)); } catch (e) { dupP = false; }
+          if (dupP || plist().some(function (x) { return x.pid !== m.pid && x.name.toLowerCase() === wl; })) { send({ t: 'dup', pid: m.pid }); return; }
+        }
         p = T.players[m.pid] = { pid: m.pid, name: uniqueName(want, m.pid), mk: validMk(m.mk), score: 0, streak: 0, on: 1, last: now(), joined: now(), tb: Math.random(), res: null, ans: null };
         T.order.push(m.pid);
         if (want && p.name === want) { try { U.profileAdd && U.profileAdd(p.name, p.mk); } catch (e) { /* ignoré */ } }

@@ -125,3 +125,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v179 : Coulisses : la page d'accueil est découpée en fichiers (style.css et app.js), rien ne change à l'écran.
 - v180 : Nouveaux jeux télécommande : Vrai ou faux, Qui a dit ça ?, Le plus probable, Le menteur, Tous au crayon, Pyramide des mots, Le bon ordre, Plus proche du milieu.
 - v181 : Plus de questions et de contenu dans tous les jeux (+792 questions, indices, estimations, enchères, mots, données des jeux téléphone), 2 nouveaux jeux (Duel de calcul, Qui suis-je ?), 6 animations de points tirées au hasard.
+- v182 : Mode télécommande : après le scan du QR code, choix « Déjà joué » (liste des joueurs avec la date de leur dernière partie) ou « Nouveau joueur » ; impossible de créer deux profils avec le même prénom.

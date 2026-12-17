@@ -1625,6 +1625,7 @@
     else if (a === 'pcls') { players().forEach(function (x) { if (x.cl === p[1] && UI.setup.roster.indexOf(x.id) < 0) UI.setup.roster.push(x.id); }); }
     else if (a === 'padd') {
       var nm = String(UI.newp || '').trim().slice(0, 30);
+      if (nm && players().some(function (x) { return nrm(x.nom) === nrm(nm); })) { if (root.toast) root.toast('Un joueur « ' + nm + ' » existe déjà', 'bad'); return true; }
       if (nm) { var L = players(), id = 'j' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); L.push({ id: id, nom: nm, masc: MQ() ? MQ().auto(id) : '' }); playersSave(L); UI.setup.roster.push(id); UI.newp = ''; }
     }
     else if (a === 'pimp') {
@@ -1711,10 +1712,11 @@
   }
   // Profils enregistrés (pour le choix du profil sur téléphone) + ajout automatique d'un nouveau joueur
   function profilesList() {
-    var st = {}; logGet().forEach(function (e) { var o = st[e.pid] = st[e.pid] || { n: 0, win: 0 }; o.n++; if (e.rk === 1 && e.n >= 2) o.win++; });
-    return players().map(function (p) { var o = st[p.id] || { n: 0, win: 0 }; return { id: p.id, nom: p.nom, mk: pmasc(p), n: o.n, win: o.win }; })
-      .sort(function (a, b) { return b.n - a.n || String(a.nom).localeCompare(String(b.nom), 'fr'); }).slice(0, 300);
+    var st = {}; logGet().forEach(function (e) { var o = st[e.pid] = st[e.pid] || { n: 0, win: 0, last: 0 }; o.n++; if (e.at > o.last) o.last = e.at; if (e.rk === 1 && e.n >= 2) o.win++; });
+    return players().map(function (p) { var o = st[p.id] || { n: 0, win: 0, last: 0 }; return { id: p.id, nom: p.nom, mk: pmasc(p), n: o.n, win: o.win, last: o.last }; })
+      .sort(function (a, b) { return b.last - a.last || b.n - a.n || String(a.nom).localeCompare(String(b.nom), 'fr'); }).slice(0, 300);
   }
+  function profileHas(nom) { var k = nrm(nom); return !!k && players().some(function (p) { return nrm(p.nom) === k; }); }
   function profileAdd(nom, mk) {
     nom = String(nom || '').trim(); if (!nom) return null;
     var L = players(), ex = L.filter(function (p) { return nrm(p.nom) === nrm(nom); })[0];
@@ -1943,8 +1945,8 @@
       var f = UI.pf; if (!f) return true;
       var nm = String(f.nom || '').trim();
       if (!nm) { UI.pferr = 'Écris le prénom du joueur.'; return true; }
-      var dup = players().some(function (x) { return x.id !== f.id && norm(x.nom).trim() === norm(nm).trim() && norm(x.cl || '') === norm(f.cl || '').trim(); });
-      if (dup) { UI.pferr = 'Un joueur « ' + nm + ' » existe déjà' + (f.cl ? ' dans ' + f.cl : '') + '. Ajoute la classe ou un détail pour les distinguer.'; return true; }
+      var dup = players().some(function (x) { return x.id !== f.id && norm(x.nom).trim() === norm(nm).trim() && (space() !== 'col' || norm(x.cl || '') === norm(f.cl || '').trim()); });
+      if (dup) { UI.pferr = 'Un joueur « ' + nm + ' » existe déjà' + (space() === 'col' ? (f.cl ? ' dans ' + f.cl : '') + '. Ajoute la classe ou un détail pour les distinguer.' : '. Choisis un autre prénom ou ajoute un détail (ex. Paul B).'); return true; }
       var L = players();
       if (f.id) { L.forEach(function (x) { if (x.id === f.id) { x.nom = nm; x.cl = String(f.cl || '').trim(); x.masc = f.masc; } }); UI.pl = f.id; }
       else { var id = 'j' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); L.push({ id: id, nom: nm, cl: String(f.cl || '').trim(), masc: f.masc }); UI.pl = id; }
@@ -2089,7 +2091,7 @@
     // outils pour les jeux
     u: {
       esc: esc, now: now, rnd: rnd, pick: pick, shuffle: shuffle, norm: norm, btn: btn, dot: dot, rc: rc, mmss: mmss, fx: fx, snd: snd, hub: hub, grab: grab,
-      record: recordExt, profiles: profilesList, profileAdd: profileAdd, alive: alive, teamBz: teamBz, locked: locked, add: add, drawQ: drawQ, distract: distract, defOpts: function (num) { return defaultSetup(num).opts; }, musicOpts: function () { var ok = lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0; return { ok: ok, vol: ok ? 0.55 * rg('vol') / 100 : 0 }; }, space: space, capacityQ: capacityQ, drawN: drawN, drawProg: drawProg, isProg: isProg, progCls: progCls, pmul: pmul, progPlan: progPlan, capacityList: capacityList, seenMark: function (id) { if (S) seenMark(S.num, id); }, timerBar: timerBar, cd: cd, ls: { get: function (k) { return lsGet(K(k)); }, set: function (k, v) { lsSet(K(k), v); } }, BZC: BZC, MATS: MATS, commit: function () { commit(); },
+      record: recordExt, profiles: profilesList, profileAdd: profileAdd, profileHas: profileHas, alive: alive, teamBz: teamBz, locked: locked, add: add, drawQ: drawQ, distract: distract, defOpts: function (num) { return defaultSetup(num).opts; }, musicOpts: function () { var ok = lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0; return { ok: ok, vol: ok ? 0.55 * rg('vol') / 100 : 0 }; }, space: space, capacityQ: capacityQ, drawN: drawN, drawProg: drawProg, isProg: isProg, progCls: progCls, pmul: pmul, progPlan: progPlan, capacityList: capacityList, seenMark: function (id) { if (S) seenMark(S.num, id); }, timerBar: timerBar, cd: cd, ls: { get: function (k) { return lsGet(K(k)); }, set: function (k, v) { lsSet(K(k), v); } }, BZC: BZC, MATS: MATS, commit: function () { commit(); },
       remember: remember, ranking: ranking, data: function () { return root.SALLE_DATA || {}; }
     },
     // pour les tests
