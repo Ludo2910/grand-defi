@@ -73,18 +73,20 @@
   // ====================================================================================================================
   G[38] = {
     num: 38, title: 'Dans la tête de la majorité', tag: 'Vote comme la majorité de la famille', kind: 'qcm', col: ['#e0558a', '#8f2354'], n: 8, unit: 'questions', min: 3, own: true, quiet: true, hint: 'Choisis ce que la majorité va choisir',
+    seenId: function (x) { return x[0] + '|' + x[1]; },
     prep: function () { var t = T(); t.items = U.drawN(38, D4.maj || [], Math.min(Math.max(t.n, 1), (D4.maj || []).length), function (x) { return x[0] + '|' + x[1]; }); },
     ask: function () {
       var t = T(), s = t.items[t.qi]; if (!s) return null; resetQ();
       var sw = Math.random() < 0.5, ch = sw ? [s[1], s[0]] : s;
-      t.cur = { ch: ch.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }), a: '' }; setQ((+t.cfg.sec || 20) * 1000);
-      return { kind: 'qcm', q: 'Plutôt… ?', ch: t.cur.ch, lab: 'Question ' + (t.qi + 1) + ' / ' + t.n };
+      var qt = s[2] ? 'Ton préféré parmi ' + s[2] + ' ?' : 'Plutôt… ?';
+      t.cur = { ch: ch.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }), q: qt, a: '' }; setQ((+t.cfg.sec || 20) * 1000);
+      return { kind: 'qcm', q: qt, ch: t.cur.ch, lab: 'Question ' + (t.qi + 1) + ' / ' + t.n };
     },
     answered: function (p) { return !!p.ans; },
     answer: function (p, v) { if (p.ans || (v !== 0 && v !== 1)) return null; p.ans = { v: v, t: now() }; return { locked: 1 }; },
     tick: function (t) { endTo(t, function (p) { return !!p.ans; }, toReveal); },
     live: liveAnswered(),
-    qView: function () { var c = T().cur; return '<div class="tv-mid">Plutôt… ?</div>' + tiles(c.ch) + cntBox; },
+    qView: function () { var c = T().cur; return '<div class="tv-mid">' + esc(c.q || 'Plutôt… ?') + '</div>' + tiles(c.ch) + cntBox; },
     score: function () {
       var t = T(), c = t.cur, cnt = [0, 0], rows = [];
       plist().forEach(function (p) { if (p.ans) cnt[p.ans.v]++; });
@@ -107,15 +109,16 @@
   // ====================================================================================================================
   // 39. Qui me connaît le mieux ? : un joueur répond en secret, les autres devinent
   // ====================================================================================================================
+  var connaisId = function (x) { return x[0] + '|' + x[2].join(','); };
   G[39] = {
     num: 39, title: 'Qui me connaît le mieux ?', tag: 'Un joueur répond en secret, les autres devinent', kind: 'qcm', col: ['#2fb5a0', '#0f6b5f'], n: 6, unit: 'phases', min: 3, own: true, quiet: true, hint: 'Réponds sincèrement, ou devine ce qu\'a répondu l\'autre',
     calcN: function (c) { return (+c.n || 3) * 2; },
-    prep: function () { var t = T(); t.gst = { qs: U.drawN(39, D4.connais || [], Math.ceil(t.n / 2), function (x) { return x[0]; }) }; },
+    prep: function () { var t = T(); t.gst = { qs: U.drawN(39, D4.connais || [], Math.ceil(t.n / 2), connaisId) }; },
     cntOf: function (p) { var t = T(), c = t.cur, g = t.gst; if (!c || !g) return true; return c.ph === 'prep' ? p.pid === g.sp : p.pid !== g.sp; },
     ask: function () {
       var t = T(), g = t.gst, pl = online(), round = Math.floor(t.qi / 2) + 1, R = t.n / 2; resetQ();
       if (t.qi % 2 === 0) {
-        var sp = pickRole('c', pl), q = g.qs[round - 1] || (D4.connais || [])[0]; g.sp = sp.pid; g.q = q; g.pick = null;
+        var sp = pickRole('c', pl), q = g.qs[round - 1] || (D4.connais || [])[0]; g.sp = sp.pid; g.q = q; g.pick = null; try { U.seenMarkN(39, connaisId(q)); } catch (e) { /* ignoré */ }
         pl.forEach(function (p) { p.priv = p.pid === sp.pid ? { ch: q[2], screen: null } : { screen: 'secret', title: sp.name + ' répond en secret…', big: '🤫', note: 'Tu devineras ensuite ce qu\'il ou elle a choisi.' }; });
         setQ(30000); t.cur = { ph: 'prep', a: '' };
         return { kind: 'qcm', q: q[0], ch: q[2], lab: 'Manche ' + round + ' / ' + R + ' · à toi de répondre' };
@@ -298,6 +301,7 @@
   }
   G[43] = {
     num: 43, title: 'Le mot le plus long', tag: 'Un maximum de mots avec ces lettres', kind: 'multi', col: ['#1fa38a', '#0b5f50'], n: 4, unit: 'manches', own: true, quiet: true, hint: 'Les mots longs rapportent beaucoup plus de points',
+    seenId: function (x) { return x[1]; },
     prep: function () { loadDico(); var t = T(), l = motsList(7, 8); t.items = U.drawN(43, l, Math.min(t.n, l.length), function (x) { return x[1]; }); },
     ask: function () {
       var t = T(), it = t.items[t.qi]; if (!it) return null; resetQ();
@@ -431,7 +435,7 @@
       var t = T(), g = t.gst, lv = String(t.cfg.diff || 'Progressif'), r = t.qi / Math.max(1, t.n), a, b;
       if (lv === 'Facile') { a = 5; b = 6; } else if (lv === 'Moyen') { a = 6; b = 7; } else if (lv === 'Difficile') { a = 7; b = 9; } else if (r < 0.4) { a = 5; b = 6; } else if (r < 0.8) { a = 6; b = 7; } else { a = 7; b = 9; }
       var pool = motsList(a, b).filter(function (x) { return !g.used[x[1]]; }); if (!pool.length) pool = motsList(5, 9);
-      var it = pool[rnd(0, pool.length - 1)]; g.used[it[1]] = 1; resetQ();
+      var it = U.drawN(45, pool, 1, function (x) { return x[1]; })[0] || pool[rnd(0, pool.length - 1)]; g.used[it[1]] = 1; try { U.seenMarkN(45, it[1]); } catch (e) { /* ignoré */ } resetQ();
       var w = letters(it[1]), sc, k = 0; do { sc = U.shuffle(w.split('')).join(''); k++; } while (sc === w && k < 20);
       t.cur = { w: it[1], key: sorted(w), norm: w, sc: sc, a: it[1], oks: [it[1]] }; setQ((+t.cfg.sec || 30) * 1000);
       return { kind: 'word', q: 'Retrouve le mot caché', look: sc.toUpperCase().split('').join(' '), ph2: 'Le mot :', max: 20, lab: 'Mot ' + (t.qi + 1) + ' / ' + t.n };
@@ -503,6 +507,7 @@
   // ====================================================================================================================
   G[47] = {
     num: 47, title: 'Complète l\'expression', tag: 'Trouve le mot qui manque', kind: 'word', col: ['#d9803a', '#8f4410'], n: 8, unit: 'expressions', own: true, quiet: true, hint: 'Proverbes et expressions : trouve le mot qui manque',
+    seenId: function (x) { return x[0]; },
     prep: function () { var t = T(), l = D4.expr || []; t.items = U.drawN(47, l, Math.min(t.n, l.length), function (x) { return x[0]; }); },
     ask: function () {
       var t = T(), it = t.items[t.qi]; if (!it) return null; resetQ();

@@ -72,7 +72,7 @@
         var c = T.cls ? T.cls[T.qi] : 0;
         T.cur = { it: it, pm: c ? U.pmul(c) : 1, a: it.r };
         T.k = 1; T.clueEnd = now() + T.gap; T.qEnd = T.clueEnd; T.T = T.gap;
-        try { U.seenMark(it.r); } catch (e) { /* ignoré */ }
+        try { U.seenMarkN(T.g, it.r); } catch (e) { /* ignoré */ }
         return { kind: 'txt', cat: it.cat, clues: it.c, k: 1 };
       },
       answer: function (p, v, m) {
@@ -107,7 +107,7 @@
         var sc = (+T.cfg.sec || this.sec) * 1000;
         T.cur = { it: it, pm: c ? U.pmul(c) : 1, a: it.a };
         T.qEnd = now() + sc; T.T = sc;
-        try { U.seenMark(it.q); } catch (e) { /* ignoré */ }
+        try { U.seenMarkN(T.g, it.q); } catch (e) { /* ignoré */ }
         return { kind: 'num', q: it.q, unit: it.u || '' };
       },
       answer: function (p, v) {
@@ -428,6 +428,7 @@
     if (T.qi >= T.n) return finish();
     plist().forEach(function (p) { p.priv = null; });
     var def = T.def, m = def.ask();
+    if (def.seenId && T.items && T.items[T.qi]) { try { U.seenMarkN(T.g, def.seenId(T.items[T.qi])); } catch (e) { /* ignoré */ } }
     if (!m) { T.n = T.qi; return finish(); }   // plus de questions disponibles
     plist().forEach(function (p) { p.ans = null; p.found = null; p.lockK = null; p.tries = 0; p.res = null; p.prev = p.score; });
     T.qmsg = m; T.qStart = now(); T.ph = 'q'; T.allAt = 0; T.cs = 0; T.say = '';

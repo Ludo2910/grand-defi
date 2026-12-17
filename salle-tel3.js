@@ -175,6 +175,7 @@
   // ====================================================================================================================
   G[30] = {
     num: 30, title: 'Le plus probable', tag: 'Qui est le plus susceptible de… ? Vote !', kind: 'qcm', col: ['#ff7a45', '#a8340f'], n: 8, unit: 'questions', min: 3, own: true, quiet: true, hint: 'Vote pour la personne qui te semble la plus probable',
+    seenId: function (x) { return x; },
     prep: function () { var t = T(); t.items = U.drawN(30, D.probable || [], Math.min(Math.max(t.n, 1), (D.probable || []).length), function (x) { return x; }); },
     ask: function () {
       var t = T(), s = t.items[t.qi]; if (!s) return null;
@@ -373,6 +374,7 @@
   var keyOf = function (w) { var k = norm(w).replace(/[^a-z]/g, ''); return k.length > 3 ? k.replace(/[sx]$/, '') : k; };
   G[33] = {
     num: 33, title: 'Pyramide des mots', tag: 'Un mot que personne d\'autre n\'a trouvé', kind: 'word', col: ['#2a8ad6', '#14407a'], n: 6, unit: 'manches', min: 2, own: true, quiet: true, hint: 'Un mot par joueur : les mots en double ne rapportent presque rien',
+    seenId: function (x) { return x.c + '|' + x.l; },
     prep: function () {
       var t = T(), pairs = [];
       (D.pyra || []).forEach(function (c) { (D.pyraLettres || []).forEach(function (l) { pairs.push({ c: c, l: l }); }); });

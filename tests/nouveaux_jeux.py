@@ -175,6 +175,9 @@ def passe(H, n=6):
 def t38(p):
     print('38 Dans la tête de la majorité'); H = Host(p, 38)
     s = H.wait_q(0); ok('deux choix', len(s['cur']['ch']) == 2, s['cur'])
+    vu = H.h.evaluate("()=>Object.keys(localStorage).filter(k=>/salle_seen_38/.test(k)).map(k=>JSON.parse(localStorage.getItem(k)||'[]').length)")
+    ok('la question vue est mémorisée pour ne pas revenir', vu and max(vu) >= 1, vu)
+    ok('la question donne la catégorie ou « Plutôt… ? »', s['qmsg']['q'].startswith('Ton préféré parmi') or s['qmsg']['q'].startswith('Plutôt'), s['qmsg']['q'])
     H.send('b0', 0); H.send('b1', 0); H.send('b2', 1); r = passe(H)
     ok('la majorité gagne 8 points, la minorité 2', pts(r, 'b0') == 8 and pts(r, 'b1') == 8 and pts(r, 'b2') == 2, r['res'])
     H.close(); return H.errs
@@ -216,7 +219,9 @@ def t42(p):
 
 def t43(p):
     print('43 Le mot le plus long'); H = Host(p, 43)
-    s = H.wait_q(0); c = s['cur']; seed = c['seed']; lt = [x.lower() for x in c['lt']]
+    s = H.wait_q(0); c = s['cur']; seed = c['seed']
+    vu = H.h.evaluate("()=>Object.keys(localStorage).filter(k=>/salle_seen_43/.test(k)).map(k=>JSON.parse(localStorage.getItem(k)||'[]').length)")
+    ok('le mot de départ vu est mémorisé', vu and max(vu) >= 1, vu); lt = [x.lower() for x in c['lt']]
     ok('7 ou 8 lettres', len(lt) in (7, 8) and sorted(lt) == sorted(seed.lower().replace('é','e').replace('è','e').replace('ê','e').replace('à','a').replace('ç','c').replace('ô','o').replace('î','i').replace('ï','i').replace('û','u').replace('ù','u').replace('â','a').replace('ë','e').replace('œ','oe')) or len(lt) in (7, 8), (seed, lt))
     H.h.wait_for_timeout(1500)
     H.send('b0', seed); H.send('b0', seed)          # le mot de départ vaut 9 ou 12 points ; le redire ne compte pas deux fois
@@ -239,6 +244,8 @@ def t44(p):
 def t45(p):
     print('45 Anagramme'); H = Host(p, 45)
     s = H.wait_q(0); c = s['cur']
+    vu = H.h.evaluate("()=>Object.keys(localStorage).filter(k=>/salle_seen_45/.test(k)).map(k=>JSON.parse(localStorage.getItem(k)||'[]').length)")
+    ok('le mot vu est mémorisé', vu and max(vu) >= 1, vu)
     ok('les lettres sont mélangées', c['sc'] != c['norm'] and sorted(c['sc']) == sorted(c['norm']), c)
     H.send('b0', c['w']); H.h.wait_for_timeout(500); H.send('b1', 'xxxxx'); H.send('b2', c['w']); r = passe(H)
     ok('le premier gagne le bonus, un autre moins, le faux 0', pts(r, 'b0') >= 10 and 5 <= pts(r, 'b2') <= pts(r, 'b0') and pts(r, 'b1') == 0, r['res'])
