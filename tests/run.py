@@ -34,8 +34,14 @@ vs = set()
 for f in ('index.html', 'jouer.html'):
     t = read(f); vs |= set(re.findall(r'\?v=(\d+)', t)); vs |= set(re.findall(r'GD_VERSION=(\d+)', t))
 ok('même numéro de version partout (%s)' % vj, vs == {str(vj)} and sw == vj, 'version.json=%s sw=%s pages=%s' % (vj, sw, sorted(vs)))
-miss = [u for u in re.findall(r"'([^']+\.(?:js|html|json|png|svg|woff2|jpg))'", re.search(r"const F=\[(.*?)\];", read('sw.js'), re.S).group(1)) if not u.startswith('http') and not os.path.exists(os.path.join(ROOT, u))]
+miss = [u for u in re.findall(r"'([^']+\.(?:js|css|html|json|png|svg|woff2|jpg))'", re.search(r"const F=\[(.*?)\];", read('sw.js'), re.S).group(1)) if not u.startswith('http') and not os.path.exists(os.path.join(ROOT, u))]
 ok('tous les fichiers du cache existent', not miss, miss[:5])
+refs = []
+for f in ('index.html', 'jouer.html'):
+    for u in re.findall(r'(?:src|href)="([^"#]+?)(?:\?v=\d+)?"', read(f)):
+        if u.startswith(('http', 'data:')) or "'" in u: continue
+        if not os.path.exists(os.path.join(ROOT, u)): refs.append(f + ' → ' + u)
+ok('tous les fichiers appelés par les pages existent', not refs, refs[:5])
 ok('aucun fichier de maquette ni code d\'invitation dans le dépôt', not glob.glob(ROOT + '/maquettes-*.html'))
 
 # ---------- serveur local ----------

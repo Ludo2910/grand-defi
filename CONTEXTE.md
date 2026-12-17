@@ -122,3 +122,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v176 : Journal d'erreurs caché pour retrouver la cause d'un problème. Tests automatiques et livraison simplifiée (rien ne change pour les joueurs).
 - v177 : Les réponses à choix unique sont renvoyées si la confirmation se perd. Si le réseau bloque le jeu, un message clair l'explique (écran et téléphone). Tests avec faux joueurs : tous les jeux jouent jusqu'au bout avec 1, 2, 5 et 15 joueurs, et reprennent après un plantage de l'écran.
 - v178 : Téléphones : tout tient à l'écran aussi en mode paysage (clavier des chiffres, champs de réponse, mascotte). Blind test : les genres impossibles avec l'époque choisie sont grisés. Tests : vérification automatique de l'affichage des téléphones sur 3 tailles pour tous les jeux.
+- v179 : Coulisses : la page d'accueil est découpée en fichiers (style.css et app.js), rien ne change à l'écran.

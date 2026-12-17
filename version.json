@@ -1,1 +1,1 @@
-{"v": 178, "date": "2026-12-17", "notes": ["Téléphones : tout tient à l'écran aussi en mode paysage (clavier des chiffres, champs de réponse, mascotte).", "Blind test : les genres impossibles avec l'époque choisie sont grisés.", "Tests : vérification automatique de l'affichage des téléphones sur 3 tailles pour tous les jeux."]}
+{"v": 179, "date": "2026-12-17", "notes": ["Coulisses : la page d'accueil est découpée en fichiers (style.css et app.js), rien ne change à l'écran."]}
