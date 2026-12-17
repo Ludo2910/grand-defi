@@ -5,7 +5,7 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 ## Adresses
 - Site : https://ludo2910.github.io/grand-defi/ (PWA installée sur le PC) ; téléphones : jouer.html
 - Dépôt : Ludo2910/grand-defi, branche main. Supabase : projet NOUSDEUX (kgqjgspxuhsoxrfzylqu)
-- Dossier maître sur le PC : C:\Users\Ludov\Desktop\Bench\Jeux Buzzers\Le Grand Defi
+- Dossier maître sur le PC : C:\Users\PC Ludo\Desktop\Le_Grand_Defi
 
 ## Règles de travail (Ludovic)
 - Toujours répondre en français, court et clair. Peu de tokens : peu de tests, seulement sur ce qui change.
