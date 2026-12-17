@@ -22,6 +22,8 @@
     33: { root: 53, prog: [[0, 'M7'], [9, 'm7'], [5, 'M7'], [7, '7']], bpm: 104, sc: 'maj', lead: 'triangle' },
     34: { root: 57, prog: [[0, 'm'], [7, 'm'], [3, 'M'], [10, 'M']], bpm: 110, sc: 'min', lead: 'square' },
     35: { root: 59, prog: [[0, 'M'], [5, 'M'], [9, 'm'], [7, 'M']], bpm: 102, sc: 'maj', lead: 'sine' },
+    36: { root: 57, prog: [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], bpm: 132, sc: 'maj', lead: 'square' },
+    37: { root: 55, prog: [[0, 'm'], [8, 'M'], [3, 'M'], [10, 'M']], bpm: 96, sc: 'min', lead: 'sine' },
     15: { root: 52, prog: [[0, 'm'], [8, 'M'], [10, 'M'], [7, '7']], bpm: 124, sc: 'min', lead: 'square' }
   };
   var END = { root: 60, prog: [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], bpm: 112, sc: 'maj', lead: 'triangle' };

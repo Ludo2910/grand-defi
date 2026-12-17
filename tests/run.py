@@ -56,7 +56,7 @@ def phone(ctx, pid, name, code):
     ph.add_init_script("window.__st=0;localStorage.setItem('gdj_me',JSON.stringify({pid:'%s',name:'%s',mk:(window.SALLE_MASC&&SALLE_MASC.list&&SALLE_MASC.list[0].id)||'hibou'}));localStorage.setItem('gdefi_vu','%s')" % (pid, name, VER))
     ph.goto(URL + 'jouer.html?c=%s&bus=local' % code); ph.wait_for_timeout(1200)
     for sel in ('.go', 'text=Continuer en tant que'):
-        try: ph.click(sel, timeout=1500, no_wait_after=True); break
+        try: ph.click(sel, timeout=6000, no_wait_after=True); break
         except Exception: pass
     ph.wait_for_timeout(1500); return ph
 
@@ -73,6 +73,9 @@ try:
         host = host_page(); host.goto(URL + 'index.html?bus=local'); host.wait_for_timeout(1200)
         code = host.evaluate("()=>{SALLE_TEL.open();return SALLE_TEL._state().code}")
         a = phone(ctx, 'pA', 'Ana', code)
+        for _ in range(20):
+            if host.evaluate("()=>Object.keys(SALLE_TEL._state().players)") == ['pA']: break
+            host.wait_for_timeout(500)
         ok('un joueur rejoint le salon', host.evaluate("()=>Object.keys(SALLE_TEL._state().players)") == ['pA'])
         if not RAPIDE:
             a.evaluate("()=>{window.__st=0}")

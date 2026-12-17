@@ -287,5 +287,23 @@ window.SALLE_META=[
 "regle": "Une question avec un chiffre. On ne gagne pas en trouvant la bonne réponse mais en donnant le chiffre le plus proche du milieu des réponses du groupe.",
 "buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
 "tel": 1
+},
+{
+"num": 36,
+"fam": "learn",
+"titre": "Duel de calcul",
+"accroche": "Le plus rapide trouve le résultat",
+"regle": "Un calcul de tête apparaît. Tout le monde répond sur son téléphone : plus tu es rapide, plus tu gagnes de points, et le premier à trouver gagne un bonus. Les calculs deviennent de plus en plus durs.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 37,
+"fam": "learn",
+"titre": "Qui suis-je ?",
+"accroche": "Devine le personnage avec les indices",
+"regle": "Un personnage mystère. Les indices tombent un par un, du plus difficile au plus facile. Plus tu trouves tôt, plus tu gagnes de points.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
 }
 ];

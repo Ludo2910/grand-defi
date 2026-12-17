@@ -124,3 +124,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v178 : Téléphones : tout tient à l'écran aussi en mode paysage (clavier des chiffres, champs de réponse, mascotte). Blind test : les genres impossibles avec l'époque choisie sont grisés. Tests : vérification automatique de l'affichage des téléphones sur 3 tailles pour tous les jeux.
 - v179 : Coulisses : la page d'accueil est découpée en fichiers (style.css et app.js), rien ne change à l'écran.
 - v180 : Nouveaux jeux télécommande : Vrai ou faux, Qui a dit ça ?, Le plus probable, Le menteur, Tous au crayon, Pyramide des mots, Le bon ordre, Plus proche du milieu.
+- v181 : Plus de questions et de contenu dans tous les jeux (+792 questions, indices, estimations, enchères, mots, données des jeux téléphone), 2 nouveaux jeux (Duel de calcul, Qui suis-je ?), 6 animations de points tirées au hasard.

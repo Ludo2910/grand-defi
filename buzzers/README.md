@@ -84,6 +84,7 @@ Il n'y a **aucun jumelage à faire** : la couleur choisie dans `TEAM_ID` suffit.
 | Fil **+** du dôme | 5 V |
 | Piles 2 × AA | Interrupteur, puis MT3608 réglé à **5,0 V** |
 | Sortie 5 V du MT3608 | Broche 5V de la carte et fil **+** du dôme |
+| *(à prévoir)* Piézo passif | GPIO6, résistance 100 Ω, puis un fil du piézo ; l'autre fil au GND |
 
 **Règle le MT3608 à 5,0 V au multimètre avant de brancher la carte.** Pour programmer une carte en USB-C, coupe l'interrupteur et retire les piles.
 
@@ -101,6 +102,12 @@ Il n'y a **aucun jumelage à faire** : la couleur choisie dans `TEAM_ID` suffit.
 ```
 
 Les tests couvrent les paquets radio, le premier appui, le délai de 10 s, les copies radio, le retour à zéro du compteur de temps, le voyant et l'anti-rebond (95 vérifications).
+
+## À prévoir : petit piézo dans chaque buzzer
+
+- Un piézo passif de 12 à 15 mm avec boîtier, collé près d'un trou ou d'une grille du boîtier rond (un piézo nu est trop faible).
+- Le son jouerait un bip quand le buzzer prend la main. Le programme n'est pas encore écrit : on le fera après la réception des pièces, avec le test des vrais buzzers.
+- Le piézo se branche directement sur la carte (3,3 V), sans transistor.
 
 ## Ce qui reste à valider sur le vrai matériel
 

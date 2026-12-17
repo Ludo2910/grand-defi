@@ -147,8 +147,26 @@ def t35(p):
     ok('le milieu du groupe gagne 10 points', (pts(r, 'b0'), pts(r, 'b1'), pts(r, 'b2')) == (6, 10, 4), r['res'])
     H.close(); return H.errs
 
+def t36(p):
+    print('36 Duel de calcul'); H = Host(p, 36)
+    s = H.wait_q(0); c = s['cur']
+    ok('un calcul de tête est posé', 'Calcule' in s['qmsg']['q'] and isinstance(c['a'], (int, float)), s['qmsg'])
+    H.send('b0', str(c['a'])); H.h.wait_for_timeout(700); H.send('b2', str(c['a']).replace('.', ',')); H.send('b1', str(c['a'] + 1)); H.cut(); r = H.wait_rev()
+    ok('le plus rapide gagne le bonus (≥ 11), le suivant moins, le faux 0', pts(r, 'b0') >= 11 and 5 <= pts(r, 'b2') < pts(r, 'b0') and pts(r, 'b1') == 0, r['res'])
+    ok('toutes les réponses calculées sont des nombres entiers', float(c['a']) == int(c['a']), c)
+    H.close(); return H.errs
+
+def t37(p):
+    print('37 Qui suis-je ?'); H = Host(p, 37)
+    s = H.wait_q(0); c = s['cur']; cats = ('Personnages', 'Histoire', 'Mythologie', 'Créatures', 'Héros', 'Œuvres')
+    ok('le mystère est un personnage', s['qmsg'].get('cat') in cats and len(s['qmsg'].get('clues', [])) == 5, s['qmsg'])
+    for b in ('b0', 'b1', 'b2'): H.send(b, c['a'])
+    r = H.wait_rev()
+    ok('trouvé au 1er indice = 10 points', pts(r, 'b0') == 10 and pts(r, 'b2') == 10 and pts(r, 'b1') == 10, r['res'])
+    H.close(); return H.errs
+
 with sync_playwright() as p:
-    for num, fn in [(28, t28), (29, t29), (30, t30), (31, t31), (32, t32), (33, t33), (34, t34), (35, t35)]:
+    for num, fn in [(28, t28), (29, t29), (30, t30), (31, t31), (32, t32), (33, t33), (34, t34), (35, t35), (36, t36), (37, t37)]:
         if ONLY and num not in ONLY: continue
         try:
             errs = fn(p)

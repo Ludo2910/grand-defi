@@ -1,5 +1,5 @@
 // Le Grand Défi · Mode télécommande, jeux de soirée en plus :
-// 28 Vrai ou faux · 29 Qui a dit ça ? · 30 Le plus probable · 31 Le menteur · 32 Tous au crayon · 33 Pyramide des mots · 34 Le bon ordre · 35 Plus proche du milieu.
+// 28 Vrai ou faux · 29 Qui a dit ça ? · 30 Le plus probable · 31 Le menteur · 32 Tous au crayon · 33 Pyramide des mots · 34 Le bon ordre · 35 Plus proche du milieu · 36 Duel de calcul · 37 Qui suis-je ?
 // Ils utilisent les mêmes écrans que les autres jeux (votes, saisie de texte, chiffres, dessin) ; seul « Le bon ordre » ajoute un écran de rangement sur le téléphone.
 (function (root) {
   'use strict';
@@ -516,6 +516,68 @@
   // Réglages avant lancement
   // ====================================================================================================================
   // les sujets, niveaux et difficultés sont ceux des jeux dont ces questions viennent (26 et 7) ; la difficulté « Progressive » est proposée en premier
+
+  // ---- 36 Duel de calcul : un calcul de tête, le plus rapide à trouver gagne le plus de points --------------------------------
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function calc(lv) {
+    var a, b, c, k = rnd(0, 2);
+    if (lv === 1) {
+      if (k === 0) { a = rnd(12, 59); b = rnd(11, 39); return { q: a + ' + ' + b, a: a + b }; }
+      if (k === 1) { a = rnd(40, 99); b = rnd(11, a - 12); return { q: a + ' − ' + b, a: a - b }; }
+      a = rnd(3, 9); b = rnd(3, 9); return { q: a + ' × ' + b, a: a * b };
+    }
+    if (lv === 2) {
+      if (k === 0) { a = rnd(12, 25); b = rnd(3, 9); return { q: a + ' × ' + b, a: a * b }; }
+      if (k === 1) { b = rnd(3, 9); c = rnd(6, 15); return { q: (b * c) + ' ÷ ' + b, a: c }; }
+      a = rnd(6, 9); b = rnd(6, 9); c = rnd(5, 20); return { q: a + ' × ' + b + ' + ' + c, a: a * b + c };
+    }
+    if (k === 0) { var pc = [10, 15, 20, 25, 50, 75][rnd(0, 5)], n = rnd(2, 16) * 20; return { q: pc + ' % de ' + n, a: pc * n / 100 }; }
+    if (k === 1) { a = rnd(12, 20); return { q: a + ' au carré', a: a * a }; }
+    a = rnd(13, 19); b = rnd(12, 19); return { q: a + ' × ' + b, a: a * b };
+  }
+  G[36] = {
+    num: 36, title: 'Duel de calcul', tag: 'Le plus rapide trouve le résultat', kind: 'num', col: ['#e7943a', '#a14d0c'], n: 10, unit: 'calculs', sec: 20, min: 2, hint: 'Calcule de tête, sans calculatrice',
+    prep: function () { T().used = {}; },
+    ask: function () {
+      var t = T(), lv = String(t.cfg.diff || 'Progressif'), L, r = t.qi / Math.max(1, t.n);
+      if (lv === 'Facile') L = 1; else if (lv === 'Moyen') L = 2; else if (lv === 'Difficile') L = 3; else L = r < 0.4 ? 1 : r < 0.8 ? 2 : 3;
+      var c, g = 0; do { c = calc(L); g++; } while (t.used[c.q] && g < 25); t.used[c.q] = 1;
+      var sc = (+t.cfg.sec || this.sec) * 1000; t.cur = { q: c.q, a: c.a, lv: L }; t.qEnd = now() + sc; t.T = sc;
+      return { kind: 'num', q: 'Calcule : ' + c.q, unit: '' };
+    },
+    answer: function (p, v) {
+      var g = parseFloat(String(v).replace(',', '.').replace(/\s/g, ''));
+      if (p.ans || isNaN(g)) return null;
+      p.ans = { v: g, t: now() }; return { locked: 1 };
+    },
+    score: function () {
+      var t = T(), C = t.cur, rows = [], ok = [];
+      plist().forEach(function (p) {
+        if (!p.ans) { p.res = { ok: null, pts: 0 }; return; }
+        if (Math.abs(p.ans.v - C.a) < 1e-9) { p.res = { ok: 1, pts: Math.round(10 - 5 * fast(p, t)) }; ok.push(p); }
+        else p.res = { ok: 0, pts: 0 };
+      });
+      ok.sort(function (a, b) { return a.ans.t - b.ans.t; });
+      if (ok.length) { ok[0].res.pts += 3; ok[0].res.msg = 'Le plus rapide ! +3'; }
+      ok.forEach(function (p) { rows.push({ pid: p.pid, pts: p.res.pts, tag: (Math.round((p.ans.t - t.qStart) / 100) / 10 + ' s').replace('.', ',') }); });
+      return { ans: String(C.a).replace('.', ','), sub: C.q + ' = ' + String(C.a).replace('.', ','), rows: rows, title: 'Ont trouvé', none: 'Personne n\'a trouvé…' };
+    },
+    rView: function (r) { return rv(r); }
+  };
+
+  // ---- 37 Qui suis-je ? : les indices de « Indices qui tombent », mais seulement des personnages, des héros et des créatures ------
+  if (G[2]) {
+    G[37] = Object.assign({}, G[2], {
+      num: 37, title: 'Qui suis-je ?', tag: 'Devine le personnage avec les indices', col: ['#7b4cd6', '#3d1f86'], acc: '#8b5cf6', n: 6, unit: 'personnages',
+      prep: function () {
+        var t = T(), okc = { 'Personnages': 1, 'Histoire': 1, 'Mythologie': 1, 'Créatures': 1, 'Héros': 1, 'Œuvres': 1 };
+        var all = (U.data().indices || []).filter(function (x) { return okc[x.cat]; }), list = A.pickL(37, all, t.cfg, t.n);
+        if (!list || list.length < t.n) list = all;
+        t.items = U.drawN(37, list, t.n, function (x) { return x.r; }); t.cls = null;
+      }
+    });
+  }
+
   function borrow(num, from, keys) {
     keys.forEach(function (k) {
       Object.defineProperty(O[num], k, {
@@ -538,6 +600,8 @@
   K[33] = ['n', 'sec']; O[33] = { n: opt('n', 'Nombre de manches', ['4', '6', '10'], '6'), sec: opt('sec', 'Temps par manche', sec([20, 30, 45]), '30') };
   K[34] = ['n', 'sec']; O[34] = { n: opt('n', 'Nombre de classements', ['5', '8', '12'], '8'), sec: opt('sec', 'Temps pour ranger', sec([20, 30, 45]), '30') };
   K[35] = ['th', 'diff', 'n', 'sec']; O[35] = { n: opt('n', 'Nombre de questions', ['4', '6', '8'], '6'), sec: opt('sec', 'Temps pour répondre', sec([20, 30, 45]), '30') }; borrow(35, 7, ['th', 'diff']);
+  K[36] = ['diff', 'n', 'sec']; O[36] = { diff: opt('diff', 'Difficulté des calculs', ['Facile', 'Moyen', 'Difficile', 'Progressif'], 'Progressif'), n: opt('n', 'Nombre de calculs', ['6', '10', '15'], '10'), sec: opt('sec', 'Temps pour répondre', sec([12, 20, 30]), '20') };
+  if (G[37]) { K[37] = ['nb', 'gap']; O[37] = { nb: opt('nb', 'Nombre de personnages', ['4', '6', '8'], '6'), gap: opt('gap', 'Un nouvel indice toutes les', sec([6, 9, 14]), '9') }; }
 
   // ---- habillage de l'écran de l'animateur : mêmes cartes, mêmes couleurs, mêmes polices que les autres jeux ----
   var css = [
