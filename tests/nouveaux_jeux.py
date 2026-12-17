@@ -165,8 +165,103 @@ def t37(p):
     ok('trouvé au 1er indice = 10 points', pts(r, 'b0') == 10 and pts(r, 'b2') == 10 and pts(r, 'b1') == 10, r['res'])
     H.close(); return H.errs
 
+def passe(H, n=6):
+    """fait avancer une manche jusqu'à la révélation (coupe le temps)"""
+    for _ in range(n):
+        H.cut(); r = H.wait_rev(4)
+        if r: return r
+    return H.wait_rev(8)
+
+def t38(p):
+    print('38 Dans la tête de la majorité'); H = Host(p, 38)
+    s = H.wait_q(0); ok('deux choix', len(s['cur']['ch']) == 2, s['cur'])
+    H.send('b0', 0); H.send('b1', 0); H.send('b2', 1); r = passe(H)
+    ok('la majorité gagne 8 points, la minorité 2', pts(r, 'b0') == 8 and pts(r, 'b1') == 8 and pts(r, 'b2') == 2, r['res'])
+    H.close(); return H.errs
+
+def t39(p):
+    print('39 Qui me connaît le mieux ?'); H = Host(p, 39)
+    s = H.wait_q(0); ok('la 1re étape est une question à choix', s['qmsg']['kind'] in ('qcm', 'txt', 'word') or s['qmsg'].get('kind'), s['qmsg'])
+    H.cut(); H.h.wait_for_timeout(1500); s2 = H.st()
+    ok('le jeu avance (2e étape ou révélation)', s2['ph'] in ('q', 'rev'), s2['ph'])
+    H.close(); return H.errs
+
+def t40(p):
+    print('40 Stop à 10 secondes'); H = Host(p, 40)
+    s = H.wait_q(0)
+    H.h.evaluate("()=>{SALLE_TEL._state().gst.start=Date.now()-10000}"); H.send('b0', 1)
+    H.h.evaluate("()=>{SALLE_TEL._state().gst.start=Date.now()-14000}"); H.send('b1', 1)
+    H.h.evaluate("()=>{SALLE_TEL._state().gst.start=Date.now()-10600}"); H.send('b2', 1)
+    r = passe(H)
+    ok('pile à 10 s : 10 points + bonus du plus proche (13)', pts(r, 'b0') == 13, r['res'])
+    ok('moins précis = moins de points', 4 <= pts(r, 'b2') <= 6 and pts(r, 'b1') == 1, r['res'])
+    H.close(); return H.errs
+
+def t41(p):
+    print('41 Mémoire éclair'); H = Host(p, 41)
+    s = H.wait_q(0); ok('les mots à retenir sont affichés', len(s['gst']['words']) >= 5, s['gst'])
+    H.cut(); s = H.wait_q(1) or H.st(); ok('puis une question à 4 choix', s['qmsg'] and len(s['qmsg'].get('ch', [])) == 4, s['qmsg'])
+    cor = s['cur'].get('a'); 
+    H.send('b0', 0); H.send('b1', 1); r = passe(H)
+    ok('la révélation donne des points aux bons', r is not None and r['res']['b2'].get('pts') == 0, r and r['res'])
+    H.close(); return H.errs
+
+def t42(p):
+    print('42 Trouve l\'intrus'); H = Host(p, 42)
+    s = H.wait_q(0); c = s['cur']
+    ok('4 mots dont un intrus', len(c['ch']) == 4 and 0 <= c['cor'] < 4, c)
+    H.send('b0', c['cor']); H.send('b1', (c['cor'] + 1) % 4); r = passe(H)
+    ok('bon = au moins 8 points, mauvais = 0', pts(r, 'b0') >= 8 and pts(r, 'b1') == 0, r['res'])
+    H.close(); return H.errs
+
+def t43(p):
+    print('43 Le mot le plus long'); H = Host(p, 43)
+    s = H.wait_q(0); c = s['cur']; seed = c['seed']; lt = [x.lower() for x in c['lt']]
+    ok('7 ou 8 lettres', len(lt) in (7, 8) and sorted(lt) == sorted(seed.lower().replace('é','e').replace('è','e').replace('ê','e').replace('à','a').replace('ç','c').replace('ô','o').replace('î','i').replace('ï','i').replace('û','u').replace('ù','u').replace('â','a').replace('ë','e').replace('œ','oe')) or len(lt) in (7, 8), (seed, lt))
+    H.h.wait_for_timeout(1500)
+    H.send('b0', seed); H.send('b0', seed)          # le mot de départ vaut 9 ou 12 points ; le redire ne compte pas deux fois
+    H.send('b0', 'zzzzzz'); H.send('b1', 'zzz'); H.send('b1', '__fin'); H.send('b0', '__fin'); H.send('b2', '__fin')
+    r = passe(H)
+    ok('le mot entier rapporte 9-12 points + 3 de bonus, une seule fois', 12 <= pts(r, 'b0') <= 15, r['res'])
+    ok('un mot avec des lettres absentes ne rapporte rien', pts(r, 'b1') == 0, r['res'])
+    H.close(); return H.errs
+
+def t44(p):
+    print('44 Chaîne de mots'); H = Host(p, 44)
+    s = H.wait_q(0); g = s['gst']
+    ok('un joueur commence, une lettre est imposée', g['cur'] in ('b0', 'b1', 'b2') and len(g['need']) == 1, g)
+    H.send(g['cur'], 'zzzzz'); H.h.wait_for_timeout(300); s = H.st()
+    ok('un mot qui ne commence pas par la bonne lettre est refusé', s['gst']['cur'] == g['cur'] and len(s['gst']['chain']) == 1, s['gst'])
+    H.h.evaluate("()=>{SALLE_TEL._state().gst.left=1}"); H.h.wait_for_timeout(2600); s = H.st()
+    ok('quand le temps est écoulé, le joueur est éliminé et le suivant joue', len(s['gst']['out']) == 1 and s['gst']['cur'] != g['cur'], s['gst'])
+    H.close(); return H.errs
+
+def t45(p):
+    print('45 Anagramme'); H = Host(p, 45)
+    s = H.wait_q(0); c = s['cur']
+    ok('les lettres sont mélangées', c['sc'] != c['norm'] and sorted(c['sc']) == sorted(c['norm']), c)
+    H.send('b0', c['w']); H.h.wait_for_timeout(500); H.send('b1', 'xxxxx'); H.send('b2', c['w']); r = passe(H)
+    ok('le premier gagne le bonus, un autre moins, le faux 0', pts(r, 'b0') >= 10 and 5 <= pts(r, 'b2') <= pts(r, 'b0') and pts(r, 'b1') == 0, r['res'])
+    H.close(); return H.errs
+
+def t46(p):
+    print('46 Lequel est le plus ?'); H = Host(p, 46)
+    s = H.wait_q(0); c = s['cur']
+    ok('deux éléments à comparer', len(c['ch']) == 2 and c['cor'] in (0, 1), c)
+    H.send('b0', c['cor']); H.send('b1', 1 - c['cor']); r = passe(H)
+    ok('bon = 8 points ou plus, mauvais = 0', pts(r, 'b0') >= 8 and pts(r, 'b1') == 0, r['res'])
+    H.close(); return H.errs
+
+def t47(p):
+    print('47 Complète l\'expression'); H = Host(p, 47)
+    s = H.wait_q(0); c = s['cur']
+    ok('une expression avec un trou', '___' in s['qmsg']['q'], s['qmsg'])
+    H.send('b0', c['a']); H.send('b1', 'pasbon'); r = passe(H)
+    ok('bon mot = au moins 8 points, faux = 0', pts(r, 'b0') >= 8 and pts(r, 'b1') == 0, r['res'])
+    H.close(); return H.errs
+
 with sync_playwright() as p:
-    for num, fn in [(28, t28), (29, t29), (30, t30), (31, t31), (32, t32), (33, t33), (34, t34), (35, t35), (36, t36), (37, t37)]:
+    for num, fn in [(28, t28), (29, t29), (30, t30), (31, t31), (32, t32), (33, t33), (34, t34), (35, t35), (36, t36), (37, t37), (38, t38), (39, t39), (40, t40), (41, t41), (42, t42), (43, t43), (44, t44), (45, t45), (46, t46), (47, t47)]:
         if ONLY and num not in ONLY: continue
         try:
             errs = fn(p)

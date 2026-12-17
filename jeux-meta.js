@@ -305,5 +305,95 @@ window.SALLE_META=[
 "regle": "Un personnage mystère. Les indices tombent un par un, du plus difficile au plus facile. Plus tu trouves tôt, plus tu gagnes de points.",
 "buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
 "tel": 1
+},
+{
+"num": 38,
+"fam": "soiree",
+"titre": "Dans la tête de la majorité",
+"accroche": "Pense comme la famille",
+"regle": "Deux choix à chaque question. On gagne des points en votant comme la majorité des joueurs, avec un bonus si tout le monde pense pareil.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 39,
+"fam": "soiree",
+"titre": "Qui me connaît le mieux ?",
+"accroche": "Devine les goûts de l'un d'entre vous",
+"regle": "À chaque manche, un joueur répond en secret à des questions sur lui. Les autres devinent ses réponses : plus ils en trouvent, plus ils gagnent.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 40,
+"fam": "reflex",
+"titre": "Stop à 10 secondes",
+"accroche": "Arrête le chrono pile à 10",
+"regle": "Le chrono défile puis disparaît. Chacun appuie quand il pense que 10 secondes sont passées : le plus proche gagne le plus de points.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 41,
+"fam": "reflexion",
+"titre": "Mémoire éclair",
+"accroche": "Retiens les mots, trouve l'intrus",
+"regle": "Des mots s'affichent quelques secondes. Ensuite, trouve celui qui n'était pas à l'écran parmi quatre propositions.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 42,
+"fam": "quiz",
+"titre": "Trouve l'intrus",
+"accroche": "Lequel n'a rien à faire là ?",
+"regle": "Quatre mots, dont un qui n'appartient pas à la même famille que les trois autres. Les séries de bonnes réponses rapportent un bonus.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 43,
+"fam": "learn",
+"titre": "Le mot le plus long",
+"accroche": "Un maximum de mots avec ces lettres",
+"regle": "Des lettres sont données. Chacun écrit un maximum de mots avec : plus le mot est long, plus il rapporte. Le mot le plus long gagne un bonus.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 44,
+"fam": "reflexion",
+"titre": "Chaîne de mots",
+"accroche": "Un mot qui commence par la dernière lettre",
+"regle": "À tour de rôle, on dit un mot qui commence par la dernière lettre du précédent. Celui qui sèche est éliminé, le dernier en jeu gagne un bonus.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 45,
+"fam": "learn",
+"titre": "Anagramme",
+"accroche": "Remets les lettres dans l'ordre",
+"regle": "Les lettres d'un mot sont mélangées. Le premier à retrouver le mot gagne le plus de points, les mots deviennent de plus en plus longs.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 46,
+"fam": "quiz",
+"titre": "Lequel est le plus ?",
+"accroche": "Deux choix, une seule bonne réponse",
+"regle": "Deux éléments à comparer : le plus grand, le plus lourd, le plus vieux… Il faut répondre vite, les séries rapportent un bonus.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 47,
+"fam": "learn",
+"titre": "Complète l'expression",
+"accroche": "Trouve le mot qui manque",
+"regle": "Une expression ou un proverbe avec un mot manquant. Le plus rapide à le trouver gagne le plus de points.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
 }
 ];

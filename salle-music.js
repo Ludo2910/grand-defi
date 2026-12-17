@@ -24,6 +24,16 @@
     35: { root: 59, prog: [[0, 'M'], [5, 'M'], [9, 'm'], [7, 'M']], bpm: 102, sc: 'maj', lead: 'sine' },
     36: { root: 57, prog: [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], bpm: 132, sc: 'maj', lead: 'square' },
     37: { root: 55, prog: [[0, 'm'], [8, 'M'], [3, 'M'], [10, 'M']], bpm: 96, sc: 'min', lead: 'sine' },
+    38: { root: 60, prog: [[0, 'M'], [9, 'm'], [5, 'M'], [7, 'M']], bpm: 108, sc: 'maj', lead: 'sine' },
+    39: { root: 57, prog: [[0, 'm'], [5, 'M'], [10, 'M'], [7, 'm']], bpm: 92, sc: 'min', lead: 'sine' },
+    40: { root: 55, prog: [[0, 'M'], [7, 'M'], [5, 'M'], [7, 'M']], bpm: 120, sc: 'maj', lead: 'square' },
+    41: { root: 62, prog: [[0, 'm'], [3, 'M'], [8, 'M'], [10, 'M']], bpm: 96, sc: 'min', lead: 'sine' },
+    42: { root: 58, prog: [[0, 'M'], [2, 'm'], [7, 'M'], [5, 'M']], bpm: 118, sc: 'maj', lead: 'square' },
+    43: { root: 60, prog: [[0, 'M'], [5, 'M'], [7, 'M'], [0, 'M']], bpm: 112, sc: 'maj', lead: 'sine' },
+    44: { root: 56, prog: [[0, 'm'], [7, 'm'], [3, 'M'], [10, 'M']], bpm: 126, sc: 'min', lead: 'square' },
+    45: { root: 59, prog: [[0, 'M'], [9, 'm'], [2, 'm'], [7, 'M']], bpm: 100, sc: 'maj', lead: 'sine' },
+    46: { root: 57, prog: [[0, 'm'], [8, 'M'], [5, 'M'], [10, 'M']], bpm: 124, sc: 'min', lead: 'square' },
+    47: { root: 61, prog: [[0, 'M'], [4, 'm'], [9, 'm'], [5, 'M']], bpm: 98, sc: 'maj', lead: 'sine' },
     15: { root: 52, prog: [[0, 'm'], [8, 'M'], [10, 'M'], [7, '7']], bpm: 124, sc: 'min', lead: 'square' }
   };
   var END = { root: 60, prog: [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], bpm: 112, sc: 'maj', lead: 'triangle' };
