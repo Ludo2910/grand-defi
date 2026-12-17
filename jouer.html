@@ -109,10 +109,10 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=174"></script>
-<script>window.GD_VERSION=174</script><script src="maj.js?v=174"></script>
-<script src="mascottes.js?v=174"></script><script src="mascottes3d.js?v=174"></script>
-<script src="tel-bus.js?v=174"></script>
+<script src="config.js?v=175"></script>
+<script>window.GD_VERSION=175</script><script src="maj.js?v=175"></script>
+<script src="mascottes.js?v=175"></script><script src="mascottes3d.js?v=175"></script>
+<script src="tel-bus.js?v=175"></script>
 <script>
 (function () {
   'use strict';
@@ -171,6 +171,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     if (S.bus) { try { S.bus.close(); } catch (e) { /* ignoré */ } }
     S.bus = TELBUS.open(S.code, onMsg, function (s) { S.offline = s !== 'ok'; if (s === 'ok') { sayHello(); } render(); });
   }
+  window.GD_BUSY = function () { return !!(S.joined && S.st && !/^(lobby|menu|bilan|closed)$/.test(S.st.ph)); };
   var helloTimer = null;
   function sayHello() {
     clearInterval(helloTimer);
@@ -178,7 +179,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     var go = function () {
       if (S.joined && S.st) { send({ t: 'ping' }); return; }
       tries++; send({ t: 'join', name: S.name, mk: S.mk, claim: S.claim ? 1 : 0 });
-      if (tries > 4 && !S.joined) { S.err = 'Salon introuvable : vérifie le code ou attends que l\'écran soit prêt.'; render(); }
+      if (tries > 4 && !S.joined && !S.full) { S.err = 'Salon introuvable : vérifie le code ou attends que l\'écran soit prêt.'; render(); }
     };
     go(); helloTimer = setInterval(function () { go(); if (S.hostSeen && Date.now() - S.hostSeen > 30000 && !S.offline) { S.offline = true; render(); } }, 5000);
   }
@@ -197,10 +198,10 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
       if (m.ph !== 'bilan') S.bclosed = 0;
       if (m.ph === 'intro' && !(m.par && m.par.m > 1)) S.tot = 0;
       if ((m.ph === 'rev' || m.ph === 'end' || m.ph === 'mid') && m.res && m.res[P.pid]) S.tot = m.res[P.pid].tot;
-      if (m.ph === 'rev' || m.ph === 'end' || m.ph === 'mid') vib(m.ph === 'end' ? [40, 40, 80] : 40);
+      if ((m.ph === 'rev' || m.ph === 'end' || m.ph === 'mid') && !(old && old.ph === m.ph && old.qi === m.qi)) vib(m.ph === 'end' ? [40, 40, 80] : 40);
       render();
     } else if (m.t === 'joined' && m.pid === P.pid) {
-      S.joined = true; S.name = m.name; if (m.mk) S.mk = m.mk; S.err = ''; save(); render();
+      S.joined = true; S.full = 0; S.name = m.name; if (m.mk) S.mk = m.mk; S.err = ''; save(); render();
     } else if (m.t === 'priv' && m.pid === P.pid) {
       S.priv = m.v; render();
     } else if (m.t === 'ack' && m.pid === P.pid) {
@@ -208,6 +209,8 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
         S.ack = m; render();
         if (m.ok === false && S.st && S.st.kind === 'word') setTimeout(function () { if (S.ack === m) { S.ack = null; render(); } }, m.wait || 1400);
       }
+    } else if (m.t === 'full' && m.pid === P.pid) {
+      S.full = 1; S.err = 'Salon complet : il n\'y a plus de place.'; render();
     } else if (m.t === 'kick' && m.pid === P.pid) {
       S.joined = false; S.st = null; S.step = 'kicked'; clearInterval(helloTimer); if (S.bus) S.bus.close(); S.bus = null; render();
     }
@@ -461,7 +464,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   if (window.visualViewport) window.visualViewport.addEventListener('scroll', function () { window.scrollTo(0, 0); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = $('.go:not([disabled])'); if (b && document.activeElement && document.activeElement.tagName === 'INPUT') b.click(); } });
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'q') { S.q = e.target.value; var pl = $('#pl'); if (pl) pl.innerHTML = profList(); } });
-  window.addEventListener('pagehide', function () { try { send({ t: 'bye' }); } catch (e) { /* ignoré */ } });
+  window.addEventListener('pagehide', function (e) { if (e && e.persisted) return; try { send({ t: 'bye' }); } catch (e2) { /* ignoré */ } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.bus && S.joined) { send({ t: 'ping' }); } });
 
   // ---- départ ------------------------------------------------------------------------------------------------------

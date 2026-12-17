@@ -266,6 +266,11 @@
 
   function onMsg(m) {
     if (!T || !m || !m.t || !m.pid && m.t !== 'x') return;
+    if (m.t === 'x') {   // échange entre écrans : un autre écran utilise déjà ce code
+      if (m.k === 'whois' && m.id !== T.hid) send({ t: 'x', k: 'taken', to: m.id });
+      else if (m.k === 'taken' && m.to === T.hid && !T.sv && !T.order.length && T.ph === 'lobby' && T.codeTry < 6) recode();
+      return;
+    }
     var p = T.players[m.pid];
     if (m.t === 'profs?') {
       var taken = plist().filter(function (x) { return x.on; }).map(function (x) { return x.name.toLowerCase(); }), list = [];
@@ -285,7 +290,7 @@
         }
       }
       if (!p) {
-        if (T.order.length >= MAX_PLAYERS) return;
+        if (T.order.length >= MAX_PLAYERS) { send({ t: 'full', pid: m.pid }); return; }
         var want = cleanName(m.name);
         p = T.players[m.pid] = { pid: m.pid, name: uniqueName(want, m.pid), mk: validMk(m.mk), score: 0, streak: 0, on: 1, last: now(), joined: now(), tb: Math.random(), res: null, ans: null };
         T.order.push(m.pid);
@@ -303,6 +308,12 @@
     }
     if (!p) return;
     p.last = now(); p.on = 1; p.bye = 0; p.skip = 0;
+    if (m.t === 'ping') {
+      // « je suis là » du téléphone : on lui renvoie l'état à jour (rattrape un message raté), au plus une fois toutes les 1,5 s
+      if (now() - (T.stAt || 0) > 1500) { T.stAt = now(); send(stMsg()); }
+      if (T.ph === 'q' && p.priv && now() - (p.privAt || 0) > 10000) { p.privAt = now(); sendPriv(p); }
+      return;
+    }
     if (m.t === 'bye') { p.on = 0; p.bye = 1; if (T.ph === 'lobby') renderLobby(); return; }
     if (m.t === 'draw') { if (T.ph === 'q' && T.cur && T.cur.dpid === p.pid && m.qi === T.qi) drawIn(m); return; }
     if (m.t === 'ans' && root.GD_PING) { try { root.GD_PING(); } catch (e) { /* ignoré */ } }
@@ -562,6 +573,7 @@
     if (!seq.length) return;
     T.par = { sel: seq.slice(), N: seq.length, per: 5, seq: seq, m: 0, diff: (T.parCfg || {}).diff || '' };
     plist().forEach(function (p) { p.score = 0; p.rk = 0; });
+    fixNext(0);
     startGame(T.par.seq[0], true);
     if (T.ph === 'road') T.par = null; // lancement refusé : on pourra réessayer
   }
@@ -641,9 +653,18 @@
     d.innerHTML = '<div class="tv-pbox"><h2>Pause</h2><div class="tv-pw">' + who.map(function (p) { return '<div>' + mask(p.mk, 84) + '<b>' + esc(p.name) + '</b></div>'; }).join('') + '</div><p>' + (who.length > 1 ? 'Ces joueurs sont déconnectés.' : 'Ce joueur est déconnecté.') + '<br>La partie reprend toute seule dès qu\'' + (who.length > 1 ? 'ils reviennent' : 'il revient') + '.</p><div class="tv-pq"><div class="tv-qr">' + qrSvg(TB.joinUrl(T.code)) + '</div><div class="tv-code"><small>Pour revenir : scanne le QR code<br>ou va sur ' + esc(shortUrl()) + '</small><b>' + esc(T.code) + '</b></div></div><button class="tv-btn ghost" data-t="skip">Continuer sans ' + (who.length > 1 ? 'eux' : 'lui') + '</button></div>';
     el.appendChild(d);
   }
-  function nextManche() { T.ph = 'road'; render(); broadcast(); }
+  // le jeu suivant du parcours demande plus de joueurs qu'il n'en reste : on le remplace par un jeu jouable
+  function fixNext(i) {
+    var q = T.par && T.par.seq, g = q && GAMES[q[i]];
+    if (!q || q[i] == null || (g && (!g.min || g.min <= online().length))) return;
+    var used = q.slice(0, i + 1), pool = [];
+    cxCats(parOk).forEach(function (c) { c.g.forEach(function (x) { if (used.indexOf(x.id) < 0) pool.push(x.id); }); });
+    if (pool.length) q[i] = pool[Math.floor(Math.random() * pool.length)];
+  }
+  function nextManche() { fixNext(T.par ? T.par.m + 1 : 0); T.ph = 'road'; render(); broadcast(); }
   function roadGo() {
     if (!T.par) return startPar();
+    fixNext(T.par.m + 1);
     T.par.m++; startGame(T.par.seq[T.par.m], true);
     if (T.ph === 'road') T.par.m--; // lancement refusé (pas assez de joueurs)
   }
@@ -763,7 +784,7 @@
     if (T.ph === 'menu2') updateDzw();
     var t = now(), changed = false;
     if (t - runAt > 1500) { runAt = t; saveRun(); }
-    plist().forEach(function (p) { var on = !p.bye && t - p.last < 11000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
+    plist().forEach(function (p) { var on = !p.bye && t - p.last < 20000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
     var gone = /^(intro|q|rev|mid)$/.test(T.ph) ? plist().filter(function (p) { return !p.on && !p.skip; }) : [];
     if (T.paused) {
       if (T.paused.manual) return;
@@ -1197,6 +1218,17 @@
     else if (/^(intro|q|rev|mid)$/.test(t.ph) && !t.def) { t.ph = 'menu'; t.paused = null; }
     return t;
   }
+  // ouverture du canal ; un salon neuf demande « y a-t-il déjà un écran avec ce code ? » et change de code si oui
+  function busOpen() {
+    T.bus = TB.open(T.code, onMsg, function (s) {
+      if (s === 'ok' && T) { send(stMsg()); if (!T.sv) send({ t: 'x', k: 'whois', id: T.hid }); }
+      if (T && s === 'off') toastText('Connexion perdue…');
+    });
+  }
+  function recode() {
+    try { T.bus.close(); } catch (e) { /* ignoré */ }
+    T.codeTry++; T.code = TB.newCode(); busOpen(); if (T.ph === 'lobby') renderLobby();
+  }
   function open() {
     if (T) return;
     css();
@@ -1206,7 +1238,8 @@
     var sv = loadRun(), code = sv ? sv.T.code : TB.newCode();
     T = sv ? restoreRun(sv) : { code: code, players: {}, order: [], ph: 'lobby', g: null, fresh: {} };
     if (!T.sess) T.sess = { t0: now(), games: [], st: {} };
-    T.bus = TB.open(code, onMsg, function (s) { if (s === 'ok' && T) { send(stMsg()); } if (T && s === 'off') toastText('Connexion perdue…'); });
+    T.hid = Math.random().toString(36).slice(2, 9); T.codeTry = 0; T.sv = sv ? 1 : 0;
+    busOpen();
     el.addEventListener('click', onClick);
     keyFn = function (e) {
       if (!T) return;
@@ -1245,7 +1278,7 @@
     T: function () { return T; }, plist: plist, online: online, ranked: ranked, send: send, broadcast: broadcast, sendPriv: sendPriv, toast: toastText,
     reveal: function () { reveal(); }, nextQ: function () { nextQuestion(); }, rerender: function () { if (T && T.ph === 'q') renderQ(); }, music: music,
     musicOff: function () { var Mu = root.SALLE_MUSIC; if (Mu) { try { Mu.apply({ on: false }); } catch (e) { /* ignoré */ } } },
-    sfx: sfx, COL: COL
+    sfx: sfx, COL: COL, fixNext: function (i) { fixNext(i); }
   };
   root.SALLE_TEL = { open: open, close: close, stop: function () { if (T) { endSession(); close(); } }, active: function () { return !!T; }, _state: function () { return T; }, _games: GAMES, _api: api };
   // fenêtre rouverte après un plantage : on revient directement à la partie en cours

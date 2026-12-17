@@ -41,7 +41,7 @@
       kind: 'sb',
       send: function (m) {
         if (closed) return;
-        if (!ready) { if (queue.length < 40) queue.push(m); return; }
+        if (!ready) { if (queue.length >= 40) queue.shift(); queue.push(m); return; }
         try { ch.send({ type: 'broadcast', event: 'm', payload: m }); } catch (e) { /* ignoré */ }
       },
       close: function () { closed = true; try { cl.removeChannel(ch); } catch (e) { /* ignoré */ } }

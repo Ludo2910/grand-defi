@@ -66,7 +66,9 @@
     $('majGo').addEventListener('click', go);
   }
 
-  function check() { getJ(function (j) { if (j && +j.v > V) offer(j); }); }
+  // pas de redémarrage en pleine partie : on attend le retour au menu (la vérification repasse toutes les minutes)
+  function busy() { try { return !!(window.GD_BUSY && window.GD_BUSY()); } catch (e) { return false; } }
+  function check() { if (busy() && !shown) return; getJ(function (j) { if (j && +j.v > V && !(busy() && !shown)) offer(j); }); }
 
   setTimeout(check, 4000);
   setInterval(check, 60000);
