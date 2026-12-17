@@ -215,5 +215,77 @@ window.SALLE_META=[
 "accroche": "Colle une leçon, l'appli pose les questions",
 "regle": "Tu colles un cours ou un article. L'IA en tire des questions que tu relis avant la partie.",
 "buzzers": "Ensuite, c'est le jeu habituel : le premier buzzer répond et son dôme s'allume."
+},
+{
+"num": 28,
+"fam": "quiz",
+"titre": "Vrai ou faux",
+"accroche": "Une affirmation : vrai ou faux ?",
+"regle": "Une affirmation s'affiche avec une réponse proposée. Chacun dit en secret si c'est vrai ou faux : le plus rapide marque plus, et être le seul à trouver rapporte un bonus.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 29,
+"fam": "soiree",
+"titre": "Qui a dit ça ?",
+"accroche": "Devine qui a écrit chaque phrase",
+"regle": "Chacun écrit une phrase sur lui (une anecdote, un secret rigolo). Ensuite on les lit une à une et il faut deviner qui l'a écrite.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 30,
+"fam": "soiree",
+"titre": "Le plus probable",
+"accroche": "Qui est le plus susceptible de… ?",
+"regle": "Une question loufoque tombe : « Qui est le plus susceptible de… ». Chacun vote pour un joueur ; ceux qui votent comme le groupe marquent, et le plus voté gagne un bonus.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 31,
+"fam": "soiree",
+"titre": "Le menteur",
+"accroche": "2 vérités, 1 mensonge",
+"regle": "Un joueur dit trois affirmations sur lui à voix haute, deux vraies et une fausse. Les autres trouvent le mensonge ; le menteur marque s'il les trompe.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 32,
+"fam": "soiree",
+"titre": "Tous au crayon",
+"accroche": "Tout le monde dessine, puis on devine",
+"regle": "Tout le monde dessine son mot secret en même temps. Ensuite chaque dessin s'affiche et les autres devinent ; le dessinateur marque quand ses copains trouvent.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 33,
+"fam": "reflexion",
+"titre": "Pyramide des mots",
+"accroche": "Un mot que personne d'autre n'a trouvé",
+"regle": "Une catégorie et une lettre : chacun écrit un mot. Les mots que personne d'autre n'a écrits valent 10 points, les mots en double presque rien.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 34,
+"fam": "reflexion",
+"titre": "Le bon ordre",
+"accroche": "Range 4 éléments dans le bon ordre",
+"regle": "Quatre éléments mélangés (planètes, dates, tailles, alphabet…). Il faut les ranger dans le bon ordre : le plus rapide marque plus.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 35,
+"fam": "quiz",
+"titre": "Plus proche du milieu",
+"accroche": "Sois au milieu du groupe",
+"regle": "Une question avec un chiffre. On ne gagne pas en trouvant la bonne réponse mais en donnant le chiffre le plus proche du milieu des réponses du groupe.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
 }
 ];

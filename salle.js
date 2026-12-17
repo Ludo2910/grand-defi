@@ -933,7 +933,7 @@
     h += '<button type="button" class="sl-telbn" data-sl="tel"><b>Mode télécommande</b><span>Chaque téléphone devient une télécommande, scan du QR code</span></button>';
     h += '<button type="button" class="sl-telbn sl-parbn" data-sl="parhub"><b>Parcours · des jeux au hasard</b><span>Plusieurs jeux à la suite, les points s\'additionnent, grand classement final</span></button>';
     h += '<div class="sl-fams">' + btn('Tous', 'fam:all', UI.fam === 'all' ? 'on' : '') + Object.keys(FAMS).map(function (k) { return btn(FAMS[k][0], 'fam:' + k, UI.fam === k ? 'on' : ''); }).join('') + '</div>';
-    var shown = META().filter(function (m) { return m.num !== 1 && (UI.fam === 'all' || m.fam === UI.fam); });
+    var shown = META().filter(function (m) { return m.num !== 1 && !m.tel && (UI.fam === 'all' || m.fam === UI.fam); });
     var rdy = shown.filter(function (m) { return !!G[m.num]; }), soon = shown.filter(function (m) { return !G[m.num]; });
     var classicT = '<button type="button" class="sl-tile k classic" data-sl="classic" style="--gc:#ffd23f;--gc2:#b8860b"><img src="jeux/01.jpg" alt="" loading="lazy"><span class="tb"><b>Le Grand Défi</b><span>Plateau classique · 8 matières</span></span></button>';
     var tileH = function (m) {

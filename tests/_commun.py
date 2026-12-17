@@ -29,6 +29,7 @@ JS_STEP = """()=>{
         if(kind==='qcm')v=(i%Math.max(1,opts.length||4));
         else if(kind==='num')v=String(10+i);
         else if(kind==='tap')v=1;
+        else if(kind==='order')v=[0,1,2,3];
         else v='essai'+i;
         window.__bc.postMessage({t:'ans',pid:pid,qi:k,v:v});
       });

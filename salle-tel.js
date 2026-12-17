@@ -315,12 +315,12 @@
       return;
     }
     if (m.t === 'bye') { p.on = 0; p.bye = 1; if (T.ph === 'lobby') renderLobby(); return; }
-    if (m.t === 'draw') { if (T.ph === 'q' && T.cur && T.cur.dpid === p.pid && m.qi === T.qi) drawIn(m); return; }
+    if (m.t === 'draw') { if (T.ph === 'q' && T.cur && m.qi === T.qi) { if (T.cur.dpid === p.pid) drawIn(m); else if (T.def.drawIn) T.def.drawIn(p, m); } return; }
     if (m.t === 'ans' && root.GD_PING) { try { root.GD_PING(); } catch (e) { /* ignoré */ } }
     if (m.t === 'ans' && T.ph === 'q' && !T.paused && m.qi === T.qi) {
       var r = T.def.answer(p, m.v, m);
       if (r) { r.t = 'ack'; r.pid = p.pid; r.qi = T.qi; send(r); updateCount(); }
-      else if (p.ans && (T.def.kind === 'qcm' || T.def.kind === 'num') && now() - (p.ackAt || 0) > 1000) { p.ackAt = now(); send(ackOf(p)); }   // doublon : la confirmation s'est peut-être perdue
+      else if (p.ans && (T.def.kind === 'qcm' || T.def.kind === 'num' || T.def.kind === 'order') && now() - (p.ackAt || 0) > 1000) { p.ackAt = now(); send(ackOf(p)); }   // doublon : la confirmation s'est peut-être perdue
     }
   }
   // Dessin en direct : le dessinateur trace sur son téléphone, l'écran rejoue les traits (coordonnées de 0 à 1).
@@ -766,7 +766,7 @@
     else if (T.ph === 'par2') openRoad();
     else if (T.ph === 'road') { if (el.querySelector('[data-t=pgo]')) roadGo(); }
     else if (T.ph === 'mid') nextManche();
-    else if (T.ph === 'q') reveal();
+    else if (T.ph === 'q') { if (T.cur && T.cur.step) nextQuestion(); else reveal(); }   // étape sans résultat (écriture, préparation, dessin) : on passe à la suivante
     else if (T.ph === 'rev') nextQuestion();
     else if (T.ph === 'end') { if (T.ab) toMenu(); else if (T.par) startPar(); else startGame(T.g); }
   }
