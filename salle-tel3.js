@@ -287,7 +287,10 @@
     prep: function () {
       var t = T(), Dw = GEN.dess || {}, lv = t.cfg.diff === 'Facile' ? [1] : t.cfg.diff === 'Moyen' ? [2] : t.cfg.diff === 'Difficile' ? [3] : [1, 2], pool = [];
       lv.forEach(function (l) { pool = pool.concat(Dw[l] || []); });
-      t.gst = { pool: U.shuffle(pool.length ? pool : ['Chat', 'Maison', 'Soleil', 'Arbre', 'Voiture', 'Poisson']), words: {}, order: null }; t.dall = {};
+      if (!pool.length) pool = ['Chat', 'Maison', 'Soleil', 'Arbre', 'Voiture', 'Poisson'];
+      // les mots déjà dessinés par les profils présents passent en dernier (même mémoire que le jeu « Dessin »)
+      var fresh = U.drawN(10, pool, Math.min(pool.length, Math.max(8, online().length * 2)), function (x) { return x; });
+      t.gst = { pool: U.shuffle(pool.filter(function (x) { return fresh.indexOf(x) < 0; })).concat(fresh.reverse()), words: {}, order: null }; t.dall = {};
     },
     drawIn: function (p, m) {
       var t = T(); if (!t.cur || t.cur.ph !== 'draw') return;
@@ -302,7 +305,7 @@
       if (t.qi === 0) {
         t.dall = {};
         pl.forEach(function (p) {
-          var w = g.pool.pop() || 'Chat'; g.words[p.pid] = w;
+          var w = g.pool.pop() || 'Chat'; g.words[p.pid] = w; try { U.seenMarkN(10, w); } catch (e) { /* ignoré */ }
           p.priv = { screen: 'draw', title: 'Dessine :', big: String(w).toUpperCase(), btn: 'J\'ai fini' };
         });
         setQ((+t.cfg.sec || 75) * 1000); t.cur = { ph: 'draw', step: 1, a: '' };
@@ -434,7 +437,8 @@
           else if (gr.mode === 'd') ok = it[i][1] - it[i - 1][1] >= gr.gap;
           else ok = it[i][1] !== it[i - 1][1];
         }
-        if (ok) { lastGroup = gr.id; return { gr: gr, asc: Math.random() < 0.6, sorted: it }; }
+        if (ok && U.seen && U.seen(34, gr.id + ':' + it.map(function (x) { return x[0]; }).join('|')) && tr < 60) continue;
+        if (ok) { lastGroup = gr.id; try { U.seenMarkN(34, gr.id + ':' + it.map(function (x) { return x[0]; }).join('|')); } catch (e) { /* ignoré */ } return { gr: gr, asc: Math.random() < 0.6, sorted: it }; }
       }
     }
     return null;
@@ -483,6 +487,7 @@
   // ====================================================================================================================
   G[35] = {
     num: 35, title: 'Plus proche du milieu', tag: 'Sois au milieu du groupe', kind: 'num', col: ['#2fa4d6', '#0f4f7a'], n: 6, unit: 'questions', sec: 30, min: 3, hint: 'Ne cherche pas la bonne réponse : vise le milieu des réponses du groupe',
+    seenId: function (x) { return x.q; }, seenNum: 7,
     prep: function () {
       var t = T(), list = A.pickL(7, U.data().estim, t.cfg, t.n);
       t.items = U.drawN(7, list, t.n, function (x) { return x.q; });
@@ -543,7 +548,7 @@
     ask: function () {
       var t = T(), lv = String(t.cfg.diff || 'Progressif'), L, r = t.qi / Math.max(1, t.n);
       if (lv === 'Facile') L = 1; else if (lv === 'Moyen') L = 2; else if (lv === 'Difficile') L = 3; else L = r < 0.4 ? 1 : r < 0.8 ? 2 : 3;
-      var c, g = 0; do { c = calc(L); g++; } while (t.used[c.q] && g < 25); t.used[c.q] = 1;
+      var c, g = 0; do { c = calc(L); g++; } while ((t.used[c.q] || (U.seen && U.seen(36, c.q))) && g < 40); t.used[c.q] = 1; try { U.seenMarkN(36, c.q); } catch (e) { /* ignoré */ }
       var sc = (+t.cfg.sec || this.sec) * 1000; t.cur = { q: c.q, a: c.a, lv: L }; t.qEnd = now() + sc; t.T = sc;
       return { kind: 'num', q: 'Calcule : ' + c.q, unit: '' };
     },

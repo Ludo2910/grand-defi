@@ -47,7 +47,7 @@
     var halfMsg = function (hp) { return o.halfMsg ? o.halfMsg(hp) : 'Bon artiste ! +' + hp + ' pts · trouve aussi le titre'; };
     var d = {
       num: o.num, title: o.title, tag: o.tag, kind: 'word', col: o.col, n: o.n || 6, unit: o.unit, own: true, quiet: true, noMusic: !!o.noMusic, min: o.min || 0,
-      hint: o.hint, calcN: o.calcN,
+      hint: o.hint, calcN: o.calcN, seenId: o.seenId, seenNum: o.seenNum,
       prep: function () { o.prep(); },
       ask: function () {
         var t = T(), it = o.item(); if (!it) return null;
@@ -109,6 +109,7 @@
   // ---- 3. Image qui se dévoile -------------------------------------------------------------------------------------
   G[3] = race({
     num: 3, title: 'Image qui se dévoile', tag: 'Floue, puis nette : trouve avant les autres', col: ['#ff8a3d', '#b0420f'], n: 6, unit: 'images', hint: 'Écris ce que tu vois sur ton téléphone',
+    seenId: function (x) { return x.id; },
     prep: function () { var t = T(); orderedItems(3, (GEN.imgSrc ? GEN.imgSrc() : GEN.img) || [], function (x) { return x.id; }, +t.cfg.n || 6); if (root.SALLE_PHOTO) root.SALLE_PHOTO.preload(t.items); },
     item: function () { var t = T(); return t.items[t.qi]; },
     start: function (it) { var ms = (+T().cfg.sec || 25) * 1000; return { ans: it.r, oks: [it.r].concat(it.ok || []), ms: ms, total: ms + 6000, m: { q: 'Qu\'est-ce que c\'est ?', hint: '', look: '👀 Regarde l\'écran', cat: it.h, lab: 'Image ' + (T().qi + 1) + ' / ' + T().n } }; },
@@ -159,7 +160,7 @@
   var btReveal = function (it) { if (root.SALLE_MEL) root.SALLE_MEL.sync(null); var who = btWho(it), al = (/«\s*(.+?)\s*»/.exec(it.who || '') || [])[1]; return { ans: it.t, pic: '🎶', cov: it.img, sub: who + (al ? ' · ' + al : '') + (it.y ? ' · ' + it.y : '') }; };
   var BT_T = race({
     num: 4, title: 'Blind test', tag: 'Reconnais la mélodie, tape le titre', col: ['#e94f9a', '#8a1d5a'], n: 6, unit: 'morceaux', noMusic: true, hint: 'Écoute l\'écran et tape le titre (ou l\'artiste : moitié des points)',
-    prep: btPrep,
+    prep: btPrep, seenId: function (x) { return x.id; },
     item: function () { var t = T(); return t.items[t.qi]; },
     start: function (it) {
       var ms = (+T().cfg.sec || 45) * 1000, al = (/«\s*(.+?)\s*»/.exec(it.who || '') || [])[1], tit = [it.t], arts = [];
@@ -184,7 +185,7 @@
     var h = plist().filter(function (p) { return p.ans; }).map(function (p) { return '<div class="tv-p">' + mask(p.mk, 40) + '<span>' + esc(p.name) + '</span><b>✓</b></div>'; }).join('');
     if (f.innerHTML !== h) f.innerHTML = h;
   }
-  var btBase = { num: 4, title: 'Blind test', tag: 'Reconnais la mélodie, tape le titre', col: ['#e94f9a', '#8a1d5a'], n: 6, unit: 'morceaux', own: true, quiet: true, noMusic: true };
+  var btBase = { num: 4, title: 'Blind test', tag: 'Reconnais la mélodie, tape le titre', col: ['#e94f9a', '#8a1d5a'], n: 6, unit: 'morceaux', own: true, quiet: true, noMusic: true, seenId: function (x) { return x.id; } };
   var BT_Q = Object.assign({}, btBase, {
     kind: 'qcm', hint: 'Choisis le bon morceau parmi les quatre propositions',
     prep: btPrep,
@@ -260,7 +261,7 @@
     return c.letters.map(function (ch, i) { return /[A-Za-zÀ-ÿ0-9]/.test(ch) ? (c.show[i] ? ch : '_') : ch; }).join(' ');
   }
   G[5] = race({
-    num: 5, title: 'Mot mystère', tag: 'Les lettres apparaissent, trouve le mot', col: ['#ff6b57', '#b03a2e'], n: 6, unit: 'mots', hint: 'Une lettre de plus apparaît régulièrement',
+    num: 5, title: 'Mot mystère', tag: 'Les lettres apparaissent, trouve le mot', col: ['#ff6b57', '#b03a2e'], n: 6, unit: 'mots', hint: 'Une lettre de plus apparaît régulièrement', seenId: function (x) { return x[1]; },
     prep: function () {
       var t = T(), list = A.pickL(5, U.data().mots || [], t.cfg, +t.cfg.nb || 6);
       t.items = U.drawN(5, list, Math.min(+t.cfg.nb || 6, list.length), function (x) { return x[1]; });
@@ -312,7 +313,8 @@
   G[20] = race({
     num: 20, title: 'Escape game de salon', tag: 'Trouve le code de la pièce', col: ['#7a5cf0', '#3b2a9a'], n: 4, unit: 'pièces', hint: 'Les 3 indices donnent les 3 chiffres du code',
     lockMs: 3000,
-    prep: function () { var t = T(); orderedItems(20, GEN.rooms || [], function (x) { return x.t; }, +t.cfg.n || 4); },
+    seenId: function (x) { return x.id || x.t; },
+    prep: function () { var t = T(); orderedItems(20, (GEN.rooms || []).concat(GEN.rooms2 || []), function (x) { return x.id || x.t; }, +t.cfg.n || 4); },
     item: function () { var t = T(); return t.items[t.qi]; },
     start: function (it) {
       var ms = (+T().cfg.sec || 60) * 1000, code = it.c.map(function (c) { return c[1]; }).join('');
@@ -345,9 +347,9 @@
     num: 9, title: 'Devine le mot', tag: 'Un joueur fait deviner, les autres tapent', col: ['#e8505b', '#8d2234'], n: 6, unit: 'manches', min: 2, describer: true, hint: 'Celui qui décrit lit son mot sur son téléphone',
     calcN: function (c) { return evenN(+c.n || 6); },
     prep: function () {
-      var t = T(), tb = (GEN.tabou || []).slice(); t.items = U.shuffle(tb);
+      var t = T(), tb = (GEN.tabou || []).slice(); t.items = U.drawN(9, tb, Math.min(Math.max(t.n, 1), tb.length), function (x) { return x.m; });
     },
-    item: function () { var t = T(); return t.items[t.qi % t.items.length]; },
+    item: function () { var t = T(); return t.items[t.qi % t.items.length]; }, seenId: function (x) { return x.m; },
     start: function (it) {
       var dp = pickRole('d'), ms = (+T().cfg.sec || 45) * 1000;
       dp.priv = { screen: 'secret', title: 'Fais deviner :', big: it.m.toUpperCase(), lines: ['Mots interdits : ' + it.i.join(', ')], note: 'Parle ! Sans dire le mot ni les mots interdits.' };
@@ -366,9 +368,9 @@
     prep: function () {
       var t = T(), D = GEN.dess || {}, lv = t.cfg.diff === 'Facile' ? [1] : t.cfg.diff === 'Moyen' ? [2] : t.cfg.diff === 'Difficile' ? [3] : [1, 2, 3], pool = [];
       lv.forEach(function (l) { pool = pool.concat(D[l] || []); });
-      t.items = U.shuffle(pool);
+      t.items = U.drawN(10, pool, Math.min(Math.max(t.n, 1), pool.length), function (x) { return x; });
     },
-    item: function () { var t = T(); return t.items[t.qi % t.items.length]; },
+    item: function () { var t = T(); return t.items[t.qi % t.items.length]; }, seenId: function (x) { return x; },
     start: function (w) {
       var dp = pickRole('d'), ms = (+T().cfg.sec || 60) * 1000;
       dp.priv = { screen: 'draw', title: 'Dessine :', big: String(w).toUpperCase() };
@@ -494,7 +496,8 @@
   // ====================================================================================================================
   G[22] = {
     num: 22, title: 'Enquête', tag: 'Qui est le coupable ? Vote avec les indices', kind: 'qcm', col: ['#c0304f', '#701a2e'], n: 3, unit: 'affaires', own: true, quiet: true,
-    prep: function () { var t = T(), l = U.shuffle((GEN.cases || []).slice()); t.items = l.slice(0, +t.cfg.n || 3); if (t.n > t.items.length) t.n = t.items.length; },
+    seenId: function (x) { return x.id || x.t; },
+    prep: function () { var t = T(), l = (GEN.cases || []).concat(GEN.cases2 || []); t.items = U.drawN(22, l, Math.min(+t.cfg.n || 3, l.length), function (x) { return x.id || x.t; }); if (t.n > t.items.length) t.n = t.items.length; },
     ask: function () {
       var t = T(), cs = t.items[t.qi]; if (!cs) return null;
       resetQ();
@@ -547,7 +550,7 @@
       var t = T(), g = t.gst, pl = online(), round = Math.floor(t.qi / 2) + 1, R = t.n / 2;
       resetQ();
       if (t.qi % 2 === 0) {
-        var pair = U.pick(GEN.pairs || [['Plage', 'Piscine']]); if (Math.random() < 0.5) pair = [pair[1], pair[0]];
+        var pair, pk = 0; do { pair = U.pick(GEN.pairs || [['Plage', 'Piscine']]); pk++; } while (pk < 40 && U.seen && U.seen(23, pair.join('|'))); try { U.seenMarkN(23, pair.join('|')); } catch (e) { /* ignoré */ } if (Math.random() < 0.5) pair = [pair[1], pair[0]];
         g.pair = pair; g.imp = pickRole('i', pl).pid;
         pl.forEach(function (p) { p.priv = { screen: 'secret', title: 'Ton mot secret :', big: (p.pid === g.imp ? pair[1] : pair[0]).toUpperCase(), btn: 'J\'ai lu mon mot', note: 'Ne le montre à personne ! Tu devras le faire deviner sans le dire.' }; });
         setQ(25000); t.cur = { ph: 'deal', a: '' };

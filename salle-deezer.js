@@ -51,9 +51,8 @@ function tracks(k,lvl){k=sty(k)?k:'all';var l=all(k);if(l.length<MIN)return null
   if(sel.length<30&&mx<3&&k!=='top')sel=l.filter(function(e){return e.l<=mx+1});
   if(sel.length<12)sel=l;
   var list=sel.map(function(e){return items[e.id]||(items[e.id]={id:e.id,t:e.show,who:e.a+(e.k?' «'+e.k+'»':''),img:'',y:e.y,g:e.g})});
-  var fresh=list.filter(function(x){return !heard[x.id]});
-  if(fresh.length<15){list.forEach(function(x){delete heard[x.id]});try{localStorage.setItem('gd_dz_seen',JSON.stringify(Object.keys(heard)))}catch(e){}fresh=list}
-  return pool=fresh}
+  /* tout le catalogue : le tirage écarte ensuite ce que les profils présents ont déjà entendu (mémoire par joueur) */
+  return pool=list}
 /* mémoire des morceaux déjà joués (sur cet appareil) : jamais deux fois, tant qu'il en reste assez dans la liste */
 function mark(id){if(heard[id])return;heard[id]=1;try{var a=Object.keys(heard);if(a.length>6000){a=a.slice(a.length-6000);heard={};a.forEach(function(i){heard[i]=1})}localStorage.setItem('gd_dz_seen',JSON.stringify(a))}catch(e){}}
 /* on retrouve l'extrait du morceau choisi : bon artiste, bon titre, pas de reprise, de live ni de karaoké ; la meilleure popularité l'emporte */

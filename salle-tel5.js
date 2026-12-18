@@ -18,6 +18,8 @@
   var fast = function (p, t) { return clamp01((p.ans.t - t.qStart) / Math.max(1, t.T)); };
   var DIFF = opt('diff', 'Difficulté', ['Facile', 'Moyen', 'Difficile', 'Progressif'], 'Progressif');
   var fr = function (x) { return String(x).replace('.', ','); };
+  // déjà eu par un des profils présents (mémoire par joueur, gardée d'une partie à l'autre)
+  var seenP = function (k) { try { return k != null && U.seen ? U.seen(T().g, String(k)) : false; } catch (e) { return false; } };
 
   // ---- morceaux communs ---------------------------------------------------------------------------------------------------
   function setQ(ms) { var t = T(); t.qEnd = now() + ms; t.T = ms; }
@@ -70,7 +72,7 @@
       prep: function () { T().gst = { used: {} }; },
       ask: function () {
         var t = T(), g = t.gst, c, k = 0; resetQ();
-        do { c = o.gen(lvl()); k++; } while (g.used[c.key] && k < 30); g.used[c.key] = 1;
+        do { c = o.gen(lvl()); k++; } while (c.key != null && (g.used[c.key] || seenP(c.key)) && k < 40); if (c.key != null) g.used[c.key] = 1;
         t.cur = c; setQ((+t.cfg.sec || o.sec) * 1000);
         return { kind: 'num', q: c.pq, unit: c.unit || '', noComma: !c.dec, maxLen: 7, lab: o.lab + ' ' + (t.qi + 1) + ' / ' + t.n };
       },
@@ -100,7 +102,7 @@
   // jeu « trouve le mot » avec plusieurs essais (énigmes, mot en commun) ; un indice apparaît aux deux tiers du temps
   function wordGame(o) {
     return {
-      num: o.num, title: o.title, tag: o.tag, kind: 'word', col: o.col, n: o.n, unit: o.unit, sec: o.sec, own: true, quiet: true, hint: o.hint,
+      num: o.num, title: o.title, tag: o.tag, kind: 'word', col: o.col, n: o.n, unit: o.unit, sec: o.sec, own: true, quiet: true, hint: o.hint, seenId: o.id,
       prep: function () {
         var t = T(), lv = String(t.cfg.diff || 'Progressif'), all = o.list(), L = { Facile: 1, Moyen: 2, Difficile: 3 }[lv], pool = all;
         if (L) { pool = all.filter(function (x) { return o.lv(x) === L || (L === 2 && o.lv(x) === 1); }); if (pool.length < t.n) pool = all; }
@@ -228,7 +230,7 @@
     prep: function () { T().gst = { used: {} }; },
     ask: function () {
       var t = T(), g = t.gst, c, k = 0; resetQ();
-      do { c = compte(lvl()); k++; } while (g.used[c.key] && k < 20); g.used[c.key] = 1;
+      do { c = compte(lvl()); k++; } while (c.key != null && (g.used[c.key] || seenP(c.key)) && k < 40); if (c.key != null) g.used[c.key] = 1;
       t.cur = c; setQ((+t.cfg.sec || 75) * 1000);
       return { kind: 'word', q: 'Atteins ' + c.tg, look: c.pl.join(' · '), ph2: 'Ton calcul (ex : 25×4+3) :', max: 60, lab: 'Tirage ' + (t.qi + 1) + ' / ' + t.n };
     },
@@ -307,7 +309,7 @@
     prep: function () { T().gst = { used: {} }; },
     ask: function () {
       var t = T(), g = t.gst, c, k = 0; resetQ();
-      do { c = signes(lvl()); k++; } while (g.used[c.key] && k < 20); g.used[c.key] = 1;
+      do { c = signes(lvl()); k++; } while (c.key != null && (g.used[c.key] || seenP(c.key)) && k < 40); if (c.key != null) g.used[c.key] = 1;
       t.cur = c; setQ((+t.cfg.sec || 20) * 1000);
       return { kind: 'qcm', q: c.eq, ch: c.ch, lab: 'Calcul ' + (t.qi + 1) + ' / ' + t.n };
     },
@@ -323,15 +325,44 @@
   // ====================================================================================================================
   // 51. Énigmes · 58. Le mot en commun
   // ====================================================================================================================
+
+  // Devinettes de nombres fabriquées (toujours les mêmes, pour la mémoire des profils) : « Je suis un nombre à deux chiffres… »
+  var NUMRID = (function () {
+    var P = [
+      function (n) { var a = Math.floor(n / 10), b = n % 10; return { t: 'la somme de mes chiffres fait ' + (a + b), f: function (m) { return Math.floor(m / 10) + m % 10 === a + b; } }; },
+      function (n) { var a = Math.floor(n / 10), b = n % 10; return { t: 'le produit de mes chiffres fait ' + (a * b), f: function (m) { return Math.floor(m / 10) * (m % 10) === a * b; } }; },
+      function (n) { return n % 2 ? { t: 'je suis impair', f: function (m) { return m % 2 === 1; } } : { t: 'je suis pair', f: function (m) { return m % 2 === 0; } }; },
+      function (n) { var k = [3, 4, 5, 6, 7, 8, 9, 11].filter(function (d) { return n % d === 0; }); if (!k.length) return null; var d = k[n % k.length]; return { t: 'je suis dans la table de ' + d, f: function (m) { return m % d === 0; } }; },
+      function (n) { var a = Math.floor(n / 10), b = n % 10; if (a === b) return { t: 'mes deux chiffres sont identiques', f: function (m) { return Math.floor(m / 10) === m % 10; } }; return a > b ? { t: 'mon chiffre des dizaines est plus grand que celui des unités', f: function (m) { return Math.floor(m / 10) > m % 10; } } : { t: 'mon chiffre des unités est plus grand que celui des dizaines', f: function (m) { return m % 10 > Math.floor(m / 10); } }; },
+      function (n) { var lo = Math.max(10, n - 3 - n % 7), hi = Math.min(99, lo + 12 + n % 5); return { t: 'je suis entre ' + lo + ' et ' + hi, f: function (m) { return m >= lo && m <= hi; } }; },
+      function (n) { var a = Math.floor(n / 10), b = n % 10; if (!b || a === b) return null; var r = b * 10 + a, d = r - n; return { t: 'si on inverse mes chiffres, j\'' + (d > 0 ? 'augmente de ' + d : 'diminue de ' + (-d)), f: function (m) { var x = Math.floor(m / 10), y = m % 10; return y > 0 && y * 10 + x - m === d; } }; },
+      function (n) { var a = Math.floor(n / 10), b = n % 10; if (b && a === 2 * b) return { t: 'mon chiffre des dizaines est le double de celui des unités', f: function (m) { return m % 10 > 0 && Math.floor(m / 10) === 2 * (m % 10); } }; if (a && b === 2 * a) return { t: 'mon chiffre des unités est le double de celui des dizaines', f: function (m) { return m % 10 === 2 * Math.floor(m / 10); } }; return null; }
+    ];
+    var out = [], seen = {};
+    for (var i = 0; i < 2000 && out.length < 320; i++) {
+      var r = seeded(9000 + i), n = 10 + Math.floor(r() * 90), ps = sShuf(r, P).map(function (f) { return f(n); }).filter(Boolean), used = [], cand = [];
+      for (var m = 10; m < 100; m++) cand.push(m);
+      for (var k = 0; k < ps.length && cand.length > 1; k++) { var nc = cand.filter(ps[k].f); if (nc.length < cand.length) { cand = nc; used.push(ps[k].t); } }
+      if (cand.length !== 1 || cand[0] !== n || used.length < 2) continue;
+      var q = 'Je suis un nombre à deux chiffres : ' + used.join(', ') + '. Qui suis-je ?';
+      if (seen[q]) continue; seen[q] = 1;
+      out.push([q, String(n), [String(n)], used.length >= 4 ? 3 : used.length === 3 ? 2 : 2]);
+    }
+    return out;
+  })();
+  // « Le mot en commun » version devinette : trois mots associés (pris des cartes de « Devine le mot ») → le mot
+  var TABCOM = function () {
+    return ((root.SALLE && root.SALLE.gen && root.SALLE.gen.tabou) || []).filter(function (x) { return x.i && x.i.length >= 3 && x.m.length < 16; }).map(function (x) { return [x.i[0].charAt(0).toUpperCase() + x.i[0].slice(1), x.i[1].charAt(0).toUpperCase() + x.i[1].slice(1), x.i[2].charAt(0).toUpperCase() + x.i[2].slice(1), x.m, [], 1]; });
+  };
   G[51] = wordGame({
     num: 51, title: 'Énigmes', tag: 'Devinettes et casse-tête', col: ['#8e44ad', '#4a1d63'], n: 8, unit: 'énigmes', sec: 45, lab: 'Énigme', hint: 'Plusieurs essais possibles · un indice arrive à la fin',
-    list: function () { return D5.enig || []; }, lv: function (x) { return x[3]; }, id: function (x) { return x[0]; },
+    list: function () { return (D5.enig || []).concat(NUMRID); }, lv: function (x) { return x[3]; }, id: function (x) { return x[0]; },
     start: function (it) { return { pq: it[0], ans: it[1], oks: [it[1]].concat(it[2] || []), hint: 'Indice : ' + skel(it[1]), q: it[0] }; },
     view: function (c) { return '<div class="t3-quote t5-enig">' + esc(c.q) + '</div>'; }
   });
   G[58] = wordGame({
     num: 58, title: 'Le mot en commun', tag: 'Un mot qui va avec les trois', col: ['#16a085', '#0b5345'], n: 8, unit: 'mots', sec: 40, lab: 'Mot', hint: 'Trouve le mot qui forme une expression avec chacun des trois',
-    list: function () { return D5.commun || []; }, lv: function (x) { return x[5]; }, id: function (x) { return x[3] + ':' + x[0]; },
+    list: function () { return (D5.commun || []).concat(TABCOM()); }, lv: function (x) { return x[5]; }, id: function (x) { return x[3] + ':' + x[0]; },
     start: function (it) { return { pq: it[0] + ' · ' + it[1] + ' · ' + it[2], ans: it[3], oks: [it[3]].concat(it[4] || []), hint: 'Indice : ' + skel(it[3]) + ' (' + it[3].replace(/[^a-zà-ÿœæ]/gi, '').length + ' lettres)', w: [it[0], it[1], it[2]], sub: it[0] + ', ' + it[1] + ', ' + it[2] }; },
     view: function (c) { return '<div class="t5-three">' + c.w.map(function (w, i) { return '<b class="k' + i + '">' + esc(w) + '</b>'; }).join('') + '</div><div class="t5-qm">?</div>'; }
   });
@@ -344,7 +375,7 @@
       num: o.num, title: o.title, tag: o.tag, kind: 'num', col: o.col, n: o.n, unit: o.unit, sec: o.sec, own: true, quiet: true, hint: o.hint,
       prep: function () { },
       ask: function () {
-        var t = T(); resetQ(); var c = o.make(lvl()); t.cur = c; setQ((+t.cfg.sec || o.sec) * 1000);
+        var t = T(), c, k = 0; resetQ(); do { c = o.make(lvl()); k++; } while (seenP(c.key) && k < 40); t.cur = c; setQ((+t.cfg.sec || o.sec) * 1000);
         return { kind: 'num', q: c.pq, retry: 1, noComma: 1, maxLen: c.len || 4, ph0: c.ph0 || '?', lab: o.lab + ' ' + (t.qi + 1) + ' / ' + t.n };
       },
       answered: function (p) { return !!(p.q && p.q.found); },
@@ -384,7 +415,7 @@
   }
   G[52] = tryGame({
     num: 52, title: 'Le nombre mystère', tag: 'C\'est plus, c\'est moins…', col: ['#2d9cdb', '#124a6e'], n: 3, unit: 'nombres', sec: 60, lab: 'Nombre', hint: 'Moins tu fais d\'essais, plus tu gagnes de points',
-    make: function (L) { var mx = L === 1 ? 100 : L === 2 ? 500 : 1000, x = rnd(1, mx); return { x: x, mx: mx, len: String(mx).length, opt: Math.ceil(Math.log(mx) / Math.LN2), pq: 'Le nombre est entre 1 et ' + mx, show: String(x), sub: 'Entre 1 et ' + mx }; },
+    make: function (L) { var mx = L === 1 ? 100 : L === 2 ? 500 : 1000, x = rnd(1, mx); return { key: mx + ':' + x, x: x, mx: mx, len: String(mx).length, opt: Math.ceil(Math.log(mx) / Math.LN2), pq: 'Le nombre est entre 1 et ' + mx, show: String(x), sub: 'Entre 1 et ' + mx }; },
     check: function (c, s) { var v = +s; return !s ? 'Tape un nombre' : v < 1 || v > c.mx ? 'Entre 1 et ' + c.mx + ' !' : ''; },
     test: function (c, s) { var v = +s; return v === c.x ? { ok: 1, h: v + ' ✓' } : v < c.x ? { msg: 'C\'est plus ↑', h: v + ' ↑' } : { msg: 'C\'est moins ↓', h: v + ' ↓' }; },
     view: function (c) { return '<div class="tv-mid">Entre 1 et ' + c.mx + '</div><div class="t5-big">?</div>'; }
@@ -393,7 +424,7 @@
     num: 53, title: 'Code secret', tag: 'Trouve le code avec les indices', col: ['#c0392b', '#5e1610'], n: 3, unit: 'codes', sec: 120, lab: 'Code', hint: '● bon chiffre bien placé · ○ bon chiffre mal placé',
     make: function (L) {
       var n = L === 1 ? 3 : L === 2 ? 4 : 5, code = ''; for (var i = 0; i < n; i++) code += rnd(1, 6);
-      return { code: code, len: n, opt: n + 3, pq: 'Code de ' + n + ' chiffres, de 1 à 6', ph0: new Array(n + 1).join('?'), show: code.split('').join(' '), sub: n + ' chiffres de 1 à 6' };
+      return { key: code, code: code, len: n, opt: n + 3, pq: 'Code de ' + n + ' chiffres, de 1 à 6', ph0: new Array(n + 1).join('?'), show: code.split('').join(' '), sub: n + ' chiffres de 1 à 6' };
     },
     check: function (c, s) { return s.length !== c.len ? 'Il faut ' + c.len + ' chiffres' : /[^1-6]/.test(s) ? 'Seulement des chiffres de 1 à 6' : ''; },
     test: function (c, s) {
@@ -512,7 +543,7 @@
     prep: function () { T().gst = { used: {} }; },
     ask: function () {
       var t = T(), g = t.gst, c, k = 0; resetQ();
-      do { c = logique(lvl()); k++; } while (g.used[c.key] && k < 20); g.used[c.key] = 1;
+      do { c = logique(lvl()); k++; } while (c.key != null && (g.used[c.key] || seenP(c.key)) && k < 40); if (c.key != null) g.used[c.key] = 1;
       t.cur = c; setQ((+t.cfg.sec || 25) * 1000);
       return { kind: 'qcm', clues: c.prem, q: c.ask, ch: VFN, lab: 'Question ' + (t.qi + 1) + ' / ' + t.n };
     },
@@ -560,7 +591,7 @@
     prep: function () { T().gst = { used: {} }; },
     ask: function () {
       var t = T(), g = t.gst, c, k = 0; resetQ();
-      do { c = temps(lvl()); k++; } while (g.used[c.key] && k < 20); g.used[c.key] = 1;
+      do { c = temps(lvl()); k++; } while (c.key != null && (g.used[c.key] || seenP(c.key)) && k < 40); if (c.key != null) g.used[c.key] = 1;
       t.cur = c; setQ((+t.cfg.sec || 20) * 1000);
       return { kind: 'qcm', q: c.q, ch: c.ch, lab: 'Question ' + (t.qi + 1) + ' / ' + t.n };
     },
@@ -586,7 +617,7 @@
     if (!items.some(function (it) { return it.s === ts && (allC || it.c === tc); })) { items[0].s = ts; items[0].c = tc; }
     var n = items.filter(function (it) { return it.s === ts && (allC || it.c === tc); }).length;
     var lab = allC ? ts.pl + ' en tout' : ts.pl + ' ' + (ts.f ? tc.f : tc.m);
-    return { items: items, cols: cols, rws: rws, a: n, lab: lab, ts: ts, tc: allC ? null : tc, key: Math.random(), pq: 'Combien de ' + lab + ' ?', expl: n + ' ' + (n > 1 ? lab : allC ? ts.sg + ' en tout' : ts.sg + ' ' + (ts.f ? tc.sf : tc.sm)) };
+    return { items: items, cols: cols, rws: rws, a: n, lab: lab, ts: ts, tc: allC ? null : tc, key: null, pq: 'Combien de ' + lab + ' ?', expl: n + ' ' + (n > 1 ? lab : allC ? ts.sg + ' en tout' : ts.sg + ' ' + (ts.f ? tc.sf : tc.sm)) };
   }
   function shapeSVG(c, hi) {
     var W = 1600, H = c.rws * 190, cw = W / c.cols, ch = H / c.rws, s = Math.min(cw, ch) * 0.36;
@@ -606,6 +637,82 @@
     view: function (c) { return '<div class="tv-mid t5-ask2">Combien de ' + esc(c.lab) + ' ?</div>' + shapeSVG(c, false); },
     rView: function (c) { return '<div class="t5-small">' + shapeSVG(c, true) + '</div>'; }
   });
+
+
+  // ====================================================================================================================
+  // Affaires (Enquête) et pièces (Escape game) fabriquées : 600 de chaque, toujours les mêmes d'une fois sur l'autre
+  // (graine fixe), pour que la mémoire de chaque profil sache lesquelles il a déjà jouées.
+  // ====================================================================================================================
+  function seeded(n) { var a = n * 2654435761 >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function sPick(r, a) { return a[Math.floor(r() * a.length)]; }
+  function sShuf(r, a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  var AFF = [['Le collier a disparu', 'le collier'], ['La couronne s\'est envolée', 'la couronne'], ['Le trophée a disparu', 'le trophée'], ['Les clés sont introuvables', 'les clés'],
+    ['La tarte aux pommes a été dévorée', 'la tarte'], ['Le vase a été brisé', 'le vase'], ['La tablette a été cachée', 'la tablette'], ['Le diamant a disparu', 'le diamant'],
+    ['La recette secrète a été copiée', 'la recette'], ['Le dernier croissant a été mangé', 'le croissant'], ['La télécommande a disparu', 'la télécommande'], ['Le tableau a été taché', 'le tableau'],
+    ['Les bonbons ont été volés', 'les bonbons'], ['La partition a été déchirée', 'la partition'], ['Le gâteau d\'anniversaire a été entamé', 'le gâteau'], ['Le ballon a été crevé', 'le ballon'],
+    ['La médaille d\'or a disparu', 'la médaille'], ['Le robot a été démonté', 'le robot'], ['La cage du perroquet a été ouverte', 'la cage'], ['Le coffre a été ouvert', 'le coffre'],
+    ['La boîte à bijoux a été vidée', 'la boîte à bijoux'], ['Le chapeau du magicien a disparu', 'le chapeau'], ['La console de jeux a disparu', 'la console'], ['Le journal intime a été lu', 'le journal'],
+    ['La statue a été déplacée', 'la statue'], ['Le pot de confiture a été vidé', 'le pot de confiture'], ['Le violon a disparu', 'le violon'], ['La carte au trésor a été volée', 'la carte au trésor']];
+  var SUS = [['Le Colonel', '🎖️'], ['La Comtesse', '👒'], ['Le Jardinier', '🌱'], ['La Cuisinière', '🍳'], ['Le Docteur', '🩺'], ['Le Majordome', '🎩'], ['La Professeure', '📚'], ['Le Facteur', '✉️'],
+    ['La Pianiste', '🎹'], ['Le Boulanger', '🥖'], ['La Pilote', '✈️'], ['Le Magicien', '🪄'], ['La Peintre', '🎨'], ['Le Clown', '🤡'], ['La Danseuse', '🩰'], ['Le Pêcheur', '🎣'], ['La Fleuriste', '💐'],
+    ['L\'Astronaute', '🚀'], ['La Photographe', '📷'], ['Le Garagiste', '🔧'], ['La Bibliothécaire', '📖'], ['Le Footballeur', '⚽'], ['La Coiffeuse', '✂️'], ['La Chanteuse', '🎤'], ['Le Pirate', '🏴‍☠️'], ['La Vétérinaire', '🐾']];
+  var LIEUX = ['la cuisine', 'le jardin', 'le salon', 'la bibliothèque', 'le garage', 'la cave', 'le grenier', 'la véranda', 'le bureau', 'la salle de jeux'];
+  var AILLEURS = ['au marché', 'à la piscine', 'au cinéma', 'chez le dentiste', 'à la gare', 'au stade', 'à la mairie', 'au restaurant', 'à la boulangerie', 'au concert'];
+  var TRACES = [['de la farine', 'à la farine'], ['des poils de chat', 'aux poils de chat'], ['du pollen de fleurs', 'au pollen'], ['de la peinture fraîche', 'à la peinture'], ['des plumes', 'aux plumes'], ['de la poussière de craie', 'à la craie'], ['du sable', 'au sable'], ['des miettes de pain', 'au pain']];
+  function oneCase(i) {
+    var r = seeded(1000 + i), af = AFF[i % AFF.length], sus = sShuf(r, SUS).slice(0, 5), cul = Math.floor(r() * 5), h = 9 + Math.floor(r() * 11), lieu = sPick(r, LIEUX);
+    var hh = function (x) { return x + ' h'; }, clues = [], innocents = [0, 1, 2, 3, 4].filter(function (k) { return k !== cul; });
+    var first = 'Les faits : entre ' + hh(h) + ' et ' + hh(h + 1) + ', dans ' + lieu + '.';
+    var alibis = [
+      function (x) { return x + ' était ' + sPick(r, AILLEURS) + ' devant tout le monde de ' + hh(h - 1) + ' à ' + hh(h + 2) + '.'; },
+      function (x) { return x + ' est sur une photo prise en ville à ' + h + ' h 30.'; },
+      function (x) { return x + ' était en appel vidéo de ' + hh(h) + ' à ' + hh(h + 1) + ' : c\'est enregistré.'; },
+      function (x) { return 'Un taxi a déposé ' + x.charAt(0).toLowerCase() + x.slice(1) + ' à ' + hh(h + 2) + ', après les faits.'; },
+      function (x) { return 'Tout le monde a entendu ' + x.charAt(0).toLowerCase() + x.slice(1) + ' ronfler de ' + hh(h - 1) + ' à ' + hh(h + 2) + '.'; }
+    ];
+    if (r() < 0.4) {   // la clé : seuls deux suspects pouvaient entrer, l'un des deux a un alibi
+      var other = innocents[Math.floor(r() * 4)], three = innocents.filter(function (k) { return k !== other; });
+      var holders = r() < 0.5 ? [cul, other] : [other, cul];
+      clues.push('Seuls ' + sus[holders[0]][0].replace(/^L/, 'l') + ' et ' + sus[holders[1]][0].replace(/^L/, 'l') + ' ont la clé ' + (/^le /.test(lieu) ? 'du ' + lieu.slice(3) : 'de ' + lieu) + '.');
+      clues.push('La porte n\'a pas été forcée.');
+      clues.push(sPick(r, alibis)(sus[other][0]));
+      var t3 = sPick(r, TRACES); clues.push('On a retrouvé ' + t3[0] + ' dans ' + lieu + '.');
+      clues = sShuf(r, clues);   // les trois autres n'ont pas la clé
+    } else {
+      var tr = sPick(r, TRACES), al = sShuf(r, alibis);
+      clues.push('On a retrouvé ' + tr[0] + ' dans ' + lieu + '.');
+      innocents.forEach(function (k, j) { clues.push(j === 3 ? sus[k][0] + ' est allergique ' + tr[1] + ' : impossible d\'y toucher.' : al[j](sus[k][0])); });
+      clues = sShuf(r, clues);
+    }
+    return { id: 'g22:' + i, t: af[0], cul: cul, s: sus, c: [first].concat(clues) };
+  }
+  // Escape : chaque indice donne un chiffre
+  var FACTS = [['Nombre de pattes d\'un insecte', 6], ['Nombre de côtés d\'un hexagone', 6], ['Nombre de couleurs d\'un feu tricolore', 3], ['Nombre de roues d\'un tricycle', 3], ['Nombre d\'anneaux olympiques', 5],
+    ['Nombre de jours d\'un week-end', 2], ['Nombre de saisons', 4], ['Nombre de mois qui commencent par J', 3], ['Nombre de notes de musique (do, ré, mi…)', 7], ['Nombre de faces d\'un dé', 6],
+    ['Face opposée au 3 sur un dé', 4], ['Face opposée au 1 sur un dé', 6], ['Nombre de couleurs de l\'arc-en-ciel', 7], ['Nombre de lettres du mot CHAT', 4], ['Nombre de voyelles du mot OISEAU', 5],
+    ['Nombre de pattes d\'un oiseau', 2], ['Nombre d\'yeux d\'un cyclope', 1], ['Nombre de bosses d\'un chameau', 2], ['Nombre de cornes d\'une licorne', 1], ['Nombre de joueurs au tennis en simple', 2],
+    ['Nombre de doigts d\'une main', 5], ['Nombre de pieds d\'un trépied', 3], ['Nombre d\'ailes d\'un papillon', 4], ['Nombre de mousquetaires dans le titre du roman', 3], ['Nombre de petits cochons du conte', 3],
+    ['Nombre de nains de Blanche-Neige', 7], ['Nombre de côtés d\'un pentagone', 5], ['Nombre de planètes plus proches du Soleil que la Terre', 2], ['Nombre de roues d\'une moto', 2], ['Nombre de chiffres du nombre 1000', 4],
+    ['Nombre de pattes d\'un serpent', 0], ['Nombre de bosses d\'un dromadaire', 1], ['Nombre de lettres du mot ZÈBRE', 5], ['Nombre de mois de 30 jours', 4], ['Nombre de faces d\'une pyramide à base carrée', 5],
+    ['Nombre de sommets d\'un cube', 8], ['Nombre de tentacules d\'une pieuvre', 8], ['Nombre de pattes d\'une araignée', 8], ['Nombre de jours d\'une semaine', 7], ['Nombre de couleurs du drapeau français', 3],
+    ['Nombre de lettres du mot PARIS', 5], ['Nombre de pattes d\'une vache', 4], ['Nombre de zéros dans mille', 3], ['Nombre de zéros dans un million', 6], ['Nombre de cœurs d\'une pieuvre', 3],
+    ['Nombre de côtés d\'un carré', 4], ['Nombre de côtés d\'un octogone', 8], ['Nombre de lettres du mot ÉCOLE', 5], ['Nombre de voyelles du mot CAHIER', 3], ['Nombre de lunes de la Terre', 1],
+    ['Nombre de roues d\'un vélo', 2], ['Nombre de joueurs d\'une équipe de volley sur le terrain', 6], ['Nombre de branches d\'une étoile de mer (le plus souvent)', 5], ['Nombre de lettres du mot ZÉRO', 4], ['Nombre de doigts d\'une main, sans le pouce', 4],
+    ['Nombre de lettres du mot NEUF', 4], ['Nombre de syllabes du mot ÉLÉPHANT', 3], ['Nombre de syllabes du mot CHOCOLAT', 3], ['Nombre de syllabes du mot PAPILLON', 3], ['Nombre de syllabes du mot CROCODILE', 3],
+    ['Nombre de jambes d\'un tabouret à trois pieds', 3], ['Nombre de minutes dans un dixième d\'heure', 6], ['Nombre d\'heures dans un quart de journée', 6], ['Nombre de mois dans un trimestre', 3], ['Nombre de semaines dans un mois de février de 28 jours', 4]];
+  var ROOMN = ['Le grenier', 'La cave', 'Le laboratoire', 'Le bateau pirate', 'La pyramide', 'Le château', 'La fusée', 'Le musée', 'La bibliothèque', 'Le sous-marin', 'La cabane', 'Le train fantôme', 'La salle des coffres', 'Le phare', 'L\'igloo', 'La serre', 'Le cirque', 'La grotte', 'La tour de l\'horloge', 'Le manoir'];
+  function oneRoom(i) {
+    var r = seeded(5000 + i), f = sShuf(r, FACTS), c = [];
+    for (var k = 0; c.length < 3 && k < f.length; k++) { var x = f[k]; if (!c.some(function (y) { return y[1] === x[1]; }) || r() < 0.3) c.push(x); }
+    if (r() < 0.45) {   // un calcul à la place d'un fait
+      var a = 2 + Math.floor(r() * 7), b = 1 + Math.floor(r() * (a - 1)), op = r() < 0.5;
+      c[2] = op && a + b <= 9 ? ['Résultat de ' + a + ' + ' + b, a + b] : ['Résultat de ' + a + ' − ' + b, a - b];
+    }
+    return { id: 'g20:' + i, t: ROOMN[i % ROOMN.length], c: c };
+  }
+  var GG = root.SALLE.gen = root.SALLE.gen || {};
+  GG.cases2 = []; GG.rooms2 = [];
+  for (var gi = 0; gi < 600; gi++) { GG.cases2.push(oneCase(gi)); GG.rooms2.push(oneRoom(gi)); }
 
   // ====================================================================================================================
   // Réglages avant lancement

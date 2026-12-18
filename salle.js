@@ -468,7 +468,7 @@
     lsSet(K('salle_seen_') + num, a);
   }
   // Registre des joueurs : chacun a sa propre mémoire de ce qu'il a déjà entendu, commune à tous les jeux.
-  var PCAP = 15000, psC = {};
+  var PCAP = 25000, psC = {};
   function players() { var l = lsGet(K('salle_players')); return Array.isArray(l) ? l : []; }
   function playersSave(l) { lsSet(K('salle_players'), l); }
   var MQ = function () { return root.SALLE_MASC || null; };
@@ -497,7 +497,13 @@
     if (a.length > PCAP) { a = a.slice(a.length - PCAP); psC[c] = new Set(a); }
     lsSet(K('salle_ps_') + id, a);
   }
+  // mode télécommande : les joueurs connectés (leurs profils) servent de liste des présents
+  var extRoster = null;
   function rosterIds() {
+    if (!S && extRoster) {
+      var nm = {}; try { (extRoster() || []).forEach(function (n) { nm[nrm(n)] = 1; }); } catch (e) { /* ignoré */ }
+      return players().filter(function (p) { return nm[nrm(p.nom)]; }).map(function (p) { return p.id; });
+    }
     var ids = S ? (S.roster || []) : ((UI.setup && UI.setup.roster) || []);
     var ok = {}; players().forEach(function (p) { ok[p.id] = 1; });
     return ids.filter(function (i) { return ok[i]; });
@@ -2092,7 +2098,7 @@
     // outils pour les jeux
     u: {
       esc: esc, now: now, rnd: rnd, pick: pick, shuffle: shuffle, norm: norm, btn: btn, dot: dot, rc: rc, mmss: mmss, fx: fx, snd: snd, hub: hub, grab: grab,
-      record: recordExt, profiles: profilesList, profileAdd: profileAdd, profileHas: profileHas, alive: alive, teamBz: teamBz, locked: locked, add: add, drawQ: drawQ, distract: distract, defOpts: function (num) { return defaultSetup(num).opts; }, musicOpts: function () { var ok = lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0; return { ok: ok, vol: ok ? 0.55 * rg('vol') / 100 : 0 }; }, space: space, capacityQ: capacityQ, drawN: drawN, drawProg: drawProg, isProg: isProg, progCls: progCls, pmul: pmul, progPlan: progPlan, capacityList: capacityList, seenMark: function (id) { if (S) seenMark(S.num, id); }, seenMarkN: function (num, id) { seenMark(num, id); }, timerBar: timerBar, cd: cd, ls: { get: function (k) { return lsGet(K(k)); }, set: function (k, v) { lsSet(K(k), v); } }, BZC: BZC, MATS: MATS, commit: function () { commit(); },
+      record: recordExt, profiles: profilesList, profileAdd: profileAdd, profileHas: profileHas, alive: alive, teamBz: teamBz, locked: locked, add: add, drawQ: drawQ, distract: distract, defOpts: function (num) { return defaultSetup(num).opts; }, musicOpts: function () { var ok = lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0; return { ok: ok, vol: ok ? 0.55 * rg('vol') / 100 : 0 }; }, space: space, capacityQ: capacityQ, drawN: drawN, drawProg: drawProg, isProg: isProg, progCls: progCls, pmul: pmul, progPlan: progPlan, capacityList: capacityList, seenMark: function (id) { if (S) seenMark(S.num, id); }, seenMarkN: function (num, id) { seenMark(num, id); }, seen: function (num, id) { return cnt(num, sid(id)) > 0; }, setRoster: function (fn) { extRoster = fn || null; }, timerBar: timerBar, cd: cd, ls: { get: function (k) { return lsGet(K(k)); }, set: function (k, v) { lsSet(K(k), v); } }, BZC: BZC, MATS: MATS, commit: function () { commit(); },
       remember: remember, ranking: ranking, data: function () { return root.SALLE_DATA || {}; }
     },
     // pour les tests

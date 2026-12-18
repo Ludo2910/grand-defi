@@ -521,7 +521,8 @@
     if (T.qi >= T.n) return finish();
     plist().forEach(function (p) { p.priv = null; });
     var def = T.def, m = def.ask();
-    if (def.seenId && T.items && T.items[T.qi]) { try { U.seenMarkN(T.g, def.seenId(T.items[T.qi])); } catch (e) { /* ignoré */ } }
+    if (def.seenId && T.items && T.items[T.qi]) { try { U.seenMarkN(def.seenNum || T.g, def.seenId(T.items[T.qi])); } catch (e) { /* ignoré */ } }
+    else if (T.cur && T.cur.key != null) { try { U.seenMarkN(T.g, String(T.cur.key)); } catch (e) { /* ignoré */ } }   // questions fabriquées : on retient aussi ce que chaque profil a eu
     if (!m) { T.n = T.qi; return finish(); }   // plus de questions disponibles
     plist().forEach(function (p) { p.ans = null; p.found = null; p.lockK = null; p.tries = 0; p.res = null; p.prev = p.score; });
     T.qmsg = m; T.qStart = now(); T.ph = 'q'; T.allAt = 0; T.cs = 0; T.say = '';
@@ -1416,6 +1417,7 @@
     wakeFn = function () { if (T && T.bus && T.bus.kind === 'sb' && (T.busDown || !T.busOk)) reopenBus(); else if (T) send(stMsg()); };
     visFn = function () { if (!document.hidden && wakeFn) wakeFn(); };
     window.addEventListener('online', wakeFn); document.addEventListener('visibilitychange', visFn);
+    if (U.setRoster) U.setRoster(function () { return T ? plist().map(function (p) { return p.name; }) : []; });
     timerId = setInterval(tick, 250);
     music('lobby', 0.1);
     render();
@@ -1430,7 +1432,7 @@
     if (!T) return;
     clearRun();
     try { send({ t: 'st', ph: 'closed' }); } catch (e) { /* ignoré */ }
-    clearInterval(timerId); document.removeEventListener('keydown', keyFn);
+    clearInterval(timerId); document.removeEventListener('keydown', keyFn); if (U.setRoster) U.setRoster(null);
     if (wakeFn) window.removeEventListener('online', wakeFn); if (visFn) document.removeEventListener('visibilitychange', visFn); wakeFn = visFn = null;
     if (root.SALLE_MEL) { try { root.SALLE_MEL.sync(null); } catch (e) { /* ignoré */ } }
     try { T.bus.close(); } catch (e) { /* ignoré */ }
