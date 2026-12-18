@@ -1469,6 +1469,7 @@
   // La musique ne joue que sur l'écran des joueurs (écran séparé, ou cet appareil en mode solo).
   function musicSync(el) {
     var M = root.SALLE_MUSIC; if (!M) return;
+    if (root.SALLE_TEL && root.SALLE_TEL._state && root.SALLE_TEL._state()) return;   // mode télécommande ouvert : c'est lui qui gère la musique
     var on = !!el && (isProj() || isSolo()) && lsGet('music') !== false && !(A().sound && !A().sound()) && rg('vol') > 0;
     var p = el ? (el.getAttribute('data-mus') || '').split('|') : [];
     if (!on || p[1] === 'off') { M.apply({ on: false }); return; }

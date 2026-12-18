@@ -137,10 +137,11 @@
     qView: function () { return '<div class="tv-emoji" style="animation:tvPop 1s ease-in-out infinite alternate">🎵</div><div class="tv-mid">Quel est ce morceau ?</div>' + stageFound; },
     live: function (t) {
       var c = T().cur, M = root.SALLE_MEL; if (!c || !M) return;
+      if (root.SALLE_MUSIC && root.SALLE_MUSIC.isOn()) root.SALLE_MUSIC.stop();   // jamais de musique de fond par-dessus les extraits
       var vol = (U.musicOpts && U.musicOpts().vol) || 0.4;
       M.sync(c.it.id + ',' + Math.round(T().qStart), t, Math.max(0.2, vol));
     },
-    step: function (t) { if (T().ph !== 'q' && root.SALLE_MEL) root.SALLE_MEL.sync(null); },
+    step: function (t) { if (root.SALLE_MUSIC && root.SALLE_MUSIC.isOn() && /^(intro|q|rev|end)$/.test(T().ph)) root.SALLE_MUSIC.stop(); if (T().ph !== 'q' && root.SALLE_MEL) root.SALLE_MEL.sync(null); },
     reveal: function (it) { if (root.SALLE_MEL) root.SALLE_MEL.sync(null); return { ans: it.t, pic: '🎶', cov: it.img, sub: it.who }; }
   });
 
