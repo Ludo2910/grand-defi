@@ -168,8 +168,10 @@
   function openSetup(num) {
     if (!GAMES[num]) { toastText('Ce jeu arrive bientôt sur téléphone'); return; }
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
-    T.setup = num; T.cfg = defCfg(num);
-    optDefs(num).forEach(function (o) { if (!o.area) T.cfg[o.k] = ''; });
+    T.setup = num; T.cfg = defCfg(num); T.pick = null;
+    var seen = null; try { seen = localStorage.getItem(cfgKey(num)); } catch (e) { seen = null; }
+    if (!seen) optDefs(num).forEach(function (o) { if (o.k === 'diff' && o.choices.some(function (c) { return chV(c) === 'Progressif'; })) T.cfg.diff = 'Progressif'; });
+    if (+num === 4 && root.DZ && T.cfg.st) root.DZ.load(String(T.cfg.st));
     T.ph = 'menu2'; render(); broadcast();
   }
   function cfgOk(num) {
@@ -187,35 +189,25 @@
   }
   function visDefs(num) { return optDefs(num).filter(function (o) { return o.k !== 'niv' || /^ecole/.test((T.cfg && T.cfg.mat) || ''); }); }
   function reqOk(num) { return visDefs(num).every(function (o) { return o.area || !!(T.cfg && T.cfg[o.k]); }); }
-  function stepHTML(i, o, body) { var ok = !!T.cfg[o.k]; return '<div class="tv-stp"><div class="tv-sn' + (ok ? ' ok' : '') + '">' + (ok ? '✓' : i) + '</div><div class="tv-sb"><div class="tv-ol">' + esc(o.lab) + '</div>' + body + '</div></div>'; }
-  function renderSetup4() {
-    var o = {}; optDefs(4).forEach(function (d) { o[d.k] = d; });
-    var chips = function (d) { return '<div class="tv-chips">' + d.choices.map(function (c) { return '<button class="tv-chip' + (chV(c) === T.cfg[d.k] ? ' on' : '') + '" data-t="opt" data-k="' + d.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div>'; };
-    var step = function (i, k, q, body) { var ok = !!T.cfg[k]; return '<div class="tv-stp"><div class="tv-sn' + (ok ? ' ok' : '') + '">' + (ok ? '✓' : i) + '</div><div class="tv-sb"><div class="tv-ol">' + q + '</div>' + body + '</div></div>'; };
+  // Blind test : choix de la musique (époques et genres qui se combinent), affiché dans la fenêtre « Musique »
+  function stGroupsHTML() {
     var S = (root.DZ && root.DZ.styles) || [], by = {}; S.forEach(function (x) { by[x.v] = x; });
-    // époque et genre se combinent (ex. 2010 + Pop) ; chaque pastille porte la valeur obtenue en cliquant dessus
     var ERA = ['y60', 'y70', 'y80', 'y90', 'y00', 'y10'], MIX = ['top', 'all'], cur = String(T.cfg.st || ''), se = [], sg = [], cm = '';
     if (MIX.indexOf(cur) >= 0) cm = cur; else cur.split(/[|,]/).forEach(function (x) { if (ERA.indexOf(x) >= 0) se.push(x); else if (x) sg.push(x); });
     // on peut cocher plusieurs époques et plusieurs genres : « (époque 1 ou 2) et (genre 1 ou 2) »
     var nextSt = function (k) {
-      if (MIX.indexOf(k) >= 0) return cm === k ? '' : k;
+      if (MIX.indexOf(k) >= 0) return cm === k ? 'all' : k;
       var E = se.slice(), G = sg.slice(), arr = ERA.indexOf(k) >= 0 ? E : G, i = arr.indexOf(k);
       if (i >= 0) arr.splice(i, 1); else arr.push(k);
       var parts = []; if (E.length) parts.push(E.join(',')); if (G.length) parts.push(G.join(','));
-      return parts.join('|');
+      return parts.join('|') || 'all';
     };
     var grp = function (t, ids) {
       var cs = ids.filter(function (k) { return by[k]; }).map(function (k) { var l = by[k].l.replace(/^Années /, ''); var on = k === cm || se.indexOf(k) >= 0 || sg.indexOf(k) >= 0, v = nextSt(k), no = !on && root.DZ && root.DZ.ready && !root.DZ.ready(v); return '<button class="tv-chip' + (on ? ' on' : '') + (no ? ' nope' : '') + '"' + (no ? ' disabled' : '') + ' data-t="opt" data-k="st" data-v="' + v + '">' + esc(l) + '</button>'; }).join('');
       return '<div class="tv-gl">' + t + '</div><div class="tv-chips">' + cs + '</div>';
     };
     var mix = ['top', 'all'], ep = ['y60', 'y70', 'y80', 'y90', 'y00', 'y10'], ge = S.map(function (x) { return x.v; }).filter(function (k) { return mix.indexOf(k) < 0 && ep.indexOf(k) < 0; });
-    var rows = step(1, 'n', 'Combien de morceaux ?', chips(o.n)) + step(2, 'lvl', 'Quelle difficulté ?', chips(o.lvl)) +
-      step(3, 'st', 'Quelle musique ?', grp('POUR TOUT MÉLANGER', mix) + grp('PAR ÉPOQUE', ep) + grp('PAR GENRE', ge)) +
-      (o.sec ? step(4, 'sec', 'Temps pour trouver', chips(o.sec)) : '');
-    var def = GAMES[4];
-    var inner = '<div class="tv-setup"><div class="tv-sh"><img src="jeux/04.jpg" alt=""><div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + '<div class="tv-dzw" id="tvDzw"></div></div></div>';
-    chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn' + (reqOk(4) ? '' : ' off') + '" data-t="launch">Lancer ▶</button>');
-    updateDzw();
+    return grp('POUR TOUT MÉLANGER', mix) + grp('PAR ÉPOQUE', ep) + grp('PAR GENRE', ge);
   }
   // vignette de l'écran de réglages : photo du jeu s'il y en a une (jeux 1 à 27), sinon la miniature du carrousel
   function setupThumb(num, pad) {
@@ -223,31 +215,118 @@
     if (m) return '<div class="tv-th">' + m + '</div>';
     return '<img src="jeux/' + (/^(2|5|6|7|8|15|26)$/.test(num) ? 's' : '') + pad + '.jpg" alt="">';
   }
+  // ---- écran de réglages « tout sur un écran » : tout est déjà réglé, on ajuste ce qu'on veut puis on lance ----
+  var RG_COL = ['#e8505b', '#3b82f6', '#22a861', '#e5a300', '#8e6bd1'];
+  var RG_LEVELS = { Facile: 1, Moyen: 1, Difficile: 1, f: 1, m: 1, d: 1 };
+  function rgRoles(num) {
+    var r = { count: null, diff: null, theme: null, area: [], extra: [] };
+    visDefs(num).forEach(function (o) {
+      if (o.area) r.area.push(o);
+      else if (!r.count && (o.k === 'n' || o.k === 'nb')) r.count = o;
+      else if (!r.diff && (o.k === 'diff' || o.k === 'lvl')) r.diff = o;
+      else if (!r.theme && (o.k === 'th' || o.k === 'mat' || o.k === 'st')) r.theme = o;
+      else r.extra.push(o);
+    });
+    return r;
+  }
+  function rgSecPer(cfg) { return (cfg.sec ? +cfg.sec : cfg.dur ? +cfg.dur : cfg.gap ? (+cfg.gap) * 5 : 20) + (cfg.show ? +cfg.show : 0) + 9; }
+  function rgMin(cfg, cnt) { return Math.max(1, Math.round(cnt * rgSecPer(cfg) / 60)); }
+  function rgUnit(o) { var m = /^Nombre (?:de |d')(.+?)(?: maximum)?$/.exec((o && o.lab) || ''); return m ? m[1] : 'tours'; }
+  function rgSave() { try { localStorage.setItem(cfgKey(T.setup), JSON.stringify(T.cfg)); } catch (e) { /* ignoré */ } }
+  function rgSliderHTML(o, stops, kind) {
+    var cur = T.cfg[o.k], n = stops.length, i = -1;
+    stops.forEach(function (c, j) { if (chV(c) === cur) i = j; });
+    var pct = function (j) { return n > 1 ? j / (n - 1) * 100 : 50; };
+    var bub = stops.map(function (c) { if (kind !== 'dur') return chL(c); var c2 = {}; Object.keys(T.cfg).forEach(function (x) { c2[x] = T.cfg[x]; }); return '≈ ' + rgMin(c2, +chV(c)) + ' min'; });
+    var h = '<div class="rg-slw"><div class="rg-sl ' + kind + (i < 0 ? ' offk' : '') + '" data-k="' + o.k + '" data-i="' + i + '" data-vs="' + esc(stops.map(chV).join('~')) + '" data-bt="' + esc(bub.join('~')) + '"><div class="rg-tr"></div><div class="rg-f" style="width:' + pct(Math.max(i, 0)) + '%"></div>';
+    stops.forEach(function (c, j) { h += '<i class="rg-st' + (j <= i ? ' on' : '') + '" style="left:' + pct(j) + '%"></i>'; });
+    h += '<div class="rg-k" style="left:' + pct(Math.max(i, 0)) + '%"></div><div class="rg-b" style="left:' + pct(Math.max(i, 0)) + '%">' + esc(bub[Math.max(i, 0)] || '') + '</div></div>';
+    h += '<div class="rg-tk">' + stops.map(function (c, j) { return '<span style="left:' + pct(j) + '%">' + esc(chL(c)) + '</span>'; }).join('') + '</div></div>';
+    return h;
+  }
+  function rgPills(o, list) {
+    return '<div class="rg-seg">' + list.map(function (c) { return '<button class="rg-pill' + (chV(c) === T.cfg[o.k] ? ' on' : '') + '" data-t="opt" data-k="' + o.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div>';
+  }
+  function rgSumHTML() {
+    var r = rgRoles(T.setup), h = '';
+    if (r.count) { var cnt = +T.cfg[r.count.k] || 0; h += '<div class="rg-ch">≈ <b>' + rgMin(T.cfg, cnt) + '</b> min</div><div class="rg-ch"><b>' + cnt + '</b> ' + esc(rgUnit(r.count)) + '</div>'; }
+    if (T.cfg.sec) h += '<div class="rg-ch"><b>' + esc(T.cfg.sec) + ' s</b> par tour</div>';
+    return h;
+  }
+  function rgLive(s, j) {
+    var vs = s.getAttribute('data-vs').split('~'), bt = s.getAttribute('data-bt').split('~'), p = vs.length > 1 ? j / (vs.length - 1) * 100 : 50;
+    s.classList.remove('offk');
+    var f = s.querySelector('.rg-f'), k = s.querySelector('.rg-k'), b = s.querySelector('.rg-b');
+    if (f) f.style.width = p + '%'; if (k) k.style.left = p + '%'; if (b) { b.style.left = p + '%'; b.textContent = bt[j] || ''; }
+    s.querySelectorAll('.rg-st').forEach(function (d, x) { d.classList.toggle('on', x <= j); });
+    var sm = el.querySelector('.rg-sum'); if (sm) sm.innerHTML = rgSumHTML();
+  }
+  function rgBind() {
+    el.querySelectorAll('.rg-sl').forEach(function (s) {
+      var vs = s.getAttribute('data-vs').split('~'), k = s.getAttribute('data-k'), down = false;
+      var at = function (ev) {
+        var r = s.getBoundingClientRect(), x = (ev.clientX - r.left) / Math.max(1, r.width), j = Math.round(Math.max(0, Math.min(1, x)) * (vs.length - 1));
+        if (String(j) !== s.getAttribute('data-i')) { s.setAttribute('data-i', j); T.cfg[k] = vs[j]; rgSave(); rgLive(s, j); }
+      };
+      s.onpointerdown = function (ev) { down = true; try { s.setPointerCapture(ev.pointerId); } catch (e) { /* ignoré */ } at(ev); ev.preventDefault(); };
+      s.onpointermove = function (ev) { if (down) at(ev); };
+      s.onpointerup = s.onpointercancel = function () { if (down) { down = false; renderSetup(); fit(); } };
+    });
+  }
+  // « Surprends-moi » : tout est tiré au hasard parmi les choix possibles
+  function rgRand() {
+    var r = rgRoles(T.setup), any = function (o, bad) {
+      var cs = o.choices.map(chV).filter(function (v) { return v && (bad || []).indexOf(v) < 0; });
+      return cs.length ? cs[Math.floor(Math.random() * cs.length)] : T.cfg[o.k];
+    };
+    [r.count, r.diff, r.theme].concat(r.extra).forEach(function (o) {
+      if (!o) return;
+      if (o.k === 'st') { var L = ['top', 'all', 'y70', 'y80', 'y90', 'y00', 'y10', 'pop', 'rock', 'rap', 'fr', 'elec'].filter(function (v) { return !root.DZ || !root.DZ.ready || root.DZ.ready(v); }); T.cfg.st = L.length ? L[Math.floor(Math.random() * L.length)] : 'all'; if (root.DZ) root.DZ.load(T.cfg.st); }
+      else T.cfg[o.k] = any(o, o.k === 'mat' ? ['ecole:*'] : []);
+    });
+    rgSave(); renderSetup(); fit();
+  }
+  function rgModalHTML() {
+    var r = rgRoles(T.setup), o = r.theme;
+    if (!T.pick || !o || o.k !== T.pick) return '';
+    var body, ttl = o.k === 'st' ? 'Quelle musique ?' : o.lab;
+    if (o.k === 'st') body = '<div class="rg-mst">' + stGroupsHTML() + '</div><div class="rg-mok"><button class="tv-btn" data-t="pickx">OK</button></div>';
+    else body = '<div class="rg-mgrid">' + o.choices.filter(function (c) { return chV(c); }).map(function (c, i) { return '<button class="rg-tile' + (chV(c) === T.cfg[o.k] ? ' on' : '') + '" style="background:' + RG_COL[i % 5] + '" data-t="opt" data-k="' + o.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div>';
+    return '<div class="rg-modal" data-t="pickx"><div class="rg-mbox" data-t="noop"><h3>' + esc(ttl) + '</h3>' + body + '</div></div>';
+  }
   function renderSetup() {
-    if (+T.setup === 4) return renderSetup4();
-    var num = T.setup, def = GAMES[num], meta = (root.SALLE_META || []).filter(function (m) { return m.num === num; })[0] || {};
-    var defs = visDefs(num), idx = 0;
-    var rows = defs.map(function (o) {
-      var cur = T.cfg[o.k], big = o.choices && o.choices.length > 6;
-      if (o.area) {
-        var inf = o.info ? o.info(T.cfg) : '';
-        return '<div class="tv-opt"><div class="tv-ol">' + esc(o.lab) + '</div><textarea class="tv-area" data-k="' + o.k + '" placeholder="' + esc(o.ph || '') + '" rows="6">' + esc(cur) + '</textarea><div class="tv-ainfo" id="tvAi">' + esc(inf) + '</div></div>';
-      }
-      idx++;
-      var ctl = big ? '<select class="tv-sel" data-k="' + o.k + '"><option value=""' + (cur ? '' : ' selected') + '>Choisir…</option>' + o.choices.map(function (c) { return '<option value="' + esc(chV(c)) + '"' + (chV(c) === cur ? ' selected' : '') + '>' + esc(chL(c)) + '</option>'; }).join('') + '</select>'
-        : '<div class="tv-chips">' + o.choices.map(function (c) { return '<button class="tv-chip' + (chV(c) === cur ? ' on' : '') + '" data-t="opt" data-k="' + o.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div>';
-      return stepHTML(idx, o, ctl);
-    }).join('');
+    var num = T.setup, def = GAMES[num], r = rgRoles(num), h = '', col = def.col || ['#8e6bd1', '#4a2f9e'];
+    if (r.count) h += '<div class="rg-row"><div class="rg-lab">Durée</div>' + rgSliderHTML(r.count, r.count.choices, 'dur') + '</div>';
+    if (r.diff) {
+      var lv = r.diff.choices.filter(function (c) { return RG_LEVELS[chV(c)]; }), ot = r.diff.choices.filter(function (c) { return !RG_LEVELS[chV(c)]; });
+      h += '<div class="rg-row"><div class="rg-lab">' + (r.diff.k === 'lvl' ? 'Difficulté' : 'Difficulté') + '</div>' + (lv.length > 1 ? rgSliderHTML(r.diff, lv, 'dif') : '') + (ot.length ? rgPills(r.diff, ot) : '') + '</div>';
+    }
+    var hx = '', ht = '';
+    r.extra.forEach(function (o) { hx += '<div class="rg-row"><div class="rg-lab">' + esc(o.lab) + '</div>' + rgPills(o, o.choices) + '</div>'; });
+    var th = r.theme;
+    if (th && th.k === 'st') {
+      var lab = ''; try { lab = String((root.DZ && root.DZ.label) ? root.DZ.label(T.cfg.st) : 'Tous les styles'); } catch (e) { lab = 'Tous les styles'; }
+      ht += '<div class="rg-row"><div class="rg-lab">Musique</div><button class="rg-pickb" data-t="pick" data-k="st"><span>' + esc(lab) + '</span><i>▾</i></button></div>';
+    } else if (th && th.choices.length <= 8) {
+      ht += '<div class="rg-row top"><div class="rg-lab">Thèmes</div><div class="rg-th">' + th.choices.filter(function (c) { return chV(c); }).map(function (c, i) { return '<button class="rg-tile' + (chV(c) === T.cfg[th.k] ? ' on' : '') + '" style="background:' + RG_COL[i % 5] + '" data-t="opt" data-k="' + th.k + '" data-v="' + esc(chV(c)) + '">' + esc(chL(c)) + '</button>'; }).join('') + '</div></div>';
+    } else if (th) {
+      var cc = th.choices.filter(function (c) { return chV(c) === T.cfg[th.k]; })[0];
+      ht += '<div class="rg-row"><div class="rg-lab">' + esc(th.lab) + '</div><button class="rg-pickb" data-t="pick" data-k="' + th.k + '"><span>' + esc(cc ? chL(cc) : 'Choisir…') + '</span><i>▾</i></button></div>';
+    }
+    h += (th && (th.k === 'st' || th.choices.length > 8)) ? ht + hx : hx + ht;
+    r.area.forEach(function (o) {
+      var cur = T.cfg[o.k], inf = o.info ? o.info(T.cfg) : '';
+      h += '<div class="rg-row top grow"><div class="rg-lab">' + esc(o.lab) + '</div><div class="rg-area"><textarea class="tv-area" data-k="' + o.k + '" placeholder="' + esc(o.ph || '') + '" rows="6">' + esc(cur) + '</textarea><div class="tv-ainfo" id="tvAi">' + esc(inf) + '</div></div></div>';
+    });
     var pad = String(num).padStart(2, '0');
-    var inner = '<div class="tv-setup"><div class="tv-sh">' + setupThumb(num, pad) + '<div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + '<div class="tv-dzw" id="tvDzw"></div></div></div>';
-    chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn' + (reqOk(num) ? '' : ' off') + '" data-t="launch">Lancer ▶</button>');
-    updateDzw();
-    el.querySelectorAll('.tv-sel').forEach(function (s) { s.onchange = function () { setOpt(s.getAttribute('data-k'), s.value); }; });
+    var inner = '<div class="tv-setup"><div class="rg-card" style="background:linear-gradient(160deg,' + col[0] + ',' + col[1] + ')">' + setupThumb(num, pad) + '<h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div><div class="tv-opts rg-panel">' + h + '<div class="rg-sum">' + rgSumHTML() + '</div><div class="tv-dzw" id="tvDzw"></div></div></div>';
+    chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><div class="rg-act"><button class="tv-btn ghost" data-t="rand">Surprends-moi</button><button class="tv-btn' + (reqOk(num) ? '' : ' off') + '" data-t="launch">Lancer ▶</button></div>');
+    var mod = rgModalHTML(); if (mod) el.insertAdjacentHTML('beforeend', mod);
+    updateDzw(); rgBind();
     el.querySelectorAll('.tv-area').forEach(function (a) {
       a.oninput = function () {
         var k = a.getAttribute('data-k'), o = optDefs(T.setup).filter(function (x) { return x.k === k; })[0];
-        T.cfg[k] = a.value;
-        try { localStorage.setItem(cfgKey(T.setup), JSON.stringify(T.cfg)); } catch (e) { /* ignoré */ }
+        T.cfg[k] = a.value; rgSave();
         var ai = el.querySelector('#tvAi'); if (ai && o && o.info) ai.textContent = o.info(T.cfg);
       };
     });
@@ -901,6 +980,27 @@
       '.tv-cr{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden}.tv-cr i{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,#c9364a 0 4%,#a82a3d 4% 8%);transition:transform .9s ease-in-out}.tv-cr i:first-child{left:0}.tv-cr i:last-child{right:0}.tv-cr.go i:first-child{transform:translateX(-100%)}.tv-cr.go i:last-child{transform:translateX(100%)}',
       '.tv-stp{display:flex;gap:1.4cqw;align-items:flex-start}.tv-sn{flex:none;width:3cqw;height:3cqw;border-radius:50%;background:#ffd23f;color:#14204d;font:900 1.9cqw Montserrat,Inter,sans-serif;display:flex;align-items:center;justify-content:center;margin-top:.2cqh}.tv-sn.ok{background:#3ecf8e}.tv-sn.no{background:#3a4cc0;color:#cfd6ff;font-size:1.5cqw}.tv-sb{flex:1;min-width:0}.tv-gl{font:800 1.15cqw Montserrat,Inter,sans-serif;color:#8fa0ff;letter-spacing:.06em;margin:.6cqh 0 0 .4cqw}#telRoot .tv-btn.off{background:#2a3a9a;color:#7f8fe0;box-shadow:none}',
       '.tv-dzw{position:static;align-self:center;margin-top:.4cqh;max-width:60cqw;text-align:center;box-shadow:0 .5cqh 0 #0003;background:#ffd23f;color:#14204d;border-radius:14px;padding:1.1cqh 1.6cqw;font:800 clamp(13px,1.6cqw,26px) Montserrat,Inter,sans-serif;display:none}',
+      '.rg-card{align-self:start;border-radius:2.3cqw;padding:1.5cqw;box-shadow:0 .9cqh 0 rgba(0,0,0,.28);display:flex;flex-direction:column;gap:1.4cqh}.rg-card .tv-th,.rg-card img{box-shadow:none;border-radius:1.2cqw}',
+      '.rg-card h2{font:900 clamp(22px,3cqw,52px) Montserrat,Inter,sans-serif;line-height:1.05}.rg-card p{font:700 clamp(13px,1.5cqw,26px) Inter,sans-serif;color:rgba(255,255,255,.82)}',
+      '.rg-panel{gap:1.8cqh}.rg-row{display:flex;align-items:center;gap:1.6cqw;flex:none}.rg-row.top{align-items:flex-start}.rg-row.grow{flex:1;min-height:0}',
+      '.rg-lab{flex:none;width:11cqw;font:800 clamp(13px,1.5cqw,25px) Montserrat,Inter,sans-serif;color:#b9c6ff;line-height:1.15}',
+      '.rg-seg{display:flex;flex-wrap:wrap;gap:.9cqh .8cqw}:root #telRoot .rg-pill{border:0;border-radius:99px;background:rgba(255,255,255,.13);color:#fff;font:900 clamp(14px,1.8cqw,30px) Montserrat,Inter,sans-serif;padding:1cqh 1.9cqw;cursor:pointer}:root #telRoot .rg-pill.on{background:#ffd23f;color:#14204d}',
+      '.rg-slw{flex:1;min-width:0;padding:0 2.2cqw}.rg-sl{position:relative;height:1.3cqw;margin-top:5.4cqh;touch-action:none;cursor:pointer}',
+      '.rg-tr{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.18)}.rg-sl.dif .rg-tr{background:linear-gradient(90deg,#22a861,#e5a300 55%,#e8505b)}',
+      '.rg-f{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#ffd23f}.rg-sl.dif .rg-f{display:none}',
+      '.rg-st{position:absolute;top:50%;width:.9cqw;height:.9cqw;border-radius:50%;background:rgba(255,255,255,.5);transform:translate(-50%,-50%)}.rg-st.on{background:rgba(20,32,77,.35)}',
+      '.rg-k{position:absolute;top:50%;width:3.2cqw;height:3.2cqw;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 .5cqh 0 rgba(0,0,0,.25)}',
+      '.rg-b{position:absolute;bottom:3.6cqh;transform:translateX(-50%);background:#ffd23f;color:#14204d;border-radius:1.2cqh;padding:.4cqh 1.2cqw;font:900 clamp(14px,1.8cqw,30px) Montserrat,Inter,sans-serif;white-space:nowrap}',
+      '.rg-sl.offk .rg-k,.rg-sl.offk .rg-b,.rg-sl.offk .rg-f{display:none}',
+      '.rg-tk{position:relative;height:2.6cqh;margin-top:1.8cqh}.rg-tk span{position:absolute;transform:translateX(-50%);font:800 clamp(11px,1.25cqw,22px) Montserrat,Inter,sans-serif;color:#b9c6ff;white-space:nowrap}',
+      '.rg-th{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.2cqh .9cqw}',
+      ':root #telRoot .rg-tile{border:0;border-radius:1.6cqw;min-height:8.2cqh;padding:0 .8cqw;color:#fff;font:900 clamp(13px,1.6cqw,27px) Montserrat,Inter,sans-serif;box-shadow:0 .6cqh 0 rgba(0,0,0,.22);opacity:.72;cursor:pointer;line-height:1.1}:root #telRoot .rg-tile.on{opacity:1;outline:.45cqw solid #fff}',
+      ':root #telRoot .rg-pickb{display:flex;align-items:center;gap:1.2cqw;border:0;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font:900 clamp(14px,1.8cqw,30px) Montserrat,Inter,sans-serif;padding:1.1cqh 2cqw;cursor:pointer}.rg-pickb i{font-style:normal;color:#ffd23f}',
+      '.rg-sum{display:flex;gap:1cqw;margin-top:auto;flex:none}.rg-ch{background:rgba(255,255,255,.14);border-radius:1.5cqh;padding:1cqh 1.6cqw;font:800 clamp(14px,1.8cqw,30px) Montserrat,Inter,sans-serif}.rg-ch b{color:#ffd23f}',
+      '.rg-act{display:flex;gap:1.2cqw;align-items:center}.rg-area{flex:1;min-width:0}',
+      '.rg-modal{position:absolute;inset:0;z-index:95;background:rgba(6,10,40,.78);display:grid;place-items:center}',
+      '.rg-mbox{background:#1d2c8c;border-radius:2.4cqw;padding:2.4cqh 2.4cqw;max-width:86cqw;max-height:90cqh;display:flex;flex-direction:column;gap:1.6cqh;box-shadow:0 1cqh 0 rgba(0,0,0,.3);overflow:hidden}.rg-mbox h3{font:900 clamp(18px,2.4cqw,40px) Montserrat,Inter,sans-serif}',
+      '.rg-mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.1cqh .8cqw}:root #telRoot .rg-mgrid .rg-tile{opacity:.85}:root #telRoot .rg-mgrid .rg-tile.on{opacity:1}.rg-mst{overflow:hidden}.rg-mok{display:flex;justify-content:flex-end}',
       '#telRoot .tv-chip{box-shadow:none;border:3px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff}#telRoot .tv-chip.on{background:#ffd23f;border-color:#fff;color:#14204d;box-shadow:0 0 0 4px rgba(255,210,63,.35)}',
       '.tv-sel{width:100%;max-width:40cqw;background:#fff;color:#14204d;border:0;border-radius:1.4cqw;padding:1.2cqh 1.4cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif}',
       // menu
@@ -1208,7 +1308,10 @@
     else if (a === 'badx') badExtract();
     else if (a === 'plaunch') { if (!T.parCfg.diff) return toastText('Choisis d\'abord la difficulté'); openRoad(); }
     else if (a === 'pgo') roadGo();
-    else if (a === 'opt') setOpt(b.getAttribute('data-k'), v);
+    else if (a === 'opt') { if (T.pick && T.pick !== 'st') T.pick = null; setOpt(b.getAttribute('data-k'), v); }
+    else if (a === 'pick') { T.pick = b.getAttribute('data-k'); renderSetup(); fit(); }
+    else if (a === 'pickx') { T.pick = null; renderSetup(); fit(); }
+    else if (a === 'rand') rgRand();
     else if (a === 'next') { if (T.ph === 'q') reveal(); else primary(); }
     else if (a === 'kick') {
       var p = T.players[v]; if (!p || T.ph !== 'lobby') return;
