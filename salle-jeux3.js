@@ -455,5 +455,5 @@
     rank: function (S) { return scoreRank(S); }
   });
   SALLE._gen27 = gen;
-  SALLE.gen = SALLE.gen || {}; SALLE.gen.img = IMG; SALLE.gen.imgSrc = function () { var p = root.SALLE_PHOTO ? root.SALLE_PHOTO.pool() : []; return p.length >= 40 ? p : IMG; }; SALLE.gen.tunes = TUNES; SALLE.gen.text = gen;
+  SALLE.gen = SALLE.gen || {}; SALLE.gen.img = IMG; SALLE.gen.imgSrc = function () { var p = root.SALLE_PHOTO ? root.SALLE_PHOTO.pool() : []; if (root.SALLE_PHOTO && root.SALLE_PHOTO.warm) root.SALLE_PHOTO.warm(); return p.length >= 12 ? p : IMG; }; SALLE.gen.tunes = TUNES; SALLE.gen.text = gen;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
