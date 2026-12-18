@@ -407,7 +407,7 @@
       if (T.ph === 'q' && p.priv && now() - (p.privAt || 0) > 10000) { p.privAt = now(); sendPriv(p); }
       return;
     }
-    if (m.t === 'bye') { p.on = 0; p.bye = 1; if (T.ph === 'lobby') renderLobby(); return; }
+    if (m.t === 'bye') { p.on = 0; p.bye = 1; if (T.ph === 'lobby') renderLobby(); else menuSync(); return; }
     if (m.t === 'draw') { if (T.ph === 'q' && T.cur && m.qi === T.qi) { if (T.cur.dpid === p.pid) drawIn(m); else if (T.def.drawIn) T.def.drawIn(p, m); } return; }
     if (m.t === 'ans' && root.GD_PING) { try { root.GD_PING(); } catch (e) { /* ignoré */ } }
     if (m.t === 'ans' && T.ph === 'q' && !T.paused && m.qi === T.qi) {
@@ -481,7 +481,9 @@
     var def = GAMES[num];
     if (!def) { toastText('Ce jeu arrive bientôt sur téléphone'); return; }
     if (!online().length) { toastText('Il faut au moins un joueur connecté'); return; }
-    if (def.min && online().length < def.min) { toastText('Il faut au moins ' + def.min + ' joueurs pour « ' + def.title + ' »'); return; }
+    var lm = lim(num);
+    if (lm.min && online().length < lm.min) { toastText('Il faut au moins ' + lm.min + ' joueurs pour « ' + def.title + ' »'); return; }
+    if (lm.max && online().length > lm.max) { toastText('« ' + def.title + ' » se joue à ' + lm.max + ' joueurs au plus'); return; }
     if (num === 4 && root.DZ) {
       var dst = defCfg(4).st;
       if (!root.DZ.ready(dst)) { toastText('Pas assez de morceaux pour ce choix : prends un autre style'); return; }
@@ -763,7 +765,7 @@
   // le jeu suivant du parcours demande plus de joueurs qu'il n'en reste : on le remplace par un jeu jouable
   function fixNext(i) {
     var q = T.par && T.par.seq, g = q && GAMES[q[i]];
-    if (!q || q[i] == null || (g && (!g.min || g.min <= online().length))) return;
+    if (!q || q[i] == null || (g && fitsPlayers(q[i]))) return;
     var used = q.slice(0, i + 1), pool = [];
     cxCats(parOk).forEach(function (c) { c.g.forEach(function (x) { if (used.indexOf(x.id) < 0) pool.push(x.id); }); });
     if (pool.length) q[i] = pool[Math.floor(Math.random() * pool.length)];
@@ -893,6 +895,7 @@
     var t = now(), changed = false;
     if (t - runAt > 1500) { runAt = t; saveRun(); }
     plist().forEach(function (p) { var on = !p.bye && t - p.last < 20000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
+    if (changed) menuSync();
     var gone = /^(intro|q|rev|mid)$/.test(T.ph) ? plist().filter(function (p) { return !p.on && !p.skip; }) : [];
     if (T.paused) {
       if (T.paused.manual) return;
@@ -1144,8 +1147,17 @@
   }
   function cxBase() { return { T: T, code: T.code, n: online().length, ask: T.askQuit }; }
   function cxTitle(n) { var m = (root.SALLE_META || []).filter(function (x) { return x.num === +n; })[0]; return m ? m.titre : (GAMES[n] ? GAMES[n].title : ''); }
-  function renderMenu() { var o = cxBase(); o.cats = cxCats(); root.GD_CHOIX.menu(el, o); }
-  function parOk(n) { var g = GAMES[n]; return !g.noPar && (!g.min || g.min <= online().length); }
+  // un jeu n'est proposé que s'il convient au nombre de joueurs connectés (min et max)
+  // nombre de joueurs voulu par jeu : [min, max] (min seul si pas de max) — s'ajoute à « min » / « max » écrits dans le jeu lui-même
+  var PLAYERS = { 13: [2], 14: [2], 17: [2], 18: [3], 19: [2] };
+  function lim(n) { var g = GAMES[n] || {}, p = PLAYERS[n] || []; return { min: g.min || p[0] || 0, max: g.max || p[1] || 0 }; }
+  function fitsPlayers(n) { var c = online().length, l = lim(n); return !!GAMES[n] && !(l.min && c < l.min) && !(l.max && c > l.max); }
+  function renderMenu() { menuSig = fitSig(); var o = cxBase(); o.cats = cxCats(fitsPlayers); root.GD_CHOIX.menu(el, o); }
+  var menuSig = '';
+  function fitSig() { return Object.keys(GAMES).filter(function (n) { return fitsPlayers(+n); }).join(); }
+  // quand un joueur arrive ou part pendant le choix du jeu, la liste se met à jour toute seule (seulement si elle change)
+  function menuSync() { if (T && T.ph === 'menu') { var sg = fitSig(); if (sg !== menuSig) { menuSig = sg; render(); } } }
+  function parOk(n) { var g = GAMES[n]; return !g.noPar && fitsPlayers(n); }
   // environ 6 minutes par jeu ; les catégories choisies alternent
   function parDraw() {
     var c = T.parCfg, piles = U.shuffle(cxCats(parOk).filter(function (x) { return c.cats.indexOf(x.k) >= 0; }).map(function (x) { return U.shuffle(x.g.map(function (g) { return g.id; })); }));
@@ -1210,6 +1222,7 @@
     if (c && T.ph === 'q') { var o = online(); if (T.def.cntOf) o = o.filter(T.def.cntOf); var a = o.filter(function (p) { return T.def.answered ? T.def.answered(p) : p.ans; }).length; c.textContent = a + ' / ' + o.length + ' ont répondu'; }
     var cj = el && el.querySelectorAll('[data-cnt]'); if (cj) { var n = online().length; for (var ci = 0; ci < cj.length; ci++) cj[ci].textContent = n + ' joueur' + (n > 1 ? 's' : '') + (cj[ci].tagName === 'BUTTON' ? ' ＋' : ''); }
     if (T.joinOpen) showJoin();
+    menuSync();
     updateFound();
   }
   function updateFound() {
@@ -1415,7 +1428,7 @@
     T: function () { return T; }, plist: plist, online: online, ranked: ranked, send: send, broadcast: broadcast, sendPriv: sendPriv, toast: toastText,
     reveal: function () { reveal(); }, nextQ: function () { nextQuestion(); }, openSetup: openSetup, rerender: function () { if (T && T.ph === 'q') renderQ(); }, music: music,
     musicOff: function () { var Mu = root.SALLE_MUSIC; if (Mu) { try { Mu.apply({ on: false }); } catch (e) { /* ignoré */ } } },
-    sfx: sfx, COL: COL, fixNext: function (i) { fixNext(i); }, startGame: function (n, par) { startGame(n, par); }, primary: function () { primary(); }
+    fits: fitsPlayers, sfx: sfx, COL: COL, fixNext: function (i) { fixNext(i); }, startGame: function (n, par) { startGame(n, par); }, primary: function () { primary(); }
   };
   root.SALLE_TEL = { open: open, close: close, stop: function () { if (T) { endSession(); close(); } }, active: function () { return !!T; }, _state: function () { return T; }, _games: GAMES, _api: api };
   // fenêtre rouverte après un plantage : on revient directement à la partie en cours

@@ -136,3 +136,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v190 : v190 : Image qui se dévoile n'utilise plus que de vraies photos (plus les images façon emoji) dès que 12 photos sont chargées
 - v191 : v191 : plus de musique de fond par-dessus les extraits du blind test en mode télécommande
 - v192 : v192 : nouvel écran de réglages « tout sur un écran » (durée, difficulté, thèmes, Surprends-moi, réglages déjà choisis automatiquement)
+- v193 : v193 : jeux proposés selon le nombre de joueurs (liste mise à jour en direct) + gros boutons à 2 choix sur téléphone
