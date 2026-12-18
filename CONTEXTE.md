@@ -137,3 +137,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v191 : v191 : plus de musique de fond par-dessus les extraits du blind test en mode télécommande
 - v192 : v192 : nouvel écran de réglages « tout sur un écran » (durée, difficulté, thèmes, Surprends-moi, réglages déjà choisis automatiquement)
 - v193 : v193 : jeux proposés selon le nombre de joueurs (liste mise à jour en direct) + gros boutons à 2 choix sur téléphone
+- v194 : v194 : liaison téléphone/écran plus rapide (signal de vie 1,5 s, départ détecté en ~5 s ou tout de suite à l'extinction, reconnexion immédiate)

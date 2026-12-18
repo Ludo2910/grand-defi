@@ -121,10 +121,10 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=193"></script>
-<script>window.GD_VERSION=193</script><script src="maj.js?v=193"></script>
-<script src="mascottes.js?v=193"></script><script src="mascottes3d.js?v=193"></script>
-<script src="tel-bus.js?v=193"></script>
+<script src="config.js?v=194"></script>
+<script>window.GD_VERSION=194</script><script src="maj.js?v=194"></script>
+<script src="mascottes.js?v=194"></script><script src="mascottes3d.js?v=194"></script>
+<script src="tel-bus.js?v=194"></script>
 <script>
 (function () {
   'use strict';
@@ -209,16 +209,23 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   var helloTimer = null;
   function sayHello() {
     clearInterval(helloTimer);
-    var tries = 0;
+    var tries = 0, first = true;
     var go = function () {
-      if (S.joined && S.st) { send({ t: 'ping' }); return; }
+      if (S.joined && S.st) { send({ t: first ? 'ping' : 'hb' }); first = false; return; }
       tries++; send({ t: 'join', name: S.name, mk: S.mk, claim: S.claim ? 1 : 0, nw: S.isNew ? 1 : 0 });
-      if (tries > 4 && !S.joined && !S.full) { S.err = S.busOk ? 'Salon introuvable : vérifie le code ou attends que l\'écran soit prêt.' : 'Pas de connexion : ce réseau bloque peut-être le jeu. Essaie avec la 4G ou la 5G (coupe le Wi-Fi).'; render(); }
+      if (tries > 9 && !S.joined && !S.full) { S.err = S.busOk ? 'Salon introuvable : vérifie le code ou attends que l\'écran soit prêt.' : 'Pas de connexion : ce réseau bloque peut-être le jeu. Essaie avec la 4G ou la 5G (coupe le Wi-Fi).'; render(); }
     };
-    go(); helloTimer = setInterval(function () { go(); if (S.hostSeen && Date.now() - S.hostSeen > 30000 && !S.offline) { S.offline = true; render(); } }, 5000);
+    go(); helloTimer = setInterval(function () {
+      go();
+      // l'écran envoie un signal toutes les 1,5 s : sans nouvelles depuis 5 s, on l'affiche tout de suite et on rouvre le canal
+      var q = S.hostSeen ? Date.now() - S.hostSeen : 0;
+      if (q > 5000 && !S.offline) { S.offline = true; render(); }
+      if (q > 7000 && !document.hidden && Date.now() - (S.reTry || 0) > 6000) { S.reTry = Date.now(); connect(); }
+    }, 1500);
   }
   function onMsg(m) {
     if (!m || !m.t) return;
+    if (m.t === 'beat') { S.hostSeen = Date.now(); if (S.offline) { S.offline = false; render(); } return; }
     if (m.t === 'st') {
       S.hostSeen = Date.now(); S.offline = false; S.err = '';
       var old = S.st; S.st = m;
@@ -531,7 +538,18 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var b = $('.go:not([disabled])'); if (b && document.activeElement && document.activeElement.tagName === 'INPUT') b.click(); } });
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'q') { S.q = e.target.value; var pl = $('#pl'); if (pl) pl.innerHTML = profList(); } });
   window.addEventListener('pagehide', function (e) { if (e && e.persisted) return; try { send({ t: 'bye' }); } catch (e2) { /* ignoré */ } });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.bus && S.joined) { send({ t: 'ping' }); } });
+  // écran éteint ou appli quittée : l'écran principal est prévenu tout de suite ; au retour, on se reconnecte et on récupère l'état immédiatement
+  function wake() {
+    if (!S.joined) return;
+    var stale = !S.bus || S.offline || !S.hostSeen || Date.now() - S.hostSeen > 4000;
+    if (stale && S.code) { S.reTry = Date.now(); connect(); } else send({ t: 'ping' });
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (S.bus && S.joined) send({ t: 'bye' }); } else wake();
+  });
+  window.addEventListener('online', wake);
+  window.addEventListener('pageshow', function (e) { if (e && e.persisted) wake(); });
+  window.addEventListener('offline', function () { if (S.joined) { S.offline = true; render(); } });
 
   // ---- départ ------------------------------------------------------------------------------------------------------
   // la question est reposée à chaque scan du QR code ; un simple rechargement de la page (par erreur) ne la repose pas

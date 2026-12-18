@@ -28,7 +28,7 @@
     }
     var C = root.DEFI_CONFIG, cl = root.supabase.createClient(C.url, C.anonKey, {
       auth: { persistSession: false, autoRefreshToken: false, storageKey: 'gd-tel-' + name },
-      realtime: { params: { eventsPerSecond: 40 } }
+      realtime: { params: { eventsPerSecond: 40 }, heartbeatIntervalMs: 4000, reconnectAfterMs: function (n) { return [150, 400, 900, 1500][n - 1] || 2000; } }
     });
     var ch = cl.channel(name, { config: { broadcast: { self: false, ack: false } } }), ready = false, queue = [];
     ch.on('broadcast', { event: 'm' }, function (m) { if (!closed && m && m.payload) onMsg(m.payload); });

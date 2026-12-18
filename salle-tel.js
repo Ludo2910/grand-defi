@@ -5,7 +5,7 @@
   'use strict';
   if (!root.SALLE || !root.TELBUS) return;
   var U = root.SALLE.u, esc = U.esc, TB = root.TELBUS, MAX_PLAYERS = 40;
-  var T = null, el = null, timerId = 0, keyFn = null, cssDone = false;
+  var T = null, el = null, timerId = 0, keyFn = null, wakeFn = null, visFn = null, cssDone = false;
   var COL = ['#e8505b', '#3b82f6', '#e5a300', '#22a861'];
   var shape = function () { return ''; }; // réponses : couleurs seules, sans symboles
   var now = function () { return Date.now(); };
@@ -337,6 +337,7 @@
   // ---------------------------------------------------------------------------------------------------------------
   // ---------------------------------------------------------------------------------------------------------------
   function plist() { return T.order.map(function (id) { return T.players[id]; }).filter(Boolean); }
+  var PRES = 5500;   // un téléphone sans nouvelles depuis 5,5 s est considéré parti (il envoie un signal toutes les 1,5 s)
   function online() { return plist().filter(function (p) { return p.on; }); }
   function ranked() {
     var l = plist().slice().sort(function (a, b) { return b.score - a.score || (a.tb || 0) - (b.tb || 0); });
@@ -400,7 +401,9 @@
       return;
     }
     if (!p) return;
-    p.last = now(); p.on = 1; p.bye = 0; p.skip = 0;
+    var wasOn = p.on; p.last = now(); p.on = 1; p.bye = 0; p.skip = 0;
+    if (!wasOn) { if (T.ph === 'lobby') renderLobby(); else updateCount(); }
+    if (m.t === 'hb') return;
     if (m.t === 'ping') {
       // « je suis là » du téléphone : on lui renvoie l'état à jour (rattrape un message raté), au plus une fois toutes les 1,5 s
       if (now() - (T.stAt || 0) > 1500) { T.stAt = now(); send(stMsg()); }
@@ -893,8 +896,10 @@
     if (!T.busOk && !T.netWarn && T.bus && T.bus.kind === 'sb' && now() - (T.openAt || now()) > 9000) { T.netWarn = 1; toastText('Pas de connexion au salon : le réseau bloque peut-être le jeu. Essaie un partage de connexion 4G/5G.'); }
     if (T.ph === 'menu2') updateDzw();
     var t = now(), changed = false;
+    if (t - (T.beatAt || 0) >= 1500) { T.beatAt = t; send({ t: 'beat' }); }
+    if (T.busDown && t - T.busDown > 3500 && t - (T.reTry || 0) > 5000) reopenBus();
     if (t - runAt > 1500) { runAt = t; saveRun(); }
-    plist().forEach(function (p) { var on = !p.bye && t - p.last < 20000 ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
+    plist().forEach(function (p) { var on = !p.bye && t - p.last < PRES ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
     if (changed) menuSync();
     var gone = /^(intro|q|rev|mid)$/.test(T.ph) ? plist().filter(function (p) { return !p.on && !p.skip; }) : [];
     if (T.paused) {
@@ -1371,9 +1376,17 @@
   // ouverture du canal ; un salon neuf demande « y a-t-il déjà un écran avec ce code ? » et change de code si oui
   function busOpen() {
     T.bus = TB.open(T.code, onMsg, function (s) {
+      if (T) T.busDown = s === 'ok' ? 0 : (T.busDown || now());
       if (s === 'ok' && T) { T.busOk = 1; send(stMsg()); if (!T.sv) send({ t: 'x', k: 'whois', id: T.hid }); }
       if (T && s === 'off') toastText('Connexion perdue…');
     });
+  }
+  // le canal est tombé depuis plus de 3,5 s : on le rouvre tout de suite au lieu d'attendre
+  function reopenBus() {
+    if (!T || !T.bus) return;
+    T.reTry = now();
+    try { T.bus.close(); } catch (e) { /* ignoré */ }
+    busOpen();
   }
   function recode() {
     try { T.bus.close(); } catch (e) { /* ignoré */ }
@@ -1400,6 +1413,9 @@
       else if (e.key === 'Escape') { T.askQuit ? quitTel() : (T.askQuit = 1, render()); }
     };
     document.addEventListener('keydown', keyFn);
+    wakeFn = function () { if (T && T.bus && T.bus.kind === 'sb' && (T.busDown || !T.busOk)) reopenBus(); else if (T) send(stMsg()); };
+    visFn = function () { if (!document.hidden && wakeFn) wakeFn(); };
+    window.addEventListener('online', wakeFn); document.addEventListener('visibilitychange', visFn);
     timerId = setInterval(tick, 250);
     music('lobby', 0.1);
     render();
@@ -1415,6 +1431,7 @@
     clearRun();
     try { send({ t: 'st', ph: 'closed' }); } catch (e) { /* ignoré */ }
     clearInterval(timerId); document.removeEventListener('keydown', keyFn);
+    if (wakeFn) window.removeEventListener('online', wakeFn); if (visFn) document.removeEventListener('visibilitychange', visFn); wakeFn = visFn = null;
     if (root.SALLE_MEL) { try { root.SALLE_MEL.sync(null); } catch (e) { /* ignoré */ } }
     try { T.bus.close(); } catch (e) { /* ignoré */ }
     var Mu = root.SALLE_MUSIC; if (Mu) { try { Mu.apply({ on: false }); } catch (e) { /* ignoré */ } }
