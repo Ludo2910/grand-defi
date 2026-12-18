@@ -112,11 +112,11 @@
     item: function () { var t = T(); return t.items[t.qi]; },
     start: function (it) { var ms = (+T().cfg.sec || 25) * 1000; return { ans: it.r, oks: [it.r].concat(it.ok || []), ms: ms, total: ms + 6000, m: { q: 'Qu\'est-ce que c\'est ?', hint: '', look: '👀 Regarde l\'écran', cat: it.h, lab: 'Image ' + (T().qi + 1) + ' / ' + T().n } }; },
     pts: function (f) { return f < 0.34 ? 10 : f < 0.67 ? 7 : 4; },
-    qView: function (m) { var c = T().cur.it; var P = root.SALLE_PIC; if (!P) return '<div class="tv-emoji" id="tvEm" style="filter:blur(40px)">' + c.e + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; return '<div class="im-pic">' + P.img(c.e, 'filter:' + P.blur(1, P.isPh(c.e) ? 26 : 14)).replace('<img class="im-img"', '<img class="im-img" id="tvEm"').replace('<span class="im-e"', '<span class="im-e" id="tvEm"') + P.tiles(c.ms, '') + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; },
+    qView: function (m) { var c = T().cur.it; var P = root.SALLE_PIC; if (!P) return '<div class="tv-emoji" id="tvEm" style="filter:blur(40px)">' + c.e + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; return '<div class="im-pic">' + P.img(c.e, 'filter:' + P.blur(1, P.isPh(c.e) ? 26 : 14)).replace(/<img class="im-img( ph)?"/, function (m0) { return m0 + ' id="tvEm"'; }).replace('<span class="im-e"', '<span class="im-e" id="tvEm"') + P.tiles(c.ms, '') + '</div><div class="tv-mid">Catégorie : ' + esc(c.h) + '</div>' + stageFound; },
     live: function (t) {
-      var e = document.getElementById('tvEm'), c = T().cur; if (!e || !c) return;
+      var e = document.getElementById('tvEm'), c = T().cur; if (!c) return;
       var f = Math.max(0, Math.min(1, (t - T().qStart) / c.ms));
-      e.style.filter = root.SALLE_PIC ? root.SALLE_PIC.blur(1 - f, root.SALLE_PIC.isPh(c.it.e) ? 26 : 14) : 'blur(' + ((1 - f) * 40).toFixed(1) + 'px) saturate(' + (0.4 + 0.6 * f).toFixed(2) + ')';
+      if (e) e.style.filter = root.SALLE_PIC ? root.SALLE_PIC.blur(1 - f, root.SALLE_PIC.isPh(c.it.e) ? 26 : 14) : 'blur(' + ((1 - f) * 40).toFixed(1) + 'px) saturate(' + (0.4 + 0.6 * f).toFixed(2) + ')';
       var tl = document.querySelector('.im-tiles'); if (tl && root.SALLE_PIC) root.SALLE_PIC.cover(tl, f);
     },
     reveal: function (it) { return { ans: it.r, pic: it.e, sub: it.h }; }
@@ -267,7 +267,7 @@
     pts: function (f) { return speed(f); },
     qView: function () {
       var c = T().cur, dp = T().players[c.dpid]; if (!dp) return null;
-      return '<div style="display:flex;align-items:center;gap:2cqw;flex:none">' + mask(dp.mk, 84) + '<div class="tv-big" style="font-size:clamp(24px,3.6cqw,64px)">' + esc(dp.name) + ' dessine !</div></div><canvas id="tvDraw" width="720" height="720" style="height:min(57cqh,60cqw);aspect-ratio:1;background:#fff;border-radius:2cqw;flex:none;box-shadow:0 .6cqw 0 rgba(0,0,0,.25)"></canvas>' + stageFound;
+      return '<div style="display:flex;align-items:center;gap:2cqw;flex:none">' + mask(dp.mk, 64) + '<div class="tv-big" style="font-size:clamp(22px,3.2cqw,56px)">' + esc(dp.name) + ' dessine !</div></div><canvas id="tvDraw" width="720" height="720" style="height:min(50cqh,56cqw);aspect-ratio:1;background:#fff;border-radius:2cqw;flex:none;box-shadow:0 .6cqw 0 rgba(0,0,0,.25)"></canvas>' + stageFound;
     },
     reveal: function (w) { return { ans: w, pic: '🎨' }; }
   });
@@ -521,7 +521,7 @@
     rows.sort(function (a, b) { return a.ans.rt - b.ans.rt; });
     rows.forEach(function (p, i) { p.res = { ok: 1, pts: RANKPTS(i), msg: i === 0 ? 'Le plus rapide !' : (i + 1) + 'ᵉ' }; });
     var fs = plist().filter(function (p) { return p.ans && p.ans.fs; });
-    return { ans: rows.length ? 'Le plus rapide : ' + rows[0].name + ' (' + rows[0].ans.rt + ' ms)' : 'Personne n\'a réagi', rows: rows.map(function (p) { return { pid: p.pid, pts: p.res.pts, tag: p.ans.rt + ' ms' }; }).concat(fs.map(function (p) { return { pid: p.pid, pts: -200, tag: 'trop tôt' }; })), title: 'Les réflexes', none: '', pic: o_pic(t) };
+    return { ans: rows.length ? 'Le plus rapide : ' + rows[0].name + ' (' + rows[0].ans.rt + ' ms)' : (fs.length ? 'Tout le monde est parti trop tôt !' : 'Personne n\'a réagi'), rows: rows.map(function (p) { return { pid: p.pid, pts: p.res.pts, tag: p.ans.rt + ' ms' }; }).concat(fs.map(function (p) { return { pid: p.pid, pts: -2, tag: 'trop tôt' }; })), title: 'Les réflexes', none: '', pic: o_pic(t) };
   }
   var o_pic = function () { return ''; };
   function reaction(num, music) {

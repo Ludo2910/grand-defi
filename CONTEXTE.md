@@ -132,3 +132,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v186 : v186 : bouton « N joueurs ＋ » sur les écrans de choix du jeu (menu, parcours, fins, bilan) ouvrant une fenêtre QR code + code pour ajouter des joueurs
 - v187 : v187 : miniature visible sur l'écran de réglages des jeux 28 à 47 (reprend l'image du carrousel)
 - v188 : v188 : choix de la mascotte défilable sur téléphone, blind test avec plusieurs époques/genres cochables, artiste seul = moitié des points (le titre complète)
+- v189 : v189 : revue des jeux (image qui se dévoile, mots à retenir, chaîne de mots, réponses 2 choix, contraste jaune, signe des points, titre dessin)

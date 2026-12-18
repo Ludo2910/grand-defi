@@ -938,7 +938,7 @@
       '.tv-ch{border-radius:1.8cqw;display:flex;align-items:center;gap:1.6cqw;padding:1cqh 2cqw;font:900 clamp(18px,2.9cqw,52px)/1.1 Montserrat,Inter,sans-serif;box-shadow:0 .8cqh 0 rgba(0,0,0,.28);position:relative;text-align:left;min-height:0}',
       '.tv-ch svg{width:4cqw;height:4cqw;min-width:30px;fill:#fff;flex:none}.tv-ch.dim{opacity:.28}.tv-ch.cor{outline:.7cqw solid #fff;box-shadow:0 0 0 .7cqw rgba(255,255,255,.3),0 .8cqh 0 rgba(0,0,0,.28)}',
       '.tv-ch em{margin-left:auto;font-style:normal;background:rgba(0,0,0,.28);border-radius:99px;padding:.3cqh 1.2cqw;font-size:.7em}',
-      '.k0{background:#e8505b}.k1{background:#3b82f6}.k2{background:#e5a300}.k3{background:#22a861}',
+      '.k0{background:#e8505b}.k1{background:#3b82f6}.k2{background:#e5a300;color:#3a2600}.k2 svg{fill:#3a2600}.k3{background:#22a861}',
       '.tv-rv{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:2.4cqw}.tv-rv .tv-chs{grid-template-columns:1fr;grid-auto-rows:1fr}.tv-rv .tv-ch{font-size:clamp(15px,2.2cqw,40px)}',
       '.tv-board{background:rgba(0,0,0,.22);border-radius:2cqw;padding:2cqh 1.6cqw;display:flex;flex-direction:column;gap:1.1cqh;min-height:0;overflow:hidden}',
       '.tv-board h3{font:800 clamp(14px,1.7cqw,28px) Montserrat,Inter,sans-serif;color:#b9c6ff;letter-spacing:.08em;text-transform:uppercase}',
@@ -1067,7 +1067,7 @@
     o.pawns = online().map(function (p) { return mask(p.mk, 90, 'joie'); }); o.tick = function () { sfx('next'); }; root.GD_CHOIX.road(el, o); }
   function renderMid() {
     var P = T.par, rk = ranked(), mr = plist().slice().sort(function (a, b) { return a.mrk - b.mrk; });
-    var left = mr.slice(0, 6).map(function (p) { var g = p.score - p.mstart; return '<div class="tv-row"><i>' + p.mrk + '</i>' + mask(p.mk, 44, g > 0 ? 'joie' : 'triste') + '<span>' + esc(p.name) + '</span><b>+' + g + '</b></div>'; }).join('');
+    var left = mr.slice(0, 6).map(function (p) { var g = p.score - p.mstart; return '<div class="tv-row"><i>' + p.mrk + '</i>' + mask(p.mk, 44, g > 0 ? 'joie' : 'triste') + '<span>' + esc(p.name) + '</span><b>' + (g < 0 ? '−' + Math.abs(g) : '+' + g) + '</b></div>'; }).join('');
     var inner = '<div class="tv-q"><div class="tv-meta"><span>Manche ' + (P.m + 1) + ' / ' + P.N + ' terminée</span></div><div class="tv-rv"><div class="tv-board"><h3>' + esc(GAMES[P.seq[P.m]].title) + ' · la manche</h3>' + left + '</div>' + boardHTML(false).replace('>Classement<', '>Classement général<') + '</div></div>';
     chrome(inner, sayHTML() + '<button class="tv-btn" data-t="next">Manche suivante ▶</button>');
   }
@@ -1122,7 +1122,7 @@
     var rk = ranked().slice(0, 5);
     return '<div class="tv-board"><h3>Classement</h3>' + rk.map(function (p) {
       var g = (p.res && p.res.pts) || 0;
-      return '<div class="tv-row"><i>' + p.rk + '</i>' + mask(p.mk, 44, withGain ? (g > 0 ? 'joie' : 'triste') : '') + '<span>' + esc(p.name) + '</span>' + (withGain && g ? '<small>+' + g + '</small>' : '') + '<b>' + p.score + '</b></div>';
+      return '<div class="tv-row"><i>' + p.rk + '</i>' + mask(p.mk, 44, withGain ? (g > 0 ? 'joie' : 'triste') : '') + '<span>' + esc(p.name) + '</span>' + (withGain && g ? '<small>' + (g > 0 ? '+' : '−') + Math.abs(g) + '</small>' : '') + '<b>' + p.score + '</b></div>';
     }).join('') + '</div>';
   }
   function renderRev() {

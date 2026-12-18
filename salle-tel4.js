@@ -77,7 +77,7 @@
     prep: function () { var t = T(); t.items = U.drawN(38, D4.maj || [], Math.min(Math.max(t.n, 1), (D4.maj || []).length), function (x) { return x[0] + '|' + x[1]; }); },
     ask: function () {
       var t = T(), s = t.items[t.qi]; if (!s) return null; resetQ();
-      var sw = Math.random() < 0.5, ch = sw ? [s[1], s[0]] : s;
+      var sw = Math.random() < 0.5, ch = sw ? [s[1], s[0]] : [s[0], s[1]];
       var qt = s[2] ? 'Ton préféré parmi ' + s[2] + ' ?' : 'Plutôt… ?';
       t.cur = { ch: ch.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }), q: qt, a: '' }; setQ((+t.cfg.sec || 20) * 1000);
       return { kind: 'qcm', q: qt, ch: t.cur.ch, lab: 'Question ' + (t.qi + 1) + ' / ' + t.n };
@@ -213,7 +213,7 @@
       var t = T(), g = t.gst, cats = D4.cats || [], pl = online(), round = Math.floor(t.qi / 2) + 1, R = t.n / 2; resetQ();
       if (t.qi % 2 === 0) {
         var cat, k = 0; do { cat = cats[rnd(0, cats.length - 1)]; k++; } while (cat.id === g.lastCat && k < 20);
-        g.lastCat = cat.id; var nb = +t.cfg.nb || 7, sh = U.shuffle(cat.it), words = sh.slice(0, nb), rest = sh.slice(nb);
+        g.lastCat = cat.id; var nb = +t.cfg.wn || 7, sh = U.shuffle(cat.it), words = sh.slice(0, nb), rest = sh.slice(nb);
         g.words = words; g.miss = rest[0] || 'chose'; g.cat = cat;
         pl.forEach(function (p) { p.priv = { screen: 'secret', title: 'Regarde bien l\'écran !', big: '👀', note: 'Retiens les ' + nb + ' mots' }; });
         setQ((+t.cfg.show || 7) * 1000); t.cur = { ph: 'show', a: '' };
@@ -287,7 +287,7 @@
     (document.head || document.documentElement).appendChild(s);
   }
   var isWord = function (w) { return DIC ? DIC.has(w) : w.length >= 3; };   // tant que le dictionnaire n'est pas là, on accepte
-  var motsList = function (a, b) { return (U.data().mots || []).filter(function (r) { var n = letters(r[1]).length; return n >= a && n <= b && /^[A-Za-zÀ-ÿŒœ]+$/.test(r[1]); }); };
+  var motsList = function (a, b) { return (U.data().mots || []).filter(function (r) { if (r[0] === 'Anglais' || r[0] === 'Espagnol') return false; var n = letters(r[1]).length; return n >= a && n <= b && /^[A-Za-zÀ-ÿŒœ]+$/.test(r[1]); }); };
   var cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
 
   // ====================================================================================================================
@@ -529,7 +529,7 @@
     ack: function (p) { var q = p.q || {}; return q.found ? { ok: true, pts: q.found.pts, locked: 1 } : { locked: 0 }; },
     tick: function (t) { endTo(t, function (p) { return p.q && p.q.found; }, toReveal); },
     live: liveAnswered(function (p) { return p.q && p.q.found; }),
-    qView: function () { var c = T().cur; return '<div class="tv-mid">Complétez l\'expression</div><div class="t3-quote">' + esc(c.it[0]).replace('___', '<span style="color:#ffd23f">_ _ _</span>') + '</div>' + cntBox; },
+    qView: function () { var c = T().cur; return '<div class="tv-mid">Complétez l\'expression</div><div class="t3-quote">' + esc(c.it[0]).replace('___', '<span style="color:#ffd23f;white-space:nowrap">_&nbsp;_&nbsp;_</span>') + '</div>' + cntBox; },
     score: function () {
       var t = T(), c = t.cur, rows = [];
       plist().forEach(function (p) { var q = p.q || {}; if (q.found) { p.res = { ok: 1, pts: q.found.pts }; rows.push({ pid: p.pid, pts: q.found.pts, t: q.found.t }); } else p.res = { ok: q.tries ? 0 : null, pts: 0 }; });
