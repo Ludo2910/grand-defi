@@ -128,3 +128,16 @@ html,body{overscroll-behavior-y:contain}
 .hbig.solo .hqr{background:rgba(31,58,95,.14)}
 @media(max-width:760px){.hpair.two{grid-template-rows:1fr 1fr}.hpair.two .hbig{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:8px 14px}.hpair.two .hbig b{font-size:clamp(26px,8vw,34px)}.hpair.two .hbig .hic{width:clamp(44px,13vw,64px)}.hbig small{font-size:13px}.hqr{font-size:12px;padding:4px 12px}}
 .hpair.two{align-items:stretch}.hpair.two .hbig{height:auto}
+
+/* écran des élèves en thème clair : la carte de question est blanche, le texte doit donc être foncé (il restait blanc = question invisible) */
+:root[data-skin=ciel] body.ecran .pq .ovin,:root[data-skin=ciel] body.ecran .ov .ovin{color:var(--ink)}
+:root[data-skin=ciel] body.ecran .pwho{color:var(--ink)}
+:root[data-skin=ciel] body.ecran .pwho b{color:var(--acc)}
+:root[data-skin=ciel] body.ecran .acat{color:var(--ink)}
+:root[data-skin=ciel] body.ecran .apts{color:var(--acc);text-shadow:none}
+:root[data-skin=ciel] body.ecran .spbox{color:var(--ink)}
+:root[data-skin=ciel] body.ecran .hint.on{background:#FFF4D6;border-color:#F2B01E;color:#6b4a00}
+:root[data-skin=ciel] body.ecran .ans.on{background:#DDF7E8;border-color:#22A861;color:#14532d}
+:root[data-skin=ciel] body.ecran .ans small{color:#1f6b45}
+:root[data-skin=ciel] body.ecran .ans.on.priv .privlab{color:#1f6b45}
+:root[data-skin=ciel] body.ecran .ansring small{color:var(--mut)}
