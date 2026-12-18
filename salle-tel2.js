@@ -719,7 +719,7 @@
   G[17] = reflex({
     num: 17, title: 'Stop ou encore', tag: 'Garde ta cagnotte avant que ça explose', col: ['#ff5a36', '#a31d0a'], n: 5, hint: 'La cagnotte monte : appuie sur STOP avant l\'explosion', noTimer: true,
     ask: function (t, g) {
-      g.step = 0; g.boomAt = U.rnd(4, 16); g.nextAt = now() + 1500; g.pot = 0; g.start = now(); setQ(90000);
+      g.step = 0; var lvS = A.lv ? A.lv() : 2; g.boomAt = lvS === 1 ? U.rnd(7, 16) : lvS === 2 ? U.rnd(4, 16) : U.rnd(3, 12); g.nextAt = now() + 1500; g.pot = 0; g.start = now(); setQ(90000);
       return { kind: 'tap', big: '0', sub: 'points dans la cagnotte', btn: 'STOP', c: 'red', on: true, lab: 'Manche ' + (t.qi + 1) + ' / ' + t.n };
     },
     answer: function (p, v, t, g) {
@@ -755,7 +755,7 @@
   G[16] = reflex({
     num: 16, title: 'Simon des couleurs', tag: 'Retiens la suite et rejoue-la', col: ['#3b82f6', '#1b3f9a'], n: 6, hint: 'Regarde l\'écran puis rejoue les couleurs sur ton téléphone', noTimer: false,
     ask: function (t, g) {
-      var L = Math.min(9, 3 + t.qi); g.len = L; g.seq = []; for (var i = 0; i < L; i++) g.seq.push(U.rnd(0, 3));
+      var L = Math.min(10, (A.lv ? A.lv() + 1 : 3) + t.qi); g.len = L; g.seq = []; for (var i = 0; i < L; i++) g.seq.push(U.rnd(0, 3));
       g.showAt = now() + 1200; g.showEnd = g.showAt + 700 * L + 400; g.on = false; setQ(g.showEnd - now() + 6000 + 1500 * L);
       return { kind: 'pads', len: L, on: false, lab: 'Manche ' + (t.qi + 1) + ' / ' + t.n };
     },

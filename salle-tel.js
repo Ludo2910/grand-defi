@@ -145,6 +145,27 @@
   };
   var chV = function (c) { return String(typeof c === 'object' ? c.v : c); };
   var chL = function (c) { return String(typeof c === 'object' ? c.l : c); };
+  // ---- difficulté pour tous les jeux --------------------------------------------------------------------------------------
+  // Les jeux sans réglage de difficulté en reçoivent un (sauf jeux d'opinion ou de pure vitesse, où ça n'a pas de sens).
+  // Effet commun : plus ou moins de temps pour répondre ; certains jeux règlent en plus leur contenu (A.lv / A.prog).
+  var NODIFF = { 13: 1, 14: 1, 18: 1, 19: 1, 23: 1, 24: 1, 27: 1, 29: 1, 30: 1, 31: 1, 38: 1, 39: 1, 40: 1, 60: 1 };
+  var GENDIFF = { k: 'diff', lab: 'Difficulté', choices: ['Facile', 'Moyen', 'Difficile', 'Progressif'], def: 'Progressif' };
+  function patchDiff() {
+    Object.keys(GAMES).forEach(function (n) {
+      if (NODIFF[n] || GAMES[n].gdiff === 0) return;
+      var ks = KEYS[n] = KEYS[n] || [];
+      if (ks.indexOf('diff') >= 0 || ks.indexOf('lvl') >= 0) return;
+      ks.unshift('diff'); OWN[n] = OWN[n] || {}; OWN[n].diff = GENDIFF; GAMES[n].gdiff = 1;
+    });
+  }
+  function lvName() { var c = (T && T.cfg) || {}; return c.diff || ({ f: 'Facile', m: 'Moyen', d: 'Difficile' })[c.lvl] || 'Progressif'; }
+  // avancement de la difficulté de 0 (très facile) à 1 (très dur), selon le réglage et la manche en cours
+  function prog(t) {
+    t = t || T; var r = !t || t.n <= 1 ? 0.5 : t.qi / (t.n - 1), d = lvName();
+    if (d === 'Facile') return 0.3 * r; if (d === 'Moyen') return 0.3 + 0.35 * r; if (d === 'Difficile') return 0.7 + 0.3 * r; return r;
+  }
+  function lv() { var d = lvName(); if (d === 'Facile') return 1; if (d === 'Moyen') return 2; if (d === 'Difficile') return 3; var r = T && T.n ? T.qi / T.n : 0; return r < 0.4 ? 1 : r < 0.8 ? 2 : 3; }
+  var TMUL = { 1: 1.4, 2: 1, 3: 0.7 }, TKIND = { qcm: 1, num: 1, word: 1, order: 1, multi: 1, txt: 1, photo: 1 };
   function optDefs(num) {
     var g = root.SALLE._games && root.SALLE._games[num], base = (g && g.opts) || [];
     return (KEYS[num] || []).map(function (k) {
@@ -526,6 +547,7 @@
     if (T.qi >= T.n) return finish();
     plist().forEach(function (p) { p.priv = null; });
     var def = T.def, m = def.ask();
+    if (m && def.gdiff && TKIND[m.kind] && T.qEnd && T.T) { var mul = TMUL[lv()] || 1, left = T.qEnd - now(); if (left > 0 && mul !== 1) { T.qEnd = now() + Math.round(left * mul); T.T = Math.round(T.T * mul); } }
     if (def.seenId && T.items && T.items[T.qi]) { try { U.seenMarkN(def.seenNum || T.g, def.seenId(T.items[T.qi])); } catch (e) { /* ignoré */ } }
     else if (T.cur && T.cur.key != null) { try { U.seenMarkN(T.g, String(T.cur.key)); } catch (e) { /* ignoré */ } }   // questions fabriquées : on retient aussi ce que chaque profil a eu
     if (!m) { T.n = T.qi; return finish(); }   // plus de questions disponibles
@@ -1491,6 +1513,7 @@
     T.codeTry++; T.code = TB.newCode(); T.busOk = 0; T.openAt = now(); busOpen(); if (T.ph === 'lobby') renderLobby();
   }
   function open() {
+    patchDiff();
     if (T) return;
     css();
     el = document.createElement('div'); el.id = 'telRoot'; document.body.appendChild(el);
@@ -1540,7 +1563,7 @@
     el = null; T = null;
   }
 
-  var api = {
+  var api = { lv: function () { return lv(); }, prog: function (t) { return prog(t); }, lvName: function () { return lvName(); },
     GAMES: GAMES, KEYS: KEYS, OWN: OWN, U: U, TB: TB, esc: esc, mask: mask, shape: shape, now: now, pickL: pickL, qcmItem: qcmItem, ord: ord,
     T: function () { return T; }, plist: plist, online: online, ranked: ranked, send: send, broadcast: broadcast, sendPriv: sendPriv, toast: toastText,
     reveal: function () { reveal(); }, rescore: function () { rescore(); }, nextQ: function () { nextQuestion(); }, openSetup: openSetup, rerender: function () { if (T && T.ph === 'q') renderQ(); }, music: music,

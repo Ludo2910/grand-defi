@@ -70,7 +70,8 @@
       g.root.innerHTML = '<div class="mvroad" id="mvR"></div>';
       g.cv = canvasIn(g.$('#mvR')); g.cv._fit();
       var r = rng(g.st.seed || 7), obs = [], d = 40;
-      while (d < 2000) { obs.push({ d: d, x: [-0.66, 0, 0.66][Math.floor(r() * 3)] + (r() - 0.5) * 0.2 }); if (r() < 0.35) obs.push({ d: d, x: obs[obs.length - 1].x > 0 ? -0.66 : 0.66 }); d += 18 + r() * 16; }
+      var lvD = g.st.lv || 2, gap = [25, 18, 13][lvD - 1] || 18, dbl = [0.2, 0.35, 0.5][lvD - 1] || 0.35;
+      while (d < 2000) { obs.push({ d: d, x: [-0.66, 0, 0.66][Math.floor(r() * 3)] + (r() - 0.5) * 0.2 }); if (r() < dbl) obs.push({ d: d, x: obs[obs.length - 1].x > 0 ? -0.66 : 0.66 }); d += gap + r() * 16; }
       g.obs = obs; g.dist = 0; g.x = 0; g.slow = 0; g.hits = 0; g.lt = 0; g.touch = 0;
       g.cv.addEventListener('pointerdown', function (e) { var b = g.cv.getBoundingClientRect(); g.touch = e.clientX < b.left + b.width / 2 ? -1 : 1; });
       g.cv.addEventListener('pointerup', function () { g.touch = 0; }); g.cv.addEventListener('pointerleave', function () { g.touch = 0; });

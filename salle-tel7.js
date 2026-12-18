@@ -42,6 +42,7 @@
         g.goAt = now() + PREP; g.go = false; g.dur = dur; setQ(PREP + dur);
         t.cur = { key: null };
         var m = { kind: 'motion', mode: o.mode, on: false, dur: dur, seed: rnd(1, 999999), lab: (o.lab || 'Manche') + ' ' + (t.qi + 1) + ' / ' + t.n };
+        m.lv = A.lv ? A.lv() : 2;
         if (o.extra) o.extra(m, t, g);
         return m;
       },
@@ -103,7 +104,7 @@
     num: 63, title: 'Ne bouge plus !', tag: 'Quand la musique s\'arrête : statue !', mode: 'freeze', n: 5, col: ['#8b5cf6', '#4c1d95'], music: 1,
     hint: 'Danse avec ton téléphone… et quand la musique s\'arrête, plus un geste !',
     durOf: function () { return 30; },
-    extra: function (m, t) { var k = t.n <= 1 ? 1 : t.qi / (t.n - 1); m.thr = +(1.8 - 0.8 * k).toFixed(2); m.frz = false; },
+    extra: function (m, t) { var k = (A.prog ? A.prog(t) : (t.n <= 1 ? 1 : t.qi / (t.n - 1))); m.thr = +(1.8 - 0.8 * k).toFixed(2); m.frz = false; },
     onGo: function (Tt, g) { g.frzAt = g.goReal + rnd(4000, 8500); try { A.music('play', 0.9, 0); } catch (e) { /* ignoré */ } },
     tick: function (t, Tt, g) {
       if (!g.frz && now() >= g.frzAt) {
@@ -160,7 +161,7 @@
   G[66] = mg({
     num: 66, title: 'Tir à l\'arc', tag: 'Vise en bougeant le téléphone', mode: 'aim', n: 3, dur: 25, col: ['#22a861', '#0f6b3c'],
     hint: 'Le viseur suit ton téléphone : vise le centre et touche TIRER (3 flèches)',
-    extra: function (m, t) { var k = t.n <= 1 ? 1 : t.qi / (t.n - 1); m.arrows = 3; m.sway = +(0.07 + 0.09 * k).toFixed(2); m.wind = k > 0.4 ? (Math.random() < 0.5 ? -1 : 1) * +(0.3 + Math.random() * 0.5).toFixed(2) : 0; },
+    extra: function (m, t) { var k = (A.prog ? A.prog(t) : (t.n <= 1 ? 1 : t.qi / (t.n - 1))); m.arrows = 3; m.sway = +(0.07 + 0.09 * k).toFixed(2); m.wind = k > 0.4 ? (Math.random() < 0.5 ? -1 : 1) * +(0.3 + Math.random() * 0.5).toFixed(2) : 0; },
     accept: function (v) {
       var h = Array.isArray(v[1]) ? v[1].slice(0, 3).filter(function (x) { return Array.isArray(x) && typeof x[0] === 'number'; }) : [];
       var tot = 0; h.forEach(function (x) { var d = Math.sqrt(x[0] * x[0] + x[1] * x[1]); tot += Math.max(0, 10 - Math.floor(d * 10)); });
@@ -186,7 +187,7 @@
   G[67] = mg({
     num: 67, title: 'Le labyrinthe', tag: 'Guide la bille jusqu\'au trou', mode: 'maze', n: 3, lab: 'Niveau', unit: 'niveaux', dur: 60, col: ['#b7791f', '#6b4410'],
     hint: 'Penche le téléphone pour guider la bille, évite les trous rouges',
-    extra: function (m, t) { m.lv = Math.min(3, 1 + Math.round(t.n <= 1 ? 2 : t.qi * 2 / (t.n - 1))); },
+    extra: function (m, t) { m.lv = Math.min(3, 1 + Math.round((A.prog ? A.prog(t) : 0.5) * 2)); },
     accept: function (v, el) { var f = Math.round(v[0] || 0); if (f && f < 2500) f = 0; return [Math.min(f, el + 500), Math.max(0, Math.min(100, Math.round(v[1] || 0))), v[2] || 0]; },
     done: function (v) { return v && v[0] > 0; },
     qView: function () { var g = T().gst || {}; return head(g.go ? 'Au trou !' : 'Prêts ?') + '<div class="t6-lanes t6-lv" id="t7M">' + online().slice(0, 10).map(function (p) { return '<div class="t6-ln" data-row="' + esc(p.pid) + '">' + mask(p.mk, 56, '') + '<span>' + esc(p.name) + '</span><div class="t6-bar"><i data-pid="' + esc(p.pid) + '"></i></div><b data-n="' + esc(p.pid) + '"></b></div>'; }).join('') + '</div>'; },
@@ -212,7 +213,7 @@
   G[68] = mg({
     num: 68, title: 'Gonfle le ballon', tag: 'Tourne le téléphone comme une manivelle', mode: 'crank', n: 3, dur: 30, col: ['#e8505b', '#a31d2a'],
     hint: 'Fais des cercles avec ton téléphone (tiens-le bien !) : ton ballon gonfle',
-    extra: function (m) { m.need = 12; },
+    extra: function (m) { m.need = [9, 12, 16][(m.lv || 2) - 1] || 12; },
     accept: function (v, el) { var tr = Math.max(0, Math.min(v[0] || 0, Math.round(el / 1000 * 450))); var pop = tr >= 1200 ? Math.max(2600, Math.min(Math.round(v[1] || el), el + 500)) : 0; return [tr, pop]; },
     done: function (v) { return v && v[1] > 0; },
     qView: function () { var g = T().gst || {}; return head(g.go ? 'Tournez !' : 'Prêts ?') + '<div class="t7-balls" id="t7B">' + online().slice(0, 10).map(function (p) { return '<div class="t7-bl"><div class="t7-bb" data-pid="' + esc(p.pid) + '"><img src="jeux/img/balloon.webp" alt=""></div>' + mask(p.mk, 64, '') + '<b>' + esc(p.name) + '</b><em data-n="' + esc(p.pid) + '"></em></div>'; }).join('') + '</div>'; },

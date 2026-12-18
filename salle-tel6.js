@@ -101,7 +101,7 @@
     hint: 'Tiens ton téléphone à plat dans ta main et incline-le doucement', winMsg: 'Main de chirurgien !', board: 'Temps dans le cercle',
     tag2: function (v) { return fr1(v) + ' s'; },
     extra: function (m, t) {
-      var k = t.n <= 1 ? 2 : Math.min(2, Math.round(t.qi * 2 / Math.max(1, t.n - 1))), L = LV[k];
+      var k = Math.min(2, Math.round((A.prog ? A.prog(t) : 0.5) * 2)), L = LV[k];
       m.rad = L[0]; m.amp = L[1]; m.spd = L[2]; m.seed = Math.floor(Math.random() * 1000);
     },
     qView: function () {
@@ -137,6 +137,12 @@
     'Un objet *AVEC UN TROU*', 'Un objet *AVEC UN VISAGE*', 'Un objet *AVEC UNE ÉTIQUETTE*', 'Un objet *QUI A DEUX COULEURS*', 'Un objet *QUI VIENT DE LA MER*', 'Un objet *QUI SE RANGE DANS UNE TROUSSE*', 'Un objet *QUI SERT À JOUER*', 'Un objet *QUI SERT QUAND IL PLEUT*', 'Un objet *QUI SERT EN HIVER*', 'Un objet *QUI SERT À LA PLAGE*',
     'Un objet *QUI FAIT PENSER À NOËL*', 'Un objet *PLUS VIEUX QUE TOI*', 'Un objet *QUI SE BRANCHE*', 'Un objet *QUI A UNE POIGNÉE*', 'Un objet *ÉLASTIQUE*', 'Un objet *QUI REBONDIT*', 'Un objet *AVEC UN NŒUD*', 'Un objet *QUI SE VISSE*', 'Un objet *QUI COLLE*'
   ]);
+  // niveau d'un objet : 1 = couleur, forme, objet courant · 2 = matière, catégorie · 3 = lettre, idée abstraite
+  function huntLv(x) {
+    if (/COMMENCE PAR|PLUS VIEUX|DE TA COULEUR|AVEC UN TROU|AVEC UN VISAGE|DEUX COULEURS|SE VISSE|ÉLASTIQUE|AVEC UN NŒUD|LE CHIFFRE|LÉGER COMME|TRANSPARENT|VIENT DE LA MER|DORÉ|CŒUR|ÉTOILE|À CARREAUX|LAINE|CAOUTCHOUC|BOUSSOLE|MAGNET|PILE\*|CINTRE|TROMBONE|RUBAN|PINCE/.test(x)) return 3;
+    if (/ en \*|\*QUI |\*AVEC |\*PLUS |\*TOUT DOUX|RAYÉ|À POIS/.test(x)) return 2;
+    return 1;
+  }
   var RANKP = [10, 8, 6, 5, 4, 3, 2, 1];
   var huntHTML = function (s) { return esc(s).replace(/\*([^*]+)\*/g, '<b>$1</b>'); };
   var huntTxt = function (s) { return String(s).replace(/\*/g, ''); };
@@ -156,7 +162,8 @@
     prep: function () { T().gst = { used: {} }; },
     ask: function () {
       var t = T(), g = t.gst, c, k = 0; resetQ();
-      do { c = HUNT[Math.floor(Math.random() * HUNT.length)]; k++; } while ((g.used[c] || seenP('h:' + c)) && k < 60);
+      var hl = A.lv ? A.lv() : 2, src = HUNT.filter(function (x) { return huntLv(x) <= hl && (hl === 1 || huntLv(x) >= hl - 1); }); if (src.length < 8) src = HUNT;
+      do { c = src[Math.floor(Math.random() * src.length)]; k++; } while ((g.used[c] || seenP('h:' + c)) && k < 60);
       g.used[c] = 1; t.cur = { key: 'h:' + c, h: c }; setQ((+t.cfg.sec || 90) * 1000);
       return { kind: 'photo', q: huntTxt(c), lab: 'Chasse ' + (t.qi + 1) + ' / ' + t.n };
     },
