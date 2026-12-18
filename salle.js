@@ -49,7 +49,57 @@
   // Deux espaces séparés : « col » (collégiens) et « fam » (famille et amis). Joueurs, historiques et réglages ne se mélangent jamais.
   var space = function () { return S ? (S.space || 'fam') : (lsGet('espace') === 'col' || !lsGet('espace') ? 'col' : 'fam'); };
   var K = function (k) { return (space() === 'col' ? 'col_' : '') + k; };
-  var lsSet = function (k, v) { try { root.localStorage.setItem('gdefi_' + k, JSON.stringify(v)); } catch (e) { /* ignoré */ } };
+  var lsSet = function (k, v) { try { root.localStorage.setItem('gdefi_' + k, JSON.stringify(v)); } catch (e) { /* ignoré */ } cloudDirty(k); };
+  // ---- mémoire partagée entre les appareils (table defi_salle) : profils, ce que chacun a déjà eu, historique -----------
+  // Chaque clé est envoyée quelques secondes après un changement ; à l'envoi comme à la connexion, on fusionne avec ce qui est en ligne
+  // (on additionne les souvenirs, on n'efface jamais ceux d'un autre appareil).
+  var CLOUD_RE = /^(col_)?salle_(players|log|hist|ps_.+|seen_.+)$/, cloudQ = {}, cloudT = 0, cloudBusy = false;
+  function cloudSb() { try { return root.GD_SB ? root.GD_SB() : null; } catch (e) { return null; } }
+  function cloudDirty(k) { if (!CLOUD_RE.test(k) || !cloudSb()) return; cloudQ[k] = 1; clearTimeout(cloudT); cloudT = setTimeout(cloudPush, 5000); }
+  function cloudMerge(k, a, b) {   // a = ici, b = en ligne
+    if (!Array.isArray(a)) return b; if (!Array.isArray(b)) return a;
+    var base = k.replace(/^col_/, ''), seen = {}, out = [];
+    var key = /^salle_(ps_|seen_)/.test(base) ? function (x) { return String(x); } : base === 'salle_players' ? function (x) { return x && x.id; } :
+      base === 'salle_log' ? function (x) { return x && [x.at, x.pid, x.num].join('|'); } : function (x) { return x && [x.at, x.num].join('|'); };
+    b.concat(a).forEach(function (x) { var q = key(x); if (q == null || seen[q]) return; seen[q] = 1; out.push(x); });
+    if (base === 'salle_log') { out.sort(function (x, y) { return x.at - y.at; }); out = out.slice(-3000); }
+    else if (base === 'salle_hist') { out.sort(function (x, y) { return y.at - x.at; }); out = out.slice(0, 300); }
+    else if (/^salle_ps_/.test(base)) out = out.slice(-PCAP);
+    else if (/^salle_seen_/.test(base)) out = out.slice(-40000);
+    return out;
+  }
+  function cloudLocal(k, v) { try { root.localStorage.setItem('gdefi_' + k, JSON.stringify(v)); } catch (e) { /* ignoré */ } }
+  function cloudForget() { seenC = {}; psC = {}; }
+  function cloudPush() {
+    var sb = cloudSb(), ks = Object.keys(cloudQ); if (!sb || !ks.length) return;
+    if (cloudBusy) { cloudT = setTimeout(cloudPush, 3000); return; }
+    cloudBusy = true; cloudQ = {};
+    sb.from('defi_salle').select('k,data').in('k', ks).then(function (r) {
+      var on = {}; ((r && r.data) || []).forEach(function (x) { on[x.k] = x.data; });
+      var rows = ks.map(function (k) { var v = cloudMerge(k, lsGet(k), on[k]); if (on[k] !== undefined) cloudLocal(k, v); return { k: k, data: v == null ? [] : v, updated_at: new Date().toISOString() }; });
+      if (ks.some(function (k) { return on[k] !== undefined; })) cloudForget();
+      return sb.from('defi_salle').upsert(rows);
+    }).then(function (r) { cloudBusy = false; if (r && r.error) ks.forEach(function (k) { cloudQ[k] = 1; }); }, function () { cloudBusy = false; ks.forEach(function (k) { cloudQ[k] = 1; }); cloudT = setTimeout(cloudPush, 15000); });
+  }
+  // à la connexion : on récupère ce qui est en ligne, on le fusionne avec cet appareil, et on renvoie ce que cet appareil avait en plus
+  function cloudPull() {
+    var sb = cloudSb(); if (!sb) return Promise.resolve();
+    return sb.from('defi_salle').select('k,data').then(function (r) {
+      if (!r || r.error) return;
+      var on = {}; (r.data || []).forEach(function (x) { on[x.k] = x.data; });
+      var local = []; try { for (var i = 0; i < root.localStorage.length; i++) { var lk = root.localStorage.key(i); if (lk && lk.indexOf('gdefi_') === 0 && CLOUD_RE.test(lk.slice(6))) local.push(lk.slice(6)); } } catch (e) { /* ignoré */ }
+      Object.keys(on).concat(local).forEach(function (k) {
+        if (cloudQ[k] === 2) return; cloudQ[k] = 2;
+        var here = lsGet(k), v = cloudMerge(k, here, on[k]);
+        cloudLocal(k, v);
+        if (JSON.stringify(v) !== JSON.stringify(on[k])) cloudQ[k] = 1; else delete cloudQ[k];
+      });
+      Object.keys(cloudQ).forEach(function (k) { if (cloudQ[k] === 2) delete cloudQ[k]; });
+      cloudForget();
+      if (Object.keys(cloudQ).length) { clearTimeout(cloudT); cloudT = setTimeout(cloudPush, 1500); }
+    }, function () { /* hors ligne : on garde la mémoire de cet appareil */ });
+  }
+  root.SALLE_CLOUD = { pull: cloudPull, push: cloudPush };
   UI.space = lsGet('espace') === 'fam' ? 'fam' : 'col';
   // ---- réglages de l'utilisateur (page « Réglages ») ------------------------------------------------
   var RGD = { skin: 'auto', ts: 100, calm: 0, vib: 1, vol: 100, say: 0, self: 9, rev: 0, pace: 1, cool: 10, nb: 3, names: ['', '', '', '', ''], anim: 'admin', diff: 'Moyen', quit: 1, dur: 30 };

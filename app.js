@@ -33,7 +33,7 @@ let ST={eleves:[],custom:[]},GAMES=[],CUR=null,LAST=null;
 let db=null,base=null;
 function lsGet(k){try{return JSON.parse(localStorage.getItem('gdefi_'+k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem('gdefi_'+k,JSON.stringify(v))}catch(e){}}
-const chains={};let sb=null,uid=null;
+const chains={};let sb=null,uid=null;window.GD_SB=()=>sb&&uid&&!window.__NOAUTH?sb:null;
 let PEND=lsGet('pend')||{};
 function rWrite(path,data){
   if(!sb||!uid){PEND[path]=data;lsSet('pend',PEND);return}
@@ -1802,7 +1802,7 @@ function loginEmail(id,C){id=String(id||'').trim().toLowerCase();if(!id)return''
   sb=window.supabase.createClient(C.url,C.anonKey,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'grand-defi-auth',storage:window.sessionStorage}});
   if(PROJ){CUR=null;SCR.salle=null;showLogin(false);startProj();render();return}
   const applyLien=()=>{let L=null;try{L=sessionStorage.getItem('gd_lien');sessionStorage.removeItem('gd_lien')}catch(e){}if(!L)return;const[c,pr]=L.split('.');PAIRTOK=pr||null;MODE='regie';lsSet('mode2','regie');$('home').hidden=true;linkScreen(c)};
-  const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;lgView('lgForm');showLogin(false);try{window.SPOT&&SPOT.link&&SPOT.link()}catch(e){}loadRemote().then(()=>{flushPend();applyLien();startLive();liveChanged();maybeResume()})};
+  const proceed=se=>{if(se.user.id===uid&&LOADED)return;uid=se.user.id;LOADED=true;lgView('lgForm');showLogin(false);try{window.SPOT&&SPOT.link&&SPOT.link()}catch(e){}loadRemote().then(()=>{try{window.SALLE_CLOUD&&SALLE_CLOUD.pull()}catch(e){}flushPend();applyLien();startLive();liveChanged();maybeResume()})};
   let LOADED=false,GATING=false;
   const gate=async se=>{
     if(!se||GATING)return;GATING=true;

@@ -57,3 +57,17 @@ drop policy if exists "defi_spotify_own" on public.defi_spotify;
 create policy "defi_spotify_own" on public.defi_spotify for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 revoke all on public.defi_spotify from anon;
 grant select, insert, update, delete on public.defi_spotify to authenticated;
+
+-- Salle de jeux : profils, mémoire « déjà vu » de chaque joueur et historique, partagés entre les appareils (une ligne par clé)
+create table if not exists public.defi_salle (
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  k text not null,
+  data jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, k)
+);
+alter table public.defi_salle enable row level security;
+drop policy if exists "defi_salle_own" on public.defi_salle;
+create policy "defi_salle_own" on public.defi_salle for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+grant select, insert, update, delete on public.defi_salle to authenticated;
+revoke all on public.defi_salle from anon;
