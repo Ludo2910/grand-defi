@@ -15,17 +15,19 @@ function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(
   var e={y:+p[0],g:p[1],l:+p[2],a:p[3],t:p[4]};e.id='dz:q'+hash(e.a+'|'+e.t);if(byId[e.id])return;e.show=cleanTitle(e.t);DATA.push(e);byId[e.id]=e});
 function cleanTitle(t){return String(t).replace(/\s*[\(\[][^)\]]*[\)\]]\s*/g,' ').replace(/^[.…\s]+/,'').replace(/\s+/g,' ').trim()||String(t)}
 function norm(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'')}
-/* un style est « tous », « top », une époque, un genre, ou « époque|genre » (ex. y10|pop) */
-function sty(k){k=String(k||'');if(STY[k])return STY[k];var p=k.split('|');if(p.length===2&&ERA[p[0]]&&STY[p[1]]&&p[1]!=='all'&&p[1]!=='top'&&!ERA[p[1]])return STY[p[1]]+' · '+STY[p[0]];return null}
+/* un style est « tous », « top », ou une sélection : époques et genres séparés par « , » (au choix), époques ET genres séparés par « | »
+   ex. y80,y90|pop,rock = (années 80 ou 90) et (pop ou rock) ; ancien format y10|pop toujours valable */
+function parse(k){k=String(k||'');if(!k||k==='all'||k==='top')return null;
+  var eras=[],gens=[],ok=true;k.split(/[|,]/).forEach(function(x){if(ERA[x])eras.push(x);else if(STY[x]&&x!=='all'&&x!=='top')gens.push(x);else ok=false});
+  return ok&&(eras.length||gens.length)?{e:eras,g:gens}:null}
+function sty(k){k=String(k||'');if(STY[k])return STY[k];var q=parse(k);if(!q)return null;
+  var G=q.g.map(function(x){return STY[x]}).join(' / '),E=q.e.map(function(x){return STY[x].replace(/^Années /,'')}).join(' / ');
+  return G&&E?G+' · '+E:G||(q.e.length>1?'Années '+E:STY[q.e[0]])}
+function one(e,x){if(ERA[x])return e.y>=ERA[x][0]&&e.y<=ERA[x][1];if(x==='fr')return e.g.indexOf('f')>=0&&e.g.indexOf('a')<0;return GEN[x]?e.g.indexOf(GEN[x])>=0:false}
 function match(e,k){
   if(k==='all')return true;if(k==='top')return e.l<=1;
-  var p=k.split('|'),ok=true;
-  p.forEach(function(x){
-    if(ERA[x])ok=ok&&e.y>=ERA[x][0]&&e.y<=ERA[x][1];
-    else if(x==='fr')ok=ok&&e.g.indexOf('f')>=0&&e.g.indexOf('a')<0;
-    else if(GEN[x])ok=ok&&e.g.indexOf(GEN[x])>=0;
-    else ok=false});
-  return ok}
+  var q=parse(k);if(!q)return false;
+  return (!q.e.length||q.e.some(function(x){return one(e,x)}))&&(!q.g.length||q.g.some(function(x){return one(e,x)}))}
 var cache={};
 function all(k){k=sty(k)?k:'all';return cache[k]||(cache[k]=DATA.filter(function(e){return match(e,k)}))}
 function count(k){return all(k).length}

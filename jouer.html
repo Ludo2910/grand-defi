@@ -25,8 +25,8 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 .go:active{transform:translateY(4px);box-shadow:0 2px 0 #b8901a}
 .go[disabled]{opacity:.45}
 .ghost{background:transparent;border:2px solid rgba(255,255,255,.4);color:#fff;box-shadow:none;font-size:17px;min-height:52px}
-.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;width:100%}
-.mg button{background:rgba(255,255,255,.12);border:3px solid transparent;border-radius:16px;padding:6px 0 3px;color:#fff;font:700 10px I;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;width:100%;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;align-content:start;grid-auto-rows:max-content;touch-action:pan-y}
+.mg button{min-width:0;background:rgba(255,255,255,.12);border:3px solid transparent;border-radius:16px;padding:6px 0 3px;color:#fff;font:700 10px I;display:flex;flex-direction:column;align-items:center;gap:2px}
 .mg button.on{background:#fff;color:#14204d;border-color:#ffd23f}
 .mg svg{width:100%;max-width:62px;height:auto}
 .me svg{width:min(52vw,210px);height:auto}
@@ -121,10 +121,10 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=187"></script>
-<script>window.GD_VERSION=187</script><script src="maj.js?v=187"></script>
-<script src="mascottes.js?v=187"></script><script src="mascottes3d.js?v=187"></script>
-<script src="tel-bus.js?v=187"></script>
+<script src="config.js?v=188"></script>
+<script>window.GD_VERSION=188</script><script src="maj.js?v=188"></script>
+<script src="mascottes.js?v=188"></script><script src="mascottes3d.js?v=188"></script>
+<script src="tel-bus.js?v=188"></script>
 <script>
 (function () {
   'use strict';
@@ -244,7 +244,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     } else if (m.t === 'ack' && m.pid === P.pid) {
       S.pend = null;
       if (m.qi === S.qi || m.qi == null) {
-        S.ack = m; render();
+        S.ack = m; if (m.half) S.txt = ''; render();
         if (S.st && S.st.kind === 'multi' && m.msg) setTimeout(function () { if (S.ack === m) { S.ack = Object.assign({}, m, { ok: null, msg: '' }); render(); } }, m.wait || 1100);
         if (m.ok === false && S.st && S.st.kind === 'word') setTimeout(function () { if (S.ack === m) { S.ack = null; render(); } }, m.wait || 1400);
       }
@@ -359,7 +359,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
       if (wd) h += '<div class="sent" style="flex:1"><div class="big">Trouvé !</div>' + (a.pts ? '<div class="pts" style="font-size:52px">+ ' + a.pts + '</div>' : '') + '<p class="sub">On attend les autres…</p></div>';
       else if (ws) h += '<div class="sent"><div class="big">Réponse envoyée !</div><p class="sub">On attend les autres…</p></div>';
       else {
-        h += (st.look ? '<div class="sent" style="flex:1"><div class="big" style="font-size:clamp(26px,8vw,36px)">' + esc(st.look) + '</div></div>' : '<div style="flex:1"></div>') + '<div class="msg">' + (wl ? (a.msg || 'Raté… retente dans un instant') : (st.ph2 || 'Ta réponse :')) + '</div>';
+        h += (st.look ? '<div class="sent" style="flex:1"><div class="big" style="font-size:clamp(26px,8vw,36px)">' + esc(st.look) + '</div></div>' : '<div style="flex:1"></div>') + '<div class="msg">' + (wl ? (a.msg || 'Raté… retente dans un instant') : (a && a.half ? (a.msg || '') : (st.ph2 || 'Ta réponse :'))) + '</div>';
         h += '<input class="inp" id="txt" style="margin-top:6px" maxlength="' + (st.max || 40) + '"' + (st.numeric ? ' inputmode="numeric"' : '') + ' placeholder="Écris ici" autocomplete="off" autocapitalize="off" value="' + esc(S.txt) + '"' + (wl ? ' disabled' : '') + '><button class="go" data-a="word"' + (wl ? ' disabled' : '') + '>Valider</button>';
       }
     } else if (st.kind === 'tap') {

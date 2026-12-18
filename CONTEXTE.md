@@ -131,3 +131,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v185 : v185 : correction importante de l'écran des élèves en thème clair : le texte de la question, la réponse, l'indice et la case surprise s'affichaient en blanc sur la carte blanche (invisibles). Tout est maintenant lisible en thème clair et en thème sombre.
 - v186 : v186 : bouton « N joueurs ＋ » sur les écrans de choix du jeu (menu, parcours, fins, bilan) ouvrant une fenêtre QR code + code pour ajouter des joueurs
 - v187 : v187 : miniature visible sur l'écran de réglages des jeux 28 à 47 (reprend l'image du carrousel)
+- v188 : v188 : choix de la mascotte défilable sur téléphone, blind test avec plusieurs époques/genres cochables, artiste seul = moitié des points (le titre complète)

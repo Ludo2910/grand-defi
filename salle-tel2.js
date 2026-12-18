@@ -15,7 +15,7 @@
 
   // ---- morceaux d'écran communs ------------------------------------------------------------------------------------
   function foundHTML() {
-    return plist().filter(function (p) { return p.q && p.q.found; }).sort(function (a, b) { return a.q.found.t - b.q.found.t; }).map(function (p) {
+    return plist().filter(function (p) { return p.q && p.q.found && !p.q.found.half; }).sort(function (a, b) { return a.q.found.t - b.q.found.t; }).map(function (p) {
       return '<div class="tv-p">' + mask(p.mk, 40) + '<span>' + esc(p.name) + '</span><b>✓</b></div>';
     }).join('');
   }
@@ -52,28 +52,36 @@
         var t = T(), it = o.item(); if (!it) return null;
         resetQ();
         var s = o.start(it);
-        t.cur = { it: it, a: s.ans, oks: s.oks, ms: s.ms, dpid: s.dpid || null, x: s.x || {} };
+        t.cur = { it: it, a: s.ans, oks: s.oks, half: s.half || null, ms: s.ms, dpid: s.dpid || null, x: s.x || {} };
         setQ(s.total || s.ms); t.gst = {};
         return Object.assign({ kind: 'word' }, s.m);
       },
-      answered: function (p) { return !!(p.q && p.q.found); },
+      answered: function (p) { return !!(p.q && p.q.found && !p.q.found.half); },
       cntOf: o.describer ? function (p) { return p.pid !== (T().cur && T().cur.dpid); } : null,
       answer: function (p, v) {
         var t = T(), q = q0(p);
-        if (typeof v !== 'string' || q.found || (t.cur.dpid && p.pid === t.cur.dpid)) return null;
+        if (typeof v !== 'string' || (q.found && !q.found.half) || (t.cur.dpid && p.pid === t.cur.dpid)) return null;
         if (now() < (q.lock || 0)) return { ok: false, msg: 'Un instant…', wait: q.lock - now() + 100 };
         if (TB.sameAnswer(v, t.cur.oks)) {
           var f = Math.min(1, (now() - t.qStart) / t.cur.ms), pts = Math.max(1, o.pts(f, t.cur, q) - (q.tries || 0));
+          if (q.found) pts = Math.max(pts, q.found.pts);   // l'artiste était déjà trouvé : le titre complète
           q.found = { pts: pts, t: now() }; p.ans = { v: v, t: now() };
           return { ok: true, pts: pts, locked: 1 };
+        }
+        // l'artiste seul compte pour moitié des points ; le titre peut ensuite rapporter le reste
+        if (t.cur.half && t.cur.half.length && TB.sameAnswer(v, t.cur.half)) {
+          if (q.found) return { ok: null, half: 1, pts: q.found.pts, locked: 0, msg: 'Artiste déjà trouvé : cherche le titre !' };
+          var f2 = Math.min(1, (now() - t.qStart) / t.cur.ms), hp = Math.max(1, Math.ceil(Math.max(1, o.pts(f2, t.cur, q) - (q.tries || 0)) / 2));
+          q.found = { pts: hp, t: now(), half: 1 }; p.ans = { v: v, t: now() };
+          return { ok: null, half: 1, pts: hp, locked: 0, msg: 'Bon artiste ! +' + hp + ' pts · trouve aussi le titre' };
         }
         q.tries = (q.tries || 0) + 1; q.lock = now() + (o.lockMs || 1200);
         return { ok: false, msg: 'Raté… retente !', wait: o.lockMs || 1200 };
       },
-      ack: function (p) { var q = q0(p); return q.found ? { ok: true, pts: q.found.pts, locked: 1 } : { locked: 0 }; },
+      ack: function (p) { var q = q0(p); return q.found ? (q.found.half ? { ok: null, half: 1, pts: q.found.pts, locked: 0, msg: 'Bon artiste ! +' + q.found.pts + ' pts · trouve aussi le titre' } : { ok: true, pts: q.found.pts, locked: 1 }) : { locked: 0 }; },
       tick: function (t) {
         if (o.step && o.step(t) === 'end') return;
-        endStd(t, function (p) { return p.q && p.q.found; });
+        endStd(t, function (p) { return p.q && p.q.found && !p.q.found.half; });
       },
       live: function (t) { if (o.live) o.live(t); updFound(); },
       qView: o.qView,
@@ -83,12 +91,12 @@
         plist().forEach(function (p) {
           var q = q0(p);
           if (dp && p.pid === dp) return;
-          if (q.found) { p.res = { ok: 1, pts: q.found.pts }; rows.push({ pid: p.pid, pts: q.found.pts, t: q.found.t }); } else p.res = { ok: q.tries ? 0 : null, pts: 0 };
+          if (q.found) { p.res = { ok: 1, pts: q.found.pts }; rows.push({ pid: p.pid, pts: q.found.pts, t: q.found.t, half: q.found.half }); } else p.res = { ok: q.tries ? 0 : null, pts: 0 };
         });
         rows.sort(function (a, b) { return b.pts - a.pts || a.t - b.t; });
         if (dp && T().players[dp]) { var dd = T().players[dp], gain = Math.min(10, rows.length * 3); dd.res = { ok: rows.length ? 1 : 0, pts: gain, msg: rows.length ? 'Tes copains ont trouvé !' : 'Personne n\'a trouvé…' }; }
         var info = o.reveal(t.cur.it, t.cur);
-        info.rows = rows.map(function (r) { return { pid: r.pid, pts: r.pts, tag: '' }; });
+        info.rows = rows.map(function (r) { return { pid: r.pid, pts: r.pts, tag: r.half ? 'artiste seul' : '' }; });
         info.title = 'Ont trouvé'; return info;
       }
     };
@@ -116,12 +124,14 @@
 
   // ---- 4. Blind test -------------------------------------------------------------------------------------------------
   G[4] = race({
-    num: 4, title: 'Blind test', tag: 'Reconnais la mélodie, tape le titre', col: ['#e94f9a', '#8a1d5a'], n: 6, unit: 'morceaux', noMusic: true, hint: 'Écoute l\'écran et tape le titre sur ton téléphone',
+    num: 4, title: 'Blind test', tag: 'Reconnais la mélodie, tape le titre', col: ['#e94f9a', '#8a1d5a'], n: 6, unit: 'morceaux', noMusic: true, hint: 'Écoute l\'écran et tape le titre (ou l\'artiste : moitié des points)',
     prep: function () { var t = T(); var dzl = root.DZ && root.DZ.tracks(t.cfg.st, t.cfg.lvl); orderedItems(4, (dzl && dzl.length >= 11 ? dzl : GEN.tunes) || [], function (x) { return x.id; }, +t.cfg.n || 6); if (root.DZ) root.DZ.prepare(t.items); },
     item: function () { var t = T(); return t.items[t.qi]; },
     start: function (it) {
-      var ms = (+T().cfg.sec || 45) * 1000, al = (/«\s*(.+?)\s*»/.exec(it.who || '') || [])[1], oks = [it.t]; if (al) oks.push(al);
-      return { ans: it.t, oks: oks, ms: ms, total: ms, m: { q: 'Quel est ce morceau ?', hint: '', look: '🎧 Écoute l\'écran', lab: 'Morceau ' + (T().qi + 1) + ' / ' + T().n } };
+      var ms = (+T().cfg.sec || 45) * 1000, al = (/«\s*(.+?)\s*»/.exec(it.who || '') || [])[1], oks = [it.t], half = []; if (al) oks.push(al);
+      String(it.who || '').replace(/«[^»]*»/g, ' ').split(/\s*(?:,|&| feat\.? | ft\.? | x | et | and | avec )\s*/i).forEach(function (a) { a = a.trim(); if (a.length > 1 && half.indexOf(a) < 0) half.push(a); });
+      var whole = String(it.who || '').replace(/«[^»]*»/g, ' ').trim(); if (whole.length > 1 && half.indexOf(whole) < 0) half.push(whole);
+      return { ans: it.t, oks: oks, half: half, ms: ms, total: ms, m: { q: 'Quel est ce morceau ?', hint: '', look: '🎧 Écoute l\'écran', lab: 'Morceau ' + (T().qi + 1) + ' / ' + T().n } };
     },
     pts: function (f, c) { return (f * c.ms) <= 10000 ? 10 : f < 0.6 ? 7 : 5; },
     qView: function () { return '<div class="tv-emoji" style="animation:tvPop 1s ease-in-out infinite alternate">🎵</div><div class="tv-mid">Quel est ce morceau ?</div>' + stageFound; },

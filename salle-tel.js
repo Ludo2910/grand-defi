@@ -159,7 +159,7 @@
     defs.forEach(function (o) {
       if (o.area) { cfg[o.k] = String(saved[o.k] != null ? saved[o.k] : (d[o.k] != null ? d[o.k] : (o.def || ''))); return; }
       var has = function (v) { return o.choices.some(function (c) { return chV(c) === String(v); }); };
-      var ok = function (v) { return v != null && (has(v) || (o.k === 'st' && String(v).split('|').length === 2 && String(v).split('|').every(has))); };
+      var ok = function (v) { return v != null && (has(v) || (o.k === 'st' && String(v).split(/[|,]/).every(has))); };
       var own = OWN[num] && OWN[num][o.k];
       cfg[o.k] = ok(saved[o.k]) ? String(saved[o.k]) : (!own && ok(d[o.k])) ? String(d[o.k]) : String(o.def);
     });
@@ -194,15 +194,18 @@
     var step = function (i, k, q, body) { var ok = !!T.cfg[k]; return '<div class="tv-stp"><div class="tv-sn' + (ok ? ' ok' : '') + '">' + (ok ? '✓' : i) + '</div><div class="tv-sb"><div class="tv-ol">' + q + '</div>' + body + '</div></div>'; };
     var S = (root.DZ && root.DZ.styles) || [], by = {}; S.forEach(function (x) { by[x.v] = x; });
     // époque et genre se combinent (ex. 2010 + Pop) ; chaque pastille porte la valeur obtenue en cliquant dessus
-    var ERA = ['y60', 'y70', 'y80', 'y90', 'y00', 'y10'], MIX = ['top', 'all'], cur = String(T.cfg.st || '').split('|'), ce = '', cg = '', cm = '';
-    cur.forEach(function (x) { if (ERA.indexOf(x) >= 0) ce = x; else if (MIX.indexOf(x) >= 0) cm = x; else if (x) cg = x; });
+    var ERA = ['y60', 'y70', 'y80', 'y90', 'y00', 'y10'], MIX = ['top', 'all'], cur = String(T.cfg.st || ''), se = [], sg = [], cm = '';
+    if (MIX.indexOf(cur) >= 0) cm = cur; else cur.split(/[|,]/).forEach(function (x) { if (ERA.indexOf(x) >= 0) se.push(x); else if (x) sg.push(x); });
+    // on peut cocher plusieurs époques et plusieurs genres : « (époque 1 ou 2) et (genre 1 ou 2) »
     var nextSt = function (k) {
-      if (MIX.indexOf(k) >= 0) return k;
-      if (ERA.indexOf(k) >= 0) return ce === k ? (cg || k) : (cg ? k + '|' + cg : k);
-      return cg === k ? (ce || k) : (ce ? ce + '|' + k : k);
+      if (MIX.indexOf(k) >= 0) return cm === k ? '' : k;
+      var E = se.slice(), G = sg.slice(), arr = ERA.indexOf(k) >= 0 ? E : G, i = arr.indexOf(k);
+      if (i >= 0) arr.splice(i, 1); else arr.push(k);
+      var parts = []; if (E.length) parts.push(E.join(',')); if (G.length) parts.push(G.join(','));
+      return parts.join('|');
     };
     var grp = function (t, ids) {
-      var cs = ids.filter(function (k) { return by[k]; }).map(function (k) { var l = by[k].l.replace(/^Années /, ''); var on = k === ce || k === cg || k === cm, v = nextSt(k), no = !on && root.DZ && root.DZ.ready && !root.DZ.ready(v); return '<button class="tv-chip' + (on ? ' on' : '') + (no ? ' nope' : '') + '"' + (no ? ' disabled' : '') + ' data-t="opt" data-k="st" data-v="' + v + '">' + esc(l) + '</button>'; }).join('');
+      var cs = ids.filter(function (k) { return by[k]; }).map(function (k) { var l = by[k].l.replace(/^Années /, ''); var on = k === cm || se.indexOf(k) >= 0 || sg.indexOf(k) >= 0, v = nextSt(k), no = !on && root.DZ && root.DZ.ready && !root.DZ.ready(v); return '<button class="tv-chip' + (on ? ' on' : '') + (no ? ' nope' : '') + '"' + (no ? ' disabled' : '') + ' data-t="opt" data-k="st" data-v="' + v + '">' + esc(l) + '</button>'; }).join('');
       return '<div class="tv-gl">' + t + '</div><div class="tv-chips">' + cs + '</div>';
     };
     var mix = ['top', 'all'], ep = ['y60', 'y70', 'y80', 'y90', 'y00', 'y10'], ge = S.map(function (x) { return x.v; }).filter(function (k) { return mix.indexOf(k) < 0 && ep.indexOf(k) < 0; });
