@@ -660,6 +660,18 @@
     d.innerHTML = '<div class="tv-pbox"><h2>Pause</h2><div class="tv-pw">' + who.map(function (p) { return '<div>' + mask(p.mk, 84) + '<b>' + esc(p.name) + '</b></div>'; }).join('') + '</div><p>' + (who.length > 1 ? 'Ces joueurs sont déconnectés.' : 'Ce joueur est déconnecté.') + '<br>La partie reprend toute seule dès qu\'' + (who.length > 1 ? 'ils reviennent' : 'il revient') + '.</p><div class="tv-pq"><div class="tv-qr">' + qrSvg(TB.joinUrl(T.code)) + '</div><div class="tv-code"><small>Pour revenir : scanne le QR code<br>ou va sur ' + esc(shortUrl()) + '</small><b>' + esc(T.code) + '</b></div></div><button class="tv-btn ghost" data-t="skip">Continuer sans ' + (who.length > 1 ? 'eux' : 'lui') + '</button></div>';
     el.appendChild(d);
   }
+  // fenêtre « Ajouter des joueurs » : QR code + code, accessible depuis les écrans de choix du jeu
+  function showJoin() {
+    if (!el || !T) return;
+    var old = el.querySelector('.tv-join'); if (old) old.remove();
+    if (!T.joinOpen || T.paused) return;
+    var d = document.createElement('div'); d.className = 'tv-pause tv-join';
+    var ps = online();
+    d.innerHTML = '<div class="tv-pbox"><h2>Ajouter des joueurs</h2><div class="tv-pq"><div class="tv-qr">' + qrSvg(TB.joinUrl(T.code)) + '</div><div class="tv-code"><small>Scanne le QR code<br>ou va sur ' + esc(shortUrl()) + '</small><b>' + esc(T.code) + '</b></div></div>' +
+      (ps.length ? '<div class="tv-pw">' + ps.map(function (p) { return '<div>' + mask(p.mk, 64) + '<b>' + esc(p.name) + '</b></div>'; }).join('') + '</div>' : '') +
+      '<button class="tv-btn" data-t="joinx">Fermer</button></div>';
+    el.appendChild(d);
+  }
   // le jeu suivant du parcours demande plus de joueurs qu'il n'en reste : on le remplace par un jeu jouable
   function fixNext(i) {
     var q = T.par && T.par.seq, g = q && GAMES[q[i]];
@@ -889,7 +901,7 @@
       '.tv-say{flex:1;max-width:62cqw;background:#ffd23f;color:#14204d;border-radius:2cqw;padding:1.2cqh 2cqw;font:800 clamp(15px,2cqw,34px) Montserrat,Inter,sans-serif;animation:tvSay .5s cubic-bezier(.2,1.4,.4,1) both;position:relative}.tv-say.big{flex:none;margin:1cqh 0;font-size:clamp(17px,2.4cqw,40px);text-align:center}@keyframes tvSay{from{transform:translateY(2cqh) scale(.9);opacity:0}to{transform:none;opacity:1}}',
       '.tv-cd{font:900 clamp(60px,14cqw,240px) Montserrat,Inter,sans-serif;color:#ffd23f;line-height:1;min-height:1em;margin-top:2cqh}.tv-cd.pop{animation:tvCd .9s ease-out both}@keyframes tvCd{from{transform:scale(1.7);opacity:0}25%{opacity:1}to{transform:scale(1)}}.tv-intro p.mn{font-weight:900;color:#ffd23f;letter-spacing:.08em;text-transform:uppercase}',
       '.tv-pq{display:flex;align-items:center;gap:2.4cqw;text-align:left}.tv-pq .tv-qr{width:15cqw;flex:none;padding:1cqw;border-radius:1.4cqw}.tv-pq .tv-code{align-items:flex-start;text-align:left}',
-      '.tv-pause{position:absolute;inset:0;z-index:30;background:rgba(6,10,40,.95);display:flex;align-items:center;justify-content:center;animation:tvSay .35s both}.tv-pbox{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2.4cqh;max-width:70cqw}.tv-pbox h2{font:900 clamp(40px,7cqw,120px) Montserrat,Inter,sans-serif;color:#ffd23f}.tv-pw{display:flex;flex-wrap:wrap;gap:2cqw;justify-content:center}.tv-pw div{display:flex;flex-direction:column;align-items:center;gap:.6cqh;opacity:.85;font:800 clamp(16px,2.2cqw,36px) Montserrat,Inter,sans-serif}.tv-pbox p{font:700 clamp(16px,2cqw,34px) Inter,sans-serif;color:#c4d0ff}',
+      '.tv-join{z-index:99!important;background:#0a0f33!important}.tv-pause{position:absolute;inset:0;z-index:30;background:rgba(6,10,40,.95);display:flex;align-items:center;justify-content:center;animation:tvSay .35s both}.tv-pbox{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2.4cqh;max-width:70cqw}.tv-pbox h2{font:900 clamp(40px,7cqw,120px) Montserrat,Inter,sans-serif;color:#ffd23f}.tv-pw{display:flex;flex-wrap:wrap;gap:2cqw;justify-content:center}.tv-pw div{display:flex;flex-direction:column;align-items:center;gap:.6cqh;opacity:.85;font:800 clamp(16px,2.2cqw,36px) Montserrat,Inter,sans-serif}.tv-pbox p{font:700 clamp(16px,2cqw,34px) Inter,sans-serif;color:#c4d0ff}',
       '.tv-menu h2{font-size:clamp(18px,2.2cqw,38px);margin-bottom:1.2cqh}.tv-cats{display:flex;flex-wrap:nowrap;gap:.9cqw;margin:0 0 1.8cqh}.tv-cats .tv-chip{padding:.6cqh 1.25cqw;font-size:clamp(11px,1.35cqw,24px);white-space:nowrap}.tv-tile.par .tb{padding:1.2cqh 2.4cqw!important}.tv-cats .tv-chip.on{background:var(--c,#ffd23f);border-color:var(--c,#ffd23f);color:#14204d}',
       '.tv-cat{display:flex;align-items:center;gap:1cqw;margin:2.6cqh 0 1.2cqh;font:900 clamp(16px,2cqw,34px) Montserrat,Inter,sans-serif}.tv-cat:before{content:"";width:1.2cqw;height:1.2cqw;border-radius:50%;background:var(--c,#6b7bd6)}',
       '.tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19cqw,1fr));gap:1.6cqw}',
@@ -980,7 +992,7 @@
   var shortUrl = function () { var u = TB.joinUrl(T.code).replace(/^https?:\/\//, '').replace(/\?.*$/, '').replace(/\.html$/, ''); return u; };
 
   function chrome(inner, bottom, topExtra) {
-    el.innerHTML = '<div class="tv-top"><div class="tv-brand">Le Grand <span>Défi</span></div><div class="tv-tag">' + (topExtra || '') + '<b>Code ' + esc(T.code) + '</b><b>' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + '</b>' + (+T.g === 4 && T.ph === 'q' && !T.paused ? '<button class="tv-x" data-t="badx">🎵 Autre extrait</button>' : '') + (/^(intro|q|rev)$/.test(T.ph) ? '<button class="tv-x" data-t="pause">⏸ Pause</button>' + (T.par ? '<button class="tv-x" data-t="skipg">' + (T.askSkip ? 'Confirmer : passer' : '⏭ Passer le jeu') + '</button>' : '') : '') + '<button class="tv-x" data-t="quit">' + (/^(intro|q|rev|mid)$/.test(T.ph) ? (T.askQuit ? 'Confirmer : abandonner' : (T.par ? '✕ Abandonner le parcours' : '✕ Abandonner')) : (T.askQuit ? 'Confirmer : quitter' : '✕ Quitter')) + '</button></div></div>' +
+    el.innerHTML = '<div class="tv-top"><div class="tv-brand">Le Grand <span>Défi</span></div><div class="tv-tag">' + (topExtra || '') + '<b>Code ' + esc(T.code) + '</b>' + (/^(menu2|par2|end|bilan|mid)$/.test(T.ph) ? '<button class="tv-x" data-t="join" data-cnt="1">' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + ' ＋</button>' : '<b data-cnt="1">' + online().length + ' joueur' + (online().length > 1 ? 's' : '') + '</b>') + (+T.g === 4 && T.ph === 'q' && !T.paused ? '<button class="tv-x" data-t="badx">🎵 Autre extrait</button>' : '') + (/^(intro|q|rev)$/.test(T.ph) ? '<button class="tv-x" data-t="pause">⏸ Pause</button>' + (T.par ? '<button class="tv-x" data-t="skipg">' + (T.askSkip ? 'Confirmer : passer' : '⏭ Passer le jeu') + '</button>' : '') : '') + '<button class="tv-x" data-t="quit">' + (/^(intro|q|rev|mid)$/.test(T.ph) ? (T.askQuit ? 'Confirmer : abandonner' : (T.par ? '✕ Abandonner le parcours' : '✕ Abandonner')) : (T.askQuit ? 'Confirmer : quitter' : '✕ Quitter')) + '</button></div></div>' +
       '<div class="tv-main">' + inner + '<div class="tv-toasts" id="tvToasts"></div></div><div class="tv-bot">' + bottom + '</div>';
   }
   function pill(p, cls) { return '<div class="tv-p ' + (cls || '') + (p.on ? '' : ' off') + '" data-t="kick" data-v="' + esc(p.pid) + '">' + mask(p.mk, 52) + '<span>' + esc(p.name) + '</span></div>'; }
@@ -1001,7 +1013,8 @@
     if (!T) return;
     css();
     fitSoon();
-    if (T.paused) setTimeout(showPause, 0);
+    if (/^(intro|q|rev)$/.test(T.ph)) T.joinOpen = 0;
+    if (T.paused) setTimeout(showPause, 0); else if (T.joinOpen) setTimeout(showJoin, 0);
     ({ lobby: renderLobby, menu: renderMenu, menu2: renderSetup, par2: renderParSetup, road: renderRoad, mid: renderMid, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd, bilan: renderBilan }[T.ph] || renderLobby)();
     fit();
   }
@@ -1086,7 +1099,8 @@
   function updateCount() {
     var c = el && el.querySelector('#tvCnt');
     if (c && T.ph === 'q') { var o = online(); if (T.def.cntOf) o = o.filter(T.def.cntOf); var a = o.filter(function (p) { return T.def.answered ? T.def.answered(p) : p.ans; }).length; c.textContent = a + ' / ' + o.length + ' ont répondu'; }
-    var cj = el && el.querySelector('.tv-tag b:nth-child(2)'); if (cj) { var n = online().length; cj.textContent = n + ' joueur' + (n > 1 ? 's' : ''); }
+    var cj = el && el.querySelectorAll('[data-cnt]'); if (cj) { var n = online().length; for (var ci = 0; ci < cj.length; ci++) cj[ci].textContent = n + ' joueur' + (n > 1 ? 's' : '') + (cj[ci].tagName === 'BUTTON' ? ' ＋' : ''); }
+    if (T.joinOpen) showJoin();
     updateFound();
   }
   function updateFound() {
@@ -1166,6 +1180,8 @@
     if (a === 'pause') { pauseManual(); return; }
     if (a === 'skipg') { if (T.askSkip) return skipGame(); T.askSkip = 1; setTimeout(function () { if (T && T.askSkip) { T.askSkip = 0; render(); } }, 3500); render(); return; }
     if (a === 'skip') { plist().forEach(function (p) { if (!p.on) p.skip = 1; }); if (T.paused) resumeGame(); return; }
+    if (a === 'join') { T.joinOpen = 1; showJoin(); return; }
+    if (a === 'joinx') { T.joinOpen = 0; showJoin(); return; }
     if (T.paused) return;
     if (a === 'menu') { if (T.ph === 'lobby' && !online().length) return toastText('Attends qu\'un joueur se connecte'); toMenu(); }
     else if (a === 'lobby') toLobby();

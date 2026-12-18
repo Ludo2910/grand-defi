@@ -137,7 +137,7 @@ function frame(el,name,html,cls){
   el.innerHTML='<div class="cx '+(cls||'')+(same?'':' in')+'" data-n="'+name+'"><div class="cx-st"><div class="cx-v cx-'+name+'">'+html+'</div></div><div class="tv-toasts" id="tvToasts"></div></div>';
   fit();return same;
 }
-function top(o,extra){return '<div class="cx-top">'+(extra||'')+'<span>Code '+esc(o.code)+'</span><span>'+o.n+' joueur'+(o.n>1?'s':'')+'</span><button data-t="quit">'+(o.ask?'Confirmer : quitter':'✕ Quitter')+'</button></div>'}
+function top(o,extra){return '<div class="cx-top">'+(extra||'')+'<span>Code '+esc(o.code)+'</span><button data-t="join" data-cnt="1">'+o.n+' joueur'+(o.n>1?'s':'')+' ＋</button><button data-t="quit">'+(o.ask?'Confirmer : quitter':'✕ Quitter')+'</button></div>'}
 /* ---- carrousel ---- */
 var cur=null;
 function place(){
