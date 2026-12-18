@@ -66,6 +66,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 .pcard b{font:900 32px M}.pcard span{font:700 14px I;color:#9fb0ff}.pcard .go{margin-top:6px}.pno{background:none;border:0;color:#cfd6ff;font:800 16px I;padding:8px}
 .big{font:900 clamp(30px,9vw,40px) M}
 .pts{font:900 clamp(48px,15vw,68px) M;color:#ffd23f}
+.sk{width:34vw;max-width:150px;aspect-ratio:1;background:#ffd23f;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);margin:0 auto 6px}.sk.spin{animation:skspin 1s ease-in-out infinite alternate}@keyframes skspin{from{transform:rotate(-14deg) scale(.9)}to{transform:rotate(14deg) scale(1.08)}}
 .say{background:#ffd23f;color:#14204d;border-radius:18px;padding:10px 16px;font:800 16px M;max-width:92%;margin-top:6px;animation:sayin .4s cubic-bezier(.2,1.4,.4,1) both}@keyframes sayin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 .rk{display:inline-block;background:rgba(0,0,0,.25);border-radius:99px;padding:9px 22px;font:800 19px M}
 .clues{margin-top:12px;display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;overflow:auto}
@@ -86,6 +87,10 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 .ch.many button{min-height:64px}
 .cl2{margin-top:10px;flex:none;max-height:30%;overflow:auto}
 .tapw{flex:1;display:flex;flex-direction:column;min-height:0}
+.mo{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:0}.mo h2{margin:0;font:900 clamp(30px,10vw,46px)/1.05 M;text-transform:uppercase}.mo .mc{font:900 clamp(80px,30vw,140px)/1 M;color:#ffd23f}.mo .ml{font:800 17px M;color:#c4d0ff}
+.lvl{position:relative;width:min(72vw,40vh);aspect-ratio:1;border-radius:50%;border:4px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);margin:6px 0 10px;flex:none}.lvl .tg{position:absolute;left:50%;top:50%;border:3px dashed #ffd23f;border-radius:50%;transform:translate(-50%,-50%)}.lvl .bl{position:absolute;left:50%;top:50%;width:13%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3);transform:translate(-50%,-50%)}.lvl .bl.in{background:#3ddc84}
+.phbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 0}.phbox label,.phbox .pv{height:100%;max-height:52vh;aspect-ratio:1;max-width:100%;border-radius:22px;background:#f3efe6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#14204d;font:900 20px M;box-shadow:0 8px 0 rgba(0,0,0,.28);overflow:hidden;cursor:pointer}.phbox label i{font-size:clamp(56px,20vw,90px);font-style:normal}.phbox img{width:100%;height:100%;object-fit:cover}.phbox input{display:none}
+.retake{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:18px;background:#ffd23f;color:#14204d;font:900 19px M;box-shadow:0 6px 0 rgba(0,0,0,.25);margin-top:6px;cursor:pointer}.retake input{display:none}
 .tapbtn{flex:1;margin:14px 0 4px;border:0;border-radius:36px;color:#fff;font:900 clamp(32px,11vw,52px) M;box-shadow:0 10px 0 rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;padding:10px;touch-action:none}
 .tapbtn:active,.tapbtn.dn{transform:translateY(8px);box-shadow:0 2px 0 rgba(0,0,0,.32)}
 .tapbtn.red{background:#e8505b}.tapbtn.green{background:#22a861}.tapbtn.gray{background:#5a6491;box-shadow:0 10px 0 rgba(0,0,0,.2)}.tapbtn.gold{background:#e5a300}.tapbtn.blue{background:#3b82f6}
@@ -123,10 +128,10 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=197"></script>
-<script>window.GD_VERSION=197</script><script src="maj.js?v=197"></script>
-<script src="mascottes.js?v=197"></script><script src="mascottes3d.js?v=197"></script>
-<script src="tel-bus.js?v=197"></script>
+<script src="config.js?v=198"></script>
+<script>window.GD_VERSION=198</script><script src="maj.js?v=198"></script>
+<script src="mascottes.js?v=198"></script><script src="mascottes3d.js?v=198"></script>
+<script src="tel-bus.js?v=198"></script>
 <script>
 (function () {
   'use strict';
@@ -282,6 +287,79 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     var st = S.st || {}, a = S.ack || {}, pv = S.priv || {};
     return JSON.stringify([st.ph, st.qi, st.k, st.kind, st.pause, st.clues && st.clues.length, st.look, st.q, a.ok, a.locked, a.wait, a.n, a.msg, pv.qi, pv.screen, S.offline, S.joined, S.step, S.err]);
   }
+  // ---- capteurs (Secoue ! / Équilibre) --------------------------------------------------------------------------------------
+  var MO = { on: 0, got: 0, none: 0, perm: null, qi: -1, v: 0, ms: 0, c: 0, arm: 1, last: 0, lt: 0, x: 0, y: 0, zs: 9.8, go: 0, sent: '', tm: 0 };
+  var MO_R = 4.5;   // inclinaison maximale affichée (m/s²) : le bord du cercle
+  function fr1(ms) { return String((ms / 1000).toFixed(1)).replace('.', ','); }
+  // iPhone : le capteur ne répond qu'après autorisation. On écoute d'abord ; sans réponse, on propose le bouton.
+  var MO_ASK = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
+  function moNeedPerm() { return MO_ASK && MO.ask && !MO.got && MO.perm !== 'granted'; }
+  function moListen() {
+    if (MO.on) return; MO.on = 1;
+    if (typeof DeviceMotionEvent === 'undefined') { MO.none = 1; return; }
+    window.addEventListener('devicemotion', moEv);
+    moWatch();
+  }
+  function moWatch() { setTimeout(function () { if (MO.got) return; if (MO_ASK && !MO.perm) MO.ask = 1; else MO.none = 1; render(); }, 1800); }
+  function moPrep(st) {
+    if (MO.qi !== S.qi) { MO.qi = S.qi; MO.v = 0; MO.ms = 0; MO.c = 0; MO.go = 0; MO.lt = 0; MO.sent = ''; }
+    if (st.on && !MO.go) MO.go = Date.now();
+    moListen();
+    if (!MO.tm) MO.tm = setInterval(moSend, 220);
+  }
+  function moSend() {
+    var st = S.st;
+    if (!st || st.ph !== 'q' || st.kind !== 'motion') { clearInterval(MO.tm); MO.tm = 0; return; }
+    var v = st.mode === 'shake' ? MO.v : [Math.round(MO.ms), MO.c], k = JSON.stringify(v);
+    if (k !== MO.sent && (MO.v || MO.ms)) { MO.sent = k; send({ t: 'ans', qi: S.qi, v: v }); }
+  }
+  function moEv(e) {
+    var a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    if (!MO.got) { MO.got = 1; if (MO.none || MO.ask) { MO.none = 0; MO.ask = 0; render(); } }
+    var st = S.st, t = Date.now();
+    MO.zs = MO.zs * 0.9 + (a.z || 0) * 0.1;
+    if (!st || st.ph !== 'q' || st.kind !== 'motion' || MO.qi !== S.qi) return;
+    if (st.mode === 'shake') {
+      var d = Math.abs(Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z) - 9.81);
+      if (MO.arm && d > 11 && t - MO.last > 110) { MO.arm = 0; MO.last = t; if (st.on) { MO.v++; var c = $('#mcnt'); if (c) c.textContent = MO.v; } }
+      else if (d < 4) MO.arm = 1;
+      return;
+    }
+    // Équilibre : la bille roule vers le côté qui penche ; le cercle se déplace tout seul
+    var inv = MO.zs < 0 ? -1 : 1;
+    MO.x = MO.x * 0.75 + (-a.x * inv) * 0.25; MO.y = MO.y * 0.75 + (a.y * inv) * 0.25;
+    var el = MO.go ? (t - MO.go) / 1000 : 0, sd = st.seed || 0, amp = st.on ? (st.amp || 1.5) * Math.min(1, el / 2) : 0, w = st.spd || 0.6;
+    var tx = amp * Math.sin(w * el + sd), ty = amp * Math.sin(w * 1.37 * el + sd * 1.9 + 1);
+    var dx = MO.x - tx, dy = MO.y - ty, cin = Math.sqrt(dx * dx + dy * dy) < (st.rad || 1.2);
+    if (st.on && MO.lt && cin && MO.c) MO.ms += Math.min(200, t - MO.lt);
+    MO.lt = t; MO.c = cin ? 1 : 0;
+    var r = Math.sqrt(MO.x * MO.x + MO.y * MO.y), k = r > MO_R ? MO_R / r : 1, b = $('#mbl'), g = $('#mtg'), tt = $('#mtime');
+    if (b) { b.style.left = (50 + MO.x * k / MO_R * 50) + '%'; b.style.top = (50 + MO.y * k / MO_R * 50) + '%'; b.className = 'bl' + (cin ? ' in' : ''); }
+    if (g) { g.style.left = (50 + tx / MO_R * 50) + '%'; g.style.top = (50 + ty / MO_R * 50) + '%'; }
+    if (tt) tt.textContent = fr1(MO.ms);
+  }
+  // ---- photo (Chasse aux objets) : réduite sur le téléphone avant l'envoi ----------------------------------------------------
+  function shrink(file, cb) {
+    var u = URL.createObjectURL(file), im = new Image();
+    im.onload = function () {
+      var go = function (side, q) {
+        var sc = Math.min(1, side / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', q);
+      };
+      var d = go(360, 0.6); if (d.length > 70000) d = go(280, 0.5);
+      URL.revokeObjectURL(u); cb(d.length < 150000 ? d : '');
+    };
+    im.onerror = function () { URL.revokeObjectURL(u); cb(''); };
+    im.src = u;
+  }
+  document.addEventListener('change', function (e) {
+    if (!e.target || e.target.id !== 'pin' || !e.target.files || !e.target.files[0]) return;
+    var qi = S.qi; S.photoBusy = 1; render();
+    shrink(e.target.files[0], function (d) { S.photoBusy = 0; if (d && S.qi === qi) S.photo = { qi: qi, d: d }; else if (!d) S.ack = { locked: false, qi: qi, msg: 'Photo illisible, recommence' }; render(); });
+  });
+
   function render() {
     var ae = document.activeElement, id = ae && ae.tagName === 'INPUT' ? ae.id : '', sg = sig();
     if (id && S.lastSig === sg && $('#' + id)) return;
@@ -309,7 +387,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     }
     if (st.ph === 'lobby') return shell('', '<div class="c"><div class="me">' + me(210) + '</div><div class="nm">' + esc(S.name) + '</div><p class="sub">Tu es dans la partie !<br>Regarde l\'écran, ça va commencer.</p></div>');
     if (st.ph === 'menu') return shell('', '<div class="c"><div class="me">' + me(170) + '</div><div class="nm">' + esc(S.name) + '</div><p class="sub">L\'animateur choisit un jeu…</p></div>');
-    if (st.ph === 'intro') return shell('', '<div class="c">' + (st.par ? '<p class="sub"><b>Manche ' + st.par.m + ' / ' + st.par.N + '</b></p>' : '') + '<h1>' + esc(st.title) + '</h1><p class="sub">Prépare-toi !</p><div class="me">' + me(130) + '</div></div>');
+    if (st.ph === 'intro') return shell('', '<div class="c">' + (st.par ? '<p class="sub"><b>Manche ' + st.par.m + ' / ' + st.par.N + '</b></p>' : '') + '<h1>' + esc(st.title) + '</h1><p class="sub">Prépare-toi !</p><div class="me">' + me(130) + '</div>' + (st.mo && (moListen(), moNeedPerm()) ? '<button class="go" data-a="moperm">Activer le mouvement</button>' : '') + '</div>');
     if (st.ph === 'q') return renderQ(st);
     if (st.ph === 'rev') {
       var r = (st.res || {})[P.pid] || {}, cls = r.ok === 1 ? 'good' : r.ok === 0 ? 'bad' : 'none';
@@ -321,6 +399,15 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
       if (r.rk) h += '<div class="rk">' + r.rk + (r.rk === 1 ? 'er' : 'ᵉ') + ' sur ' + st.N + ' · ' + r.tot + ' pts</div>';
       if (st.say) h += '<div class="say">' + esc(st.say) + '</div>';
       return shell(cls, h + '</div>');
+    }
+    if (st.ph === 'stars' && st.star) {
+      var sx = st.star, mine = sx.shown && sx.pid === P.pid, tot = ((st.res || {})[P.pid] || {}).tot;
+      if (tot != null) S.tot = tot;
+      h = '<div class="c"><div class="sk' + (sx.shown ? '' : ' spin') + '"></div><p class="sub">Étoile bonus ' + sx.i + ' / ' + sx.N + '</p><div class="big">' + esc(sx.t) + '</div>';
+      if (!sx.shown) h += '<div class="pts" style="letter-spacing:.2em">? ? ?</div>';
+      else if (mine) h += '<div class="big" style="color:#8affb5">C\'est toi !</div><div class="pts" style="color:#8affb5">+ ' + sx.pts + '</div><p class="sub">' + esc(sx.stat) + '</p>';
+      else h += '<div class="big">' + esc(sx.name) + '</div><p class="sub">' + esc(sx.stat) + '</p>';
+      return shell(mine ? 'good' : '', h + '</div>');
     }
     if (st.ph === 'mid') {
       var d = (st.res || {})[P.pid] || {};
@@ -371,6 +458,19 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
         h += (st.look ? '<div class="sent" style="flex:1"><div class="big" style="font-size:clamp(26px,8vw,36px)">' + esc(st.look) + '</div></div>' : '<div style="flex:1"></div>') + '<div class="msg">' + (wl ? (a.msg || 'Raté… retente dans un instant') : (a && a.half ? (a.msg || '') : (st.ph2 || 'Ta réponse :'))) + '</div>';
         h += '<input class="inp" id="txt" style="margin-top:6px" maxlength="' + (st.max || 40) + '"' + (st.numeric ? ' inputmode="numeric"' : '') + ' placeholder="Écris ici" autocomplete="off" autocapitalize="off" value="' + esc(S.txt) + '"' + (wl ? ' disabled' : '') + '><button class="go" data-a="word"' + (wl ? ' disabled' : '') + '>Valider</button>';
       }
+    } else if (st.kind === 'motion') {
+      moPrep(st);
+      if (moNeedPerm()) h = head + '<div class="mo"><h2>' + (st.mode === 'shake' ? 'Secoue !' : 'Équilibre') + '</h2><button class="go" data-a="moperm" style="margin-top:18px">Activer le mouvement</button></div>';
+      else if (st.mode === 'shake' && MO.none) h = head + '<div class="tapw"><button class="tapbtn ' + (st.on ? 'gold' : 'gray') + '" data-p="mtap"' + (st.on ? '' : ' data-off="1"') + '><span id="mcnt">' + MO.v + '</span></button></div>';
+      else if (st.mode === 'shake') h = head + '<div class="mo"><h2>' + (st.on ? 'Secoue ton téléphone' : 'Prépare-toi…') + '</h2><div class="mc" id="mcnt">' + MO.v + '</div><div class="ml">secousses</div></div>';
+      else if (MO.none) h = head + '<div class="mo"><h2>Pas de capteur</h2><p class="sub">Ce téléphone ne sait pas mesurer l\'inclinaison.</p></div>';
+      else h = head + '<div class="mo"><h2>' + (st.on ? 'Dans le cercle !' : 'Prépare-toi…') + '</h2><div class="lvl"><div class="tg" id="mtg" style="width:' + (st.rad / MO_R * 100).toFixed(1) + '%;height:' + (st.rad / MO_R * 100).toFixed(1) + '%"></div><div class="bl" id="mbl"></div></div><div class="ml"><b id="mtime" style="font-size:28px;color:#fff">' + fr1(MO.ms) + '</b> s dans le cercle</div></div>';
+    } else if (st.kind === 'photo') {
+      var pd = a && a.locked, ph = S.photo && S.photo.qi === st.qi ? S.photo.d : '';
+      h = head + '<div class="qq">' + esc(st.q) + '</div>';
+      if (pd) h += '<div class="phbox"><div class="pv">' + (ph ? '<img src="' + ph + '" alt="">' : '') + '</div></div><div class="msg" style="flex:none">' + esc(a.msg || 'Photo envoyée !') + '</div>';
+      else if (ph) h += '<div class="phbox"><div class="pv"><img src="' + ph + '" alt=""></div></div><label class="retake">📷 Reprendre la photo<input type="file" accept="image/*" capture="environment" id="pin"></label><button class="go" data-a="psend" style="background:#3ddc84;color:#0d3b22">Envoyer</button>';
+      else h += '<div class="phbox"><label><i>📷</i>' + (S.photoBusy ? 'Un instant…' : 'Prendre la photo') + '<input type="file" accept="image/*" capture="environment" id="pin"></label></div>' + (a && a.msg ? '<div class="msg" style="flex:none">' + esc(a.msg) + '</div>' : '');
     } else if (st.kind === 'tap') {
       var tk = a && a.locked && !st.multi;
       var lab = tk ? (a.msg || 'C\'est noté !') : (st.btn || 'APPUIE');
@@ -505,6 +605,8 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     else if (a === 'newp') { try { sessionStorage.setItem('gdj_ok_' + S.code, '1'); } catch (e2) { /* ignoré */ } P = { pid: 'p' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3) }; S.name = ''; S.mk = ''; S.err = ''; S.back = 1; S.claim = 0; toName(); }
     else if (a === 'pyes') { var pp = (S.profs || []).filter(function (x) { return x.id === S.pending; })[0]; if (!pp) return; if (S.name && S.name !== pp.nom) P = { pid: 'p' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3) }; S.isNew = 0; S.name = pp.nom; S.mk = MASC.some(function (m) { return m.id === pp.mk; }) ? pp.mk : (MASC[0] || {}).id; S.claim = 1; S.pending = null; closeProfs(); try { sessionStorage.setItem('gdj_ok_' + S.code, '1'); } catch (e2) { /* ignoré */ } save(); S.step = 'join'; render(); connect(); }
     else if (a === 'bclose') { S.bclosed = 1; render(); }
+    else if (a === 'moperm') { try { DeviceMotionEvent.requestPermission().then(function (r) { MO.perm = r; MO.ask = 0; if (r === 'granted') moWatch(); else MO.none = 1; render(); }).catch(function () { MO.perm = 'denied'; MO.none = 1; render(); }); } catch (e2) { MO.none = 1; render(); } }
+    else if (a === 'psend') { var pp2 = S.photo; if (!pp2 || pp2.qi !== S.qi) return; vib(30); sendOnce({ t: 'ans', qi: S.qi, v: pp2.d }); S.ack = { locked: true, qi: S.qi, msg: 'Envoi…' }; render(); }
     else if (a === 'again') { S.code = ''; S.step = 'code'; S.joined = false; S.st = null; S.err = ''; render(); }
   });
   document.addEventListener('pointerdown', function (e) {
@@ -519,6 +621,8 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
         S.cnt++; var c = $('#cnt'); if (c) c.textContent = S.cnt;
         if (!S.cntT) S.cntT = setInterval(function () { if (S.cnt !== S.cntSent) { S.cntSent = S.cnt; send({ t: 'ans', qi: S.qi, v: S.cnt }); } if (!S.st || S.st.ph !== 'q') { clearInterval(S.cntT); S.cntT = 0; } }, 220);
       } else { send({ t: 'ans', qi: S.qi, v: 1 }); S.ack = { locked: true, qi: S.qi, wait: 1 }; render(); }
+    } else if (a === 'mtap') {
+      if (!st.on) return; MO.v++; vib(6); var mc = $('#mcnt'); if (mc) mc.textContent = MO.v;
     } else if (a === 'ord') {
       if (S.ack && S.ack.locked) return;
       var oi = +b.getAttribute('data-v'); if (S.seq.indexOf(oi) >= 0) return;

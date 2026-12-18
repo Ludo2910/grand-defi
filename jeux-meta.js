@@ -503,5 +503,32 @@ window.SALLE_META=[
 "regle": "Des formes de toutes les couleurs : combien de triangles bleus ? Compte vite, et juste.",
 "buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
 "tel": 1
+},
+{
+"num": 60,
+"fam": "reflex",
+"titre": "Secoue !",
+"accroche": "Ta mascotte court quand tu secoues",
+"regle": "Secoue ton téléphone le plus vite possible : chaque secousse fait avancer ta mascotte sur l'écran. Tiens-le bien !",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 61,
+"fam": "reflex",
+"titre": "Équilibre",
+"accroche": "La bille ne doit pas sortir du cercle",
+"regle": "Tiens ton téléphone à plat et incline-le doucement : la bille doit rester dans le cercle, qui se déplace et rétrécit.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 62,
+"fam": "soiree",
+"titre": "Chasse aux objets",
+"accroche": "Trouve-le et prends-le en photo",
+"regle": "Un objet jaune, un objet qui roule… Cours le chercher dans la maison et prends-le en photo. Le premier gagne le plus de points.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
 }
 ];

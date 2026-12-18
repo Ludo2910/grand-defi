@@ -464,13 +464,14 @@
   // ---------------------------------------------------------------------------------------------------------------
   function stMsg() {
     var o = { t: 'st', ph: T.ph === 'menu2' || T.ph === 'par2' || T.ph === 'road' ? 'menu' : T.ph, n: plist().length, N: plist().length, pause: T.paused ? (T.paused.manual ? [] : pausedNames()) : null };
-    if (T.ph === 'intro') { o.g = T.g; o.title = T.def.title; o.par = T.par ? { m: T.par.m + 1, N: T.par.N } : null; }
+    if (T.ph === 'intro') { o.g = T.g; o.title = T.def.title; if (T.def.motion) o.mo = 1; o.par = T.par ? { m: T.par.m + 1, N: T.par.N } : null; }
     if (T.ph === 'q') {
       var rem = Math.max(0, T.qEnd - now());
       o = Object.assign(o, T.qmsg, { g: T.g, qi: T.qi, n: T.n, rem: rem, T: T.T, k: T.k, par: T.par ? { m: T.par.m + 1, N: T.par.N } : null });
     }
     if (T.ph === 'rev') o = Object.assign(o, T.rmsg, { g: T.g, qi: T.qi, n: T.n });
     if (T.ph === 'mid') o = Object.assign(o, T.mmsg);
+    if (T.ph === 'stars' && T.stars) { var sx = T.stars.list[T.stars.i], sp = T.players[sx.pid]; o.star = { i: T.stars.i + 1, N: T.stars.list.length, t: sx.t, shown: T.stars.step === 'show' ? 1 : 0, pid: sx.pid, name: sp ? sp.name : '', pts: sx.pts, stat: sx.stat }; o.res = {}; plist().forEach(function (q) { o.res[q.pid] = { tot: q.score }; }); }
     if (T.ph === 'end') o = Object.assign(o, T.emsg);
     if (T.ph === 'bilan') o = Object.assign(o, T.bmsg);
     return o;
@@ -498,7 +499,7 @@
       if (pd) { if ('diff' in T.cfg) T.cfg.diff = pd; if ('lvl' in T.cfg) T.cfg.lvl = { Facile: 'f', Moyen: 'm', Difficile: 'd' }[pd] || 'm'; }
     }
     else if (!T.cfg || T.cfgNum !== num) { T.cfg = T.cfg && T.setup === num ? T.cfg : defCfg(num); }
-    if (!par || T.par.m === 0) { T.t0 = now(); T.recorded = 0; T.sessDone = 0; T.rc = {}; }
+    if (!par || T.par.m === 0) { T.t0 = now(); T.recorded = 0; T.sessDone = 0; T.rc = {}; T.pst = {}; T.starsDone = 0; T.stars = null; }
     T.ab = 0; T.cfgNum = num; T.g = num; T.def = def; T.n = def.calcN ? def.calcN(T.cfg) : (+(T.cfg.n || T.cfg.nb) || def.n); T.gap = (+T.cfg.gap || 9) * 1000; T.qi = -1; T.used = {}; T.items = null; T.cls = null;
     if (par && T.par.m > 0) ranked();
     plist().forEach(function (p) { if (!par) p.score = 0; p.rkS = p.rk || 0; p.mstart = p.score; p.streak = 0; p.res = null; p.ans = null; p.prev = p.score; p.priv = null; });
@@ -535,6 +536,7 @@
     var rk0 = { m: {}, lead: null };
     ranked().forEach(function (p, i) { rk0.m[p.pid] = p.rk; if (i === 0 && p.score > 0) rk0.lead = p.pid; });
     plist().forEach(function (p) { p.score += (p.res && p.res.pts) || 0; sessAnswer(p); });
+    if (T.par) parStat();
     var rk = ranked();
     rk.forEach(function (p) { var r = p.res || { ok: null, pts: 0 }; res[p.pid] = { ok: r.ok, pts: r.pts || 0, tot: p.score, rk: p.rk, st: r.st || 0, msg: r.msg || '' }; });
     T.say = phraseRev(rk0, rk);
@@ -544,9 +546,21 @@
     sfx('rev');
     broadcast(); render();
   }
+  // le jeu a corrigé ses points pendant la révélation (ex. photo refusée par l'animateur) : on recalcule tout
+  function rescore() {
+    if (T.ph !== 'rev' || !T.def.score) return;
+    plist().forEach(function (p) { p.score -= (p.res && p.res.pts) || 0; });
+    var info = T.def.score(), res = {};
+    plist().forEach(function (p) { p.score += (p.res && p.res.pts) || 0; });
+    var rk = ranked();
+    rk.forEach(function (p) { var r = p.res || { ok: null, pts: 0 }; res[p.pid] = { ok: r.ok, pts: r.pts || 0, tot: p.score, rk: p.rk, st: r.st || 0, msg: r.msg || '' }; });
+    T.rmsg = Object.assign({ ph: 'rev', kind: T.def.kind, res: res, say: T.say }, info);
+    T.rinfo = info; broadcast(); render();
+  }
   function finish() {
     var rk = ranked(), res = {};
     if (T.par && T.par.m + 1 < T.par.N) return toMid(rk);
+    if (T.par && !T.starsDone) return toStars(rk);
     rk.forEach(function (p) { res[p.pid] = { rk: p.rk, tot: p.score }; });
     T.say = (T.def && T.def.endSay && T.def.endSay(rk)) || phraseEnd(rk);
     T.emsg = { ph: 'end', res: res, N: rk.length, par: T.par ? 1 : 0, say: T.say };
@@ -678,8 +692,79 @@
     startGame(T.par.seq[0], true);
     if (T.ph === 'road') T.par = null; // lancement refusé : on pourra réessayer
   }
+  // ---- étoiles bonus de fin de Parcours (façon Mario Party) : statistiques de chaque joueur pendant le Parcours ------------
+  function pstOf(p) { var o = (T.pst = T.pst || {})[p.pid] = (T.pst || {})[p.pid] || { q: 0, ok: 0, err: 0, ts: 0, tn: 0, cur: 0, best: 0, first: 0, rks: [], gains: [], mwin: 0 }; return o; }
+  function parStat() {
+    var firstP = null;
+    plist().forEach(function (p) {
+      var r = p.res, o = pstOf(p), ok = r ? (r.ok === true ? 1 : r.ok === false ? 0 : r.ok) : null; if (!r || (ok !== 0 && ok !== 1)) { if (r && r.ok === null) o.cur = 0; return; }
+      o.q++;
+      if (ok === 1) { o.ok++; o.cur++; if (o.cur > o.best) o.best = o.cur; if (p.ans && p.ans.t && (!firstP || p.ans.t < firstP.ans.t)) firstP = p; } else { o.cur = 0; o.err++; }
+      if (p.ans && p.ans.t && T.qStart && p.ans.t >= T.qStart && p.ans.t - T.qStart < 600000) { o.ts += (p.ans.t - T.qStart) / 1000; o.tn++; }
+    });
+    if (firstP && plist().filter(function (p) { return p.res && (p.res.ok === 1 || p.res.ok === true); }).length >= 2) pstOf(firstP).first++;
+  }
+  function parMancheEnd(rk) {
+    var mr = plist().slice().sort(function (a, b) { return (b.score - b.mstart) - (a.score - a.mstart); }), top = mr.length ? mr[0].score - mr[0].mstart : 0;
+    rk.forEach(function (p) { var o = pstOf(p); o.rks.push(p.rk); o.gains.push(p.score - p.mstart); if (top > 0 && p.score - p.mstart === top) o.mwin++; });
+  }
+  function starCands(rk) {
+    var P = T.pst || {}, rows = rk.map(function (p) { return { p: p, o: P[p.pid] || pstOf(p) }; }), out = [];
+    var best = function (f, ok, dir) {
+      var l = rows.filter(function (r) { return ok(r.o, r.p); }); if (!l.length) return null;
+      l = U.shuffle(l); l.sort(function (a, b) { return dir * (f(a.o, a.p) - f(b.o, b.p)); }); return l[0];
+    };
+    var add = function (k, t, r, stat) { if (r) out.push({ k: k, t: t, pid: r.p.pid, stat: stat(r.o, r.p) }); };
+    add('fast', 'Le plus rapide', best(function (o) { return o.ts / o.tn; }, function (o) { return o.tn >= 3; }, 1), function (o) { return String((o.ts / o.tn).toFixed(1)).replace('.', ',') + ' s en moyenne par réponse'; });
+    add('streak', 'La plus longue série', best(function (o) { return o.best; }, function (o) { return o.best >= 3; }, -1), function (o) { return o.best + ' bonnes réponses d\'affilée'; });
+    add('climb', 'La grande remontée', best(function (o, p) { return o.rks[0] - p.rk; }, function (o, p) { return o.rks.length >= 2 && o.rks[0] - p.rk >= 1; }, -1), function (o, p) { var d = o.rks[0] - p.rk; return '+' + d + ' place' + (d > 1 ? 's' : '') + ' depuis la 1re manche'; });
+    add('first', 'Le premier à trouver', best(function (o) { return o.first; }, function (o) { return o.first >= 2; }, -1), function (o) { return o.first + ' fois le plus rapide à répondre juste'; });
+    add('mwin', 'Le roi des manches', best(function (o) { return o.mwin; }, function (o) { return o.mwin >= 2; }, -1), function (o) { return o.mwin + ' manches gagnées'; });
+    add('prec', 'Le plus précis', best(function (o) { return o.ok / o.q; }, function (o) { return o.q >= 6; }, -1), function (o) { return Math.round(o.ok / o.q * 100) + ' % de bonnes réponses'; });
+    add('unlucky', 'Le plus malchanceux', best(function (o) { return o.err; }, function (o) { return o.err >= 3; }, -1), function (o) { return o.err + ' réponses ratées… voici un peu de réconfort'; });
+    add('sprint', 'Le sprint final', best(function (o) { return o.gains[o.gains.length - 1] || 0; }, function (o) { return (o.gains[o.gains.length - 1] || 0) > 0; }, -1), function (o) { return '+' + o.gains[o.gains.length - 1] + ' points dans la dernière manche'; });
+    out = U.shuffle(out); var pick = [], used = {};
+    out.forEach(function (x) { if (pick.length < 3 && !used[x.pid]) { pick.push(x); used[x.pid] = 1; } });
+    out.forEach(function (x) { if (pick.length < 3 && pick.indexOf(x) < 0) pick.push(x); });
+    return pick;
+  }
+  function toStars(rk) {
+    parMancheEnd(rk);
+    var list = rk.length >= 2 ? starCands(rk) : [];
+    T.starsDone = 1;
+    if (!list.length) return finish();
+    var lead = rk[0] ? rk[0].score : 0, pts = Math.max(5, Math.round(lead * 0.1 / 5) * 5);
+    list.forEach(function (x) { x.pts = pts; });
+    T.stars = { list: list, i: 0, step: 'drum', at: now() };
+    T.ph = 'stars'; music('play', 0.95, 1); sfx('next');
+    broadcast(); render();
+  }
+  function starTick(t) {
+    var S = T.stars; if (!S) return;
+    if (S.step === 'drum' && t - S.at > 2800) { starShow(); return; }
+    if (S.step === 'show' && t - S.at > 5200) starNext();
+  }
+  function starShow() {
+    var S = T.stars, x = S.list[S.i], p = T.players[x.pid];
+    if (p && !x.given) { p.score += x.pts; x.given = 1; }
+    S.step = 'show'; S.at = now(); sfx('win'); broadcast(); render();
+  }
+  function starNext() {
+    var S = T.stars;
+    if (S.step === 'drum') return starShow();
+    if (S.i + 1 < S.list.length) { S.i++; S.step = 'drum'; S.at = now(); sfx('next'); broadcast(); render(); return; }
+    T.stars = null; finish();
+  }
+  function renderStars() {
+    var S = T.stars, x = S.list[S.i], p = T.players[x.pid], shown = S.step === 'show', rk = ranked().slice(0, 6);
+    var card = '<div class="st-card' + (shown ? ' on' : '') + '"><div class="st-star"></div><div class="st-cat">ÉTOILE BONUS</div><div class="st-what">' + esc(x.t) + '</div>' +
+      (shown && p ? '<div class="st-who">' + mask(p.mk, 96, 'joie') + '<b>' + esc(p.name) + '</b></div><div class="st-stat">' + esc(x.stat) + '</div><div class="st-pts">+ ' + x.pts + '</div>' : '<div class="st-drum">? ? ?</div>') + '</div>';
+    var side = '<div class="st-side">' + rk.map(function (q) { var me = shown && p && q.pid === p.pid; return '<div class="st-row' + (me ? ' up' : '') + '"><i>' + q.rk + '</i>' + mask(q.mk, 34) + '<span>' + esc(q.name) + '</span><b>' + q.score + '</b></div>'; }).join('') + '</div>';
+    chrome('<div class="st-wrap">' + card + side + '</div>', '<div class="tv-info">Étoile ' + (S.i + 1) + ' / ' + S.list.length + '</div><button class="tv-btn" data-t="next">' + (S.i + 1 < S.list.length || !shown ? 'Suivant ▶' : 'Voir le podium ▶') + '</button>');
+  }
   function toMid(rk) {
     var P = T.par, res = {};
+    parMancheEnd(rk);
     var mr = plist().slice().sort(function (a, b) { return (b.score - b.mstart) - (a.score - a.mstart) || (a.tb || 0) - (b.tb || 0); });
     mr.forEach(function (p, i) { p.mrk = i && (mr[i - 1].score - mr[i - 1].mstart) === (p.score - p.mstart) ? mr[i - 1].mrk : i + 1; });
     rk.forEach(function (p) { res[p.pid] = { rk: p.rk, tot: p.score, gain: p.score - p.mstart, mrk: p.mrk }; });
@@ -878,6 +963,7 @@
     else if (T.ph === 'par2') openRoad();
     else if (T.ph === 'road') { if (el.querySelector('[data-t=pgo]')) roadGo(); }
     else if (T.ph === 'mid') nextManche();
+    else if (T.ph === 'stars') starNext();
     else if (T.ph === 'q') { if (T.cur && T.cur.step) nextQuestion(); else reveal(); }   // étape sans résultat (écriture, préparation, dessin) : on passe à la suivante
     else if (T.ph === 'rev') nextQuestion();
     else if (T.ph === 'end') { if (T.ab) toMenu(); else if (T.par) startPar(); else startGame(T.g); }
@@ -897,6 +983,7 @@
     if (!T.busOk && !T.netWarn && T.bus && T.bus.kind === 'sb' && now() - (T.openAt || now()) > 9000) { T.netWarn = 1; toastText('Pas de connexion au salon : le réseau bloque peut-être le jeu. Essaie un partage de connexion 4G/5G.'); }
     if (T.ph === 'menu2') updateDzw();
     var t = now(), changed = false;
+    if (T.ph === 'stars') starTick(t);
     if (t - (T.beatAt || 0) >= 1500) { T.beatAt = t; send({ t: 'beat' }); }
     if (T.busDown && t - T.busDown > 3500 && t - (T.reTry || 0) > 5000) reopenBus();
     if (t - runAt > 1500) { runAt = t; saveRun(); }
@@ -1133,7 +1220,7 @@
     fitSoon();
     if (/^(intro|q|rev)$/.test(T.ph)) T.joinOpen = 0;
     if (T.paused) setTimeout(showPause, 0); else if (T.joinOpen) setTimeout(showJoin, 0);
-    ({ lobby: renderLobby, menu: renderMenu, menu2: renderSetup, par2: renderParSetup, road: renderRoad, mid: renderMid, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd, bilan: renderBilan }[T.ph] || renderLobby)();
+    ({ lobby: renderLobby, menu: renderMenu, menu2: renderSetup, par2: renderParSetup, road: renderRoad, mid: renderMid, stars: renderStars, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd, bilan: renderBilan }[T.ph] || renderLobby)();
     fit();
   }
   function renderLobby() {
@@ -1332,6 +1419,7 @@
     else if (a === 'pickx') { T.pick = null; renderSetup(); fit(); }
     else if (a === 'rand') rgRand();
     else if (a === 'next') { if (T.ph === 'q') reveal(); else primary(); }
+    else if (a === 'gclick') { if (T.def && T.def.click) T.def.click(v, T.ph); }
     else if (a === 'kick') {
       var p = T.players[v]; if (!p || T.ph !== 'lobby') return;
       delete T.players[v]; T.order = T.order.filter(function (x) { return x !== v; }); send({ t: 'kick', pid: v }); renderLobby();
@@ -1445,7 +1533,7 @@
   var api = {
     GAMES: GAMES, KEYS: KEYS, OWN: OWN, U: U, TB: TB, esc: esc, mask: mask, shape: shape, now: now, pickL: pickL, qcmItem: qcmItem, ord: ord,
     T: function () { return T; }, plist: plist, online: online, ranked: ranked, send: send, broadcast: broadcast, sendPriv: sendPriv, toast: toastText,
-    reveal: function () { reveal(); }, nextQ: function () { nextQuestion(); }, openSetup: openSetup, rerender: function () { if (T && T.ph === 'q') renderQ(); }, music: music,
+    reveal: function () { reveal(); }, rescore: function () { rescore(); }, nextQ: function () { nextQuestion(); }, openSetup: openSetup, rerender: function () { if (T && T.ph === 'q') renderQ(); }, music: music,
     musicOff: function () { var Mu = root.SALLE_MUSIC; if (Mu) { try { Mu.apply({ on: false }); } catch (e) { /* ignoré */ } } },
     fits: fitsPlayers, sfx: sfx, COL: COL, fixNext: function (i) { fixNext(i); }, startGame: function (n, par) { startGame(n, par); }, primary: function () { primary(); }
   };
