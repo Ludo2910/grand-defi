@@ -395,5 +395,113 @@ window.SALLE_META=[
 "regle": "Une expression ou un proverbe avec un mot manquant. Le plus rapide à le trouver gagne le plus de points.",
 "buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
 "tel": 1
+},
+{
+"num": 48,
+"fam": "reflexion",
+"titre": "Suites logiques",
+"accroche": "Quel nombre vient ensuite ?",
+"regle": "Une suite de nombres suit une règle cachée. Trouve-la et tape le nombre suivant : le plus rapide gagne le plus de points.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 49,
+"fam": "reflexion",
+"titre": "Le compte est bon",
+"accroche": "Atteins le nombre avec les plaques",
+"regle": "Avec les plaques et les quatre opérations, approche-toi le plus possible du nombre cible. Le compte exact rapporte le plus ; tu peux améliorer ton calcul jusqu'à la fin.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 50,
+"fam": "reflexion",
+"titre": "Signes manquants",
+"accroche": "Retrouve les bonnes opérations",
+"regle": "Un calcul dont les signes ont disparu. Choisis les bons, sans oublier que × et ÷ passent avant + et −.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 51,
+"fam": "reflexion",
+"titre": "Énigmes",
+"accroche": "Devinettes et casse-tête",
+"regle": "Une énigme, plusieurs essais. Plus tu trouves vite, plus tu gagnes ; un indice arrive vers la fin.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 52,
+"fam": "reflexion",
+"titre": "Le nombre mystère",
+"accroche": "C'est plus, c'est moins…",
+"regle": "Chacun cherche le nombre caché sur son téléphone, qui répond « plus » ou « moins ». Moins d'essais = plus de points.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 53,
+"fam": "reflexion",
+"titre": "Code secret",
+"accroche": "Trouve le code avec les indices",
+"regle": "Devine le code : ● veut dire bon chiffre bien placé, ○ bon chiffre mal placé. Le moins d'essais possible !",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 54,
+"fam": "reflexion",
+"titre": "Pyramide de nombres",
+"accroche": "Chaque brique = la somme des deux du dessous",
+"regle": "Retrouve le nombre caché dans la pyramide, en haut ou tout en bas.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 55,
+"fam": "reflexion",
+"titre": "La balance des fruits",
+"accroche": "Des équations en images",
+"regle": "Chaque fruit vaut un nombre. Trouve-les ligne par ligne, puis calcule la dernière ligne… attention au piège des priorités.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 56,
+"fam": "reflexion",
+"titre": "Logique pure",
+"accroche": "Vrai, faux ou on ne peut pas savoir ?",
+"regle": "Quelques phrases, une question : est-ce forcément vrai, forcément faux, ou impossible à savoir ?",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 57,
+"fam": "reflexion",
+"titre": "Casse-tête du temps",
+"accroche": "Jours, heures et calendrier",
+"regle": "Dans 100 jours, quel jour serons-nous ? À quelle heure finit le film ? Calcule vite et bien.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 58,
+"fam": "reflexion",
+"titre": "Le mot en commun",
+"accroche": "Un mot qui va avec les trois",
+"regle": "Boule, Bonhomme, Flocon… Trouve le mot qui forme une expression avec chacun des trois.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 59,
+"fam": "reflexion",
+"titre": "Compte les formes",
+"accroche": "Observe bien avant de répondre",
+"regle": "Des formes de toutes les couleurs : combien de triangles bleus ? Compte vite, et juste.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
 }
 ];

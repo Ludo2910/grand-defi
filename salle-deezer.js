@@ -3,16 +3,16 @@
    Difficulté : facile = les plus célèbres · moyen = + les très connus · difficile = tout (y compris les titres pour amateurs). */
 (function(root){
 'use strict';
-var STY={all:'Tous les styles',top:'Tubes universels',y60:'Années 60',y70:'Années 70',y80:'Années 80',y90:'Années 90',y00:'Années 2000',y10:'Années 2010',
-pop:'Pop',rock:'Rock',rap:'Rap',fr:'Chanson française',elec:'Électro',rnb:'R&B / Soul',disco:'Disco / Funk',reggae:'Reggae',latino:'Latino',metal:'Metal',jazz:'Jazz',films:'Films'};
-var ERA={y60:[1960,1969],y70:[1970,1979],y80:[1980,1989],y90:[1990,1999],y00:[2000,2009],y10:[2010,2019]};
-var GEN={pop:'p',rock:'r',rap:'a',elec:'e',rnb:'s',disco:'d',reggae:'g',latino:'l',metal:'m',jazz:'j',films:'c'};
+var STY={all:'Tous les styles',top:'Tubes universels',y50:'Années 50',y60:'Années 60',y70:'Années 70',y80:'Années 80',y90:'Années 90',y00:'Années 2000',y10:'Années 2010',y20:'Années 2020',
+pop:'Pop',rock:'Rock',rap:'Rap',fr:'Chanson française',elec:'Électro',rnb:'R&B / Soul',disco:'Disco / Funk',reggae:'Reggae',latino:'Latino',metal:'Metal',jazz:'Jazz',films:'Films',kids:'Dessins animés',series:'Séries TV'};
+var ERA={y50:[1940,1959],y60:[1960,1969],y70:[1970,1979],y80:[1980,1989],y90:[1990,1999],y00:[2000,2009],y10:[2010,2019],y20:[2020,2029]};
+var GEN={pop:'p',rock:'r',rap:'a',elec:'e',rnb:'s',disco:'d',reggae:'g',latino:'l',metal:'m',jazz:'j',films:'c',kids:'k',series:'t'};
 var MIN=20;
 /* les lignes « année|genres|niveau|artiste|titre » deviennent des morceaux, avec un identifiant stable */
 var DATA=[],byId={};
 function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
-(root.BTD||[]).forEach(function(l){var p=l.split('|');if(p.length!==5)return;
-  var e={y:+p[0],g:p[1],l:+p[2],a:p[3],t:p[4]};e.id='dz:q'+hash(e.a+'|'+e.t);if(byId[e.id])return;e.show=cleanTitle(e.t);DATA.push(e);byId[e.id]=e});
+(root.BTD||[]).forEach(function(l){var p=l.split('|');if(p.length!==5&&p.length!==6)return;
+  var e={y:+p[0],g:p[1],l:+p[2],a:p[3],t:p[4],k:p[5]||''};e.id='dz:q'+hash(e.a+'|'+e.t);if(byId[e.id])return;e.show=cleanTitle(e.t);DATA.push(e);byId[e.id]=e});
 function cleanTitle(t){return String(t).replace(/\s*[\(\[][^)\]]*[\)\]]\s*/g,' ').replace(/^[.…\s]+/,'').replace(/\s+/g,' ').trim()||String(t)}
 function norm(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'')}
 /* un style est « tous », « top », ou une sélection : époques et genres séparés par « , » (au choix), époques ET genres séparés par « | »
@@ -50,7 +50,7 @@ function tracks(k,lvl){k=sty(k)?k:'all';var l=all(k);if(l.length<MIN)return null
   var sel=l.filter(function(e){return e.l<=mx});
   if(sel.length<30&&mx<3&&k!=='top')sel=l.filter(function(e){return e.l<=mx+1});
   if(sel.length<12)sel=l;
-  var list=sel.map(function(e){return items[e.id]||(items[e.id]={id:e.id,t:e.show,who:e.a,img:'',y:e.y})});
+  var list=sel.map(function(e){return items[e.id]||(items[e.id]={id:e.id,t:e.show,who:e.a+(e.k?' «'+e.k+'»':''),img:'',y:e.y,g:e.g})});
   var fresh=list.filter(function(x){return !heard[x.id]});
   if(fresh.length<15){list.forEach(function(x){delete heard[x.id]});try{localStorage.setItem('gd_dz_seen',JSON.stringify(Object.keys(heard)))}catch(e){}fresh=list}
   return pool=fresh}

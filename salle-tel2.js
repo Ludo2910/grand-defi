@@ -44,6 +44,7 @@
   // Jeux « course à la réponse écrite » : image, blind test, mot mystère, escape, devine le mot, dessin
   // ====================================================================================================================
   function race(o) {
+    var halfMsg = function (hp) { return o.halfMsg ? o.halfMsg(hp) : 'Bon artiste ! +' + hp + ' pts · trouve aussi le titre'; };
     var d = {
       num: o.num, title: o.title, tag: o.tag, kind: 'word', col: o.col, n: o.n || 6, unit: o.unit, own: true, quiet: true, noMusic: !!o.noMusic, min: o.min || 0,
       hint: o.hint, calcN: o.calcN,
@@ -70,15 +71,15 @@
         }
         // l'artiste seul compte pour moitié des points ; le titre peut ensuite rapporter le reste
         if (t.cur.half && t.cur.half.length && TB.sameAnswer(v, t.cur.half)) {
-          if (q.found) return { ok: null, half: 1, pts: q.found.pts, locked: 0, msg: 'Artiste déjà trouvé : cherche le titre !' };
+          if (q.found) return { ok: null, half: 1, pts: q.found.pts, locked: 0, msg: o.halfAgain ? o.halfAgain() : 'Artiste déjà trouvé : cherche le titre !' };
           var f2 = Math.min(1, (now() - t.qStart) / t.cur.ms), hp = Math.max(1, Math.ceil(Math.max(1, o.pts(f2, t.cur, q) - (q.tries || 0)) / 2));
           q.found = { pts: hp, t: now(), half: 1 }; p.ans = { v: v, t: now() };
-          return { ok: null, half: 1, pts: hp, locked: 0, msg: 'Bon artiste ! +' + hp + ' pts · trouve aussi le titre' };
+          return { ok: null, half: 1, pts: hp, locked: 0, msg: halfMsg(hp) };
         }
         q.tries = (q.tries || 0) + 1; q.lock = now() + (o.lockMs || 1200);
         return { ok: false, msg: 'Raté… retente !', wait: o.lockMs || 1200 };
       },
-      ack: function (p) { var q = q0(p); return q.found ? (q.found.half ? { ok: null, half: 1, pts: q.found.pts, locked: 0, msg: 'Bon artiste ! +' + q.found.pts + ' pts · trouve aussi le titre' } : { ok: true, pts: q.found.pts, locked: 1 }) : { locked: 0 }; },
+      ack: function (p) { var q = q0(p); return q.found ? (q.found.half ? { ok: null, half: 1, pts: q.found.pts, locked: 0, msg: halfMsg(q.found.pts) } : { ok: true, pts: q.found.pts, locked: 1 }) : { locked: 0 }; },
       tick: function (t) {
         if (o.step && o.step(t) === 'end') return;
         endStd(t, function (p) { return p.q && p.q.found && !p.q.found.half; });
@@ -96,7 +97,7 @@
         rows.sort(function (a, b) { return b.pts - a.pts || a.t - b.t; });
         if (dp && T().players[dp]) { var dd = T().players[dp], gain = Math.min(10, rows.length * 3); dd.res = { ok: rows.length ? 1 : 0, pts: gain, msg: rows.length ? 'Tes copains ont trouvé !' : 'Personne n\'a trouvé…' }; }
         var info = o.reveal(t.cur.it, t.cur);
-        info.rows = rows.map(function (r) { return { pid: r.pid, pts: r.pts, tag: r.half ? 'artiste seul' : '' }; });
+        info.rows = rows.map(function (r) { return { pid: r.pid, pts: r.pts, tag: r.half ? (o.halfTag ? o.halfTag() : 'artiste seul') : '' }; });
         info.title = 'Ont trouvé'; return info;
       }
     };
@@ -123,27 +124,135 @@
   });
 
   // ---- 4. Blind test -------------------------------------------------------------------------------------------------
-  G[4] = race({
+  // ---- 4. Blind test : quatre façons de jouer (titre ou artiste, 4 propositions, l'artiste, l'année), indices et morceau bonus ------------------------
+  function btMode() { var t = T(), m = t && t.g === 4 && t.cfg ? String(t.cfg.md || 'tit') : 'tit'; return m === 'an' && !root.DZ ? 'tit' : m; }
+  function btPrep() {
+    var t = T(), dzl = root.DZ && root.DZ.tracks(t.cfg.st, t.cfg.lvl), list = (dzl && dzl.length >= 11 ? dzl : GEN.tunes) || [];
+    if (btMode() === 'an') { var wy = list.filter(function (x) { return x.y; }); if (wy.length >= 6) list = wy; }
+    t.btPool = list; orderedItems(4, list, function (x) { return x.id; }, +t.cfg.n || 6);
+    if (root.DZ) root.DZ.prepare(t.items);
+  }
+  var btBonus = function () { var t = T(); return t.cfg.x2 !== 'non' && t.n > 2 && t.qi === t.n - 1; };
+  var btWho = function (it) { return String(it.who || '').replace(/\s*«[^»]*»/g, '').trim(); };
+  var btLab = function () { var t = T(); return (btBonus() ? '★ Morceau bonus · ' : 'Morceau ') + (t.qi + 1) + ' / ' + t.n; };
+  var btBonusHTML = function () { return btBonus() ? '<div class="bt-bonus">Morceau bonus · points ×2</div>' : ''; };
+  var initials = function (s) { return String(s).split(/\s+/).filter(Boolean).map(function (w) { return w.charAt(0).toUpperCase() + '.'; }).join(' '); };
+  var skel = function (s) { return String(s).split(/\s+/).filter(Boolean).map(function (w) { return w.split('').map(function (c, i) { return /[a-z0-9à-ÿœæ]/i.test(c) ? (i ? '_' : c.toUpperCase()) : c; }).join(' '); }).join('   '); };
+  function btPlay(t) {
+    var c = T().cur, M = root.SALLE_MEL; if (!c || !M || !c.it) return;
+    if (root.SALLE_MUSIC && root.SALLE_MUSIC.isOn()) root.SALLE_MUSIC.stop();   // jamais de musique de fond par-dessus les extraits
+    var vol = (U.musicOpts && U.musicOpts().vol) || 0.4;
+    M.sync(c.it.id + ',' + Math.round(T().qStart), t, Math.max(0.2, vol));
+  }
+  function btStep() { if (root.SALLE_MUSIC && root.SALLE_MUSIC.isOn() && /^(intro|q|rev|end)$/.test(T().ph)) root.SALLE_MUSIC.stop(); if (T().ph !== 'q' && root.SALLE_MEL) root.SALLE_MEL.sync(null); }
+  // indices sur l'écran : à 40 % du temps les initiales, à 70 % le squelette du titre (ou la décennie pour l'année)
+  function btHint(t) {
+    var Tt = T(), h = document.getElementById('btHint'), c = Tt.cur; if (!h || !c || !c.it) return;
+    var f = (t - Tt.qStart) / Math.max(1, Tt.T), md = btMode(), it = c.it, txt = '';
+    if (Tt.cfg.ind !== 'non') {
+      if (md === 'tit') txt = f > 0.7 ? skel(it.t) : f > 0.4 ? 'Artiste : ' + initials(btWho(it)) : '';
+      else if (md === 'art') txt = f > 0.7 ? skel(btWho(it)) : f > 0.4 ? 'Initiales : ' + initials(btWho(it)) : '';
+      else if (md === 'an' && it.y) txt = f > 0.5 ? 'Indice : les années ' + (Math.floor(it.y / 10) * 10 % 100 === 0 ? Math.floor(it.y / 10) * 10 : String(Math.floor(it.y / 10) * 10).slice(2)) : '';
+    }
+    if (h.textContent !== txt) h.textContent = txt;
+  }
+  var btReveal = function (it) { if (root.SALLE_MEL) root.SALLE_MEL.sync(null); var who = btWho(it), al = (/«\s*(.+?)\s*»/.exec(it.who || '') || [])[1]; return { ans: it.t, pic: '🎶', cov: it.img, sub: who + (al ? ' · ' + al : '') + (it.y ? ' · ' + it.y : '') }; };
+  var BT_T = race({
     num: 4, title: 'Blind test', tag: 'Reconnais la mélodie, tape le titre', col: ['#e94f9a', '#8a1d5a'], n: 6, unit: 'morceaux', noMusic: true, hint: 'Écoute l\'écran et tape le titre (ou l\'artiste : moitié des points)',
-    prep: function () { var t = T(); var dzl = root.DZ && root.DZ.tracks(t.cfg.st, t.cfg.lvl); orderedItems(4, (dzl && dzl.length >= 11 ? dzl : GEN.tunes) || [], function (x) { return x.id; }, +t.cfg.n || 6); if (root.DZ) root.DZ.prepare(t.items); },
+    prep: btPrep,
     item: function () { var t = T(); return t.items[t.qi]; },
     start: function (it) {
-      var ms = (+T().cfg.sec || 45) * 1000, al = (/«\s*(.+?)\s*»/.exec(it.who || '') || [])[1], oks = [it.t], half = []; if (al) oks.push(al);
-      String(it.who || '').replace(/«[^»]*»/g, ' ').split(/\s*(?:,|&| feat\.? | ft\.? | x | et | and | avec )\s*/i).forEach(function (a) { a = a.trim(); if (a.length > 1 && half.indexOf(a) < 0) half.push(a); });
-      var whole = String(it.who || '').replace(/«[^»]*»/g, ' ').trim(); if (whole.length > 1 && half.indexOf(whole) < 0) half.push(whole);
-      return { ans: it.t, oks: oks, half: half, ms: ms, total: ms, m: { q: 'Quel est ce morceau ?', hint: '', look: '🎧 Écoute l\'écran', lab: 'Morceau ' + (T().qi + 1) + ' / ' + T().n } };
+      var ms = (+T().cfg.sec || 45) * 1000, al = (/«\s*(.+?)\s*»/.exec(it.who || '') || [])[1], tit = [it.t], arts = [];
+      if (al) tit.push(al);
+      btWho(it).split(/\s*(?:,|&| feat\.? | ft\.? | x | et | and | avec )\s*/i).forEach(function (a) { a = a.trim(); if (a.length > 1 && arts.indexOf(a) < 0) arts.push(a); });
+      var whole = btWho(it); if (whole.length > 1 && arts.indexOf(whole) < 0) arts.push(whole);
+      var art = btMode() === 'art';
+      return { ans: art ? whole : it.t, oks: art ? arts : tit, half: art ? tit : arts, ms: ms, total: ms, m: { q: art ? 'Qui chante ?' : 'Quel est ce morceau ?', hint: '', look: '🎧 Écoute l\'écran', lab: btLab() } };
     },
-    pts: function (f, c) { return (f * c.ms) <= 10000 ? 10 : f < 0.6 ? 7 : 5; },
-    qView: function () { return '<div class="tv-emoji" style="animation:tvPop 1s ease-in-out infinite alternate">🎵</div><div class="tv-mid">Quel est ce morceau ?</div>' + stageFound; },
-    live: function (t) {
-      var c = T().cur, M = root.SALLE_MEL; if (!c || !M) return;
-      if (root.SALLE_MUSIC && root.SALLE_MUSIC.isOn()) root.SALLE_MUSIC.stop();   // jamais de musique de fond par-dessus les extraits
-      var vol = (U.musicOpts && U.musicOpts().vol) || 0.4;
-      M.sync(c.it.id + ',' + Math.round(T().qStart), t, Math.max(0.2, vol));
-    },
-    step: function (t) { if (root.SALLE_MUSIC && root.SALLE_MUSIC.isOn() && /^(intro|q|rev|end)$/.test(T().ph)) root.SALLE_MUSIC.stop(); if (T().ph !== 'q' && root.SALLE_MEL) root.SALLE_MEL.sync(null); },
-    reveal: function (it) { if (root.SALLE_MEL) root.SALLE_MEL.sync(null); return { ans: it.t, pic: '🎶', cov: it.img, sub: it.who }; }
+    halfMsg: function (hp) { return btMode() === 'art' ? 'Bon titre ! +' + hp + ' pts · trouve aussi l\'artiste' : 'Bon artiste ! +' + hp + ' pts · trouve aussi le titre'; },
+    halfAgain: function () { return btMode() === 'art' ? 'Titre déjà trouvé : cherche l\'artiste !' : 'Artiste déjà trouvé : cherche le titre !'; },
+    halfTag: function () { return btMode() === 'art' ? 'titre seul' : 'artiste seul'; },
+    pts: function (f, c) { return ((f * c.ms) <= 10000 ? 10 : f < 0.6 ? 7 : 5) * (btBonus() ? 2 : 1); },
+    qView: function () { return '<div class="tv-emoji" style="animation:tvPop 1s ease-in-out infinite alternate">🎵</div><div class="tv-mid">' + (btMode() === 'art' ? 'Qui chante ?' : 'Quel est ce morceau ?') + '</div>' + btBonusHTML() + '<div class="bt-hint" id="btHint"></div>' + stageFound; },
+    live: function (t) { btPlay(t); btHint(t); },
+    step: btStep,
+    reveal: btReveal
   });
+  Object.defineProperty(BT_T, 'hint', { get: function () { return btMode() === 'art' ? 'Écoute l\'écran et tape l\'artiste (ou le titre : moitié des points)' : 'Écoute l\'écran et tape le titre ou le film (ou l\'artiste : moitié des points)'; }, enumerable: true, configurable: true });
+  function btAnsweredList() {
+    var f = document.getElementById('tvFound'); if (!f) return;
+    var h = plist().filter(function (p) { return p.ans; }).map(function (p) { return '<div class="tv-p">' + mask(p.mk, 40) + '<span>' + esc(p.name) + '</span><b>✓</b></div>'; }).join('');
+    if (f.innerHTML !== h) f.innerHTML = h;
+  }
+  var btBase = { num: 4, title: 'Blind test', tag: 'Reconnais la mélodie, tape le titre', col: ['#e94f9a', '#8a1d5a'], n: 6, unit: 'morceaux', own: true, quiet: true, noMusic: true };
+  var BT_Q = Object.assign({}, btBase, {
+    kind: 'qcm', hint: 'Choisis le bon morceau parmi les quatre propositions',
+    prep: btPrep,
+    ask: function () {
+      var t = T(), it = t.items[t.qi]; if (!it) return null; resetQ();
+      var pool = U.shuffle((t.btPool || t.items).filter(function (x) { return x.id !== it.id && TB.norm(x.t) !== TB.norm(it.t) && btWho(x) !== btWho(it); }));
+      var g0 = String(it.g || '').replace(/[ck]/g, '').charAt(0) || String(it.g || '').charAt(0);
+      var sc = function (x) { return (it.y && x.y ? Math.abs(x.y - it.y) : 15) + (g0 && String(x.g || '').indexOf(g0) >= 0 ? 0 : 20) + (/[ck]/.test(String(it.g || '')) === /[ck]/.test(String(x.g || '')) ? 0 : 12); };
+      var dec = pool.slice(0, 80).sort(function (a, b) { return sc(a) - sc(b); }).slice(0, 3);
+      var ch = U.shuffle(dec.concat([it])), ms = Math.min(30, +t.cfg.sec || 45) * 1000;
+      t.cur = { it: it, ch: ch, cor: ch.indexOf(it), a: it.t, x: {} }; setQ(ms);
+      return { kind: 'qcm', q: 'Quel est ce morceau ?', ch: ch.map(function (x) { return x.t + ' — ' + btWho(x); }), lab: btLab() };
+    },
+    answered: function (p) { return !!p.ans; },
+    answer: function (p, v) { if (p.ans || typeof v !== 'number' || v < 0 || v > 3) return null; p.ans = { v: v, t: now() }; return { locked: 1 }; },
+    tick: function (t) { btStep(); endStd(t, function (p) { return !!p.ans; }); },
+    live: function (t) { btPlay(t); btAnsweredList(); },
+    qView: function () { var c = T().cur; return '<div class="tv-mid">Quel est ce morceau ?</div>' + btBonusHTML() + '<div class="t3-tiles bt-ch">' + c.ch.map(function (x, i) { return '<div class="k' + i + '"><b>' + esc(x.t) + '</b><small>' + esc(btWho(x)) + '</small></div>'; }).join('') + '</div>' + stageFound; },
+    score: function () {
+      var t = T(), c = t.cur, rows = [], mul = btBonus() ? 2 : 1;
+      plist().forEach(function (p) {
+        if (!p.ans) { p.res = { ok: null, pts: 0 }; p.streak = 0; return; }
+        if (p.ans.v !== c.cor) { p.res = { ok: 0, pts: 0 }; p.streak = 0; return; }
+        p.streak = (p.streak || 0) + 1;
+        var pts = (Math.round(10 - 5 * Math.min(1, Math.max(0, (p.ans.t - t.qStart) / t.T))) + (p.streak >= 2 ? Math.min(3, p.streak - 1) : 0)) * mul;
+        p.res = { ok: 1, pts: pts, st: p.streak }; rows.push({ pid: p.pid, pts: pts, t: p.ans.t, tag: p.streak >= 2 ? 'série de ' + p.streak : '' });
+      });
+      rows.sort(function (a, b) { return b.pts - a.pts || a.t - b.t; });
+      var info = btReveal(c.it); info.rows = rows; info.title = 'Ont trouvé'; return info;
+    },
+    rView: function (r) { return rv(r); }
+  });
+  var BT_Y = Object.assign({}, btBase, {
+    kind: 'num', hint: 'Devine l\'année de sortie : plus tu es proche, plus tu gagnes',
+    prep: btPrep,
+    ask: function () {
+      var t = T(), it = t.items[t.qi]; if (!it) return null; resetQ();
+      t.cur = { it: it, a: String(it.y || ''), x: {} }; setQ((+t.cfg.sec || 45) * 1000);
+      return { kind: 'num', q: 'En quelle année est sorti ce morceau ?', unit: '', noComma: 1, maxLen: 4, lab: btLab() };
+    },
+    answered: function (p) { return !!p.ans; },
+    answer: function (p, v) { var y = parseInt(String(v).replace(/\D/g, ''), 10); if (p.ans || !(y >= 1900 && y <= 2035)) return null; p.ans = { v: y, t: now() }; return { locked: 1 }; },
+    tick: function (t) { btStep(); endStd(t, function (p) { return !!p.ans; }); },
+    live: function (t) { btPlay(t); btHint(t); btAnsweredList(); },
+    qView: function () { return '<div class="tv-emoji" style="animation:tvPop 1s ease-in-out infinite alternate">🎵</div><div class="tv-mid">En quelle année est sorti ce morceau ?</div>' + btBonusHTML() + '<div class="bt-hint" id="btHint"></div>' + stageFound; },
+    score: function () {
+      var t = T(), c = t.cur, y = c.it.y, rows = [], mul = btBonus() ? 2 : 1;
+      plist().forEach(function (p) {
+        if (!p.ans) { p.res = { ok: null, pts: 0 }; return; }
+        var d = Math.abs(p.ans.v - y), pts = (d === 0 ? 10 : d === 1 ? 8 : d === 2 ? 6 : d <= 4 ? 4 : d <= 7 ? 2 : 0) * mul;
+        p.res = { ok: pts > 0 ? 1 : 0, pts: pts, msg: d === 0 ? 'Pile la bonne année !' : 'Tu as dit ' + p.ans.v };
+        if (pts > 0) rows.push({ pid: p.pid, pts: pts, t: p.ans.t, tag: d === 0 ? 'pile !' : p.ans.v + ' (à ' + d + ' an' + (d > 1 ? 's' : '') + ')' });
+      });
+      rows.sort(function (a, b) { return b.pts - a.pts || a.t - b.t; });
+      var info = btReveal(c.it); info.ans = String(y); info.sub = c.it.t + ' · ' + btWho(c.it); info.rows = rows; info.title = 'Les plus proches'; info.none = 'Personne n\'était assez proche…'; return info;
+    },
+    rView: function (r) { return rv(r); }
+  });
+  var BT_M = { tit: BT_T, art: BT_T, qcm: BT_Q, an: BT_Y };
+  var btDef = function () { return BT_M[btMode()] || BT_T; };
+  // un seul jeu dans les menus, mais un déroulement différent selon le mode choisi dans les réglages
+  G[4] = typeof Proxy === 'function' ? new Proxy({}, {
+    get: function (_, k) { return btDef()[k]; },
+    set: function (_, k, v) { [BT_T, BT_Q, BT_Y].forEach(function (d) { d[k] = v; }); return true; },
+    has: function (_, k) { return k in btDef(); },
+    ownKeys: function () { return Reflect.ownKeys(btDef()); },
+    getOwnPropertyDescriptor: function (_, k) { var d = btDef(); return k in d ? { value: d[k], enumerable: true, configurable: true, writable: true } : undefined; }
+  }) : BT_T;
 
   // ---- 5. Mot mystère --------------------------------------------------------------------------------------------------
   function hint5() {
@@ -681,7 +790,10 @@
   // ====================================================================================================================
   var K = A.KEYS, O = A.OWN;
   K[3] = ['n', 'sec']; O[3] = { n: opt('n', 'Nombre d\'images', ['5', '6', '8', '12'], '6'), sec: opt('sec', 'Temps pour qu\'elle devienne nette', sec([15, 25, 40]), '25') };
-  K[4] = ['n', 'lvl', 'st', 'sec']; O[4] = { lvl: O[4].lvl, st: O[4].st, n: opt('n', 'Nombre de morceaux', ['4', '6', '8', '11'], '6'), sec: opt('sec', 'Temps pour trouver', sec([30, 45, 60]), '45') };
+  K[4] = ['n', 'lvl', 'st', 'md', 'sec', 'ind', 'x2']; O[4] = { lvl: O[4].lvl, st: O[4].st, n: opt('n', 'Nombre de morceaux', ['4', '6', '8', '11', '15'], '8'), sec: opt('sec', 'Temps pour trouver', sec([20, 30, 45, 60]), '45'),
+    md: opt('md', 'Mode de jeu', [{ v: 'tit', l: 'Titre ou artiste' }, { v: 'qcm', l: '4 propositions' }, { v: 'art', l: 'Trouve l\'artiste' }, { v: 'an', l: 'Devine l\'année' }], 'tit'),
+    ind: opt('ind', 'Indices', [{ v: 'oui', l: 'Avec indices' }, { v: 'non', l: 'Sans indice' }], 'oui'),
+    x2: opt('x2', 'Dernier morceau', [{ v: 'oui', l: 'Points doubles' }, { v: 'non', l: 'Normal' }], 'oui') };
   K[5] = ['th', 'diff', 'nb', 'gap']; O[5] = { nb: opt('nb', 'Nombre de mots', ['4', '6', '8'], '6'), gap: opt('gap', 'Une nouvelle lettre toutes les', sec([3, 5, 8]), '5') };
   K[9] = ['n', 'sec']; O[9] = { n: opt('n', 'Nombre de manches', ['4', '6', '10'], '6'), sec: opt('sec', 'Temps par manche', sec([30, 45, 60]), '45') };
   K[10] = ['n', 'diff', 'sec']; O[10] = { n: opt('n', 'Nombre de manches', ['4', '6', '10'], '6'), diff: opt('diff', 'Difficulté des mots', ['Facile', 'Moyen', 'Difficile', 'Mélangé'], 'Mélangé'), sec: opt('sec', 'Temps par manche', sec([45, 60, 90]), '60') };

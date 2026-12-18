@@ -13,6 +13,7 @@ JS_SETUP = """(N)=>{
   window.__bots=[];window.__bc=new BroadcastChannel('gd-j-'+code);
   for(let i=0;i<N;i++){const pid='b'+i;window.__bots.push(pid);window.__bc.postMessage({t:'join',pid:pid,name:'Bot'+(i+1),mk:'hibou'})}
   window.__ans={};window.__cut={};window.__log=[];
+  clearInterval(window.__hbT);window.__hbT=setInterval(()=>{(window.__bots||[]).forEach(pid=>{if(!window.__cut||!window.__cut['hb'+pid])window.__bc.postMessage({t:'hb',pid:pid})})},1500);
 }"""
 # un tour de la boucle : fait avancer le jeu de façon accélérée ; renvoie [phase, question, manche]
 JS_STEP = """()=>{

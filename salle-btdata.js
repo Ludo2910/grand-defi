@@ -80,14 +80,14 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 1964|s|2|Martha Reeves & The Vandellas|Dancing in the Street
 1969|s|2|Stevie Wonder|My Cherie Amour
 1970|s|1|The Jackson 5|I Want You Back
-1962|c|1|Monty Norman|James Bond Theme
-1964|cp|1|Shirley Bassey|Goldfinger
-1961|c|2|Henry Mancini|Moon River
-1963|c|2|Henry Mancini|The Pink Panther Theme
-1966|c|2|Ennio Morricone|The Good, the Bad and the Ugly
-1964|c|2|Julie Andrews|Supercalifragilisticexpialidocious
-1967|c|1|Phil Harris|The Bare Necessities
-1967|c|1|Louis Prima|I Wan'na Be Like You
+1962|c|1|Monty Norman|James Bond Theme|James Bond
+1964|cp|1|Shirley Bassey|Goldfinger|James Bond
+1961|c|2|Henry Mancini|Moon River|Diamants sur canapé
+1963|ck|2|Henry Mancini|The Pink Panther Theme|La Panthère rose
+1966|c|2|Ennio Morricone|The Good, the Bad and the Ugly|Le Bon, la Brute et le Truand
+1964|ck|2|Julie Andrews|Supercalifragilisticexpialidocious|Mary Poppins
+1967|ck|1|Phil Harris|The Bare Necessities|Le Livre de la jungle
+1967|ck|1|Louis Prima|I Wan'na Be Like You|Le Livre de la jungle
 1960|f|1|Édith Piaf|Non, je ne regrette rien
 1947|f|1|Édith Piaf|La vie en rose
 1950|f|2|Édith Piaf|Hymne à l'amour
@@ -403,15 +403,15 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 1977|s|2|Commodores|Easy
 1978|s|2|Commodores|Three Times a Lady
 1977|ds|3|Commodores|Brick House
-1971|c|2|Isaac Hayes|Theme from Shaft
-1978|c|1|John Travolta & Olivia Newton-John|You're the One That I Want
-1978|c|2|John Travolta & Olivia Newton-John|Summer Nights
-1978|c|3|John Travolta|Greased Lightnin'
-1976|c|1|Bill Conti|Gonna Fly Now
-1977|c|1|John Williams|Star Wars (Main Title)
-1975|c|1|John Williams|Jaws (Main Title)
-1981|c|1|Vangelis|Chariots of Fire
-1972|c|2|Nino Rota|Love Theme from The Godfather
+1971|c|2|Isaac Hayes|Theme from Shaft|Shaft
+1978|c|1|John Travolta & Olivia Newton-John|You're the One That I Want|Grease
+1978|c|2|John Travolta & Olivia Newton-John|Summer Nights|Grease
+1978|c|3|John Travolta|Greased Lightnin'|Grease
+1976|c|1|Bill Conti|Gonna Fly Now|Rocky
+1977|c|1|John Williams|Star Wars (Main Title)|La Guerre des étoiles
+1975|c|1|John Williams|Jaws (Main Title)|Les Dents de la mer
+1981|c|1|Vangelis|Chariots of Fire|Les Chariots de feu
+1972|c|2|Nino Rota|Love Theme from The Godfather|Le Parrain
 1973|r|2|Mike Oldfield|Tubular Bells
 1974|g|1|Bob Marley & The Wailers|No Woman, No Cry
 1978|g|1|Bob Marley & The Wailers|Is This Love
@@ -500,8 +500,8 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 1987|ps|1|Whitney Houston|I Wanna Dance with Somebody (Who Loves Me)
 1985|ps|2|Whitney Houston|How Will I Know
 1985|ps|2|Whitney Houston|Greatest Love of All
-1992|cps|1|Whitney Houston|I Will Always Love You
-1992|cps|1|Whitney Houston|I Have Nothing
+1992|cps|1|Whitney Houston|I Will Always Love You|Bodyguard
+1992|cps|1|Whitney Houston|I Have Nothing|Bodyguard
 1983|p|1|Cyndi Lauper|Girls Just Want to Have Fun
 1984|p|1|Cyndi Lauper|Time After Time
 1986|p|2|Cyndi Lauper|True Colors
@@ -517,7 +517,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 1981|pr|2|Duran Duran|Girls on Film
 1984|pr|3|Duran Duran|The Reflex
 1993|pr|3|Duran Duran|Ordinary World
-1985|cp|2|Duran Duran|A View to a Kill
+1985|cp|2|Duran Duran|A View to a Kill|James Bond
 1981|ep|2|Depeche Mode|Just Can't Get Enough
 1990|ep|1|Depeche Mode|Enjoy the Silence
 1989|ep|1|Depeche Mode|Personal Jesus
@@ -561,7 +561,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 1981|pr|1|Kim Wilde|Kids in America
 1986|p|3|Kim Wilde|You Keep Me Hangin' On
 1988|pr|1|Roxette|The Look
-1990|cp|1|Roxette|It Must Have Been Love
+1990|cp|1|Roxette|It Must Have Been Love|Pretty Woman
 1988|p|2|Roxette|Listen to Your Heart
 1991|pr|3|Roxette|Joyride
 1986|mr|1|Europe|The Final Countdown
@@ -682,7 +682,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 1985|p|2|Phil Collins|One More Night
 1989|p|1|Phil Collins|Another Day in Paradise
 1988|p|3|Phil Collins|Two Hearts
-1999|cp|1|Phil Collins|You'll Be in My Heart
+1999|cpk|1|Phil Collins|You'll Be in My Heart|Tarzan
 1985|cp|2|Phil Collins & Marilyn Martin|Separate Lives
 1984|p|3|Billy Ocean|Caribbean Queen
 1986|p|3|Billy Ocean|When the Going Gets Tough
@@ -698,21 +698,21 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 1992|s|2|Sade|No Ordinary Love
 1984|ps|3|Sade|Your Love Is King
 1983|s|3|Luther Vandross|Never Too Much
-1985|cpr|1|Huey Lewis and the News|The Power of Love
-1984|cp|1|Kenny Loggins|Footloose
-1984|cp|1|Ray Parker Jr.|Ghostbusters
-1986|cp|1|Berlin|Take My Breath Away
-1982|cpr|1|Survivor|Eye of the Tiger
+1985|cpr|1|Huey Lewis and the News|The Power of Love|Retour vers le futur
+1984|cp|1|Kenny Loggins|Footloose|Footloose
+1984|cp|1|Ray Parker Jr.|Ghostbusters|SOS Fantômes
+1986|cp|1|Berlin|Take My Breath Away|Top Gun
+1982|cpr|1|Survivor|Eye of the Tiger|Rocky
 1983|cp|2|Irene Cara|Flashdance... What a Feeling
-1986|cp|1|Kenny Loggins|Danger Zone
-1987|cp|1|Bill Medley & Jennifer Warnes|(I've Had) The Time of My Life
-1984|cp|3|Harold Faltermeyer|Axel F
-1985|cr|3|Jan Hammer|Crockett's Theme
+1986|cp|1|Kenny Loggins|Danger Zone|Top Gun
+1987|cp|1|Bill Medley & Jennifer Warnes|(I've Had) The Time of My Life|Dirty Dancing
+1984|cp|3|Harold Faltermeyer|Axel F|Le Flic de Beverly Hills
+1985|crt|3|Jan Hammer|Crockett's Theme|Deux flics à Miami
 1988|cp|1|Bobby McFerrin|Don't Worry Be Happy
 1988|cp|2|Bette Midler|Wind Beneath My Wings
-1986|cp|3|Peter Cetera|Glory of Love
+1986|cp|3|Peter Cetera|Glory of Love|Karaté Kid
 1989|cp|2|Roxette|It Must Have Been Love (Pretty Woman)
-1991|cp|1|Bryan Adams|(Everything I Do) I Do It for You
+1991|cp|1|Bryan Adams|(Everything I Do) I Do It for You|Robin des Bois
 1985|r|2|Bryan Adams|Summer of '69
 1983|r|3|Bryan Adams|Run to You
 1987|ps|3|Bryan Adams|Heaven
@@ -836,7 +836,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 1998|r|3|Eagle-Eye Cherry|Save Tonight
 1997|pr|1|Natalie Imbruglia|Torn
 1997|r|2|Third Eye Blind|Semi-Charmed Life
-1999|cpr|2|Smash Mouth|All Star
+1999|cprk|2|Smash Mouth|All Star|Shrek
 1994|r|3|Counting Crows|Mr. Jones
 1999|e|1|Eiffel 65|Blue (Da Ba Dee)
 1997|cep|1|Aqua|Barbie Girl
@@ -874,7 +874,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 1994|ps|1|Mariah Carey|All I Want for Christmas Is You
 1990|ps|2|Mariah Carey|Vision of Love
 2005|ps|2|Mariah Carey|We Belong Together
-1997|cp|1|Celine Dion|My Heart Will Go On
+1997|cp|1|Celine Dion|My Heart Will Go On|Titanic
 1996|p|2|Celine Dion|Because You Loved Me
 1995|f|1|Céline Dion|Pour que tu m'aimes encore
 1997|f|2|Céline Dion|S'il suffisait d'aimer
@@ -998,7 +998,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 1994|p|2|Whigfield|Saturday Night
 1991|pr|2|Extreme|More Than Words
 1991|pr|1|Bryan Adams|Everything I Do
-1995|cp|1|Coolio|Gangsta's Paradise
+1995|cp|1|Coolio|Gangsta's Paradise|Esprits rebelles
 1995|ps|1|TLC|Waterfalls
 1994|ps|2|TLC|Creep
 1999|ps|1|TLC|No Scrubs
@@ -1054,7 +1054,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 1999|a|1|Eminem|My Name Is
 2000|a|1|Eminem|The Real Slim Shady
 2000|a|2|Eminem|Stan
-2002|acp|1|Eminem|Lose Yourself
+2002|acp|1|Eminem|Lose Yourself|8 Mile
 2002|a|2|Eminem|Without Me
 2003|a|2|Eminem|Sing for the Moment
 2004|a|2|Eminem|Just Lose It
@@ -1290,7 +1290,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 2006|ps|2|Justin Timberlake|What Goes Around... Comes Around
 2013|ps|2|Justin Timberlake|Mirrors
 2013|ps|3|Justin Timberlake|Suit & Tie
-2016|cp|1|Justin Timberlake|Can't Stop the Feeling!
+2016|cpk|1|Justin Timberlake|Can't Stop the Feeling!|Les Trolls
 2003|p|1|Black Eyed Peas|Where Is the Love?
 2005|p|1|Black Eyed Peas|Don't Phunk with My Heart
 2005|p|1|Black Eyed Peas|My Humps
@@ -1380,7 +1380,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 2010|ep|2|Lady Gaga|Telephone
 2011|ep|2|Lady Gaga|Born This Way
 2011|ep|3|Lady Gaga|Judas
-2018|cp|1|Lady Gaga & Bradley Cooper|Shallow
+2018|cp|1|Lady Gaga & Bradley Cooper|Shallow|A Star Is Born
 2008|p|1|Katy Perry|I Kissed a Girl
 2010|p|1|Katy Perry|California Gurls
 2010|p|1|Katy Perry|Firework
@@ -1426,7 +1426,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 2011|ps|1|Adele|Someone Like You
 2011|ps|2|Adele|Set Fire to the Rain
 2008|ps|3|Adele|Chasing Pavements
-2012|cps|1|Adele|Skyfall
+2012|cps|1|Adele|Skyfall|James Bond
 2015|ps|1|Adele|Hello
 2015|ps|2|Adele|When We Were Young
 2015|ps|2|Adele|Send My Love
@@ -1471,7 +1471,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 2013|p|2|Lorde|Royals
 2013|p|3|Lorde|Team
 2017|p|3|Lorde|Green Light
-2013|cp|1|Pharrell Williams|Happy
+2013|cpk|1|Pharrell Williams|Happy|Moi, moche et méchant
 2013|p|1|Daft Punk|Get Lucky
 2013|dep|1|Daft Punk & Pharrell Williams|Get Lucky
 2013|p|2|Robin Thicke|Blurred Lines
@@ -1489,7 +1489,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 2011|e|3|Swedish House Mafia|Miami 2 Ibiza
 2014|p|1|Sam Smith|Stay with Me
 2014|p|2|Sam Smith|I'm Not the Only One
-2015|cp|1|Sam Smith|Writing's on the Wall
+2015|cp|1|Sam Smith|Writing's on the Wall|James Bond
 2012|p|1|Ed Sheeran|The A Team
 2014|p|1|Ed Sheeran|Thinking Out Loud
 2014|p|2|Ed Sheeran|Sing
@@ -1573,7 +1573,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 2021|dp|2|Dua Lipa|Physical
 2019|p|1|Billie Eilish|Bad Guy
 2019|p|2|Billie Eilish|When the Party's Over
-2020|cp|1|Billie Eilish|No Time to Die
+2020|cp|1|Billie Eilish|No Time to Die|James Bond
 2017|p|1|Harry Styles|Sign of the Times
 2019|p|1|Harry Styles|Adore You
 2019|p|2|Harry Styles|Watermelon Sugar
@@ -1592,7 +1592,7 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 2015|p|2|Meghan Trainor|Lips Are Movin
 2015|p|1|Charlie Puth|See You Again
 2016|p|2|Charlie Puth|We Don't Talk Anymore
-2015|cp|1|Wiz Khalifa & Charlie Puth|See You Again
+2015|cp|1|Wiz Khalifa & Charlie Puth|See You Again|Fast and Furious
 2015|p|1|Shawn Mendes|Stitches
 2017|p|3|Shawn Mendes|There's Nothing Holdin' Me Back
 2019|p|1|Shawn Mendes & Camila Cabello|Señorita
@@ -1679,47 +1679,47 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 2009|s|3|Jay Sean|Down
 2010|ps|2|Taio Cruz|Dynamite
 2010|s|3|Taio Cruz|Break Your Heart
-2013|cp|1|Idina Menzel|Let It Go
-2016|cp|1|Auli'i Cravalho|How Far I'll Go
-1994|cp|1|Carmen Twillie|Circle of Life
-1994|cp|1|Elton John|Can You Feel the Love Tonight
-1994|cp|1|Timon & Pumbaa|Hakuna Matata
-1992|cp|1|Brad Kane & Lea Salonga|A Whole New World
-1989|cp|1|Samuel E. Wright|Under the Sea
-1989|cp|2|Jodi Benson|Part of Your World
-1991|cp|1|Angela Lansbury|Beauty and the Beast
-1991|cp|2|Jerry Orbach|Be Our Guest
-1995|cp|2|Judy Kuhn|Colors of the Wind
-1995|cp|1|Randy Newman|You've Got a Friend in Me
-1998|cp|2|Donny Osmond|I'll Make a Man Out of You
-1997|cp|2|Michael Bolton|Go the Distance
-2017|cp|2|Miguel & Natalia Lafourcade|Remember Me
-2021|cp|1|Carolina Gaitán|We Don't Talk About Bruno
-2021|cp|2|Stephanie Beatriz|Waiting on a Miracle
-2011|cp|2|Bret McKenzie|Man or Muppet
-2010|cp|2|Mandy Moore|I See the Light
+2013|cpk|1|Idina Menzel|Let It Go|La Reine des neiges
+2016|cpk|1|Auli'i Cravalho|How Far I'll Go|Vaiana
+1994|cpk|1|Carmen Twillie|Circle of Life|Le Roi lion
+1994|cpk|1|Elton John|Can You Feel the Love Tonight|Le Roi lion
+1994|cpk|1|Timon & Pumbaa|Hakuna Matata|Le Roi lion
+1992|cpk|1|Brad Kane & Lea Salonga|A Whole New World|Aladdin
+1989|cpk|1|Samuel E. Wright|Under the Sea|La Petite Sirène
+1989|cpk|2|Jodi Benson|Part of Your World|La Petite Sirène
+1991|cpk|1|Angela Lansbury|Beauty and the Beast|La Belle et la Bête
+1991|cpk|2|Jerry Orbach|Be Our Guest|La Belle et la Bête
+1995|cpk|2|Judy Kuhn|Colors of the Wind|Pocahontas
+1995|cpk|1|Randy Newman|You've Got a Friend in Me|Toy Story
+1998|cpk|2|Donny Osmond|I'll Make a Man Out of You|Mulan
+1997|cpk|2|Michael Bolton|Go the Distance|Hercule
+2017|cpk|2|Miguel & Natalia Lafourcade|Remember Me|Coco
+2021|cpk|1|Carolina Gaitán|We Don't Talk About Bruno|Encanto
+2021|cpk|2|Stephanie Beatriz|Waiting on a Miracle|Encanto
+2011|cpk|2|Bret McKenzie|Man or Muppet|Les Muppets
+2010|cpk|2|Mandy Moore|I See the Light|Raiponce
 2014|cp|2|Mark Ronson|Uptown Funk
-2006|cp|1|Chris Cornell|You Know My Name
-2008|cp|2|Jack White & Alicia Keys|Another Way to Die
-1999|cp|2|Garbage|The World Is Not Enough
-1995|cp|2|Tina Turner|GoldenEye
-1993|cp|2|Bruce Springsteen|Streets of Philadelphia
-1994|cp|3|Wet Wet Wet|Love Is All Around
-1998|cp|1|Aerosmith|I Don't Want to Miss a Thing
-2001|cp|1|Eels|My Beloved Monster
+2006|cp|1|Chris Cornell|You Know My Name|James Bond
+2008|cp|2|Jack White & Alicia Keys|Another Way to Die|James Bond
+1999|cp|2|Garbage|The World Is Not Enough|James Bond
+1995|cp|2|Tina Turner|GoldenEye|James Bond
+1993|cp|2|Bruce Springsteen|Streets of Philadelphia|Philadelphia
+1994|cp|3|Wet Wet Wet|Love Is All Around|Quatre mariages et un enterrement
+1998|cp|1|Aerosmith|I Don't Want to Miss a Thing|Armageddon
+2001|cpk|1|Eels|My Beloved Monster|Shrek
 2001|cp|2|Baha Men|Who Let the Dogs Out
-2010|cp|1|Hans Zimmer|Time
-2006|cp|1|Klaus Badelt|He's a Pirate
-2001|cp|1|Howard Shore|The Shire
-2002|cp|2|Howard Shore|May It Be
-2001|cp|2|Enya|May It Be
-2001|cp|1|John Williams|Hedwig's Theme
+2010|cp|1|Hans Zimmer|Time|Inception
+2006|cp|1|Klaus Badelt|He's a Pirate|Pirates des Caraïbes
+2001|cp|1|Howard Shore|The Shire|Le Seigneur des anneaux
+2002|cp|2|Howard Shore|May It Be|Le Seigneur des anneaux
+2001|cp|2|Enya|May It Be|Le Seigneur des anneaux
+2001|cp|1|John Williams|Hedwig's Theme|Harry Potter
 1993|cp|1|John Williams|Theme from Jurassic Park
-1981|cp|1|John Williams|Raiders March
-1980|cp|1|John Williams|The Imperial March
+1981|cp|1|John Williams|Raiders March|Indiana Jones
+1980|cp|1|John Williams|The Imperial March|Star Wars
 1982|cp|2|John Williams|E.T. Flying Theme
 1993|cp|2|John Williams|Schindler's List Theme
-1983|cp|3|Giorgio Moroder|Take My Breath Away
+1983|cp|3|Giorgio Moroder|Take My Breath Away|Top Gun
 2017|lp|1|Luis Fonsi & Daddy Yankee|Despacito
 2004|al|1|Daddy Yankee|Gasolina
 2018|al|2|Daddy Yankee|Dura
@@ -1812,4 +1812,147 @@ window.BTD=`1959|j|1|Dave Brubeck|Take Five
 2003|fp|3|Pascal Obispo|Fan
 2005|fp|2|Nolwenn Leroy|Cassé
 2012|fp|2|Nolwenn Leroy|Juste pour me souvenir
-2010|fp|3|Nolwenn Leroy|Tri Martolod`.split("\n");
+2010|fp|3|Nolwenn Leroy|Tri Martolod
+2023|pc|1|Dua Lipa|Dance The Night|Barbie
+2023|p|2|Dua Lipa|Houdini
+2022|p|2|Harry Styles|Late Night Talking
+2023|p|2|Olivia Rodrigo|vampire
+2021|p|2|Ed Sheeran|Shivers
+2023|p|2|Ed Sheeran|Eyes Closed
+2022|p|2|Lizzo|About Damn Time
+2020|p|2|Glass Animals|Heat Waves
+2021|p|1|The Kid LAROI & Justin Bieber|Stay
+2021|p|2|Justin Bieber|Peaches
+2021|p|2|Justin Bieber|Ghost
+2022|p|1|Taylor Swift|Anti-Hero
+2024|p|1|Sabrina Carpenter|Espresso
+2024|p|2|Sabrina Carpenter|Please Please Please
+2024|p|1|Billie Eilish|Birds of a Feather
+2023|pc|2|Billie Eilish|What Was I Made For?|Barbie
+2024|p|2|Chappell Roan|Good Luck, Babe!
+2024|p|1|Lady Gaga & Bruno Mars|Die With a Smile
+2024|p|2|Benson Boone|Beautiful Things
+2024|p|3|Hozier|Too Sweet
+2022|p|1|Rema & Selena Gomez|Calm Down
+2023|p|2|David Kushner|Daylight
+2023|p|2|Teddy Swims|Lose Control
+2021|pe|1|Elton John & Dua Lipa|Cold Heart (PNAU Remix)
+2020|e|2|Tiësto|The Business
+2022|e|2|David Guetta & Bebe Rexha|I'm Good (Blue)
+2023|e|3|Calvin Harris & Ellie Goulding|Miracle
+2020|p|1|BTS|Dynamite
+2021|p|2|BTS|Butter
+2023|p|2|Jung Kook|Seven
+2022|pr|2|Imagine Dragons|Bones
+2021|pr|2|Imagine Dragons|Enemy
+2020|p|2|Ava Max|Kings & Queens
+2021|p|1|Coldplay & BTS|My Universe
+2021|p|3|Coldplay|Higher Power
+2020|p|1|Lady Gaga & Ariana Grande|Rain On Me
+2022|ps|1|Beyoncé|Break My Soul
+2022|p|2|OneRepublic|I Ain't Worried
+2020|ed|2|Purple Disco Machine|Hypnotized
+2022|ed|2|Purple Disco Machine|In The Dark
+2023|pe|3|Kylie Minogue|Padam Padam
+2022|p|2|Camila Cabello & Ed Sheeran|Bam Bam
+2021|f|1|Angèle|Bruxelles je t'aime
+2019|f|2|Angèle|Oui ou non
+2020|fa|1|Aya Nakamura|Jolie nana
+2023|fa|2|Aya Nakamura|Pookie
+2023|f|2|Zaho de Sagazan|La symphonie des éclairs
+2021|f|2|Clara Luciani|Le reste
+2021|f|3|Clara Luciani|Respire encore
+2020|f|2|Vianney|Beau-papa
+2020|f|2|Julien Doré|La fièvre
+2020|f|2|Louane|Donne-moi ton cœur
+2021|fa|2|Orelsan|Jour meilleur
+2022|f|2|Kendji Girac|Dernier métro
+2024|f|2|Slimane|Mon amour
+2024|f|2|Santa|Popcorn salé
+2022|f|3|Pierre de Maere|Un jour je marierai un ange
+2024|fa|2|Gims|Ciel
+1954|r|1|Bill Haley & His Comets|Rock Around the Clock
+1955|r|2|Chuck Berry|Maybellene
+1955|r|1|Little Richard|Tutti Frutti
+1958|r|2|Little Richard|Good Golly, Miss Molly
+1957|r|3|Little Richard|Lucille
+1957|r|2|The Everly Brothers|Bye Bye Love
+1958|r|2|The Everly Brothers|All I Have to Do Is Dream
+1958|r|2|Eddie Cochran|Summertime Blues
+1956|r|3|Gene Vincent|Be-Bop-A-Lula
+1957|r|2|Buddy Holly|Peggy Sue
+1955|s|2|The Platters|Only You (And You Alone)
+1955|s|2|The Platters|The Great Pretender
+1958|s|3|The Platters|Smoke Gets in Your Eyes
+1957|p|2|Paul Anka|Diana
+1959|p|3|Paul Anka|Put Your Head on My Shoulder
+1958|p|2|Dean Martin|Volare
+1956|pc|2|Doris Day|Que Sera, Sera (Whatever Will Be, Will Be)
+1954|f|3|Georges Brassens|Chanson pour l'Auvergnat
+1958|j|2|Peggy Lee|Fever
+1951|j|2|Nat King Cole|Unforgettable
+1956|p|2|Harry Belafonte|Banana Boat Song (Day-O)
+1959|p|2|Bobby Darin|Mack the Knife
+1958|p|2|The Chordettes|Lollipop
+1954|p|2|The Chordettes|Mr. Sandman
+1957|r|3|Jerry Lee Lewis|Whole Lotta Shakin' Goin' On
+1956|r|1|Elvis Presley|Heartbreak Hotel
+1956|r|2|Fats Domino|Blueberry Hill
+1957|s|2|Sam Cooke|You Send Me
+1999|kc|3|Phil Collins|Two Worlds|Tarzan
+1998|kc|2|Christina Aguilera|Reflection|Mulan
+2013|kcf|1|Anaïs Delva|Libérée, délivrée|La Reine des neiges
+2019|kc|2|Idina Menzel & AURORA|Into the Unknown|La Reine des neiges 2
+2016|kc|1|Dwayne Johnson|You're Welcome|Vaiana
+2001|kcp|2|Smash Mouth|I'm a Believer|Shrek
+1998|kc|2|Jason Paige|Pokémon Theme|Pokémon
+1988|kf|2|Dorothée|Hou ! La menteuse
+1988|kf|2|Bernard Minet|Les Chevaliers du Zodiaque
+1986|kf|3|Bernard Minet|Bioman
+1989|kf|3|Les Musclés|La fête au village
+1977|kf|2|Chantal Goya|Pandi Panda
+1980|kf|2|Chantal Goya|Bécassine, c'est ma cousine
+1979|kf|3|Chantal Goya|Un lapin
+1978|kf|3|Noam|Goldorak le grand|Goldorak
+1994|tp|1|The Rembrandts|I'll Be There for You|Friends
+1989|t|1|Danny Elfman|The Simpsons|Les Simpson
+1966|t|2|Lalo Schifrin|Mission: Impossible|Mission impossible
+1993|t|2|Mark Snow|The X-Files|X-Files
+2011|t|2|Ramin Djawadi|Game of Thrones|Game of Thrones
+2016|t|2|Kyle Dixon & Michael Stein|Stranger Things|Stranger Things
+1990|t|3|Angelo Badalamenti|Twin Peaks Theme|Twin Peaks
+1964|t|2|Vic Mizzy|The Addams Family|La Famille Addams
+1966|t|3|Neal Hefti|Batman Theme|Batman
+2019|t|3|Ludwig Göransson|The Mandalorian|The Mandalorian
+2017|tl|1|Manu Pilas|Bella Ciao|La casa de papel
+1984|te|3|Jan Hammer|Miami Vice Theme|Deux flics à Miami
+2007|tp|2|Barenaked Ladies|The Big Bang Theory|The Big Bang Theory
+2001|tp|3|Lazlo Bane|Superman|Scrubs
+1998|t|3|Massive Attack|Teardrop|Dr House
+2017|cp|1|Keala Settle|This Is Me|The Greatest Showman
+2017|cp|2|Hugh Jackman|The Greatest Show|The Greatest Showman
+2016|cp|2|Ryan Gosling & Emma Stone|City of Stars|La La Land
+2001|c|2|Howard Shore|Concerning Hobbits|Le Seigneur des anneaux
+1985|c|1|Alan Silvestri|Back to the Future|Retour vers le futur
+2000|c|2|Hans Zimmer|Now We Are Free|Gladiator
+2014|c|2|Hans Zimmer|Cornfield Chase|Interstellar
+2001|cf|1|Yann Tiersen|Comptine d'un autre été, l'après-midi|Amélie Poulain
+2011|c|2|Ludovico Einaudi|Fly|Intouchables
+2023|cp|3|Ryan Gosling|I'm Just Ken|Barbie
+2022|cp|2|Lady Gaga|Hold My Hand|Top Gun Maverick
+1969|t|3|The Ventures|Hawaii Five-O|Hawaii police d'État
+2006|tpk|2|Miley Cyrus|The Best of Both Worlds|Hannah Montana
+1994|tr|3|Nick Cave & The Bad Seeds|Red Right Hand|Peaky Blinders
+2019|t|3|Joey Batey|Toss a Coin to Your Witcher|The Witcher
+2011|tp|2|Lady Gaga|Bloody Mary|Mercredi
+1990|tpa|1|DJ Jazzy Jeff & The Fresh Prince|The Fresh Prince of Bel-Air|Le Prince de Bel-Air
+1997|tr|3|Alabama 3|Woke Up This Morning|Les Soprano
+2012|t|3|John Lunn|Downton Abbey|Downton Abbey
+2015|tl|2|Rodrigo Amarante|Tuyo|Narcos
+2000|tr|2|They Might Be Giants|Boss of Me|Malcolm
+2005|tp|3|The Solids|Hey Beautiful|How I Met Your Mother
+1985|tp|2|Kate Bush|Running Up That Hill (A Deal with God)|Stranger Things
+1998|tkf|3|Jean-Claude Corbel|Pokémon, attrapez-les tous|Pokémon
+1984|kf|3|Dorothée|Rox et Rouky
+1983|kf|3|Chantal Goya|Snoopy
+`.split("\n");

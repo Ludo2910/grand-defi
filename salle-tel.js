@@ -192,7 +192,7 @@
   // Blind test : choix de la musique (époques et genres qui se combinent), affiché dans la fenêtre « Musique »
   function stGroupsHTML() {
     var S = (root.DZ && root.DZ.styles) || [], by = {}; S.forEach(function (x) { by[x.v] = x; });
-    var ERA = ['y60', 'y70', 'y80', 'y90', 'y00', 'y10'], MIX = ['top', 'all'], cur = String(T.cfg.st || ''), se = [], sg = [], cm = '';
+    var ERA = ['y50', 'y60', 'y70', 'y80', 'y90', 'y00', 'y10', 'y20'], MIX = ['top', 'all'], cur = String(T.cfg.st || ''), se = [], sg = [], cm = '';
     if (MIX.indexOf(cur) >= 0) cm = cur; else cur.split(/[|,]/).forEach(function (x) { if (ERA.indexOf(x) >= 0) se.push(x); else if (x) sg.push(x); });
     // on peut cocher plusieurs époques et plusieurs genres : « (époque 1 ou 2) et (genre 1 ou 2) »
     var nextSt = function (k) {
@@ -206,7 +206,7 @@
       var cs = ids.filter(function (k) { return by[k]; }).map(function (k) { var l = by[k].l.replace(/^Années /, ''); var on = k === cm || se.indexOf(k) >= 0 || sg.indexOf(k) >= 0, v = nextSt(k), no = !on && root.DZ && root.DZ.ready && !root.DZ.ready(v); return '<button class="tv-chip' + (on ? ' on' : '') + (no ? ' nope' : '') + '"' + (no ? ' disabled' : '') + ' data-t="opt" data-k="st" data-v="' + v + '">' + esc(l) + '</button>'; }).join('');
       return '<div class="tv-gl">' + t + '</div><div class="tv-chips">' + cs + '</div>';
     };
-    var mix = ['top', 'all'], ep = ['y60', 'y70', 'y80', 'y90', 'y00', 'y10'], ge = S.map(function (x) { return x.v; }).filter(function (k) { return mix.indexOf(k) < 0 && ep.indexOf(k) < 0; });
+    var mix = ['top', 'all'], ep = ['y50', 'y60', 'y70', 'y80', 'y90', 'y00', 'y10', 'y20'], ge = S.map(function (x) { return x.v; }).filter(function (k) { return mix.indexOf(k) < 0 && ep.indexOf(k) < 0; });
     return grp('POUR TOUT MÉLANGER', mix) + grp('PAR ÉPOQUE', ep) + grp('PAR GENRE', ge);
   }
   // vignette de l'écran de réglages : photo du jeu s'il y en a une (jeux 1 à 27), sinon la miniature du carrousel

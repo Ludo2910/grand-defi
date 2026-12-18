@@ -138,3 +138,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v192 : v192 : nouvel écran de réglages « tout sur un écran » (durée, difficulté, thèmes, Surprends-moi, réglages déjà choisis automatiquement)
 - v193 : v193 : jeux proposés selon le nombre de joueurs (liste mise à jour en direct) + gros boutons à 2 choix sur téléphone
 - v194 : v194 : liaison téléphone/écran plus rapide (signal de vie 1,5 s, départ détecté en ~5 s ou tout de suite à l'extinction, reconnexion immédiate)
+- v195 : v195 : 12 jeux de réflexion (suites logiques, compte est bon, signes manquants, énigmes, nombre mystère, code secret, pyramide, balance des fruits, logique pure, casse-tête du temps, mot en commun, compte les formes) Blind test : 140 morceaux en plus (années 50 et 2020, dessins animés, séries TV), réponses par titre de film, 4 modes (titre, 4 propositions, artiste, année), indices et morceau bonus ×2

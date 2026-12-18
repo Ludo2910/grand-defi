@@ -42,6 +42,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 .ch button{border:0;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:900 clamp(15px,4.4vw,19px)/1.15 M;color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.3);padding:8px;text-align:center;word-break:break-word}
 .ch button:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
 .ch svg{width:34px;height:34px;fill:#fff;flex:none}
+.ch.bigch button{font-size:clamp(34px,11vw,52px);letter-spacing:.08em}
 .k0{background:#e8505b}.k1{background:#3b82f6}.k2{background:#e5a300;color:#3a2600}.k2 svg{fill:#3a2600}.k3{background:#22a861}
 .sent{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 .sent .pick{width:110px;height:110px;border-radius:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 7px 0 rgba(0,0,0,.3)}
@@ -77,7 +78,8 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 .num small{font:700 16px I;color:#5a6591;margin-left:8px}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;flex:1;min-height:0}
 .pad button{background:rgba(255,255,255,.16);border:0;border-radius:14px;color:#fff;font:900 24px M}
-.pad button:active{background:rgba(255,255,255,.34)}
+.pad button:active{background:rgba(255,255,255,.34)}.pad button:disabled{opacity:.4}
+.nh{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;flex:none}.nh i{font:800 15px M;font-style:normal;background:rgba(255,255,255,.14);border-radius:10px;padding:4px 9px;white-space:nowrap}.nmsg{flex:none;margin-top:8px;font:900 20px M;color:#ffd23f}
 .off{position:fixed;left:0;right:0;top:0;background:#ff3d71;color:#fff;font:800 14px M;text-align:center;padding:8px;z-index:9}
 .hint{margin-top:12px;text-align:center;font:900 clamp(24px,8vw,34px) M;letter-spacing:.12em;word-break:break-all;flex:none;color:#ffd23f}
 .ch.many{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(64px,1fr);overflow:auto;align-content:start}
@@ -121,10 +123,10 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=194"></script>
-<script>window.GD_VERSION=194</script><script src="maj.js?v=194"></script>
-<script src="mascottes.js?v=194"></script><script src="mascottes3d.js?v=194"></script>
-<script src="tel-bus.js?v=194"></script>
+<script src="config.js?v=195"></script>
+<script>window.GD_VERSION=195</script><script src="maj.js?v=195"></script>
+<script src="mascottes.js?v=195"></script><script src="mascottes3d.js?v=195"></script>
+<script src="tel-bus.js?v=195"></script>
 <script>
 (function () {
   'use strict';
@@ -251,7 +253,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     } else if (m.t === 'ack' && m.pid === P.pid) {
       S.pend = null;
       if (m.qi === S.qi || m.qi == null) {
-        S.ack = m; if (m.half) S.txt = ''; render();
+        S.ack = m; if (m.half) S.txt = ''; if (S.st && S.st.kind === 'num' && S.st.retry && !m.locked) S.num = ''; render();
         if (S.st && S.st.kind === 'multi' && m.msg) setTimeout(function () { if (S.ack === m) { S.ack = Object.assign({}, m, { ok: null, msg: '' }); render(); } }, m.wait || 1100);
         if (m.ok === false && S.st && S.st.kind === 'word') setTimeout(function () { if (S.ack === m) { S.ack = null; render(); } }, m.wait || 1400);
       }
@@ -386,7 +388,7 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
       } else if (a && a.locked) {
         h = head + '<div class="sent"><div class="pick k' + (S.pick == null ? 0 : (st.cc && st.cc[S.pick] != null ? st.cc[S.pick] : S.pick % 4)) + '">' + shape(S.pick || 0) + '</div><div class="big">Réponse envoyée !</div><p class="sub">On attend les autres…</p></div>';
       } else {
-        h = head + (st.clues ? '<div class="clues cl2">' + st.clues.map(function (c, i) { return '<div><b>' + (i + 1) + '</b>' + esc(c) + '</div>'; }).join('') + '</div>' : '') + '<div class="qq">' + esc(st.q) + '</div>' + (st.img ? '<div class="sent" style="flex:none;padding:6px 0"><img src="' + esc(st.img) + '" alt="" style="max-width:100%;max-height:20vh;border-radius:14px"></div>' : '') + '<div class="ch' + (chs.length === 2 ? ' duo' : '') + (chs.length > 4 ? ' many' : '') + '">' + chs.map(function (c, i) { return '<button class="k' + (st.cc && st.cc[i] != null ? st.cc[i] : i % 4) + '" data-a="pick" data-v="' + i + '">' + shape(i) + esc(c) + '</button>'; }).join('') + '</div>';
+        h = head + (st.clues ? '<div class="clues cl2">' + st.clues.map(function (c, i) { return '<div><b>' + (i + 1) + '</b>' + esc(c) + '</div>'; }).join('') + '</div>' : '') + '<div class="qq">' + esc(st.q) + '</div>' + (st.img ? '<div class="sent" style="flex:none;padding:6px 0"><img src="' + esc(st.img) + '" alt="" style="max-width:100%;max-height:20vh;border-radius:14px"></div>' : '') + '<div class="ch' + (chs.length === 2 ? ' duo' : '') + (chs.every(function (x) { return String(x).length <= 6; }) ? ' bigch' : '') + (chs.length > 4 ? ' many' : '') + '">' + chs.map(function (c, i) { return '<button class="k' + (st.cc && st.cc[i] != null ? st.cc[i] : i % 4) + '" data-a="pick" data-v="' + i + '">' + shape(i) + esc(c) + '</button>'; }).join('') + '</div>';
       }
     } else if (st.kind === 'order') {
       var od = a && a.locked, its = st.items || [];
@@ -402,8 +404,14 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
         h += '<input class="inp" id="txt" style="margin-top:6px" maxlength="40" placeholder="Écris ici" autocomplete="off" autocapitalize="off" value="' + esc(S.txt) + '"' + (locked ? ' disabled' : '') + '><button class="go" data-a="txt"' + (locked ? ' disabled' : '') + '>Valider</button>';
       }
     } else {
-      if (a && a.locked) h = head + '<div class="sent"><div class="big">Réponse envoyée !</div><p class="sub">Ton chiffre : <b>' + esc(S.num) + '</b></p><p class="small">On attend les autres…</p></div>';
-      else h = head + '<div class="qq">' + esc(st.q) + '</div><div class="num">' + (S.num ? esc(S.num) : '<span style="opacity:.3">?</span>') + (st.unit ? '<small>' + esc(st.unit) + '</small>' : '') + '</div><div class="pad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', ','].map(function (k) { return '<button data-a="key" data-v="' + k + '">' + k + '</button>'; }).join('') + '</div><button class="go" data-a="num"' + (S.num ? '' : ' disabled') + '>Valider</button>';
+      // essais multiples (nombre mystère, code secret) : l'écran répond à chaque essai, l'historique reste affiché
+      var hist = st.retry && a && a.hist && a.hist.length ? '<div class="nh">' + a.hist.slice(-6).map(function (x) { return '<i>' + esc(x) + '</i>'; }).join('') + '</div>' : '';
+      if (st.retry && a && a.ok === true) h = head + '<div class="qq">' + esc(st.q) + '</div>' + hist + '<div class="sent" style="flex:1"><div class="big">Trouvé !</div>' + (a.pts ? '<div class="pts" style="font-size:52px">+ ' + a.pts + '</div>' : '') + '<p class="sub">On attend les autres…</p></div>';
+      else if (a && a.locked && !st.retry) h = head + '<div class="sent"><div class="big">Réponse envoyée !</div><p class="sub">Ton chiffre : <b>' + esc(S.num) + '</b></p><p class="small">On attend les autres…</p></div>';
+      else {
+        var wait = st.retry && a && a.locked, keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', st.noComma ? 'C' : ','];
+        h = head + '<div class="qq">' + esc(st.q) + '</div>' + hist + (st.retry && a && a.msg ? '<div class="msg nmsg">' + esc(a.msg) + '</div>' : '') + '<div class="num">' + (S.num ? esc(S.num) : '<span style="opacity:.3">' + (st.ph0 ? esc(st.ph0) : '?') + '</span>') + (st.unit ? '<small>' + esc(st.unit) + '</small>' : '') + '</div><div class="pad">' + keys.map(function (k) { return '<button data-a="key" data-v="' + k + '"' + (wait ? ' disabled' : '') + '>' + k + '</button>'; }).join('') + '</div><button class="go" data-a="num"' + (S.num && !wait ? '' : ' disabled') + '>' + (st.retry ? 'Essayer' : 'Valider') + '</button>';
+      }
     }
     shell('', '<div style="display:flex;flex-direction:column;flex:1;min-height:0">' + h + '</div>');
     timerLoop();
@@ -485,8 +493,8 @@ h1{font:900 clamp(26px,8vw,34px) M;text-align:center;line-height:1.1}
     else if (a === 'ordclr') { if (S.ack && S.ack.locked) return; S.seq = []; render(); }
     else if (a === 'secret') { if (S.ack && S.ack.locked) return; vib(25); sendOnce({ t: 'ans', qi: S.qi, v: 1 }); S.ack = { locked: true, qi: S.qi }; render(); }
     else if (a === 'txt') { var t = $('#txt'); var val = t ? t.value.trim() : ''; if (!val) return; S.txt = val; vib(20); send({ t: 'ans', qi: S.qi, v: val, k: S.st && S.st.k }); S.ack = { locked: true, qi: S.qi, wait: 1 }; render(); }
-    else if (a === 'key') { if (S.ack && S.ack.locked) return; if (v === '⌫') S.num = S.num.slice(0, -1); else if (v === ',') { if (S.num && S.num.indexOf(',') < 0) S.num += ','; } else if (S.num.length < 12) S.num += v; vib(8); render(); }
-    else if (a === 'num') { if (!S.num) return; vib(30); sendOnce({ t: 'ans', qi: S.qi, v: S.num }); S.ack = { locked: true, qi: S.qi }; render(); }
+    else if (a === 'key') { if (S.ack && S.ack.locked) return; var mx = (S.st && S.st.maxLen) || 12; if (v === '⌫') S.num = S.num.slice(0, -1); else if (v === 'C') S.num = ''; else if (v === ',') { if (S.num && S.num.indexOf(',') < 0) S.num += ','; } else if (S.num.length < mx) S.num += v; vib(8); render(); }
+    else if (a === 'num') { if (!S.num) return; vib(30); sendOnce({ t: 'ans', qi: S.qi, v: S.num, k: Date.now() }); S.ack = { locked: true, qi: S.qi, hist: S.ack && S.ack.hist, msg: S.st && S.st.retry ? 'Vérification…' : '' }; render(); }
     else if (a === 'keep') { closeProfs(); try { sessionStorage.setItem('gdj_ok_' + S.code, '1'); } catch (e2) { /* ignoré */ } S.step = 'join'; render(); connect(); }
     else if (a === 'oldp') { S.q = ''; S.pending = null; S.step = 'old'; render(); }
     else if (a === 'pback') { S.pending = null; S.step = S.name && S.mk && !S.isNew ? 'choose' : 'who'; render(); }
