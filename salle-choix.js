@@ -72,6 +72,14 @@ const M={
 60:()=>R(0,0,320,200,'#a33d00',0)+[0,1,2].map(k=>R(20,36+k*46,250,30,'rgba(255,255,255,.18)',15)+R(262,40+k*46,8,22,W,3)).join('')+O(200,51,15,J)+O(150,97,15,Rd)+O(110,143,15,Bl)+I('mobile-phone',232,96,70)+L('M222 110l-14 -8M222 130l-16 0M224 150l-14 8',W,5),
 61:()=>R(0,0,320,200,'#0b6b62',0)+O(160,100,74,'rgba(255,255,255,.14)')+O(160,100,74,'none','stroke="#fff" stroke-width="5"')+O(182,88,24,'none','stroke="#F2B01E" stroke-width="5" stroke-dasharray="8 7"')+O(188,92,12,'#3ddc84'),
 62:()=>R(0,0,320,200,'#8a1d5a',0)+R(24,34,120,132,W,14)+R(34,44,100,92,'#f3efe6',10)+I('banana',46,48,78)+R(176,34,120,132,W,14)+R(186,44,100,92,'#e4e7f3',10)+X(236,112,'?',54,'#b8bfd8')+I('camera',236,118,72),
+63:()=>R(0,0,320,200,'#4c1d95',0)+X(160,70,'STATUE !',40,J)+I('musical-note',30,100,70)+L('M28 108l70 70',Rd,8)+O(200,140,38,W)+O(188,132,6,N)+O(212,132,6,N)+R(186,150,28,6,N,3),
+64:()=>R(0,0,320,200,'#8f1d2a',0)+R(90,0,140,200,'#3a3f55',0)+R(156,10,8,30,W,3)+R(156,70,8,30,W,3)+R(156,130,8,30,W,3)+P('M118 60l14 26h-28z','#ff7a1a')+P('M200 20l14 26h-28z','#ff7a1a')+I('racing-car',120,110,80),
+65:()=>R(0,0,320,200,'#123d7a',0)+O(160,150,110,'#2f7fd6')+I('fishing-pole',40,20,110)+I('tropical-fish',170,90,90),
+66:()=>R(0,0,320,200,'#0f6b3c',0)+O(160,100,80,N)+O(160,100,58,Bl)+O(160,100,38,Rd)+O(160,100,18,J)+O(174,90,7,'#3ddc84','stroke="#fff" stroke-width="3"')+O(140,116,7,'#ff6fa5','stroke="#fff" stroke-width="3"'),
+67:()=>R(0,0,320,200,'#6b4410',0)+R(70,20,180,160,'#f4e7c5',14)+L('M100 20v110h60M130 50h90M190 50v100M220 90v90',"#8a5a2b",9)+O(230,160,12,N)+O(200,110,10,Rd)+O(110,150,10,'#c9cfe6'),
+68:()=>R(0,0,320,200,'#a31d2a',0)+I('balloon',100,14,120)+L('M70 160a90 40 0 1 0 180 0',W,5,'stroke-dasharray="10 10"'),
+69:()=>R(0,0,320,200,'#8a5a00',0)+X(160,64,'Jacques a dit :',24,W)+X(160,112,'RETOURNE-LE !',32,J)+I('mobile-phone',128,124,64),
+70:()=>R(0,0,320,200,'#0b3f80',0)+R(0,110,320,90,'#3fa0e8',0)+I('canoe',80,60,160)+L('M40 140c20-10 40 10 60 0s40 10 60 0 40 10 60 0 40 10 60 0',W,4),
 };
 const mini=n=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">${M[n]()}</svg>`;
 
@@ -173,7 +181,7 @@ function menu(el,o){
   var cards=C.g.map(function(g){return '<button class="cx-t" data-num="'+g.id+'" style="--c:'+C.c+(fresh?';transform:translateY(-640px)':'')+'">'+safe(g.id)+'<b>'+esc(g.n)+'</b></button>'}).join('');
   var tabs=o.cats.map(function(c){return '<button style="--c:'+c.c+'" class="'+(c.k===C.k?'on':'')+'" data-t="cat" data-v="'+c.k+'">'+esc(c.n)+'</button>'}).join('');
   var one=C.g.length<2;
-  frame(el,'menu','<h1>Choisir un jeu</h1>'+top(o,'<button class="dk" data-t="par">Parcours au hasard</button>')+cards+
+  frame(el,'menu','<h1>Choisir un jeu</h1>'+top(o,'<button class="dk" data-t="plat">Plateau</button><button class="dk" data-t="par">Parcours au hasard</button>')+cards+
     (one?'':'<button class="cx-ar" style="left:60px" data-t="cmove" data-v="-1">‹</button><button class="cx-ar" style="right:60px" data-t="cmove" data-v="1">›</button>')+
     '<button class="cx-go cx-play" data-t="game">Jouer</button><div class="cx-tabs">'+tabs+'</div><button class="cx-back" data-t="lobby" aria-label="Retour au salon">‹</button>');
   cur={el:el,T:T,cat:C.k,cards:[].slice.call(el.querySelectorAll('.cx-t'))};

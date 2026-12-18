@@ -404,6 +404,7 @@
     var wasOn = p.on; p.last = now(); p.on = 1; p.bye = 0; p.skip = 0;
     if (!wasOn) { if (T.ph === 'lobby') renderLobby(); else updateCount(); }
     if (m.t === 'hb') return;
+    if (m.t === 'pl') { if (root.SALLE_PLAT) root.SALLE_PLAT.onMsg(p, m); return; }
     if (m.t === 'ping') {
       // « je suis là » du téléphone : on lui renvoie l'état à jour (rattrape un message raté), au plus une fois toutes les 1,5 s
       if (now() - (T.stAt || 0) > 1500) { T.stAt = now(); send(stMsg()); }
@@ -474,6 +475,8 @@
     if (T.ph === 'stars' && T.stars) { var sx = T.stars.list[T.stars.i], sp = T.players[sx.pid]; o.star = { i: T.stars.i + 1, N: T.stars.list.length, t: sx.t, shown: T.stars.step === 'show' ? 1 : 0, pid: sx.pid, name: sp ? sp.name : '', pts: sx.pts, stat: sx.stat }; o.res = {}; plist().forEach(function (q) { o.res[q.pid] = { tot: q.score }; }); }
     if (T.ph === 'end') o = Object.assign(o, T.emsg);
     if (T.ph === 'bilan') o = Object.assign(o, T.bmsg);
+    if (root.SALLE_PLAT && root.SALLE_PLAT.owns(T.ph)) { o = Object.assign(o, root.SALLE_PLAT.msg()); o.ph = 'plat'; }
+    else if (T.plat) o.plat = root.SALLE_PLAT ? root.SALLE_PLAT.mini() : null;
     return o;
   }
   function broadcast() { send(stMsg()); }
@@ -499,6 +502,7 @@
       if (pd) { if ('diff' in T.cfg) T.cfg.diff = pd; if ('lvl' in T.cfg) T.cfg.lvl = { Facile: 'f', Moyen: 'm', Difficile: 'd' }[pd] || 'm'; }
     }
     else if (!T.cfg || T.cfgNum !== num) { T.cfg = T.cfg && T.setup === num ? T.cfg : defCfg(num); }
+    if (T.plat && !par && root.SALLE_PLAT) T.cfg = root.SALLE_PLAT.cfg(num, defCfg(num), optDefs(num));
     if (!par || T.par.m === 0) { T.t0 = now(); T.recorded = 0; T.sessDone = 0; T.rc = {}; T.pst = {}; T.starsDone = 0; T.stars = null; }
     T.ab = 0; T.cfgNum = num; T.g = num; T.def = def; T.n = def.calcN ? def.calcN(T.cfg) : (+(T.cfg.n || T.cfg.nb) || def.n); T.gap = (+T.cfg.gap || 9) * 1000; T.qi = -1; T.used = {}; T.items = null; T.cls = null;
     if (par && T.par.m > 0) ranked();
@@ -558,6 +562,7 @@
     T.rinfo = info; broadcast(); render();
   }
   function finish() {
+    if (T.plat && root.SALLE_PLAT) return root.SALLE_PLAT.gameEnd(ranked());
     var rk = ranked(), res = {};
     if (T.par && T.par.m + 1 < T.par.N) return toMid(rk);
     if (T.par && !T.starsDone) return toStars(rk);
@@ -808,11 +813,12 @@
     if (!T || T.paused || !/^(intro|q|rev)$/.test(T.ph)) return;
     T.askSkip = 0;
     if (root.SALLE_MEL) { try { root.SALLE_MEL.sync(null); } catch (e) { /* ignoré */ } }
-    if (T.par) finish(); else abandonGame();
+    if (T.par || T.plat) finish(); else abandonGame();
   }
   // Abandon en pleine partie : classement final du jeu (ou du parcours), puis retour au choix des jeux
   function abandonGame() {
     T.askQuit = 0; T.askSkip = 0; T.paused = null;
+    if (T.plat) { finish(); return; }
     if (root.SALLE_MEL) { try { root.SALLE_MEL.sync(null); } catch (e) { /* ignoré */ } }
     if (!plist().some(function (p) { return p.score > 0; })) { toMenu(); toastText('Jeu abandonné'); return; }
     if (T.par) { T.par.N = T.par.m + 1; T.par.seq = T.par.seq.slice(0, T.par.m + 1); }
@@ -953,11 +959,12 @@
     else if (n >= 3) t += ' Bravo aussi à ' + rk[1].name + ' et ' + rk[2].name + ' !';
     return t;
   }
-  function toLobby() { T.ph = 'lobby'; T.g = null; T.par = null; music('lobby', 0.1, 0); broadcast(); render(); }
-  function toMenu() { T.ph = 'menu'; T.setup = null; T.par = null; music('lobby', 0.1, 0); broadcast(); render(); }
+  function toLobby() { T.ph = 'lobby'; T.g = null; T.par = null; T.plat = null; music('lobby', 0.1, 0); broadcast(); render(); }
+  function toMenu() { T.ph = 'menu'; T.setup = null; T.par = null; T.plat = null; music('lobby', 0.1, 0); broadcast(); render(); }
 
   function primary() {
     if (!T || T.paused) return;
+    if (root.SALLE_PLAT && root.SALLE_PLAT.owns(T.ph)) return root.SALLE_PLAT.primary();
     if (T.ph === 'menu2') { if (!cfgOk(T.setup)) return; T.cfgNum = T.setup; startGame(T.setup); }
     else if (T.ph === 'lobby') { if (online().length) toMenu(); else toastText('Attends qu\'un joueur se connecte'); }
     else if (T.ph === 'par2') openRoad();
@@ -989,6 +996,7 @@
     if (t - runAt > 1500) { runAt = t; saveRun(); }
     plist().forEach(function (p) { var on = !p.bye && t - p.last < PRES ? 1 : 0; if (on !== p.on) { p.on = on; changed = true; } });
     if (changed) menuSync();
+    if (root.SALLE_PLAT && root.SALLE_PLAT.owns(T.ph) && !T.paused) root.SALLE_PLAT.tick(t);
     var gone = /^(intro|q|rev|mid)$/.test(T.ph) ? plist().filter(function (p) { return !p.on && !p.skip; }) : [];
     if (T.paused) {
       if (T.paused.manual) return;
@@ -1220,7 +1228,7 @@
     fitSoon();
     if (/^(intro|q|rev)$/.test(T.ph)) T.joinOpen = 0;
     if (T.paused) setTimeout(showPause, 0); else if (T.joinOpen) setTimeout(showJoin, 0);
-    ({ lobby: renderLobby, menu: renderMenu, menu2: renderSetup, par2: renderParSetup, road: renderRoad, mid: renderMid, stars: renderStars, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd, bilan: renderBilan }[T.ph] || renderLobby)();
+    ({ lobby: renderLobby, menu: renderMenu, menu2: renderSetup, par2: renderParSetup, road: renderRoad, mid: renderMid, stars: renderStars, intro: renderIntro, q: renderQ, rev: renderRev, end: renderEnd, bilan: renderBilan }[T.ph] || (root.SALLE_PLAT && root.SALLE_PLAT.owns(T.ph) ? root.SALLE_PLAT.render : renderLobby))();
     fit();
   }
   function renderLobby() {
@@ -1391,6 +1399,7 @@
     var a = b.getAttribute('data-t'), v = b.getAttribute('data-v');
     if (a === 'quit') { if (T.askQuit) return quitTel(); T.askQuit = 1; setTimeout(function () { if (T) { T.askQuit = 0; render(); } }, 3500); render(); return; }
     T.askQuit = 0;
+    if (root.SALLE_PLAT && root.SALLE_PLAT.click(a, v, b)) return;
     if (a === 'resume') { if (T.paused && T.paused.manual) resumeGame(); return; }
     if (a === 'pause') { pauseManual(); return; }
     if (a === 'skipg') { if (T.askSkip) return skipGame(); T.askSkip = 1; setTimeout(function () { if (T && T.askSkip) { T.askSkip = 0; render(); } }, 3500); render(); return; }
@@ -1512,6 +1521,7 @@
   }
   // « Quitter » pendant une partie : on ferme la télécommande puis on revient au choix du mode
   function quitTel() {
+    if (T && T.plat && root.SALLE_PLAT && root.SALLE_PLAT.owns(T.ph)) { toMenu(); return; }
     if (T && /^(intro|q|rev|mid)$/.test(T.ph)) return abandonGame();
     if (T && T.sess && T.sess.games.length && !T.bilanSeen && T.ph !== 'bilan') return toBilan();
     endSession(); close(); var AP = root.SALLE_APP; if (AP && AP.goHome) AP.goHome();
@@ -1535,7 +1545,7 @@
     T: function () { return T; }, plist: plist, online: online, ranked: ranked, send: send, broadcast: broadcast, sendPriv: sendPriv, toast: toastText,
     reveal: function () { reveal(); }, rescore: function () { rescore(); }, nextQ: function () { nextQuestion(); }, openSetup: openSetup, rerender: function () { if (T && T.ph === 'q') renderQ(); }, music: music,
     musicOff: function () { var Mu = root.SALLE_MUSIC; if (Mu) { try { Mu.apply({ on: false }); } catch (e) { /* ignoré */ } } },
-    fits: fitsPlayers, sfx: sfx, COL: COL, fixNext: function (i) { fixNext(i); }, startGame: function (n, par) { startGame(n, par); }, primary: function () { primary(); }
+    fits: fitsPlayers, sfx: sfx, chrome: function (a, b, c) { chrome(a, b, c); }, render: function () { render(); }, toMenu: function () { toMenu(); }, el: function () { return el; }, defCfg: function (n) { return defCfg(n); }, cxCats: function (f) { return cxCats(f); }, curtain: function () { curtainOpen(); }, COL: COL, fixNext: function (i) { fixNext(i); }, startGame: function (n, par) { startGame(n, par); }, primary: function () { primary(); }
   };
   root.SALLE_TEL = { open: open, close: close, stop: function () { if (T) { endSession(); close(); } }, active: function () { return !!T; }, _state: function () { return T; }, _games: GAMES, _api: api };
   // fenêtre rouverte après un plantage : on revient directement à la partie en cours

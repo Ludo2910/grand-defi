@@ -19,7 +19,7 @@
   ];
   // Les catégories de jeux (un jeu = une catégorie). L'ordre ici est l'ordre d'affichage.
   var FAMS = {
-    reflexion: ['Réflexion', '#7a5cf0'], quiz: ['Culture et quiz', '#4f8cff'], reflex: ['Réflexes', '#2ecc71'],
+    reflexion: ['Réflexion', '#7a5cf0'], quiz: ['Culture et quiz', '#4f8cff'], reflex: ['Réflexes', '#2ecc71'], mouv: ['Mouvement', '#ff7a1a'],
     soiree: ['Créativité et soirée', '#ff9f43'], coop: ['En équipe', '#d6489a'], learn: ['Apprendre', '#1fc8b0']
   };
   var CATOF = { 3: 'reflexion', 5: 'reflexion', 6: 'reflexion', 7: 'reflexion', 20: 'reflexion', 22: 'reflexion',
@@ -1747,7 +1747,7 @@
 
   // ---- onglet « Joueurs » : profils, mascottes et statistiques -----------------------------------------------------
   var DJ = { 8: 'Course au podium', 26: 'Jeux éclair', 2: 'Indices qui tombent', 5: 'Mot mystère', 7: 'Estimation', 6: 'Enchères', 15: 'Patate chaude' };
-  function gameName(n) { if (n === 'P') return 'Parcours'; if (n === 'S') return 'Bilan de séance'; var m = meta(+n); return m ? m.titre : (DJ[n] || 'Jeu ' + n); }
+  function gameName(n) { if (n === 'P') return 'Parcours'; if (n === 'B') return 'Plateau'; if (n === 'S') return 'Bilan de séance'; var m = meta(+n); return m ? m.titre : (DJ[n] || 'Jeu ' + n); }
   function fmtWhen(at) { var d = new Date(at); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h '); }
   function ordn(r) { return r === 1 ? '1er' : r + 'e'; }
 

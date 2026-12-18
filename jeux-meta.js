@@ -506,7 +506,7 @@ window.SALLE_META=[
 },
 {
 "num": 60,
-"fam": "reflex",
+"fam": "mouv",
 "titre": "Secoue !",
 "accroche": "Ta mascotte court quand tu secoues",
 "regle": "Secoue ton téléphone le plus vite possible : chaque secousse fait avancer ta mascotte sur l'écran. Tiens-le bien !",
@@ -515,7 +515,7 @@ window.SALLE_META=[
 },
 {
 "num": 61,
-"fam": "reflex",
+"fam": "mouv",
 "titre": "Équilibre",
 "accroche": "La bille ne doit pas sortir du cercle",
 "regle": "Tiens ton téléphone à plat et incline-le doucement : la bille doit rester dans le cercle, qui se déplace et rétrécit.",
@@ -528,6 +528,78 @@ window.SALLE_META=[
 "titre": "Chasse aux objets",
 "accroche": "Trouve-le et prends-le en photo",
 "regle": "Un objet jaune, un objet qui roule… Cours le chercher dans la maison et prends-le en photo. Le premier gagne le plus de points.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 63,
+"fam": "mouv",
+"titre": "Ne bouge plus !",
+"accroche": "Statue quand la musique s'arrête",
+"regle": "Danse avec ton téléphone. Quand la musique s'arrête, plus un geste : le téléphone sent le moindre tremblement.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 64,
+"fam": "mouv",
+"titre": "Le pilote",
+"accroche": "Ton téléphone est un volant",
+"regle": "Penche ton téléphone comme un volant pour éviter les cônes. Chaque choc te ralentit : va le plus loin possible.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 65,
+"fam": "mouv",
+"titre": "La pêche",
+"accroche": "Ferre le poisson le premier",
+"regle": "Lance ta ligne d'un geste. Quand le téléphone vibre, ça mord : tire vers toi d'un coup sec, plus vite que les autres.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 66,
+"fam": "mouv",
+"titre": "Tir à l'arc",
+"accroche": "Vise en bougeant le téléphone",
+"regle": "Le viseur suit les mouvements de ton téléphone et tremble un peu. Trois flèches : vise le centre.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 67,
+"fam": "mouv",
+"titre": "Le labyrinthe",
+"accroche": "Guide la bille jusqu'au trou",
+"regle": "Penche ton téléphone pour guider la bille dans le labyrinthe, sans tomber dans les trous rouges.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 68,
+"fam": "mouv",
+"titre": "Gonfle le ballon",
+"accroche": "Tourne comme une manivelle",
+"regle": "Fais des cercles avec ton téléphone : ton ballon gonfle. Le premier qui le fait éclater gagne.",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 69,
+"fam": "mouv",
+"titre": "Jacques a dit",
+"accroche": "Obéis seulement si Jacques l'a dit",
+"regle": "Retourne le téléphone, tiens-le debout, secoue-le… mais seulement si l'ordre commence par « Jacques a dit ».",
+"buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
+"tel": 1
+},
+{
+"num": 70,
+"fam": "mouv",
+"titre": "La pagaie",
+"accroche": "Rame en rythme",
+"regle": "Penche ton téléphone à gauche, à droite, à gauche… en rythme : ta pirogue avance. Trop vite, elle tangue.",
 "buzzers": "Ce jeu se joue avec les téléphones (mode télécommande).",
 "tel": 1
 }
