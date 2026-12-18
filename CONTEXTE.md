@@ -130,3 +130,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v184 : v184 : durée de vie des jeux télécommande : 1 644 duels (38), 1 063 questions (39), 628 expressions (47) ; les éléments déjà vus sont maintenant mémorisés en mode télécommande (jeux 2, 7, 30, 33, 37, 38, 39, 43, 45, 47)
 - v185 : v185 : correction importante de l'écran des élèves en thème clair : le texte de la question, la réponse, l'indice et la case surprise s'affichaient en blanc sur la carte blanche (invisibles). Tout est maintenant lisible en thème clair et en thème sombre.
 - v186 : v186 : bouton « N joueurs ＋ » sur les écrans de choix du jeu (menu, parcours, fins, bilan) ouvrant une fenêtre QR code + code pour ajouter des joueurs
+- v187 : v187 : miniature visible sur l'écran de réglages des jeux 28 à 47 (reprend l'image du carrousel)

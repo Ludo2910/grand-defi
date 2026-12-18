@@ -214,6 +214,12 @@
     chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn' + (reqOk(4) ? '' : ' off') + '" data-t="launch">Lancer ▶</button>');
     updateDzw();
   }
+  // vignette de l'écran de réglages : photo du jeu s'il y en a une (jeux 1 à 27), sinon la miniature du carrousel
+  function setupThumb(num, pad) {
+    var m = +num > 27 && root.GD_CHOIX && root.GD_CHOIX.mini ? root.GD_CHOIX.mini(+num) : '';
+    if (m) return '<div class="tv-th">' + m + '</div>';
+    return '<img src="jeux/' + (/^(2|5|6|7|8|15|26)$/.test(num) ? 's' : '') + pad + '.jpg" alt="">';
+  }
   function renderSetup() {
     if (+T.setup === 4) return renderSetup4();
     var num = T.setup, def = GAMES[num], meta = (root.SALLE_META || []).filter(function (m) { return m.num === num; })[0] || {};
@@ -230,7 +236,7 @@
       return stepHTML(idx, o, ctl);
     }).join('');
     var pad = String(num).padStart(2, '0');
-    var inner = '<div class="tv-setup"><div class="tv-sh"><img src="jeux/' + (/^(2|5|6|7|8|15|26)$/.test(num) ? 's' : '') + pad + '.jpg" alt=""><div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + '<div class="tv-dzw" id="tvDzw"></div></div></div>';
+    var inner = '<div class="tv-setup"><div class="tv-sh">' + setupThumb(num, pad) + '<div><h2>' + esc(def.title) + '</h2><p>' + esc(def.tag) + '</p></div></div><div class="tv-opts">' + rows + '<div class="tv-dzw" id="tvDzw"></div></div></div>';
     chrome(inner, '<button class="tv-btn ghost" data-t="menu">← Autre jeu</button><button class="tv-btn' + (reqOk(num) ? '' : ' off') + '" data-t="launch">Lancer ▶</button>');
     updateDzw();
     el.querySelectorAll('.tv-sel').forEach(function (s) { s.onchange = function () { setOpt(s.getAttribute('data-k'), s.value); }; });
@@ -881,7 +887,7 @@
       '.tv-toast b{color:#ffd23f}.tv-toast svg{width:4cqw;height:4cqw;min-width:34px}',
       '@keyframes tvToast{0%{opacity:0;transform:translateY(2cqh)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}',
       '.tv-setup{flex:1;min-height:0;display:grid;grid-template-columns:30cqw 1fr;gap:3cqw;padding-top:1cqh;overflow:hidden}',
-      '.tv-sh{display:flex;flex-direction:column;gap:1.6cqh}.tv-sh img{width:100%;border-radius:1.6cqw;aspect-ratio:16/9;object-fit:cover;box-shadow:0 .9cqh 0 rgba(0,0,0,.3)}',
+      '.tv-sh{display:flex;flex-direction:column;gap:1.6cqh}.tv-th{width:100%;border-radius:1.6cqw;aspect-ratio:16/9;overflow:hidden;box-shadow:0 .9cqh 0 rgba(0,0,0,.3)}.tv-th svg{width:100%;height:100%;display:block}.tv-sh img{width:100%;border-radius:1.6cqw;aspect-ratio:16/9;object-fit:cover;box-shadow:0 .9cqh 0 rgba(0,0,0,.3)}',
       '.tv-sh h2{font:900 clamp(24px,3.4cqw,58px) Montserrat,Inter,sans-serif;line-height:1.05}.tv-sh p{font:700 clamp(14px,1.7cqw,28px) Inter,sans-serif;color:#c4d0ff;margin-top:.8cqh}',
       '.tv-opts{display:flex;flex-direction:column;gap:2.2cqh;overflow:hidden;padding-right:.6cqw;min-height:0}',
       '.tv-opt .spot-row{margin:.4cqh 0}.tv-opt .spot-b{min-height:0;padding:.7cqh 1.6cqw;font-size:clamp(12px,1.4cqw,24px)}.tv-opt .spot-g4{grid-template-columns:repeat(6,minmax(0,1fr));gap:.9cqh .8cqw;margin:.6cqh 0}.tv-opt .spot-t{height:auto;min-height:0;padding:1cqh .4cqw;gap:.3cqh;font-size:clamp(10px,1.15cqw,20px);border-radius:1.2cqh}.tv-opt .spot-t svg{width:2.2cqw;height:2.2cqw;min-width:18px;min-height:18px}.tv-opt .spot-t .ck{width:1.5cqw;height:1.5cqw;min-width:14px;min-height:14px;top:.4cqh;right:.4cqw}.tv-opt .spot-g7{gap:.8cqw;margin:.6cqh 0}.tv-opt .spot-d{height:auto;padding:.6cqh .2cqw}.tv-opt .spot-d b{font-size:clamp(14px,2cqw,34px)}.tv-opt .spot-d.l4 b{font-size:clamp(12px,1.7cqw,28px)}.tv-opt .spot-d span:not(.ck){font-size:clamp(9px,.95cqw,16px);margin-top:.2cqh}',
@@ -1301,7 +1307,7 @@
   var api = {
     GAMES: GAMES, KEYS: KEYS, OWN: OWN, U: U, TB: TB, esc: esc, mask: mask, shape: shape, now: now, pickL: pickL, qcmItem: qcmItem, ord: ord,
     T: function () { return T; }, plist: plist, online: online, ranked: ranked, send: send, broadcast: broadcast, sendPriv: sendPriv, toast: toastText,
-    reveal: function () { reveal(); }, nextQ: function () { nextQuestion(); }, rerender: function () { if (T && T.ph === 'q') renderQ(); }, music: music,
+    reveal: function () { reveal(); }, nextQ: function () { nextQuestion(); }, openSetup: openSetup, rerender: function () { if (T && T.ph === 'q') renderQ(); }, music: music,
     musicOff: function () { var Mu = root.SALLE_MUSIC; if (Mu) { try { Mu.apply({ on: false }); } catch (e) { /* ignoré */ } } },
     sfx: sfx, COL: COL, fixNext: function (i) { fixNext(i); }, startGame: function (n, par) { startGame(n, par); }, primary: function () { primary(); }
   };
