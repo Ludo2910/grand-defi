@@ -143,3 +143,4 @@ Quiz oral pour élèves de 6e à 3e (AED en collège) + « Salle de jeux » (27 
 - v197 : v197 : la mémoire des profils (déjà vu, historique, statistiques) est partagée entre tous tes appareils
 - v198 : Étoiles bonus en fin de Parcours (le plus rapide, la plus longue série, la remontée… + points selon la partie) 3 jeux à capteurs : 60 Secoue !, 61 Équilibre, 62 Chasse aux objets (photo, refus d'une photo par l'animateur)
 - v199 : Mode Plateau façon Mario Party : dé sur le téléphone, cases, boutique, carrefour, étoiles, duels, mini-jeux tirés parmi les jeux Famille et amis 8 nouveaux jeux de mouvement (63 à 70) : Ne bouge plus !, Le pilote, La pêche, Tir à l'arc, Le labyrinthe, Gonfle le ballon, Jacques a dit, La pagaie
+- v200 : Plateau : choix des familles de mini-jeux (tous, réflexion, culture, réflexes, mouvement, soirée, équipe)
